@@ -2221,8 +2221,11 @@ if (ws_result.Code.Contains("200") && ws_result.Content.Contains("SUCCESS"))
 			}
 			else if (smaSapRerouted)
 			{
-				// TEST: SAP warehouse lead time + transport and processing days returned by integration (E1)
-				totalDays = mfgDays + logisticsDays;
+				// TEST: SAP warehouse lead time + transport and processing days returned by integration (E1).
+				// The logistics days are only added on top of a real base lead time: with no base lead time
+				// (mfgDays = 0) nothing is written, so the quote never shows 0 + processing days only.
+				totalDays = mfgDays;
+				if (mfgDays > 0) { totalDays = mfgDays + logisticsDays; }
 			}
 			else
 			{
