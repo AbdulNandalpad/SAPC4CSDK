@@ -704,6 +704,7 @@ foreach (var res in this)
 			}
 			var odCNNotExist = false;
 			var odSAPNotExist = false;
+			var smaNodeMissingSapRoute = false;   // TEST: SMA line, item has no SMA node, priced from the SAP node
 			if (odResult.IsSet())
 			{
 				// Detect early if SMA node is missing in OriginOfData (used later for external ID fallback)
@@ -723,6 +724,14 @@ foreach (var res in this)
 					{
 						odSAPNotExist = true;
 					}
+				}
+				// TEST: item has no SMA node but has a SAP node. Cost and stock class come from SAP, but the
+				// request keeps the line's SMA warehouse and the line keeps SMA, so integration still calls
+				// JDE E1 for the transport / processing days. Lead time is read from SAP 1020 on the way back.
+				if (originalOdId == "SMA" && smaOdNodeMissing && dataIn.IsSet() && !odSAPNotExist)
+				{
+					smaNodeMissingSapRoute = true;
+					smaSapReroutedItemIDs.Add(it.ID.RemoveLeadingZeros());
 				}
 				if (!dataIn.IsSet() && odSAPNotExist && odCNNotExist && originalOdId == "CN")
 				{
@@ -1141,7 +1150,7 @@ foreach (var res in this)
 			}
 			// Combined condition (CN + OODSAP + MTO)   write OD and warehouse back to item
 			if (((countryCode == "CN" || countryCode == "IN") && (odId == "SAP" || supplierMainGroupCode == "L_LCE")
-				&& !lineIsMts) || (odCNNotExist && !odSAPNotExist))   // 2026-11-03 STRATEGY CODE 8a: was mts.Count() == 0
+				&& !lineIsMts) || (odCNNotExist && !odSAPNotExist && !smaNodeMissingSapRoute))   // 2026-11-03 STRATEGY CODE 8a: was mts.Count() == 0
 			{
 				originOfDataLine = "SAP";
 				wareh = "1020";
@@ -1638,7 +1647,8 @@ foreach (var res in this)
 			}
 			if (it.OriginOfDataID.IsInitial())
 			{
-				it.OriginOfDataID = odId;
+				if (smaNodeMissingSapRoute) { it.OriginOfDataID = originalOdId; }
+				else { it.OriginOfDataID = odId; }
 			}
 			//End Fill
 			// Performance: Build JSON as collection item instead of string concatenation
