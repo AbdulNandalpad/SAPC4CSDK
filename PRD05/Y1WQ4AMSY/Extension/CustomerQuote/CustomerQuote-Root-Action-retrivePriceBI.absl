@@ -2042,7 +2042,11 @@ if (ws_result.Code.Contains("200") && ws_result.Content.Contains("SUCCESS"))
 		}
 		if (smaSapRerouted)
 		{
-			// TEST: origin and warehouse stay SMA / LG01 on the line; only the quoted lead time is replaced.
+			// The request went out as SMA / LG01 (so integration fetched the transport / processing days),
+			// but cost and stock class came from SAP (S4). Now that the answer is back, the line shows
+			// where the cost really came from: SAP / 1020.
+			if (Item.OriginOfDataID != "SAP") { Item.OriginOfDataID = "SAP"; }
+			if (Item.WarehouseID != "1020") { Item.WarehouseID = "1020"; }
 			Item.ZLeadTime.Clear();
 		}
 		var Quan = item_pro.FirstRequestedItemScheduleLine;
