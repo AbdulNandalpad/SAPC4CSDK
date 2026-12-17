@@ -502,6 +502,21 @@ foreach (var res in this)
 		var unitCostCalc;
 		// Warehouse defaulting
 		var wareh = it.WarehouseID.RemoveLeadingZeros();
+		/* SMA warehouse for the request. E1 only returns the transport / processing days for the
+		   SMA warehouse (LG01) with supplier L_LCE.
+		   - A blank warehouse on an SMA line defaults to LG01 (like CNSHF1 for CN and LCI for IN).
+		   - A line on an SMA quote that already shows SAP / 1020 is a line an earlier fetch
+		     rerouted to SAP (the write-back stamps SAP / 1020). It is priced as an SMA line again,
+		     so the same reroute decision is made and the request goes out as LG01 again. */
+		var smaLineOd = it.OriginOfDataID.RemoveLeadingZeros();
+		if (smaLineOd.IsInitial()) { smaLineOd = originOD; }
+		var smaRefetch = false;
+		if (originOD == "SMA" && smaLineOd == "SAP" && wareh == "1020")
+		{
+			smaRefetch = true;
+			smaLineOd = "SMA";
+			wareh = "LG01";
+		}
 		if (wareh == "1030")
 		{
 			wareh = "1020";
@@ -511,6 +526,7 @@ foreach (var res in this)
 			if (countryCode != "CN" && countryCode != "IN")
 			{
 				wareh = "1020";
+				if (smaLineOd == "SMA") { wareh = "LG01"; }
 			}
 			else if (countryCode == "CN")
 			{
@@ -674,6 +690,7 @@ foreach (var res in this)
 			var whmts;
 			var prodID = it.ItemProduct.ProductKey.ProductID.content;
 			var odId = it.OriginOfDataID.RemoveLeadingZeros();
+			if (smaRefetch) { odId = "SMA"; }   // see warehouse defaulting: priced as an SMA line again
 			var originalOdId = odId;
 			var smaNoCostFetch = false;
 			var smaStockClass = "";
