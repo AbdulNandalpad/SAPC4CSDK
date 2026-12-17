@@ -160,7 +160,13 @@ import AP.CRM.Global;
 
 		[Transient][Label("Create RFQ?")]			element QuoteRFQ							: Indicator;
 
-
+		 node ListofAttachments[0,n]{
+			element UUID : UUID;
+			element	sendAttachment		: Indicator;
+			element fileName	: LANGUAGEINDEPENDENT_Name;
+			element fileType: DocumentTypeCode;
+			element mimeType : MIMECode;
+		}
 		node FSItemCreation{
 				element item : ProductInternalID;
 				element desc : SHORT_Description;

@@ -34,6 +34,24 @@ if (RootFastPath.IsSet() && RootFastPath.ZMassProcessing == true)
 	return;
 }
 
+/* CSC Sweden prices with its own sheet (markup + landed cost already included):
+   a new line defaults Additional Cost to 0 "Nothing to add". Placed above the
+   technical-user branch and the early skips below so it runs for every user and
+   every new line. The extension field itself defaults to 1 before any script
+   runs, so on a line that is not saved yet both blank and 1 become 0. Option 1
+   can be chosen once the line is saved; any other option is kept as selected. */
+if (RootFastPath.IsSet() && RootFastPath.SalesUnitParty.IsSet()
+	&& RootFastPath.SalesUnitParty.PartyKey.PartyID.content == "TSSSWEDEN")
+{
+	foreach (var sweItm in this)
+	{
+		if ((sweItm.ZAddCost.IsInitial() || sweItm.ZAddCost == "1") && sweItm.GetFromDB().IsInitial())
+		{
+			sweItm.ZAddCost = "0";
+		}
+	}
+}
+
 var logid = Context.GetCurrentIdentityUUID().content;
 var query_iden = Identity.QueryByElements;
 var resultData_iden;
@@ -85,6 +103,17 @@ if (resultData_iden.ID.content == "_C4C_DEV_ODA")
 			{
 				techBase = 1;
 			}
+		}
+		// Aerospace: price/cost unit 1 (cost and sell price per 1 UOM)
+		var techSeg = "";
+		var techSegLen = techParent.BUS_SEG_CDE.Length();
+		if (techSegLen > 0)
+		{
+			techSeg = techParent.BUS_SEG_CDE.Substring(0, techSegLen);
+		}
+		if (techSeg == "AER")
+		{
+			techBase = 1;
 		}
 
 		foreach (var techNew in this)
@@ -248,9 +277,9 @@ if (this.ToParent.Count() > 0)
 		BuyerUUID = this.ToParent.GetFirst().BuyerParty.PartyUUID;
 	}
 
-	if (this.ToParent.GetFirst().PricingTerms.IsSet())
+	if(this.ToParent.GetFirst().PricingTerms.IsSet())
 	{
-		docCurrency = this.ToParent.GetFirst().PricingTerms.CurrencyCode;
+	  docCurrency = this.ToParent.GetFirst().PricingTerms.CurrencyCode;
 	}
 }
 var Cust : Customer=Customer.Retrieve(BuyerUUID);
@@ -389,7 +418,7 @@ foreach (var QutItm in this)
 			// margin edit on its own, is flagged.
 			var mSync = false;
 			if ((newFlg.Contains("Q") || newFlg.Contains("C") || newFlg.Contains("P"))
-				&& !QutItm.ZMarginBI.IsInitial() && !QutItm.ZItemMarginPercent.IsInitial())
+			    && !QutItm.ZMarginBI.IsInitial() && !QutItm.ZItemMarginPercent.IsInitial())
 			{
 				var mDiff = QutItm.ZMarginBI - QutItm.ZItemMarginPercent;
 				if (mDiff < 0.1 && mDiff > -0.1) { mSync = true; }
@@ -401,8 +430,8 @@ foreach (var QutItm in this)
 			}
 		}
 		if (QutItm.ZAddCost != drvDB.ZAddCost
-			&& !QutItm.ZAddCost.IsInitial()
-			&& QutItm.ZAddCost != "0")
+		    && !QutItm.ZAddCost.IsInitial()
+		    && QutItm.ZAddCost != "0")
 		{
 			// 5 = Recalculation (reprice): cost, price and margin are cleared at Fetch Price and
 			// the line is calculated fresh with option 1. Any other option is sent
@@ -524,19 +553,19 @@ foreach (var QutItm in this)
 	{
 		QutItm.CostAmount = QutItm.CostAmount.ConvertCurrency(docCurrency);
 	}
-
-	if (QutItm.SystemAdministrativeData.CreationDateTime == QutItm.SystemAdministrativeData.LastChangeDateTime &&
-		  !QutItm.ItemProduct.ProductInternalID.content.IsInitial() &&
-		  !QutItm.OriginOfDataID.IsInitial() &&
-		  !QutItm.WarehouseID.IsInitial() &&
-	// 2026-11-03 OPPORTUNITY TO QUOTE: only skip a line that already has its main price.
-	// A line converted from an opportunity arrives with product, OOD and warehouse filled
-	// and created = last changed, so it was skipped here and never reached the
-	// ItemMainPrice creation further down (price / cost unit 100, or 1 for the US sales
-	// orgs). Result: no price row, no price / cost unit and the standard error
-	// "Mandatory Price missing". Lines without a main price now run the full logic.
-		  QutItm.PriceDocumentPriceAndTaxCalculationItem.IsSet() &&
-		  QutItm.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.IsSet())
+QutItm.generatePreview_Item();
+  if (QutItm.SystemAdministrativeData.CreationDateTime == QutItm.SystemAdministrativeData.LastChangeDateTime &&
+		!QutItm.ItemProduct.ProductInternalID.content.IsInitial() &&
+		!QutItm.OriginOfDataID.IsInitial() &&
+		!QutItm.WarehouseID.IsInitial() &&
+		// 2026-11-03 OPPORTUNITY TO QUOTE: only skip a line that already has its main price.
+		// A line converted from an opportunity arrives with product, OOD and warehouse filled
+		// and created = last changed, so it was skipped here and never reached the
+		// ItemMainPrice creation further down (price / cost unit 100, or 1 for the US sales
+		// orgs). Result: no price row, no price / cost unit and the standard error
+		// "Mandatory Price missing". Lines without a main price now run the full logic.
+		QutItm.PriceDocumentPriceAndTaxCalculationItem.IsSet() &&
+		QutItm.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.IsSet())
 	{
 		QutItm.oldProductID.content = QutItm.ItemProduct.ProductInternalID.content;
 		continue;
@@ -664,10 +693,7 @@ foreach (var QutItm in this)
 						{
 							var parse = ood.Large_Spu_Qty.RoundToString(2);
 							var parse1 = Numeric.ParseFromString(parse);
-							if (parse1 < 99999)
-								QutItm.ZSPU = parse1;
-							else
-								QutItm.ZSPU = 99999;
+							QutItm.ZSPU = parse1;
 						}
 						else
 						{
@@ -678,10 +704,7 @@ foreach (var QutItm in this)
 						{
 							var parse = ood.Spu_Qty.RoundToString(2);
 							var parse1 = Numeric.ParseFromString(parse);
-							if (parse1 < 99999)
-								QutItm.ZSPU_Small = parse1;
-							else
-								QutItm.ZSPU_Small = 99999;
+							QutItm.ZSPU_Small = parse1;
 						}
 						else
 						{
@@ -853,8 +876,7 @@ foreach (var QutItm in this)
 		
 		if (QutItm.GetFromDB().IsInitial())
 		{
-			if (QutItm.FirstRequestedItemScheduleLine.IsSet())
-			{
+			if(QutItm.FirstRequestedItemScheduleLine.IsSet()){
 				var Qty = QutItm.FirstConfirmedItemScheduleLine;
 				QutItm.LotSize.content = QutItm.FirstRequestedItemScheduleLine.Quantity.content;
 			}
@@ -894,7 +916,7 @@ foreach (var QutItm in this)
 		}
 	}
 
-	var lttrim = QutItm.ZLeadTime.Trim();
+		var lttrim = QutItm.ZLeadTime.Trim();
 
 	if (lttrim.IsInitial() || lttrim == "0")
 	{
@@ -955,6 +977,17 @@ foreach (var QutItm in this)
 					ItmPriceTmpl.Rate.BaseDecimalValue = 1;
 				}
 			}
+			// Aerospace: price/cost unit 1 (cost and sell price per 1 UOM)
+			var aerSeg = "";
+			var aerSegLen = Root.BUS_SEG_CDE.Length();
+			if (aerSegLen > 0)
+			{
+				aerSeg = Root.BUS_SEG_CDE.Substring(0, aerSegLen);
+			}
+			if (aerSeg == "AER")
+			{
+				ItmPriceTmpl.Rate.BaseDecimalValue = 1;
+			}
 			var itemPriceRef = QutItm.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.Create(ItmPriceTmpl);
 		}
 	}
@@ -984,7 +1017,7 @@ foreach (var QutItm in this)
 		}
 	}
 
-	QutItm.generatePreview_Item();
+
 
 	/*CRM-3167*/
 	if (!QutItm.ItemProduct.ProductInternalID.content.IsInitial())
@@ -1216,19 +1249,19 @@ foreach (var QutItm in this)
 		QutItm.CostAmount.currencyCode = currency;
 	}
 
-	//Adjust the Item Cost if it is different from Document Currency
+		//Adjust the Item Cost if it is different from Document Currency
 	var QutItmDB = drvDB;   // same DB read as at the top of the loop - no second read per line
 
-	if ((docCurrency == "CNY" || docCurrency == "INR") && QutItm.CostAmount.currencyCode != docCurrency)
+	if((docCurrency == "CNY" || docCurrency == "INR") && QutItm.CostAmount.currencyCode != docCurrency)
 	{
-		QutItm.CostAmount = QutItm.CostAmount.ConvertCurrency(docCurrency);
+		 QutItm.CostAmount = QutItm.CostAmount.ConvertCurrency(docCurrency);
 	}
 
 	//Flag Fetch add cost or MTS/MTC flag based on product master data.
 	if (QutItm.ItemProduct.ProductKey.ProductID.content != " ")
 	{
 		if ((QutItm.ZIsPriceFetch_KUT == false && QutItm.SystemAdministrativeData.CreationDateTime == QutItm.SystemAdministrativeData.LastChangeDateTime)
-			 || (QutItm.ZLandedCost_KUT == false && QutItm.ZPriceAccept_KUT == false)) 
+		     || (QutItm.ZLandedCost_KUT == false && QutItm.ZPriceAccept_KUT == false)) 
 		{
 			if (QutItm.CostAmount.content <= 0 || 
 			    (QutItm.ZLandedCost_KUT == false && QutItm.ZPriceAccept_KUT == false))
@@ -1503,7 +1536,7 @@ foreach (var QutItm in this)
 
 		if (resultData_wh.IsSet())
 		{
-			// Read supplier main group code from the current (CN) OOD — same approach as in your commented supplier logic
+			// Read supplier main group code from the current (CN) OOD - same approach as in your commented supplier logic
 			var data_in = resultData_wh.OriginOfData.Where(n => n.OriginOfDataID.content == QutItm.OriginOfDataID.RemoveLeadingZeros()).GetFirst();
 			if (data_in.IsSet())
 			{
@@ -1517,7 +1550,7 @@ foreach (var QutItm in this)
 						// First 5 chars hold the main group (e.g. "L_LCE")
 						supplierMainGroupCode = TruncSMG.Substring(0, 5);
 					}
-					else if (!TruncSMG.Contains("?"))
+					else if(!TruncSMG.Contains("?"))
 					{
 						QutItm.Fcast_Supplier.content = TruncSMG.Substring(0, 5);
 					}
@@ -1622,3 +1655,75 @@ foreach (var QutItm in this)
 	}
 }
 // -- End: CN -> SAP + WH 1020 override for supplier main group L_LCE --
+// -- Begin: Strategy group (compliance field), SAP origin only --
+// Origin data has a Strategy_code: copy it to the line; a manual change is reset with a warning.
+// Origin data blank: the value typed by the user is kept.
+// A changed value also sets MTS (Z4) / non-MTS on the line.
+foreach (var sgItm in this)
+{
+	if (sgItm.OriginOfDataID == "SAP" && !sgItm.ItemProduct.ProductKey.ProductID.content.IsInitial())
+	{
+		var sgOod = "";
+		var sgQry = OriginOfData.QueryByElements;
+		var sgPrm = sgQry.CreateSelectionParams();
+		sgPrm.Add(sgQry.MaterialID.content, "I", "EQ", sgItm.ItemProduct.ProductKey.ProductID.content);
+		var sgRes = sgQry.Execute(sgPrm).GetFirst();
+		if (sgRes.IsSet())
+		{
+			var sgNode = sgRes.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+			if (sgNode.IsSet())
+			{
+				var sgWhId = sgItm.WarehouseID.RemoveLeadingZeros();
+				var sgRow = sgNode.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == sgWhId).GetFirst();
+				if (!sgRow.IsSet())
+				{
+					sgRow = sgNode.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == "1020").GetFirst();
+				}
+				if (!sgRow.IsSet())
+				{
+					sgRow = sgNode.Warehouse.Where(w => w.PreferredWarehouse).GetFirst();
+				}
+				if (!sgRow.IsSet())
+				{
+					sgRow = sgNode.Warehouse.Where(n => n.StockClass == "MTS" || n.StockClass == "MTC" || n.StockClass == "MTO").GetFirst();
+				}
+				if (sgRow.IsSet() && !sgRow.Strategy_code.IsInitial())
+				{
+					sgOod = sgRow.Strategy_code.Trim().ToUpperCase();
+				}
+			}
+		}
+
+		var sgCur = "";
+		if (!sgItm.ZStrategyGroupKUT.IsInitial()) { sgCur = sgItm.ZStrategyGroupKUT.Trim().ToUpperCase(); }
+		var sgDb = "";
+		var sgDbItm = sgItm.GetFromDB();
+		if (!sgDbItm.IsInitial() && !sgDbItm.ZStrategyGroupKUT.IsInitial()) { sgDb = sgDbItm.ZStrategyGroupKUT.Trim().ToUpperCase(); }
+
+		if (!sgOod.IsInitial() && sgCur != sgOod)
+		{
+			// Value differs from the saved one: the user changed it, so warn. Otherwise it is a product / warehouse change, refresh silently.
+			if (!sgCur.IsInitial() && sgCur != sgDb)
+			{
+				raise AutoTextItemMessage.Create("W", "Line " + sgItm.ID.RemoveLeadingZeros() + ": Strategy Group is maintained in SAP (" + sgOod + ") and cannot be changed. The value was reset.");
+			}
+			sgItm.ZStrategyGroupKUT = sgOod;
+			sgCur = sgOod;
+		}
+
+		if (!sgCur.IsInitial() && sgCur != sgDb)
+		{
+			if (sgCur == "Z4")
+			{
+				sgItm.ZLandedCost_KUT = true;
+				sgItm.ZPriceAccept_KUT = false;
+			}
+			else
+			{
+				sgItm.ZPriceAccept_KUT = true;
+				sgItm.ZLandedCost_KUT = false;
+			}
+		}
+	}
+}
+// -- End: Strategy group --

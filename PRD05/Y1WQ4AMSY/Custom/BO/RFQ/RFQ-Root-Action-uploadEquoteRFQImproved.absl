@@ -814,12 +814,15 @@ if (ifUploadisValid == true)
 						if (SupplierAcc.ObjectIdentifierMapping.Count() > 0)
 						{
 							var SMADATA = SupplierAcc.ObjectIdentifierMapping.Where(n => n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content);
-						if(SMADATA.GetFirst().IsSet()){
-							if (SMADATA.GetFirst().RemoteObjectID.content != "")
+							if (SMADATA.GetFirst().IsSet())
+							{
+								if (SMADATA.GetFirst().RemoteObjectID.content != "")
 								{
 									OldEquote.SupplierERPID = SMADATA.GetFirst().RemoteObjectID.content;
 								}
-							}else{
+							}
+							else
+							{
 								OldEquote.SupplierERPID = this.Supplier;
 							}
 						}

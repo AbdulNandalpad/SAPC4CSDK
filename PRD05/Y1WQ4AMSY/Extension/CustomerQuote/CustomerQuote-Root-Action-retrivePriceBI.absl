@@ -84,6 +84,7 @@ var salesunit;
 var originOfDataCache : collectionof OriginOfData;
 var customerCache : collectionof Customer;
 var productCategoryCache : collectionof ProductCategoryHierarchy.ProductCategory;
+var smaSapReroutedItemIDs : collectionof LANGUAGEINDEPENDENT_EXTENDED_Text;
 var commSystemUUID;
 var commSystemCached = false;
 var supplierMainGroupCode = "";
@@ -95,6 +96,18 @@ foreach (var res in this)
 	var minimumOrderLineAmt; var countrycdeJson; var classcdeJson;
 	// NOTE: supp1 removed from here   it is now declared per-item inside the item loop (Fix: country bleed-over)
 	if (pt.IsSet()) { currency = pt.CurrencyCode; }
+	// Aerospace quote (business segment AER): every line goes to BI as non-MTS
+	var isAeroQuote = false;
+	var aerSeg = "";
+	var aerSegLen = res.BUS_SEG_CDE.Length();
+	if (aerSegLen > 0)
+	{
+		aerSeg = res.BUS_SEG_CDE.Substring(0, aerSegLen);
+	}
+	if (aerSeg == "AER")
+	{
+		isAeroQuote = true;
+	}
 	// Requestor id hard code
 	requestorID = "\"requestorId\":\"X_WSO2_READ\",";
 	//Start of changes for CCP
@@ -667,6 +680,7 @@ foreach (var res in this)
 			var sapStockClass = "";
 			var lineIsMts = false;         // 2026-11-03 STRATEGY CODE 8a: replaces mts.Count() > 0 in the CN/IN write-back
 			var smaOdNodeMissing = false;  // flag for SMA external ID fallback via BP mapping
+			var indiaQuestionSapReroute = false;
 			// Check whether Product OOD is blank
 			if (odId.IsInitial())
 			{
@@ -717,6 +731,32 @@ foreach (var res in this)
 				}
 				if (dataIn.IsSet())
 				{
+					// India: replace an ambiguous OOD supplier with the SAP supplier when available.
+					if (salesunit == "TSSINDIA" && odId != "SAP" && (prodID != "CUSTOM_PROD" || RFQSupp.IsInitial()))
+					{
+						var indiaSupplier = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
+						if (indiaSupplier.IsSet() && !indiaSupplier.GlobalSupplierCode.IsInitial() && indiaSupplier.GlobalSupplierCode.Contains("?"))
+						{
+							var indiaSapNode = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+							if (indiaSapNode.IsSet())
+							{
+								var indiaSapSupplier = indiaSapNode.Supplier.Where(n => n.OriginOfDataID.content == indiaSapNode.OriginOfDataID.content).GetFirst();
+								if (indiaSapSupplier.IsSet() && !indiaSapSupplier.GlobalSupplierCode.IsInitial())
+								{
+									dataIn = indiaSapNode;
+									odId = "SAP";
+									wareh = "1020";
+									it.OriginOfDataID = odId;
+									it.WarehouseID = wareh;
+									indiaQuestionSapReroute = true;
+								}
+							}
+							if (!indiaQuestionSapReroute)
+							{
+								raise Msg.Create("W", "Line" + it.ID.RemoveLeadingZeros() + ": SAP supplier not available; keeping the existing supplier");
+							}
+						}
+					}
 					// Stock class from preferred warehouse or MTS fallback
 					whmts = dataIn.Warehouse.Where(n => n.PreferredWarehouse);
 					if (whmts.Count() == 0)
@@ -760,13 +800,22 @@ foreach (var res in this)
 								else { lineIsMts = false; }
 							}
 						}
+						// Strategy group typed by the user on the line (origin data blank) also decides the stock class.
+						var sg8aOodSet = false;
+						if (sg8aRow.IsSet() && !sg8aRow.Strategy_code.IsInitial()) { sg8aOodSet = true; }
+						if (!sg8aOodSet && !it.ZStrategyGroupKUT.IsInitial())
+						{
+							var sg8aLine = it.ZStrategyGroupKUT.Trim().ToUpperCase();
+							if (sg8aLine == "Z4") { lineIsMts = true; }
+							else { lineIsMts = false; }
+						}
 					}
 					// -----------------------------------------------------------------------
 					// Supplier resolution   CN/IN and SMA rerouting logic (unchanged)
 					// -----------------------------------------------------------------------
 					var supp = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
 					// NEW: If SMA has no supplier or warehouse, fallback to SAP
-					if (originalOdId == "SMA" && (!supp.IsSet() || dataIn.Warehouse.Count() == 0))
+					if (originalOdId == "SMA" && !indiaQuestionSapReroute && (!supp.IsSet() || dataIn.Warehouse.Count() == 0))
 					{
 						var sapFallback = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
 						if (sapFallback.IsSet())
@@ -795,7 +844,7 @@ foreach (var res in this)
 							supp = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
 						}
 						// SMA + L_LCE rerouting   check SMA stock class then SAP fallback
-						if (originalOdId == "SMA" && supplierMainGroupCode == "L_LCE")
+						if (originalOdId == "SMA" && !indiaQuestionSapReroute && supplierMainGroupCode == "L_LCE")
 						{
 							var smaDataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SMA").GetFirst();
 							if (smaDataIn.IsSet())
@@ -872,6 +921,7 @@ foreach (var res in this)
 										dataIn = sapDataIn;
 										supp = smaDataIn.Supplier.Where(n => n.OriginOfDataID.content == smaDataIn.OriginOfDataID.content).GetFirst();
 										wareh = "1020";
+										smaSapReroutedItemIDs.Add(it.ID.RemoveLeadingZeros());
 									}
 									else
 									{
@@ -945,6 +995,15 @@ foreach (var res in this)
 								else { stockClassGroupCode = "MTO"; }
 							}
 						}
+						// Strategy group typed by the user on the line (origin data blank) also decides the stock class.
+						var sg8cOodSet = false;
+						if (sg8cRow.IsSet() && !sg8cRow.Strategy_code.IsInitial()) { sg8cOodSet = true; }
+						if (!sg8cOodSet && !it.ZStrategyGroupKUT.IsInitial())
+						{
+							var sg8cLine = it.ZStrategyGroupKUT.Trim().ToUpperCase();
+							if (sg8cLine == "Z4") { stockClassGroupCode = "MTS"; }
+							else { stockClassGroupCode = "MTO"; }
+						}
 					}
 					else
 					{
@@ -954,6 +1013,12 @@ foreach (var res in this)
 						}
 					}
 				}
+			}
+			// Aerospace: always non-MTS, so BI takes the supplier cost from CCD
+			// (price break for the line quantity) instead of the moving average cost.
+			if (isAeroQuote)
+			{
+				stockClassGroupCode = "MTO";
 			}
 			// For SMA MTO/MTC where SAP is not MTS   skip cost fetch for this item
 			if (smaNoCostFetch)
@@ -1060,7 +1125,7 @@ foreach (var res in this)
 				}
 			}
 			// External ID last fallback   use item-stored SuppExtID if still empty
-			if (supplierExternalID.IsInitial() && !it.SuppExtID.IsInitial())
+			if (supplierExternalID.IsInitial() && !indiaQuestionSapReroute && !it.SuppExtID.IsInitial())
 			{
 				supplierExternalID = it.SuppExtID;
 			}
@@ -1551,6 +1616,11 @@ foreach (var res in this)
 			{
 				custItemNbrEsc = it.ItemID.Replace("\\", "\\\\").Replace("\"", "\\\"");
 			}
+			// CUSTOM_PROD: send the TSS custom ID (ItemID) as itemLongNumber - request only, the line is not changed
+			if (getProdLong == "CUSTOM_PROD" && !custItemNbrEsc.IsInitial())
+			{
+				getProdLong = custItemNbrEsc;
+			}
 			/* Numeric.ToString() gives scientific notation for a divided value
 			   (5000 / 100 -> "5E+1"). BI happened to parse it; do not rely on that.
 			   Zero keeps its previous text. */
@@ -1949,6 +2019,21 @@ if (ws_result.Code.Contains("200") && ws_result.Content.Contains("SUCCESS"))
 			continue;
 		}
 		var Item = item_pro;
+		/* SMA MTO/MTC + L_LCE: after a response for the SAP MTS route, write
+		   SAP/1020 to the quote and replace quoted lead time from SAP warehouse
+		   lead time. If that lead time is unavailable, warn and keep the
+		   existing quoted value instead of calculating from stale SMA data. */
+		var smaSapRerouted = false;
+		foreach (var smaSapItemID in smaSapReroutedItemIDs)
+		{
+			if (smaSapItemID == c4cItemLineId) { smaSapRerouted = true; }
+		}
+		if (smaSapRerouted)
+		{
+			Item.OriginOfDataID = "SAP";
+			Item.WarehouseID = "1020";
+			Item.ZLeadTime.Clear();
+		}
 		var Quan = item_pro.FirstRequestedItemScheduleLine;
 		var QuanDB = Quan.GetFromDB();
 		var srccurr = Item.CostAmount.currencyCode;
@@ -2059,11 +2144,12 @@ if (ws_result.Code.Contains("200") && ws_result.Content.Contains("SUCCESS"))
 		Item.ccpMsg = ccpMsg;
 		// ZLeadTime: set from BI response for TSSSEGCHETRAOPER (SMA/OOD) only
 		// transportationDays + processingDays (days)     converted to weeks and stored in ZLeadTime
-		if (salesunit == "TSSSEGCHETRAOPER" || salesunit == "TSSCANADA")
+		if (salesunit == "TSSSEGCHETRAOPER" || salesunit == "TSSCANADA" || smaSapRerouted)
 		{
 			var test1 = "0" + Item.ZLeadTime.Trim();
 			var mfgLT = Numeric.ParseFromString(test1); // ZLeadTime is String field
 			var mfgDays = Numeric.ParseFromString((mfgLT * 7).RoundToString(0)); // weeks     days(nope not done, lets rewind)
+			var smaSapLeadTimeFound = false;
 			// We again have to go to the Warehouse of the item
 			var ItemProduct = Item.ItemProduct;
 			var or : OriginOfData;
@@ -2076,16 +2162,36 @@ if (ws_result.Code.Contains("200") && ws_result.Content.Contains("SUCCESS"))
 					{
 						foreach (var ood in or.OriginOfData.Where(n => n.OriginOfDataID.content == Item.OriginOfDataID))
 						{
-							if (Item.WarehouseID.IsInitial())
+							if (!Item.WarehouseID.IsInitial())
 							{
-								foreach (var wh in ood.Warehouse.Where(n => n.WarehouseID == Item.WarehouseID))
+								if (smaSapRerouted)
 								{
-									if (!wh.LeadTime.Trim().IsInitial()) { mfgDays = Numeric.ParseFromString(wh.LeadTime.Trim()); }
+									var smaSapWh = ood.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == "1020").GetFirst();
+									if (smaSapWh.IsSet() && !smaSapWh.LeadTime.Trim().IsInitial())
+									{
+										mfgDays = Numeric.ParseFromString(smaSapWh.LeadTime.Trim());
+										if (mfgDays > 0)
+										{
+											smaSapLeadTimeFound = true;
+											Item.ZLeadTime = CalculationLib.calcToWeekText(smaSapWh.LeadTime.Trim());
+										}
+									}
+								}
+								else
+								{
+									foreach (var wh in ood.Warehouse.Where(n => n.WarehouseID == Item.WarehouseID))
+									{
+										if (!wh.LeadTime.Trim().IsInitial()) { mfgDays = Numeric.ParseFromString(wh.LeadTime.Trim()); }
+									}
 								}
 							}
 						}
 					}
 				}
+			}
+			if (smaSapRerouted && !smaSapLeadTimeFound)
+			{
+				raise Msg.Create("W", "Line " + Item.ID.RemoveLeadingZeros() + ": SAP warehouse 1020 has no usable lead time; quoted lead time was not recalculated.");
 			}
 			var logisticsDays = Numeric.ParseFromString(transportationDays)
 							  + Numeric.ParseFromString(processingDays);
@@ -2113,10 +2219,10 @@ if (ws_result.Code.Contains("200") && ws_result.Content.Contains("SUCCESS"))
 			{
 				totalDays = mfgDays;
 			}
-			if (totalDays > 0)
+			if (totalDays > 0 && (!smaSapRerouted || smaSapLeadTimeFound))
 			{
 				var totalWeeksStr = CalculationLib.calcToWeekText(totalDays.RoundToString(0));
-				if (Item.QT_LEAD_TIME.IsInitial())
+				if (Item.QT_LEAD_TIME.IsInitial() || smaSapRerouted)
 				{
 					Item.QT_LEAD_TIME = totalWeeksStr; // assign String directly, no ParseFromString
 				}

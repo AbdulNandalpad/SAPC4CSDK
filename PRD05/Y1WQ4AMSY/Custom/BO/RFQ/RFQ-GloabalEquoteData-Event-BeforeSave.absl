@@ -32,6 +32,26 @@ var rootdata = this.ToParent;
 
 
 var globalequoteData = this;
+if (globalequoteData.ProductID.IsInitial() && !globalequoteData.Suppmat.IsInitial())
+{
+	var Mat : ProductInternalID;
+	Mat.content = globalequoteData.Suppmat;
+	var c4cProd = Material.Retrieve(Mat);
+	if (c4cProd.IsSet())
+	{
+		globalequoteData.ProductID = c4cProd.InternalID.content;
+	}
+	else
+	{
+	    var item = rootdata.Item.GetFirst();
+		var prodID = item.ProductID.content;
+
+		if (prodID == "CUSTOM_PROD" && !item.ItemIDCustom.IsInitial())
+			prodID = item.ItemIDCustom.content;
+		globalequoteData.ProductID = prodID;
+	}
+
+}
 
 if (globalequoteData.SupplierERPID.IsInitial())
 {
@@ -287,7 +307,7 @@ if (rootdata.EquoteData.Where(n => n.SrID == this.SrID).Count() > 0)
 		//var SupplierAcc = Customer.Retrieve(rootdata.Supplier);
 		//if (SupplierAcc.IsSet())
 		//{
-			////OldEquote.SupplierERPID =	SupplierAcc.AddressSnapshot.FormattedAddressSuitableForLogonLanguage.Where(n=>n.RemoteBusinessSystemUUID = ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content).RemoteObjectID.content;
+		////OldEquote.SupplierERPID =	SupplierAcc.AddressSnapshot.FormattedAddressSuitableForLogonLanguage.Where(n=>n.RemoteBusinessSystemUUID = ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content).RemoteObjectID.content;
 		//}
 	}
 }

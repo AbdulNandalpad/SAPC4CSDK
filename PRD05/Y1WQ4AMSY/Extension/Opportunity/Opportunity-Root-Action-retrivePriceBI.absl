@@ -276,6 +276,7 @@ foreach (var res in this)
 			var sapStockClass = "";
 			var lineIsMts = false;         // 2026-11 STRATEGY CODE 8a: replaces mts.Count() > 0 in the CN/IN write-back
 			var smaOdNodeMissing = false;  // flag for SMA external ID fallback via BP mapping
+			var indiaQuestionSapReroute = false;
 
 			// Check whether Product OOD is blank (as on the Quote: originalOdId is
 			// taken AFTER the default, so a blank-OD line on an SMA customer runs
@@ -391,6 +392,32 @@ foreach (var res in this)
 
 				if (dataIn.IsSet())
 				{
+					// India: replace an ambiguous OOD supplier with the SAP supplier when available.
+					if (salesunit == "TSSINDIA" && odId != "SAP" && (prodID != "CUSTOM_PROD" || RFQSupp.IsInitial()))
+					{
+						var indiaSupplier = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
+						if (indiaSupplier.IsSet() && !indiaSupplier.GlobalSupplierCode.IsInitial() && indiaSupplier.GlobalSupplierCode.Contains("?"))
+						{
+							var indiaSapNode = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+							if (indiaSapNode.IsSet())
+							{
+								var indiaSapSupplier = indiaSapNode.Supplier.Where(n => n.OriginOfDataID.content == indiaSapNode.OriginOfDataID.content).GetFirst();
+								if (indiaSapSupplier.IsSet() && !indiaSapSupplier.GlobalSupplierCode.IsInitial())
+								{
+									dataIn = indiaSapNode;
+									odId = "SAP";
+									wareh = "1020";
+									it.OriginOfDataID = odId;
+									it.WarehouseID = wareh;
+									indiaQuestionSapReroute = true;
+								}
+							}
+							if (!indiaQuestionSapReroute)
+							{
+								raise Msg.Create("W", "Line" + it.ID.RemoveLeadingZeros() + ": SAP supplier not available; keeping the existing supplier");
+							}
+						}
+					}
 					// Stock class from preferred warehouse or MTS fallback
 					whmts = dataIn.Warehouse.Where(n => n.PreferredWarehouse);
 					if (whmts.Count() == 0)
@@ -438,7 +465,7 @@ foreach (var res in this)
 					var supp = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
 
 					// NEW: If SMA has no supplier or warehouse, fallback to SAP
-					if (originalOdId == "SMA" && (!supp.IsSet() || dataIn.Warehouse.Count() == 0))
+					if (originalOdId == "SMA" && !indiaQuestionSapReroute && (!supp.IsSet() || dataIn.Warehouse.Count() == 0))
 					{
 						var sapFallback = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
 						if (sapFallback.IsSet())
@@ -471,8 +498,25 @@ foreach (var res in this)
 							supp = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
 						}
 
+						// SMA: L_LCE can be on any SMA supplier row, not only the first one
+						var smaLceFound = false;
+						var smaLceSupp = supp;
+						if (originalOdId == "SMA")
+						{
+							var smaLceNode = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SMA").GetFirst();
+							if (smaLceNode.IsSet())
+							{
+								var smaLceRows = smaLceNode.Supplier.Where(n => n.GlobalSupplierCode.RemoveLeadingZeros().Trim().ToUpperCase() == "L_LCE");
+								if (smaLceRows.Count() > 0)
+								{
+									smaLceFound = true;
+									smaLceSupp = smaLceRows.GetFirst();
+								}
+							}
+						}
+
 						// SMA + L_LCE rerouting   check SMA stock class then SAP fallback
-						if (originalOdId == "SMA" && supplierMainGroupCode == "L_LCE")
+						if (originalOdId == "SMA" && !indiaQuestionSapReroute && (supplierMainGroupCode == "L_LCE" || smaLceFound))
 						{
 							var smaDataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SMA").GetFirst();
 							if (smaDataIn.IsSet())
@@ -495,7 +539,11 @@ foreach (var res in this)
 								// SMA MTS: use SMA weighted avg cost even if supplier is LCE
 								odId = "SMA";
 								dataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SMA").GetFirst();
-								if (dataIn.IsSet())
+								if (smaLceFound)
+								{
+									supp = smaLceSupp;
+								}
+								else if (dataIn.IsSet())
 								{
 									supp = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
 								}
@@ -548,7 +596,14 @@ foreach (var res in this)
 									{
 										odId = "SAP";
 										dataIn = sapDataIn;
-										supp = smaDataIn.Supplier.Where(n => n.OriginOfDataID.content == smaDataIn.OriginOfDataID.content).GetFirst();
+										if (smaLceFound)
+										{
+											supp = smaLceSupp;
+										}
+										else
+										{
+											supp = smaDataIn.Supplier.Where(n => n.OriginOfDataID.content == smaDataIn.OriginOfDataID.content).GetFirst();
+										}
 										wareh = "1020";
 									}
 									else
@@ -754,7 +809,7 @@ foreach (var res in this)
 			}
 
 			// External ID last fallback   use item-stored SuppExtID if still empty
-			if (supplierExternalID.IsInitial() && !it.SuppExtID.IsInitial())
+			if (supplierExternalID.IsInitial() && !indiaQuestionSapReroute && !it.SuppExtID.IsInitial())
 			{
 				supplierExternalID = it.SuppExtID;
 			}
@@ -1023,6 +1078,12 @@ foreach (var res in this)
 			if (!TruncSMG.IsInitial() && !TruncSMG.Contains("?"))
 			{
 				supplierMainGroupCode = TruncSMG.Substring(0, 5);
+			}
+			// India: S_BNG is costed in INR, every other supplier (including "?") in EUR
+			if (salesunit == "TSSINDIA")
+			{
+				if (supplierMainGroupCode == "S_BNG") { unitCostcurr = "INR"; }
+				else { unitCostcurr = "EUR"; }
 			}
 			/*
 			if (it.ZAddCost == "3")

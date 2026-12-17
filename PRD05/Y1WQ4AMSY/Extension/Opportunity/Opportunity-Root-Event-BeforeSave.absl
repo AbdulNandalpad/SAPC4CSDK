@@ -594,11 +594,67 @@ if (!this.GroupID_Sort.IsInitial())
 
 	this.GroupID = this.GroupID_Sort.content;
 }
-if(this.INQUIRYDATE.IsInitial()){
+if (this.INQUIRYDATE.IsInitial())
+{
 	this.INQUIRYDATE = this.SystemAdministrativeData.CreationDateTime.ConvertToDate();
 }
 this.Upd_BPhase();
-foreach(var itm in this.Item)
+foreach (var itm in this.Item)
 {
-    itm.ProductionStartDate = this.ZSOP;
+	itm.ProductionStartDate = this.ZSOP;
+}
+///
+var Listofattachment : elementsof Opportunity.Item.ListofAttachments;
+// Check Count of attachments
+//var count = this.AttachmentFolder.DocumentList.Count();
+var count = 0;
+if (this.AttachmentFolder.IsSet())
+{
+	count = this.AttachmentFolder.DocumentList.Count();
+}
+if (count > 0)
+{
+	//this.NoOfAttachments = count;
+	foreach (var atc in this.AttachmentFolder.DocumentList)
+	{
+		//check if this attachment file exist in list of attachments
+		foreach (var itm in this.Item)
+		{
+			var getuuidattc = itm.ListofAttachments.Where(n => n.UUID.content == atc.UUID.content).GetFirst();
+			if (getuuidattc.IsSet())
+			{
+			}
+			else
+			{
+				Listofattachment.fileName = atc.Name;
+				Listofattachment.UUID = atc.UUID;
+				itm.ListofAttachments.Create(Listofattachment);
+			}
+		}
+		//Listofattachment.mimeType = attchments.MIMECod;	//attchments.UU
+	}
+}
+else
+{
+	//this.NoOfAttachments.Clear();
+	foreach (var itm in this.Item)
+	{
+		itm.ListofAttachments.Delete();
+	}
+} 
+// now lets check if List needs cleansing
+foreach (var itm in this.Item)
+{
+	if (itm.ListofAttachments.Count() > 0)
+	{
+		foreach (var listatc in itm.ListofAttachments)
+		{
+			if (this.AttachmentFolder.IsSet() && this.AttachmentFolder.DocumentList.Where(n => n.UUID.content == listatc.UUID.content).Count() > 0)			{
+			}
+			else
+			{
+				listatc.Delete();
+			}
+		}
+	}
 }

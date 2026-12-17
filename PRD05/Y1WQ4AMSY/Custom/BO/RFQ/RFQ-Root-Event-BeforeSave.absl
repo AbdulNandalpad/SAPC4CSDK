@@ -532,6 +532,130 @@ if (CreationDateTime == LastChangeDateTime)
 				{
 					RFQItem.ProductExternalID.content = itm.ItemProduct.MaterialV1.ObjectIdentifierMapping.GetFirst().RemoteObjectID.content;
 				}
+				//Copying the selected attachment to RFQ from item level opportunity selection
+
+
+				var typeCode :  DocumentTypeCode;
+				typeCode.content = "10001";
+				var DocTmpl		: elementsof RFQ.Attachments.Document;
+				var FileTmpl	: elementsof RFQ.Attachments.Document.FileContent;
+				var PropTmpl	: elementsof RFQ.Attachments.Document.Property;
+				var ValTmpl		: elementsof RFQ.Attachments.Document.Property.PropertyValue;
+				foreach(var listattch in itm.ListofAttachments.Where(n=>n.sendAttachmentToRfQ == true)){
+				//First check the instance of attahcmetFolder
+				if(MainOpp.AttachmentFolder.IsSet()){
+					if(!this.Attachments.IsSet()){
+						this.Attachments.Create();
+					}
+					var CurAtt		= MainOpp.AttachmentFolder;
+					// copy only the file ticked in this list entry
+					foreach (var att in CurAtt.Document.Where(d => d.UUID.content == listattch.UUID.content || d.Name == listattch.fileName)) {
+						DocTmpl.Clear();
+						DocTmpl.AlternativeName				= att.AlternativeName;
+						DocTmpl.CategoryCode				= att.CategoryCode;
+						DocTmpl.Description					= att.Description;
+						DocTmpl.ExternalLinkWebURI			= att.ExternalLinkWebURI;
+						DocTmpl.MIMECode					= att.MIMECode;
+						DocTmpl.Name						= att.Name;
+						DocTmpl.OutputRelevanceIndicator	= att.OutputRelevanceIndicator;
+						DocTmpl.TypeCode					= typeCode;
+						DocTmpl.VisibleIndicator			= att.VisibleIndicator;
+						var DocCreated = this.Attachments.Document.Create(DocTmpl);
+						if (DocCreated.IsSet()) {
+							var CurFile = att.FileContent;
+							if (CurFile.IsSet()) {
+								var File = DocCreated.FileContent;
+								if (!File.IsSet()) {
+									FileTmpl.Clear();
+									FileTmpl.BinaryObject = CurFile.BinaryObject;
+									DocCreated.FileContent.Create(FileTmpl);
+								}
+								else File.BinaryObject = CurFile.BinaryObject;
+								var CurProp = att.Property;
+								foreach (var prop in att.Property) {
+								PropTmpl.Clear();
+								PropTmpl.DataTypeFormatCode	= prop.DataTypeFormatCode;
+								PropTmpl.Description		= prop.Description;
+								PropTmpl.Name				= prop.Name;
+								PropTmpl.NamespaceURI		= prop.NamespaceURI;
+								PropTmpl.VisibleIndicator	= prop.VisibleIndicator;
+								var PropCreated = DocCreated.Property.Create(PropTmpl);
+									if (PropCreated.IsSet()) {
+										foreach (var val in prop.PropertyValue) {
+											ValTmpl.Clear();
+											ValTmpl.Text		= val.Text;
+											PropCreated.PropertyValue.Create(ValTmpl);
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+
+				//var RFQAtt;
+				//var typeCode :  DocumentTypeCode;
+				//typeCode.content = "10001";
+				//var DocTmpl		: elementsof RFQ.Attachments.Document;
+				//var FileTmpl	: elementsof RFQ.Attachments.Document.FileContent;
+				//var PropTmpl	: elementsof RFQ.Attachments.Document.Property;
+				//var ValTmpl		: elementsof RFQ.Attachments.Document.Property.PropertyValue;
+				//foreach(var listattch in itm.ListofAttachments.Where(n=>n.sendAttachmentToRfQ == true)){
+					////First check the instance of attahcmetFolder
+					//if(MainOpp.AttachmentFolder.IsSet()){
+						//if(!this.Attachments.IsSet()){
+							//RFQAtt = this.Attachments.Create();
+						//}
+						//var CurAtt		= MainOpp.AttachmentFolder;
+						//foreach (var att in CurAtt.Document) {
+							//DocTmpl.Clear();
+							//DocTmpl.AlternativeName				= att.AlternativeName;
+							//DocTmpl.CategoryCode				= att.CategoryCode;
+							//DocTmpl.Description					= att.Description;
+							//DocTmpl.ExternalLinkWebURI			= att.ExternalLinkWebURI;
+							//DocTmpl.MIMECode					= att.MIMECode;
+							//DocTmpl.Name						= att.Name;
+							//DocTmpl.OutputRelevanceIndicator	= att.OutputRelevanceIndicator;
+							//DocTmpl.TypeCode					= typeCode;
+							//DocTmpl.VisibleIndicator			= att.VisibleIndicator;
+							//var DocCreated = RFQAtt.Document.Create(DocTmpl);
+							//if (DocCreated.IsSet()) {
+								//var CurFile = att.FileContent;
+								//if (CurFile.IsSet()) {
+									//var File = DocCreated.FileContent;
+									//if (!File.IsSet()) {
+										//FileTmpl.Clear();
+										//FileTmpl.BinaryObject = CurFile.BinaryObject;
+										//DocCreated.FileContent.Create(FileTmpl);
+									//}
+									//else File.BinaryObject = CurFile.BinaryObject;
+									//var CurProp = att.Property;
+									//foreach (var prop in att.Property) {
+									//PropTmpl.Clear();
+									//PropTmpl.DataTypeFormatCode	= prop.DataTypeFormatCode;
+									//PropTmpl.Description		= prop.Description;
+									//PropTmpl.Name				= prop.Name;
+									//PropTmpl.NamespaceURI		= prop.NamespaceURI;
+									//PropTmpl.VisibleIndicator	= prop.VisibleIndicator;
+									//var PropCreated = DocCreated.Property.Create(PropTmpl);
+										//if (PropCreated.IsSet()) {
+											//foreach (var val in prop.PropertyValue) {
+												//ValTmpl.Clear();
+												//ValTmpl.Text		= val.Text;
+												//PropCreated.PropertyValue.Create(ValTmpl);
+											//}
+										//}
+									//}
+								//}
+							//}
+						//}
+					//}
+				//}
+
+
+
+
 				if (RFQItem.ParentOpportunityItemID.RemoveLeadingZeros() == this.ParentOpportunityItemID.RemoveLeadingZeros())
 				{
 					RFQItem.MainItemRouting = true;
@@ -1956,7 +2080,9 @@ if (ZcountZINSS.Count() > 0)
 {
 	var insideSales = ZcountZINSS.GetFirst();
 	this.ZINSSUUID = insideSales.PartyUUID;
-	this.ZINSSNAME = insideSales.Party.CurrentName.PartyFormattedName.content;
+	if(insideSales.Party.IsSet()){
+		this.ZINSSNAME = insideSales.Party.CurrentName.PartyFormattedName.content;
+	}
 	
 }
 else
@@ -1969,7 +2095,10 @@ if (ZcountZOUTS.Count() > 0)
 {
 	var outsideSales = ZcountZOUTS.GetFirst();
 	this.ZOUTSUUID = outsideSales.PartyUUID;
-	this.ZOUTNAME = outsideSales.Party.CurrentName.PartyFormattedName.content;
+	if (outsideSales.Party.IsSet())
+	{
+		this.ZOUTNAME = outsideSales.Party.CurrentName.PartyFormattedName.content;
+	}
 }
 else
 {
@@ -2838,7 +2967,7 @@ if(this.GetFromDB().SupplierUUID.content == this.SupplierUUID.content){
 //If External Email is initial fetch it from Supplier Contacts
 if(this.ExternalEmail.IsInitial()){
 	if(this.MainRFQSupplier.IsSet()){
-		var Cust = Customer.Retrieve(MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros());
+		var Cust = Customer.Retrieve(this.MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros());
 		if(Cust.IsSet()){
 			var rel = Cust.CurrentDefaultHasContactPerson;
 				if(rel.IsSet()){

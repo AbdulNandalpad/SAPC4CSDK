@@ -146,6 +146,41 @@ foreach (var QutItm in this)
 					CSPrm.Add(CSQry.BusinessSystemID, "I", "EQ", OoDID.content);
 					var CSRst = CSQry.ExecuteDataOnly(CSPrm);
 					if (!CSRst.Count().IsInitial()) { OoDUUID = CSRst.GetFirst().UUID; }
+					// CN / SMA / IN: no origin or no supplier on the routed origin, or an ambiguous supplier code - use the SAP supplier. No fallback for SAP itself.
+					var fbOd = OoDID.content;
+					if (fbOd == "CN" || fbOd == "SMA" || fbOd == "IN")
+					{
+						var fbUseSap = false;
+						var fbNode = OoD.OriginOfData.Where(n => n.OriginOfDataID.content == fbOd).GetFirst();
+						if (!fbNode.IsSet())
+						{
+							fbUseSap = true;
+						}
+						else
+						{
+							var fbSupp = fbNode.Supplier.Where(n => n.OriginOfDataID.content == fbNode.OriginOfDataID.content).GetFirst();
+							if (!fbSupp.IsSet())
+							{
+								fbUseSap = true;
+							}
+							else if (!fbSupp.GlobalSupplierCode.IsInitial() && fbSupp.GlobalSupplierCode.Contains("?"))
+							{
+								fbUseSap = true;
+							}
+						}
+						if (fbUseSap)
+						{
+							var fbSapNode = OoD.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+							if (fbSapNode.IsSet())
+							{
+								var fbSapSupp = fbSapNode.Supplier.Where(n => n.OriginOfDataID.content == fbSapNode.OriginOfDataID.content).GetFirst();
+								if (fbSapSupp.IsSet())
+								{
+									OoDID.content = "SAP";
+								}
+							}
+						}
+					}
 					var sup = OoD.OriginOfData.Where(n => n.OriginOfDataID.content == OoDID.content).Supplier.GetFirst();
 					if (sup.IsSet())
 					{
@@ -446,7 +481,7 @@ foreach (var QutItm in this)
 						else
 						{
 							// Now we have to see the Manufacturing location country
-							if (QutItm.ZManufacturingLocation.Contains("US"))
+							if (QutItm.ZManufacturingLocation.StartsWith("US-"))
 							{
 								newLeadTimeplus1 = leadtimedet + 5;
 							}
@@ -458,10 +493,8 @@ foreach (var QutItm in this)
 					}
 
 				}
-				if (QutItm.QT_LEAD_TIME.IsInitial() || QutItm.QT_LEAD_TIME == 0)
-				{
-					QutItm.QT_LEAD_TIME = newLeadTimeplus1;
-				}
+				// Always recalculate so the buffer follows the final OOD/Supplier/ZLeadTime (e.g. after Fetch Price)
+				QutItm.QT_LEAD_TIME = newLeadTimeplus1;
 			}
 		}
 		//Add logic for ZKIT
@@ -811,10 +844,8 @@ foreach (var QutItm in this)
 	if (QutItm.ItemProduct.ProductKey.ProductID.content == "CUSTOM_PROD")
 	{
 		if(QutItm.IsSet()){
-			//if(!QutItm.In_Diam.IsInitial())  
-			QutItm.IN_DIAM = Numeric.ParseFromString(QutItm.In_Diam);
-			//if(!QutItm.Out_Diam.IsInitial())  
 			QutItm.OUT_DIAM = Numeric.ParseFromString(QutItm.Out_Diam);
+			QutItm.IN_DIAM  = Numeric.ParseFromString(QutItm.In_Diam);
 			QutItm.CustomerNS:Thickness = QutItm.Thickness;
 			QutItm.CustomerNS:Width = QutItm.Width;
 			QutItm.CustomerNS:Length = QutItm.Length;
@@ -825,4 +856,3 @@ foreach (var QutItm in this)
 
 }
 // removing html tags from CDD
-

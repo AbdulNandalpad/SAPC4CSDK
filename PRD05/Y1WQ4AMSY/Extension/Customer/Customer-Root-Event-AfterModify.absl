@@ -157,3 +157,26 @@ if (this.ABCClassifications.IsSet())
 	this.CurrentCommon.Zabc_classfication_mkting = this.ABCClassifications.CustomerABCClassificationCode.content;
 }
 
+//Set the Currency based on Sales Org - CRM-5674
+var sarg = this.SalesArrangement;
+if (this.CurrentCommon.CURRENCY.IsInitial() && sarg.Count() > 0 
+	&& sarg.GetFirst().SalesOrganisation_V1.IsSet() 
+	&& !sarg.GetFirst().SalesOrganisation_V1.ID.IsInitial())
+{
+	var SalesOrgCurcy;
+	if(sarg.GetFirst().SalesOrganisation_V1.CurrentFunctions.IsSet())
+	SalesOrgCurcy = sarg.GetFirst().SalesOrganisation_V1.CurrentFunctions.CurrencyCode;
+
+	if (!SalesOrgCurcy.IsInitial())
+	{
+		if (!sarg.GetFirst().PricingTerms.IsSet())
+		{
+			sarg.GetFirst().PricingTerms.Create();
+		}
+		if (sarg.GetFirst().PricingTerms.CurrencyCode.IsInitial())
+		{
+			sarg.GetFirst().PricingTerms.CurrencyCode = SalesOrgCurcy;
+		}	
+		this.CurrentCommon.CURRENCY = SalesOrgCurcy;
+	}
+}

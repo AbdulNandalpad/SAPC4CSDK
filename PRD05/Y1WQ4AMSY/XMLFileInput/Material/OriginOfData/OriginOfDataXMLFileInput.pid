@@ -19,7 +19,7 @@
       <InteractionMessage name="Input">
         <Request formattedIdField="MaterialID" formattedIdReadOnly="false" list="true">
           <LeadingBusinessObject name="OriginOfData" namespace="http://0001086552-one-off.sap.com/Y1WQ4AMSY_" node="Root" />
-          <Mapping type="sadl" href="OriginOfDataXMLFileInput-Input-In.sadl" uuid="FA163E099B901FD1B8A1F0A56FDED6DA" timestamp="20170616122816" />
+          <Mapping type="sadl" href="OriginOfDataXMLFileInput-Input-In.sadl" uuid="FA163E099B901FE1BDDC35F699D886A4" timestamp="20170616122816" />
         </Request>
       </InteractionMessage>
     </Interaction>

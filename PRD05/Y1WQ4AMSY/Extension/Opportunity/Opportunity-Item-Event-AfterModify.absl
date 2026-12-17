@@ -185,6 +185,7 @@ foreach (var THIS in this)
 	{
 		THIS.PrototypeQuantity.unitCode = THIS.Quantity.unitCode;
 	}
+
 	if (THIS.CostAmount.currencyCode.IsInitial())
 	{
 		THIS.CostAmount.currencyCode = CurCode;
@@ -1126,7 +1127,7 @@ foreach (var THIS in this)
 
 
 	// For US Industrial will use MRC Supplier to Accolade
-	if (THIS.Fcast_Supplier.content == "U_MRC" || THIS.Fcast_Supplier.content == "M_NEW")
+	if (THIS.Fcast_Supplier.content == "U_MRC" || THIS.Fcast_Supplier.content == "M_NEW" || THIS.Fcast_Supplier.content == "U_RNS" || THIS.Fcast_Supplier.content == "U_RVF" )
 	{
 		THIS.Fcast_Supl_ind = true;
 	}

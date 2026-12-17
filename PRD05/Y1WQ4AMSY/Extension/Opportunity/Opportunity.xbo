@@ -128,6 +128,7 @@ import AP.PDI.bo;
 		action ShowReschedulingConfirmation;
 		action GetCost;
 		action CreateRFQ;
+		action ZcreateRFQForNoCostLines;
 		action CreateSPRFQ;
 		action SendRFQEmail;
 		action CheckAssignment;
@@ -229,7 +230,7 @@ import AP.PDI.bo;
 			[Scenario (OpportunityItem)]	[Label("Bulk")]						element Bulk : BulkCode;
 			[Scenario (OpportunityItem)]	[Label("Standard Pack")]			element Standard_Pack : StandardPackCode;
 			[Scenario (OpportunityItem)]	[Label("Individual Bagging")]		element Individual_Bagging : IndividualBaggingCode;
-			
+			[Label("RfQ Creation From Agent")]				element RFQRequested		: Indicator;	
 			[Label("[OBSOLETE] QCC")]						                    element QCC	: LANGUAGEINDEPENDENT_EXTENDED_Text;
 			//[Scenario (OpportunityItem)]	[Label("Customer Part Number")]					element ZProductBuyerID					: ProductPartyID;
 											//New Fields for EAR Test//
@@ -308,7 +309,15 @@ import AP.PDI.bo;
 					[Transient][Label("Account Name")]			element AccountName						: LANGUAGEINDEPENDENT_EXTENDED_Name;
 					[Transient][Label("Inquiry Date")]			element RFQInquiryDate					: Date;
 					[Transient][Label("Closed Date")]			element RFQConfirmedOn_ClosedDate		: Date;	
-			}													
+			}		
+				node ListofAttachments[0,n]{
+					element UUID : UUID;
+					element ID	: BusinessTransactionDocumentID;
+					element	sendAttachmentToRfQ		: Indicator;
+					element fileName	: LANGUAGEINDEPENDENT_Name;
+					element fileType: DocumentTypeCode;
+					element mimeType : MIMECode;
+				}
 			[SeparatelyLockable] node ESRItems[0,n]
 			{
 				[Label("ESR ID")]			element ESR_ID							: BusinessTransactionDocumentID;

@@ -9,3 +9,6 @@ obj/
 .DS_Store
 Thumbs.db
 *.swp
+
+# SAP SDK session files
+*.session
