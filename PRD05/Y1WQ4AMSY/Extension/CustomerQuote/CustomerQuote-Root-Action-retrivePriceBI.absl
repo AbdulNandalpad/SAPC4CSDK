@@ -2045,7 +2045,8 @@ if (ws_result.Code.Contains("200") && ws_result.Content.Contains("SUCCESS"))
 			// The request went out as SMA / LG01 (so integration fetched the transport / processing days),
 			// but cost and stock class came from SAP (S4). Now that the answer is back, the line shows
 			// where the cost really came from: SAP / 1020.
-			if (Item.OriginOfDataID != "SAP") { Item.OriginOfDataID = "SAP"; }
+			// Assigned unconditionally (rerouted lines only): the compare-before-assign test did not take on this ID field.
+			Item.OriginOfDataID = "SAP";
 			if (Item.WarehouseID != "1020") { Item.WarehouseID = "1020"; }
 			Item.ZLeadTime.Clear();
 		}
