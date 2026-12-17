@@ -1,0 +1,63 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Enhancement Option: ExitForGettingWorkflowAttachment
+		Operation: GET_EXT_ATTACHMENT
+
+		Script file signature
+		----------------------------
+		Parameter: InputData of type InputStructureWorkflowsGetPdiAttachment
+		Returns: OutputStructureforWorkflowGetAttachment
+
+	Note: 
+	  - To use code completion, press CTRL+J.
+*/
+
+import AP.Workflow.Global;
+import AP.Common.GDT;
+import AP.CRM.Global;
+import AP.FO.ProductDataMaintenance.Global;
+
+
+//Declaration
+var result : OutputStructureforWorkflowGetAttachment;
+var BOUUID: UUID ; // Declare UUID object to retrieve the quote details using Quote.Retrieve method.
+
+//Implementation
+//Below if condition is required to check or to make sure that our enhacement is getting executed fot Quote workflow. 
+//We can add multiple namespaces if we have a complex implementation for multiple objects.
+var Input = InputData;
+var IT = InputData.TriggerBOESRName;
+if(InputData.TriggerBOESRName.Name == "ServiceRequest") //&& InputData.TriggerBOESRName.Namespace == "http://sap.com/xi/AP/CRM/Global")
+{
+	if(! (InputData.TriggerBOUUID.IsInitial()))
+	{
+		//Copy input Data's UUID to retreive the Quote details
+		BOUUID.content = InputData.TriggerBOUUID.content;
+
+		//Retrieve SR Details.
+		var SRinst : ServiceRequest; 
+		SRinst = ServiceRequest.Retrieve(BOUUID);
+
+		//Checking whether SR is successfully retrieved or not.
+		if(SRinst.IsSet())
+		{
+			// check if SR has attachments
+			if(SRinst.AttachmentFolder.IsSet()){
+				if(SRinst.AttachmentFolder.Document.Count() > 0){
+					// if yes send them all in Email
+					foreach(var attachments in SRinst.AttachmentFolder.Document)
+					{
+						if(attachments.TypeCode.content == "ZQUA"){
+						result.AttachmentContent.Add(attachments.FileContent.BinaryObject);
+						result.AttachmentName.Add(attachments.Name);
+						}
+					}
+				}
+			}
+		}
+	}
+
+}
+
+//Return the result
+return result;

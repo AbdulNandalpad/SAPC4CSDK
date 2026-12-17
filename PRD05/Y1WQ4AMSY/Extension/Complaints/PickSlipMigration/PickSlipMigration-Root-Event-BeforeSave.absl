@@ -1,0 +1,74 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: PickSlipMigration
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.Common.Global;
+import AP.CRM.Global;
+var newPickslipData : elementsof ServiceRequest.PickSlipData;
+
+if(!this.complaintID.IsInitial()){
+	var ComplaintBO = ServiceRequest.Retrieve(this.complaintID);
+	if(ComplaintBO.IsSet()){
+		if(ComplaintBO.PickSlipData.Count() > 0)
+		{
+			
+				var check_update = ComplaintBO.PickSlipData.Where(n=>n.pos == this.pos);
+				if(check_update.Count() > 0){
+					if(check_update.GetFirst().IsSet())
+					{
+					var available_pickslipdata = check_update.GetFirst();
+					available_pickslipdata.batchNo = this.batchNo;
+					available_pickslipdata.currentDate_String = this.currentDate_String;
+					available_pickslipdata.deliveryDate = this.deliveryDate;
+					available_pickslipdata.deliveryNote = this.deliveryNote;
+					available_pickslipdata.deliveryQuan = this.deliveryQuan;
+					available_pickslipdata.invoiceNo = this.invoiceNo;
+					available_pickslipdata.orderNo = this.orderNo;
+					}
+				}
+				else
+				{
+					newPickslipData.batchNo = this.batchNo;
+					newPickslipData.currentDate_String = this.currentDate_String;
+					newPickslipData.deliveryDate = this.deliveryDate;
+					newPickslipData.deliveryNote = this.deliveryNote;
+					newPickslipData.deliveryQuan = this.deliveryQuan;
+					newPickslipData.invoiceNo = this.invoiceNo;
+					newPickslipData.orderNo = this.orderNo;
+					newPickslipData.pos = this.pos;
+					ComplaintBO.PickSlipData.Create(newPickslipData);
+					
+				}
+			
+		}
+		if(ComplaintBO.PickSlipData.Count() == 0)
+		{
+			newPickslipData.batchNo = this.batchNo;
+			newPickslipData.currentDate_String = this.currentDate_String;
+			newPickslipData.deliveryDate = this.deliveryDate;
+			newPickslipData.deliveryNote = this.deliveryNote;
+			newPickslipData.deliveryQuan = this.deliveryQuan;
+			newPickslipData.invoiceNo = this.invoiceNo;
+			newPickslipData.orderNo = this.orderNo;
+			newPickslipData.pos = this.pos;
+			ComplaintBO.PickSlipData.Create(newPickslipData);
+		}
+	}
+	else
+	{
+	// Raise error that complaint doesnt exist
+	}
+}

@@ -1,0 +1,48 @@
+﻿import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+
+[Extension] businessobject AP.FO.BusinessPartner.Global:BusinessPartnerSolutionExtensions raises MsgException {
+		
+		message MsgException text "&1" : LANGUAGEINDEPENDENT_EXTENDED_Text;
+        // You must activate this business object before you can access the extension fields
+        // or messages in script files, forms, and screens.
+
+		[Label("Send to SAP SDK:PtoC")]		element SendSAP_SDK_EXT			: Indicator;
+		[Label("Send to SAP SDK:CtoC")]		element SendSAP_SDK_C2CEXT		: Indicator;
+		[Label("CustRole_EXT")]			element CustRole_EXT			: BusinessPartnerRoleCode;
+        [Transient] element ValidationPD : Indicator;
+   		node IndustryBanking {
+   	   
+      		node CoverageTeam {
+      	    } 
+       
+      		node EmploymentDetails {
+      	    } 
+       
+      		node Income {
+      	    } 
+       
+      		node Objectives {
+      	    } 
+       
+      		node NetAssets {
+      	    } 
+       
+      		node Regulatory {
+      	    } 
+       
+      		node AdditionalIncome {
+      	    } 
+       
+      		node CommercialBankingAccountAttributes {
+      	    } 
+
+        } 
+     
+	action Archival;
+	action ProspectToCustomer_SDK;
+	action CustomerChange_SDK;
+	action CreateNewCustomer;
+	action PrepContactMailNotes;
+	action UpdateConglomaratetoOpptys;
+}

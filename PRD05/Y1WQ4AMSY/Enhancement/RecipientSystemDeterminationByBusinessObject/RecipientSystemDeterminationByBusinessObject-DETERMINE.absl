@@ -1,0 +1,61 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Enhancement Option: RecipientSystemDeterminationbyBuinessObject
+		Operation: DETERMINE
+
+		Script file signature
+		----------------------------
+		Parameter: InputData of type ReceiverDeterminationBusinessObjectInstance
+		Returns: ReceiverDeterminationBusinessSystem
+
+	Note: 
+	  - To use code completion, press CTRL+J.
+*/
+import ABSL;
+import DocumentServices.Global;
+import AP.Common.Global;
+import AP.PC.ActivityManagement.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global; 
+var abc = InputData;
+var result : ReceiverDeterminationBusinessSystem;
+var MAICONNECT_DUMMY = "MAICONNECT_DUMMY";
+
+if(InputData.ObjectTypeCode.content == "1783"){
+	var activity = Activity.Retrieve(InputData.UUID.content);
+	if (activity.IsSet()){
+		if (activity.TypeCode == "86" || activity.TypeCode == "12" || activity.TypeCode == "2054"){
+			if (!activity.informParticipantsInd && activity.inPreparationInd){
+				var participatingBusinessSystemQuery = CommunicationSystem.ParticipatingBusinessSystem.QueryByElements;
+				var participatingBusinessSystemQueryParams = participatingBusinessSystemQuery.CreateSelectionParams();
+				
+				participatingBusinessSystemQueryParams.Add(participatingBusinessSystemQuery.ID.content, "I", "EQ", MAICONNECT_DUMMY);
+
+				var firstParticipatingBusinessSystemQueryResult = participatingBusinessSystemQuery.Execute(participatingBusinessSystemQueryParams).GetFirst();
+
+				if (firstParticipatingBusinessSystemQueryResult.IsSet()){
+					result.BusinessSystemUUID = firstParticipatingBusinessSystemQueryResult.UUID.content;
+				}
+			}
+		}
+		}
+	}
+
+
+if(InputData.ObjectTypeCode.content == "441"){
+var customerBO = Customer.Retrieve(InputData.UUID);
+if(customerBO.IsSet()){
+		if(customerBO.CurrentCommon.IsSet()){
+			//if(customerBO.CurrentCommon.){ // Send this to MDG
+				var participatingBusinessSystemQuery = CommunicationSystem.ParticipatingBusinessSystem.QueryByElements;
+				var participatingBusinessSystemQueryParams = participatingBusinessSystemQuery.CreateSelectionParams();
+				participatingBusinessSystemQueryParams.Add(participatingBusinessSystemQuery.ID.content, "I", "EQ", "TSSAPI_INT_1");
+				var firstParticipatingBusinessSystemQueryResult = participatingBusinessSystemQuery.Execute(participatingBusinessSystemQueryParams).GetFirst();
+				if (firstParticipatingBusinessSystemQueryResult.IsSet()){
+					result.BusinessSystemUUID = firstParticipatingBusinessSystemQueryResult.UUID.content;
+				}
+			}
+		//}
+	}
+}
+return result;

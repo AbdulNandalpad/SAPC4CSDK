@@ -1,0 +1,375 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: NewVersion 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+var version : elementsof EAR_SR.Version;
+var version1;
+if(!this.ID.content.IsInitial())
+{
+
+	var RefEsr = this;
+	if(RefEsr.IsSet())
+	{
+		//RefEsr.VersionFlag = false;
+		var tthis : elementsof EAR_SR;
+		version1 = Numeric.ParseFromString(this.EARVersion);
+		version1 = version1 + 1;
+		
+		tthis.ReferenceID		= RefEsr.ID;
+		tthis.RDSer.content     = RefEsr.RDSer.content;
+		tthis.OpportunityID		= RefEsr.OpportunityID;
+		tthis.ConsistencyFlag	=  true;//This is set to true for the actions - Copy and New Version
+		tthis.OpptName			= RefEsr.OpptName;
+		tthis.ItemID			= RefEsr.ItemID;
+		
+		tthis.Account			= RefEsr.Account;
+		tthis.AccountName		= RefEsr.AccountName;
+		tthis.ExternalID		= RefEsr.ExternalID   ;
+		tthis.ConfLevel			= RefEsr.ConfLevel;
+		tthis.CSLevel           = RefEsr.CSLevel;
+		tthis.Currency			= RefEsr.Currency;
+		tthis.EstimAmount		= RefEsr.EstimAmount;
+		tthis.ExternalID		= RefEsr.ExternalID;
+		tthis.SealType			= RefEsr.SealType;
+		tthis.Enquiry			= RefEsr.Enquiry;
+		tthis.Proposal			= RefEsr.Proposal;
+		tthis.In_Diam			= RefEsr.In_Diam;
+		tthis.ItemDescr			= RefEsr.ItemDescr;
+		tthis.ItemID			= RefEsr.ItemID;
+		tthis.Lenth				= RefEsr.Lenth;
+		tthis.MarketSeg			= RefEsr.MarketSeg;
+		tthis.MaterialType		= RefEsr.MaterialType;
+		//tthis.Spring			= RefEsr.Spring;
+		tthis.OpptName			= RefEsr.OpptName;
+		tthis.Out_Diam			= RefEsr.Out_Diam;
+		tthis.MilFlag			= RefEsr.MilFlag;
+		tthis.PrdID				= RefEsr.PrdID;
+		tthis.ProductCategoryDescription = RefEsr.ProductCategoryDescription ;
+		tthis.ProductCategoryInternalID  = RefEsr.ProductCategoryInternalID;
+		tthis.EndUse					 = RefEsr.EndUse;
+		tthis.ProjBackNote               = RefEsr.ProjBackNote;
+		tthis.ProjPurpose                = RefEsr.ProjPurpose;
+		tthis.EndUsee                    = RefEsr.EndUsee;
+		tthis.EndUser                    = RefEsr.EndUser;
+		tthis.License                    = RefEsr.License;
+		tthis.SealType                   = RefEsr.SealType;
+		tthis.Thick					     = RefEsr.Thick;
+		tthis.ControlGroup               = RefEsr.ControlGroup;
+		tthis.ECCNTech				     = RefEsr.ECCNTech;
+		tthis.ECCNSolution				 = RefEsr.ECCNSolution;
+		tthis.USTech                     = RefEsr.USTech;
+		tthis.Widthh					 = RefEsr.Widthh;
+		tthis.ZConfDim					 = RefEsr.ZConfDim;
+		tthis.Zmm = RefEsr.Zmm;
+		tthis.Zinch = RefEsr.Zinch;
+		tthis.Comments = RefEsr.Comments;
+		tthis.TargetAmount = RefEsr.TargetAmount;
+		tthis.LifeProj = RefEsr.LifeProj;
+		tthis.ZFLMedia = RefEsr.ZFLMedia;
+		tthis.ZFLVisc = RefEsr.ZFLVisc;
+		tthis.ZConf = RefEsr.ZConf;
+		tthis.ZConfLevel = RefEsr.ZConfLevel;
+		tthis.ZRDFORM = RefEsr.ZRDFORM;
+		tthis.ZSOL = RefEsr.ZSOL;
+		tthis.ZSubForm = RefEsr.ZSubForm;
+		tthis.ZPresDirect = RefEsr.ZPresDirect;
+		tthis.ZFMedia = RefEsr.ZFMedia;
+		tthis.ZGland = RefEsr.ZGland;
+		tthis.ZROTATE = RefEsr.ZROTATE;
+		tthis.ZINSTALD = RefEsr.ZINSTALD;
+		tthis.ZORIENT = RefEsr.ZORIENT;
+		tthis.ZSHAFT = RefEsr.ZSHAFT;
+		tthis.ZBear = RefEsr.ZBear;
+		tthis.ZLoad = RefEsr.ZLoad;
+		tthis.ZAspect = RefEsr.ZAspect;			
+		tthis.FrameType = RefEsr.FrameType;		
+		tthis.Retention = RefEsr.Retention;		
+		tthis.FireTest = RefEsr.FireTest;		
+		tthis.FireComment = RefEsr.FireComment;		
+
+
+
+
+
+
+
+		//tthis.GroupID					 = RefEsr.GroupID;
+		tthis.AppCode					 = RefEsr.AppCode;
+		tthis.BusSeg					 = RefEsr.BusSeg;
+		tthis.MaterialType  = RefEsr.MaterialType;
+		tthis.ZMatType      = RefEsr.ZMatType;
+		tthis.ZMaterFam     = RefEsr.ZMaterFam;
+		tthis.AppCodeQuery  = RefEsr.AppCodeQuery;
+		tthis.ZRegion  = RefEsr.ZRegion;
+		tthis.ZPrdCatgry    = RefEsr.ZPrdCatgry;
+		tthis.ZPrdMainCodeQuery = RefEsr.ZPrdMainCodeQuery;
+		tthis.ZMarkSegmntQuery  = RefEsr.ZMarkSegmntQuery;
+		tthis.EnquiryQuery      = RefEsr.EnquiryQuery;
+		//tthis.Continent					 = RefEsr.Continent;
+		tthis.CntryCode					 = RefEsr.CntryCode;
+		tthis.Mat_Code					 = RefEsr.Mat_Code;
+		//tthis.IntProject				 = RefEsr.IntProject;
+		//tthis.IntReference				 = RefEsr.IntReference;
+		tthis.USSolution				 = RefEsr.USSolution;
+		tthis.ReqSolution				 = RefEsr.ReqSolution;
+		tthis.ProjNum					 = RefEsr.ProjNum;
+		tthis.CstPartNum      			 = RefEsr.CstPartNum;
+		tthis.CustDrawNum				 = RefEsr.CustDrawNum;
+		tthis.ProdDescr					 = RefEsr.ProdDescr;
+		tthis.ProjNote					 = RefEsr.ProjNote;
+		tthis.InstDra					 = RefEsr.InstDra;
+		tthis.InstaDraw					 = RefEsr.InstaDraw;
+		tthis.SalesDra					 = RefEsr.SalesDra;
+		tthis.ProtDraw					 = RefEsr.ProtDraw;
+		tthis.OutOth					 = RefEsr.OutOth;
+		tthis.DimOut					 = RefEsr.DimOut;
+		tthis.OutReq					 = RefEsr.OutReq;
+		tthis.OthOut					 = RefEsr.OthOut;
+		tthis.LifeProj					 = RefEsr.LifeProj;
+		tthis.ExpectedQuantity 			 = RefEsr.ExpectedQuantity ;
+		tthis.ItemAmount				 = RefEsr.ItemAmount;
+		tthis.CustConsider				 = RefEsr.CustConsider;
+		tthis.MaterialCert				 = RefEsr.MaterialCert;
+		tthis.Requirement				 = RefEsr.Requirement;
+		tthis.InitialSamp				 = RefEsr.InitialSamp;
+		tthis.ReqClean					 = RefEsr.ReqClean;
+		tthis.Qualitychar				 = RefEsr.Qualitychar;
+		tthis.DeviceClass				 = RefEsr.DeviceClass;
+		tthis.FEAReq					 = RefEsr.FEAReq;
+		tthis.DimUnit					 = RefEsr.DimUnit;
+		tthis.ItemDimensionUnit          = RefEsr.ItemDimensionUnit;
+		tthis.DimFlag					 = RefEsr.DimFlag;
+		tthis.EnqFlg1					 = RefEsr.EnqFlg1;
+		tthis.EnqFlg2					 = RefEsr.EnqFlg2;
+		tthis.Motio						 = RefEsr.Motio;
+		tthis.Pressure					 = RefEsr.Pressure;
+		tthis.SolFlag 					 = RefEsr.SolFlag;
+		tthis.DimName					 = RefEsr.DimName;
+		tthis.EARConsistent 			 = RefEsr.EARConsistent;
+		tthis.VersionFlag 				 = true;
+		//tthis.PromDueDate				 = RefEsr.PromDueDate;
+		tthis.SysType                    = RefEsr.SysType;
+		tthis.CriReq				     = RefEsr.CriReq;
+		tthis.MainCode                   = RefEsr.MainCode;
+		tthis.MainDesc                   = RefEsr.MainDesc;
+		tthis.ZAspect					 = RefEsr.ZAspect;
+		tthis.StartDate					 = Context.GetCurrentSystemDate();
+
+	//	tthis.EARConsistent 				 = RefEsr.EARConsistent;
+		tthis.EARVersion                 = version1.ToString();
+		// ESR ID
+		if (tthis.ID.IsInitial()) 
+		{ 
+				var SerType = RefEsr.RDSer.GetDescription();
+				var PrdID   = tthis.PrdID.content;
+				var OppName = tthis.OpptName;
+				var DrawID = RefEsr.ID.content;//Account.DrawNumber("EAR_SR");
+				var skeyy = "_";
+				var murl = DrawID;
+				var values  = StringFunctions.ZSTRING_URL(murl,skeyy);
+				if(values.Count() > 0){
+					var idd =  values.GetFirst();
+					tthis.EARID.content = idd; 
+					tthis.ID.content = idd + "_" +  "REV" + tthis.EARVersion;
+					var ID		= tthis.ID.content;
+		// ESR Description 
+				tthis.Name          = ID + "-" + SerType + "-" + PrdID + "-" + OppName;}
+		}
+		var ear = EAR_SR.Create(tthis); 
+		if(ear.IsSet())
+		{
+			//Set the version flag , to disable the Version Facet in Parent Facets and also make parent form Inactivated
+			RefEsr.VersionFlag 			= false;
+			RefEsr.Status1.content      = "07";
+			RefEsr.UStatus.content      = "09";
+			//Update the End Date for the EAR
+			RefEsr.EndDate = Context.GetCurrentSystemDate();
+
+			var versionn : elementsof EAR_SR.Version;
+			if(!ear.Version.GetFirst().IsSet())
+			{
+				versionn.EARDate			= RefEsr.StartDate;
+				versionn.EARDesc			= RefEsr.Name;
+				versionn.EARID				= RefEsr.ID.RemoveLeadingZeros();
+				versionn.EARStatus.content	= RefEsr.Status1.content;
+				//versionn.GroupID			= RefEsr.ID.content;
+				versionn.EARVersion         = RefEsr.EARVersion;
+				ear.Version.Create(versionn);
+
+			}
+
+		//Map the Newer version
+			var vversion : elementsof EAR_SR.Version;
+			vversion.EARDate = ear.StartDate;
+			vversion.EARDesc = ear.Name;
+			vversion.EARID.content       = ear.ID.content.RemoveLeadingZeros();
+			vversion.EARStatus.content 	 = ear.UStatus.content ;
+			vversion.EARVersion          = version1.ToString();
+			vversion.GroupID             = tthis.GroupID;
+			//Map the New ESR Version to both New ans Inactive ESR forms		
+			//Map the parent version
+			RefEsr.Version.Create(vversion);
+
+
+			//Map the Parent Notes to Child One
+					if(RefEsr.notes.GetFirst().IsSet())
+					{
+						var notes = RefEsr.notes;
+						foreach(var detail in notes)
+						{
+							var text : elementsof this.notes;
+							text.Noteid	        = detail.Noteid;
+							text.HistryNote		= detail.HistryNote;
+							text.ESRID		    = detail.ESRID;
+							text.ChangedBy      = detail.ChangedBy;
+							ear.notes.Create(text);
+						}
+					}
+
+					//Map the Parent Document reference to Child One
+						/*if(!RefEsr.DocumentRef.DocRef.IsInitial())
+						{
+							
+							var Comps = RefEsr.DocumentRef;
+							var ref   = ear.DocumentRef.Create();
+							ref.DocumentRef.DocRef = Comps.DocRef;
+						}*/
+
+						if(RefEsr.Platformm.Count() > 0)
+						{
+
+								var Plats = RefEsr.Platformm;
+								foreach(var Plat in Plats)
+								{
+										var platt : elementsof this.Platformm;
+										platt.Platformm.content = Plat.Platformm.content;
+										platt.EARID             = Plat.EARID;
+										ear.Platformm.Create(platt);
+								}
+						}
+
+
+
+						if(RefEsr.Requirements.Count() > 0)
+						{
+
+							var Req = RefEsr.Requirements;
+							foreach(var Reqnt  in Req)
+								{
+										var Reqntt : elementsof this.Requirements;
+									
+										Reqntt.ReqOthers  = Reqnt.ReqOthers;
+										Reqntt.ReqDesc    = Reqnt.ReqDesc;
+										ear.Requirements.Create(Reqntt);
+								}
+						}
+
+
+						//Map the Parent Dimensions to Child One
+						if(RefEsr.Dimensions.GetFirst().IsSet())
+						{
+							var Dims = RefEsr.Dimensions;
+						
+							foreach(var Dim in Dims)
+							{
+									var Dimm : elementsof this.Dimensions;
+									Dimm.DimName = Dim.DimName;
+									Dimm.DimNumm = Dim.DimNumm;
+									Dimm.DimUnit = Dim.DimUnit;
+									ear.Dimensions.Create(Dimm);
+							}
+						}
+
+
+						//Map the Parent Operatingconditions to Child One
+						if(RefEsr.Operatingconditions.GetFirst().IsSet())
+						{
+							var Conds = RefEsr.Operatingconditions;
+							foreach(var Cond in Conds)
+							{
+									var Oper : elementsof this.Operatingconditions;
+									Oper.ApplParam = Cond.ApplParam;
+									Oper.ReqValue  = Cond.ReqValue;
+									Oper.AppUnits  = Cond.AppUnits;
+									ear.Operatingconditions.Create(Oper);	
+							}
+						}
+
+		
+
+						//Map the Parent Operatingconditions - Others to Child One
+						if(RefEsr.OPOthers.GetFirst().IsSet())
+						{
+							var Ops = RefEsr.OPOthers;
+							foreach(var Op in Ops)
+							{
+									var Opp : elementsof this.OPOthers;
+									Opp.CondName  = Op.CondName;
+									Opp.CondDesc  = Op.CondDesc;
+									ear.OPOthers.Create(Opp);	
+							}
+						}
+		
+
+		
+						//Map the Components list
+						if(RefEsr.ComponentList.GetFirst().IsSet())
+						{
+							var Opss = RefEsr.ComponentList;
+							foreach(var Op in Opss)
+							{
+									var Opp : elementsof this.ComponentList;
+									Opp.CompName      = Op.CompName;
+									Opp.CompNamee     = Op.CompNamee;
+									Opp.SurFinish     = Op.SurFinish;
+									Opp.CompMaterial  = Op.CompMaterial;
+									Opp.MachiningType = Op.MachiningType;
+									Opp.CompPart      = Op.CompPart;
+									Opp.CompUnits     = Op.CompUnits;
+									Opp.Roughness     = Op.Roughness;
+									Opp.Hardness      = Op.Hardness;
+									ear.ComponentList.Create(Opp);	
+							}
+						}
+
+
+
+
+							//Map the Solution Link to Child One
+						if(RefEsr.SolLink.GetFirst().IsSet())
+						{
+							var Solus = RefEsr.SolLink;
+							foreach(var Sol in Solus)
+							{
+									var Soll : elementsof this.SolLink;
+									Soll.EARID    = Sol.EARID;
+									Soll.EARUUID  = Sol.EARUUID;
+									Soll.Name     = Sol.Name;
+									Soll.LEARID   = Sol.LEARID;
+									Soll.DocRef   = Sol.DocRef;
+									Soll.PreDesc  = Sol.PreDesc ;
+									ear.SolLink.Create(Soll);	
+							}
+						}
+		
+		
+								}
+
+					}
+
+
+				//}
+			//}
+		}
+	//}
+//}

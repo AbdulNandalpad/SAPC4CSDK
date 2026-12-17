@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20240716" time="120215" uuid="B120E13772634995A40E85CE8A07473B" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_RFQ9DAF747611AED9D0/ass:NOTES5E270A16FF9B035C" type="BusinessObjectNode" d2p1:mdrsBinding="RFQ.notes" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_RFQ9DAF747611AED9D0" dataSource="DS" d3p1:mdrsName="RFQ.notes" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="NOTEIDNOTES3034378022858921" binding="NOTEID569C22DC0D96B7B5" d3p1:mdrsName="Noteid" />
+      <sadl:attribute name="HISTRYENOTES0F09ACC88B776C9C" binding="HISTRYNOTE0319100577E37B5F" d3p1:mdrsName="HistryNote" />
+      <sadl:attribute name="CHANGEENOTES931E85766B796972" binding="CHANGEYNAMEB423AD3B27197F63-LANGUAGE_CODE" d3p1:mdrsName="ChangedByName/languageCode" />
+      <sadl:attribute name="CHANGEENOTESC33A8AA5D9C89846" binding="CHANGEYNAMEB423AD3B27197F63-CONTENT" d3p1:mdrsName="ChangedByName/content" />
+      <sadl:attribute name="CHANGEYNOTES072693373D837DCD" binding="CHANGEDBY0F46F9F326A3864C-CONTENT" d3p1:mdrsName="ChangedBy/content" />
+      <sadl:attribute name="CHANGE2NOTESA9C20D5EEBA23C6E" binding="CHANGEDON288487172F589EC73-TIME_ZONE_CODE" d3p1:mdrsName="ChangedOn2/timeZoneCode" />
+      <sadl:attribute name="CHANGE2NOTESA4C3BF8B38D08C2B" binding="CHANGEDON288487172F589EC73-CONTENT" d3p1:mdrsName="ChangedOn2/content" />
+      <sadl:attribute name="CHANGELNOTES563306C747EC67C3" binding="CHANGE_REAL841E0D3E7B424F12-TIME_ZONE_CODE" d3p1:mdrsName="ChangedOn2_real/timeZoneCode" />
+      <sadl:attribute name="CHANGELNOTESED107467215F765B" binding="CHANGE_REAL841E0D3E7B424F12-CONTENT" d3p1:mdrsName="ChangedOn2_real/content" />
+      <sadl:attribute name="SAP_SYANOTES569210FC5991FBC7" binding="SAP_SYEDATAAF54AFE70C7CAE6F-CREATION_DATE_TIME" d3p1:mdrsName="SAP_SystemAdministrativeData/CreationDateTime" />
+      <sadl:attribute name="SAP_SYANOTES65C5FA8284C76D59" binding="SAP_SYEDATAAF54AFE70C7CAE6F-LAST_CHANGE_DATE_TIME" d3p1:mdrsName="SAP_SystemAdministrativeData/LastChangeDateTime" />
+      <sadl:structure name="TOPARETNOTESE455040A04A8AC96" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="IDCONTTNOTES54AB32696C876F57" binding="ID5B6AA03D69E6EFEB-CONTENT" d3p1:mdrsName="ID/content" />
+        <sadl:attribute name="NAMETOTNOTES82025BE83E1EA782" binding="NAMEA810EA9E23CAB4C3" d3p1:mdrsName="Name" />
+        <sadl:attribute name="UUIDCOTNOTES1087ADC11C90F876" binding="UUID9D5856A83EA6999B-CONTENT" d3p1:mdrsName="UUID/content" />
+        <sadl:structure name="TOOPPONITTY5820729C2B62B694" binding="ass:TOOPPONITTY5820729C2B62B694/ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+          <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+        </sadl:structure>
+      </sadl:structure>
+      <sadl:structure name="SAP_CRYNOTESD357ECE349E59AE5" binding="ass:SAP_CRNTITYC6B9983B5589598D" d3p1:mdrsName="SAP_CreationIdentity">
+        <sadl:structure name="PERSONYNOTES6FCDE36A347A43F9" binding="ass:PERSON" d3p1:mdrsName="Person">
+          <sadl:structure name="CURRENYNOTES6B20B47FDBDA6389" binding="ass:CURRENT_COMMON" d3p1:mdrsName="CurrentCommon">
+            <sadl:attribute name="BUSINEYNOTES14B923F084630B43" binding="FORMATTED_NAME" d3p1:mdrsName="BusinessPartnerFormattedName" />
+          </sadl:structure>
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

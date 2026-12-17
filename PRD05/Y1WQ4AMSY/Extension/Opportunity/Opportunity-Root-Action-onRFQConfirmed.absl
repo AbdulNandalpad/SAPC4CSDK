@@ -1,0 +1,60 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Root
+		Action: onRFQConfirmed 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+var SalesTeamTmpl	: elementsof Opportunity.Party;
+if(this.GetFirst().ExternalUserStatusCode.content == "Z5"){
+	var Sups	= this.GetFirst().Party.Where(n=>n.RoleCode == "29");
+	//var Sups	= this.GetFirst().Party.Where(n=>n.RoleCode == "ZSUPP");
+	var Sup = Sups.GetFirst();
+	var Cust = Sup.Customer;
+	if (Cust.IsSet()) {
+		var SuppCatPurchasers = Cust.CurrentEmployeeResponsible.Where(n=>n.PartyRoleCode == "ZAPPI");
+		if(SuppCatPurchasers.Count() > 0 )
+		{
+			var SuppCatPurchaser = SuppCatPurchasers.GetFirst();
+			if(SuppCatPurchaser.IsSet()){
+				SalesTeamTmpl.PartyKey.PartyID.content	= SuppCatPurchaser.EmployeeID.content;
+				SalesTeamTmpl.RoleCode					= "ZCATPURCH";
+				var Pur	= this.Party.Where(n=>n.RoleCode == "ZCATPURCH");
+				if (Pur.Count() == 0) {  //It will add if no manual or automatic assignment happend on prior
+				this.GetFirst().Party.Create(SalesTeamTmpl);
+				}
+			}
+		}
+	}
+}
+//foreach(var Sup in this.GetFirst().Party.Where(n=>n.RoleCode == "ZSUPP"))
+//{
+foreach(var Sup in this.GetFirst().Party.Where(n=>n.RoleCode == "29"))
+{
+	var TextFragQry = TextFragements.QueryByElements;
+	var TextSelPrm = TextFragQry.CreateSelectionParams();
+	TextSelPrm.Add(TextFragQry.TextPosition,"I","EQ","ST");
+	TextSelPrm.Add(TextFragQry.PartyID.content,"I","EQ",Sup.PartyKey.PartyID.content);
+	var TextFragRst = TextFragQry.Execute(TextSelPrm);
+	if(TextFragRst.Count() > 0 ){
+		var TextFrag = TextFragRst.GetFirst();
+		if( TextFrag.TextCollection.IsSet()){
+			if(TextFrag.TextCollection.Text.GetFirst().IsSet()){
+				var text = TextFrag.TextCollection.Text.GetFirst().TextContent.Text.content;
+				if(!text.IsInitial()){
+				 this.GetFirst().SupplierText = TextFrag.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+			} 
+		  }
+		}
+	}
+}
+//					var BPHierRst = BPHierQry.Execute(BPHierPrm)

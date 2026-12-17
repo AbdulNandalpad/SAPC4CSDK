@@ -1,0 +1,119 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Item
+		Action: updateFromOpportunityProduct 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+var parent = this.ToParent;
+if (parent.ToOpportunitty.IsSet())
+{
+var itm = parent.ToOpportunitty.Item.Where(n=>n.UUID.content == this.OptyItmUUID.content).GetFirst();
+	if(itm.IsSet()){
+				this.ZProductBuyerID = itm.ZProductBuyerID;
+				this.ProductDescription.content = itm.PROD_DESC;
+				this.AnnualRequalification = itm.AnnualRequalification;
+				this.AnnulaVolumHMQ = itm.AnnulaVolumHMQ;
+				this.APIRelatedQ = itm.APIRelatedQ;
+				this.AnnulaVolumHMQ = itm.AnnulaVolumHMQ; // CHECK
+				this.ApplicationHM = itm.ApplicationHM;
+				this.Compliance = itm.Compliance;
+				this.AdditinalInfoSampling = itm.AdditinalInfoSampling;
+				this.AdditinalInfoSerialQuantity = itm.AdditinalInfoSerialQuantity;
+				this.RDCQ = itm.RDCQ;
+				this.BioPQ = itm.BioPQ;
+				this.CapabilitiesHM = itm.CapabilitiesHM;
+				this.Cleanliness = itm.Cleanliness;
+				this.CleanlinessDesc = itm.CleanlinessDesc;
+				this.CleanroomManufacturing = itm.CleanroomManufacturing;
+				this.CleanroomNeeded = itm.CleanroomNeeded;
+				this.CleanroomClassification = itm.CleanroomClassification;
+				this.CostUnit.content = 1;
+				this.CostUnit.unitCode = itm.Quantity.unitCode;
+				this.CustomerApproval = itm.CustomerApproval;
+				this.DesignLocked = itm.DesignLocked;
+				this.ExpectedAnnualQuantity = itm.ExpectedAnnualQuantity;
+				this.ExpectedMaxAnnualQuantity = itm.ExpectedMaxAnnualQuantity;
+				this.FDAClassification = itm.FDAClassification;
+				this.FDADeviceClass = itm.FDADeviceClass;
+				this.FinalSterilizationRequired = itm.FinalSterilizationRequired;
+				this.FinishedMedicalDeviceQ = itm.FinishedMedicalDeviceQ;
+				this.GMPIndicator = itm.GMPIndicator;
+				this.ImplemantableDevice = itm.ImplemantableDevice;
+				this.In_Diam = itm.In_Diam;
+				this.InitialSampling = itm.InitialSampling;
+				this.InstitutionalApproval = itm.InstitutionalApproval;
+				this.ItemDimensionUnit = itm.ItemDimensionUnit;
+				this.ItemIDCustom.content = itm.ItemID;
+				this.Length = itm.Length;
+				this.LotSize = itm.LotSize;
+				this.MachineComponentsQ = itm.MachineComponentsQ;
+				this.Mat_Code = itm.Mat_Code;
+				this.MaterialHM = itm.MaterialHM;
+				this.MaterialType = itm.MaterialType;
+				this.MaterialTypeDesc = itm.MaterialType.GetDescription();
+				this.Military = itm.Military;
+				this.NATO = itm.NATO;
+				this.Out_Diam = itm.Out_Diam;
+				this.PackagingRequirment = itm.PackagingRequirment;
+				this.ProcessHM = itm.ProcessHM;
+				this.ProductHM = itm.ProductHM;
+				this.ProductCategoryInternalID = itm.ProductCategoryInternalID;
+				this.ProductCategoryDescription = itm.ProductCategoryDescription;
+				this.ProductID = itm.ItemProduct.ProductKey.ProductID;
+				this.ProductionStartDate = itm.ProductionStartDate;
+				this.ProdLifeCycle = itm.ProdLifeCycle;
+				this.ProdLifeCycleAdddesc = itm.ProdLifeCycleAdddesc;
+				this.ProductLifetime = itm.ProductLifetime;
+				this.ProductLifetimeCode = itm.ProductLifetimeCode;
+				this.QualCh = itm.QualCh;
+				this.Quantity = itm.Quantity;
+				this.QuoteTypeHM = itm.QuoteTypeHM;
+				this.RFQRequiredByDueDate = itm.RFQRequiredByDueDate;
+				this.RequestedSupplierLevel = itm.RequestedSupplierLevel;
+				this.SafetyRelevant = itm.SafetyRelevant;
+				this.SampleQuantity = itm.SampleQuantity;
+				this.Shore = itm.Shore;
+				this.Thickness = itm.Thickness;
+				this.ToolingDesc = itm.ToolingDesc;
+				this.Width = itm.Width;
+				this.ESR_ID = itm.ESR_ID;
+				this.PrototypeDate = itm.PrototypeDate;
+				this.PrototypeQuantity = itm.PrototypeQuantity;
+				this.ProductSubCategoryInternalID = itm.ProductSubCategoryInternalID;
+				this.ProductSubCategoryDescription = itm.ProductSubCategoryDescription; 
+				// ServicePLUS Fields
+				this.ServicePlusRelavance = itm.ServicePlusRelavance; 
+				this.ConsultationRequired = itm.ConsultationRequired;
+				this.FlexcoatDerivate = itm.FlexcoatDerivate;	
+				this.SealglideDerivate = itm.SealglideDerivate;	
+				this.HandlingAid = itm.HandlingAid;			 
+				this.AdditionalInfoSurface = itm.AdditionalInfoSurface;
+				this.ProductMarking = itm.ProductMarking;		
+				this.ColorForMarking = itm.ColorForMarking;		
+				this.ContentForMarking = itm.ContentForMarking;	
+				this.PositionForMarking = itm.PositionForMarking;	
+				this.ReasonForMarking = itm.ReasonForMarking;	
+				this.AdditionalInfoSP = itm.AdditionalInfoSP;	
+				this.DeliverySolution = itm.DeliverySolution;     
+				this.AddInfoSurface = itm.AddInfoSurface;  	
+				this.OptyItmUUID.content   = itm.UUID.content;
+				if (itm.ItemTextCollection.IsSet())
+				{
+					if (itm.ItemTextCollection.Text.Count() > 0)
+					{
+						if (itm.ItemTextCollection.Text.GetFirst().TextContent.IsSet())
+						{
+							this.ItemNote = itm.ItemTextCollection.Text.GetFirst().TextContent.Text.content;
+						}
+					}
+				}
+	}
+}

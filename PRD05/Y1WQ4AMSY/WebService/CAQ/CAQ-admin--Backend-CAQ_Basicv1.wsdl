@@ -1,0 +1,453 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions targetNamespace="http://complaint.bw.de/" xmlns="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="http://complaint.bw.de/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ns1="http://schemas.xmlsoap.org/soap/http" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/">
+  <wsdl:types>
+    <xsd:schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://complaint.bw.de/">
+			
+  <xsd:simpleType name="BusinessPartnerInternalIDType">
+				
+    <xsd:restriction base="xsd:token">
+					
+      <xsd:maxLength value="10"/>
+					
+      <xsd:minLength value="1"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="CreatedBy">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="10"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="CustomerClaimNoType">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="26"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="EndCustomerNoType">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="26"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="IndicatorType">
+				
+    <xsd:restriction base="xsd:boolean"/>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="RequestInitialReceiptTimePointType">
+				
+    <xsd:restriction base="xsd:dateTime">
+					
+      <xsd:pattern value="[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(.[0-9]{1,7})?Z"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="CustomerDefectDescriptionType">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="2000"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="KindofComplaintType">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="128"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="TypeofDefect1Type">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="128"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="LocationOfDefectDetectionType">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="75"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="TSSDefectDesciptionType">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="512"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="IDType">
+				
+    <xsd:restriction base="xsd:token">
+					
+      <xsd:maxLength value="80"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="KindofDefectType">
+				
+    <xsd:restriction base="xsd:token">
+					
+      <xsd:maxLength value="26"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="RecurringComplaint1Type">
+				
+    <xsd:restriction base="xsd:boolean"/>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="Compaint_RMANo1Type">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="75"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="SeriousComplaint1Type">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="75"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="ReasonCodeType">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="75"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="TypeofComplaintType">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="20"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="WarrantyGoodwillCodeType">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="75"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="CustomerItemNoType">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="75"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="ProductIDType">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="250"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="ReturnedQuantityToMCType">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="75"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="QuantityComplained">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="58"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="CauserType">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="26"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="SalesOrganisationIDType">
+				
+    <xsd:restriction base="xsd:token">
+					
+      <xsd:maxLength value="5"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="SALESTERRITORYDETCODEType">
+				
+    <xsd:restriction base="xsd:string">
+					
+      <xsd:maxLength value="75"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="CAQNoType">
+				
+    <xsd:restriction base="xsd:token">
+					
+      <xsd:maxLength value="18"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:simpleType name="CAQPositionType">
+				
+    <xsd:restriction base="xsd:token">
+					
+      <xsd:maxLength value="4"/>
+					
+      <xsd:minLength value="0"/>
+				
+    </xsd:restriction>
+			
+  </xsd:simpleType>
+			
+  <xsd:complexType name="ComplaintType">
+				
+    <xsd:sequence>
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="BusinessPartnerInternalID" type="tns:BusinessPartnerInternalIDType"/>
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="CustomerClaimNo" type="tns:CustomerClaimNoType"/>
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="EndCustomerNo" type="tns:EndCustomerNoType"/>
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="Requested8D" type="tns:IndicatorType"/>
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="RequestInitialReceiptTimePoint" type="tns:RequestInitialReceiptTimePointType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="CustomerDefectDescription" type="tns:CustomerDefectDescriptionType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="KindofComplaint" type="tns:KindofComplaintType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="TypeofDefect1" type="tns:TypeofDefect1Type"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="LocationOfDefectDetection" type="tns:LocationOfDefectDetectionType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="TSSDefectDesciption" type="tns:TSSDefectDesciptionType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="ID" type="tns:IDType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="KindofDefect" type="tns:KindofDefectType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="RecurringComplaint1" type="tns:RecurringComplaint1Type"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="Compaint_RMANo1" type="tns:Compaint_RMANo1Type"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="SeriousComplaint1" type="tns:SeriousComplaint1Type"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="ReasonCode" type="tns:ReasonCodeType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="TypeofComplaint" type="tns:TypeofComplaintType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="WarrantyGoodwillCode" type="tns:WarrantyGoodwillCodeType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="CustomerItemNo" type="tns:CustomerItemNoType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="ProductID" type="tns:ProductIDType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="ReturnedQuantityToMC" type="tns:ReturnedQuantityToMCType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="QuantityComplained" type="tns:QuantityComplained"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="Causer" type="tns:CauserType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="SalesOrganisationID" type="tns:SalesOrganisationIDType"/>					
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="SALESTERRITORYDETCODE" type="tns:SALESTERRITORYDETCODEType"/>									
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="CreatedBy" type="tns:CreatedBy"/>									
+				
+    </xsd:sequence>
+			
+  </xsd:complexType>
+			
+  <xsd:complexType name="createComplanitRequest">
+				
+    <xsd:sequence>
+					
+      <xsd:element maxOccurs="1" minOccurs="1" name="Complaint" type="tns:ComplaintType"/>
+				
+    </xsd:sequence>
+			
+  </xsd:complexType>
+			
+  <xsd:element name="createComplanitRequest" type="tns:createComplanitRequest"/>
+			
+  <xsd:complexType name="createComplanitResponseType">
+				
+    <xsd:sequence>
+					
+      <xsd:element maxOccurs="1" minOccurs="1" name="CAQNo" type="tns:CAQNoType"/>
+					
+      <xsd:element maxOccurs="1" minOccurs="1" name="CAQPosition" type="tns:CAQPositionType"/>
+					
+      <xsd:element maxOccurs="1" minOccurs="1" name="ReturnValue" type="xsd:string"/>
+					
+      <xsd:element maxOccurs="1" minOccurs="0" name="Complaint" type="tns:ComplaintType"/>
+				
+    </xsd:sequence>
+			
+  </xsd:complexType>
+			
+  <xsd:element name="createComplanitResponse" type="tns:createComplanitResponseType"/>
+		
+</xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="createComplanitRequestMessage">
+    <wsdl:part name="parameters" element="tns:createComplanitRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="createComplanitResponseMessage">
+    <wsdl:part name="parameters" element="tns:createComplanitResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="createComplanitPorttype">
+    <wsdl:operation name="createComplanit">
+      <wsdl:input name="createComplanitRequest" message="tns:createComplanitRequestMessage">
+    </wsdl:input>
+      <wsdl:output name="createComplanitResponse" message="tns:createComplanitResponseMessage">
+    </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="createComplanitBinding" type="tns:createComplanitPorttype">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="createComplanit">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="createComplanitRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="createComplanitResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="createComplanitService">
+    <wsdl:port name="createComplanitPort" binding="tns:createComplanitBinding">
+      <soap:address location="http://tssstrigw101:8282/backend-caq_basic/v1"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

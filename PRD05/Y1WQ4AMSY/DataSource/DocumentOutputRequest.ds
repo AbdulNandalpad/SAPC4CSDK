@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QueryDefinition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://sap.com/xi/BASIS/Global">
+  <ProxyName xmlns="">Y1WQ4AMSY_RJXKOBLQVB85LL</ProxyName>
+  <QueryDefintionXrepPath xmlns="">/Y1WQ4AMSY_MAIN/SRC/DataSource/DocumentOutputRequest.sadl</QueryDefintionXrepPath>
+  <Description xmlns="" />
+  <AnalyticalQueryIndicator xmlns="">true</AnalyticalQueryIndicator>
+  <SensitiveQueryIndicator xmlns="">false</SensitiveQueryIndicator>
+  <LanguageCode xmlns="">EN</LanguageCode>
+  <ParentNodeProxyName xmlns="">ROOT</ParentNodeProxyName>
+  <BOProxyName xmlns="">/DOC/OM_DOCUMENT_OUT_REQ</BOProxyName>
+  <LogReferenceFields xmlns="">false</LogReferenceFields>
+  <MdavAnnotationElements xmlns="">
+    <ProxyName>Y1WQ4AMSY_COZ38LFHFIDXLJ</ProxyName>
+    <UiText>
+      <ProxyName>DOCUMEUITEXT2E905A92F1CE3748</ProxyName>
+      <ShortText>DocumentOutputRequest</ShortText>
+      <ColumnHeaderText>DocumentOutputRequest</ColumnHeaderText>
+      <ToolTipText>DocumentOutputRequest</ToolTipText>
+      <HelpText>DocumentOutputRequest</HelpText>
+    </UiText>
+    <AccessControlListIndicator>false</AccessControlListIndicator>
+    <Reference>
+      <ReferenceAllowed>true</ReferenceAllowed>
+      <KeyNodeProxyName>ROOT</KeyNodeProxyName>
+      <KeyExtField>REF_OBJECT_NODE_ID-CONTENT</KeyExtField>
+      <KeyExtName>REF_OBJECT_NODE_ID</KeyExtName>
+      <KeyIntName>UUID</KeyIntName>
+      <KeyIntField>UUID-CONTENT</KeyIntField>
+      <ObnTarget />
+      <DescriptionField />
+      <NavigationOBN>
+        <Namespace>http://sap.com/xi/DocumentServices/Global</Namespace>
+        <BusinessObjectName>DocumentOutputRequest</BusinessObjectName>
+        <BusinessObjectNodeName>Root</BusinessObjectNodeName>
+        <OperationName />
+        <ContextAttributeName>DUMMY</ContextAttributeName>
+      </NavigationOBN>
+      <NavigationTXT />
+    </Reference>
+    <ViewElementElements>
+      <ProxyName>UUIDCOIDROOT7B468967C758B384</ProxyName>
+      <QueryDefinitionElementProxyName>UUIDCOIDROOT7B468967C758B384</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>UUIDCOIDROOT7B468967C758B384</ProxyName>
+        <ShortText>UUID</ShortText>
+        <ColumnHeaderText>UUID</ColumnHeaderText>
+        <ToolTipText>UUID</ToolTipText>
+        <HelpText>UUID</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>true</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>true</MasterDataBONEInd>
+        <MasterDataElName>UUID-CONTENT</MasterDataElName>
+        <NavigationOBN>
+          <Namespace>http://sap.com/xi/DocumentServices/Global</Namespace>
+          <BusinessObjectName>DocumentOutputRequest</BusinessObjectName>
+          <BusinessObjectNodeName>Root</BusinessObjectNodeName>
+          <OperationName />
+          <ContextAttributeName>DUMMY</ContextAttributeName>
+        </NavigationOBN>
+        <NavigationTXT />
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>REFEREIDROOT1E800F13D54A953D</ProxyName>
+      <QueryDefinitionElementProxyName>REFEREIDROOT1E800F13D54A953D</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>REFEREIDROOT1E800F13D54A953D</ProxyName>
+        <ShortText>ReferenceObjectNodeID</ShortText>
+        <ColumnHeaderText>ReferenceObjectNodeID</ColumnHeaderText>
+        <ToolTipText>ReferenceObjectNodeID</ToolTipText>
+        <HelpText>ReferenceObjectNodeID</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>true</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>true</MasterDataBONEInd>
+        <MasterDataElName>REF_OBJECT_NODE_ID-CONTENT</MasterDataElName>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>REFEREDEROOTDE5D5C4CBB61C8EE</ProxyName>
+      <QueryDefinitionElementProxyName>REFEREDEROOTDE5D5C4CBB61C8EE</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>REFEREDEROOTDE5D5C4CBB61C8EE</ProxyName>
+        <ShortText>ReferenceObjectTypeCode</ShortText>
+        <ColumnHeaderText>ReferenceObjectTypeCode</ColumnHeaderText>
+        <ToolTipText>ReferenceObjectTypeCode</ToolTipText>
+        <HelpText>ReferenceObjectTypeCode</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>REFEREDEROOT7789DA038A0BB488</ProxyName>
+      <QueryDefinitionElementProxyName>REFEREDEROOT7789DA038A0BB488</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>REFEREDEROOT7789DA038A0BB488</ProxyName>
+        <ShortText>ReferenceObjectNodeTypeCode</ShortText>
+        <ColumnHeaderText>ReferenceObjectNodeTypeCode</ColumnHeaderText>
+        <ToolTipText>ReferenceObjectNodeTypeCode</ToolTipText>
+        <HelpText>ReferenceObjectNodeTypeCode</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+  </MdavAnnotationElements>
+</QueryDefinition>

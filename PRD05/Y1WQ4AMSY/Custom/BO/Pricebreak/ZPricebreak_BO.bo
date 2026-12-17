@@ -1,0 +1,25 @@
+﻿import AP.Common.GDT as apCommonGDT;
+
+businessobject ZPricebreak_BO {
+
+[Label("Quote ID")] [AlternativeKey]	element ZQuoteID:BusinessTransactionDocumentID;
+			node ZProduct[0,n]{
+			[Label("Line Item ID")]			element ZLineItemID: BusinessTransactionDocumentItemID;
+			[Label("Product ID")]			element ZProductID: NOCONVERSION_ProductID;
+			[Label("TSS Custom Item ID")]	element ZTSSCustomID:LANGUAGEINDEPENDENT_EXTENDED_Name; 
+				node PriceBreak [0,n]  {
+				[Label("UUID")]				element	ZUUID								: UUID;
+				[Label("Year")]				element	Years								: Year;
+				[Label("Quantity")]			element BaseQuantity							: DecimalValue;
+				[Label("Price")]			element Amount								: DecimalValue;
+				[Label("Price Unit")]		element PriceUnit							: Quantity;
+				[Label("Cost")]				element Cost								: DecimalValue;
+				[Label("Line Value")]		element LineValue							: DecimalValue;
+				[Label("Discount (%)")]		element DiscountPercent						: DecimalValue;
+				[Label("No. of Picks")]		element NumberOfPicks						: DecimalValue;
+				[Label("Margin")]			element Margin								: DecimalValue;
+				[Label("Margin (%)")]		element MarginPercent						: DecimalValue;
+			}
+		}	
+
+}

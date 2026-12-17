@@ -1,0 +1,84 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: ExtractData 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+var docContent;
+if(this.Attachments.IsSet())
+{
+	if(this.Attachments.DocumentList.Count() > 0)
+	{
+	
+			var Docs = this.Attachments.DocumentList;
+			var EARData = Docs.Where(n=>n.Name.Matches("EAR Data.csv"));
+
+			if(EARData.Count() > 0)
+			{
+				 docContent = EARData.GetFirst().FileContent.BinaryObject.content.ToString();
+			}
+
+			var length = docContent.Length();
+
+			var line = 1;
+			var startLine =  0;
+			var endLine = -1;
+
+			while(length != startLine)
+			{
+				//if(length != startLine)
+				//{
+					endLine = docContent.Find("\n", startLine);
+				
+					if(endLine == -1)
+					{
+						break;
+					}
+					var  ActContent = docContent.Substring(startLine, endLine - startLine - 1);
+					//raise Msg.Create("I", "Document Line " + line.ToString() + " Content", docContent.Substring(startLine, endLine - startLine - 1));
+					var skeyy = ",";
+					var values  = StringFunctions.ZSTRING_URL(ActContent,skeyy);
+
+					if(values.Count() > 0)
+					{
+						foreach (var val in values)
+						 {
+								switch (val)
+								 {
+									case "ZMaterFam" {
+									this.ZMaterFam.content = values.GetLast();
+									break;
+										}
+										case "Name" {
+										this.Name = values.GetLast();
+										break;
+										}
+										case "Enquiry"
+										 {
+										this.Enquiry.content = values.GetLast();
+										break;
+										}
+									}
+						}
+					}
+								
+					line = line + 1;
+					startLine = endLine + 1;
+				//}
+			}
+
+							
+	}
+		//Only for CSV Extraction Analysis, later delete
+		//this.ChangeInch();
+}

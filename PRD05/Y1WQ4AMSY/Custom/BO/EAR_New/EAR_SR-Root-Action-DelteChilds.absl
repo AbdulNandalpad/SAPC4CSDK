@@ -1,0 +1,26 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: DelteChilds 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+if(this.ComponentList.Count( ) > 0)
+this.ComponentList.Delete( );
+
+if(this.Dimensions.Count( ) > 0)
+this.Dimensions.Delete( );
+
+if(this.Operatingconditions.Count( ) > 0)
+this.Operatingconditions.Delete( );
+
+if(this.OPOthers.Count( ) > 0)
+this.OPOthers.Delete( );
+

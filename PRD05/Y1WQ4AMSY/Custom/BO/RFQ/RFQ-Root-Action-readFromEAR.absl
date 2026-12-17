@@ -1,0 +1,111 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: readFromEAR 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+if (!this.EARID.IsInitial())
+{
+	var EARref = EAR_SR.Retrieve(this.EARID);
+	if (EARref.IsSet())
+	{
+		var RFQitm = this.Item.GetFirst();
+		if (!EARref.Qualitychar.IsInitial())
+		{
+			RFQitm.QualCh.content = EARref.Qualitychar.content;
+		}
+		if (!EARref.ReqClean.IsInitial())
+		{
+			RFQitm.Cleanliness.content = EARref.ReqClean.content;
+		}
+		if (!EARref.InitialSampling.IsInitial())
+		{
+			RFQitm.InitialSampling.content = EARref.InitialSampling.content;
+		}
+		if (!EARref.ExpectedQuantity.IsInitial())
+		{
+			RFQitm.ExpectedAnnualQuantity.content =   EARref.ExpectedQuantity.content;
+			RFQitm.ExpectedAnnualQuantity.unitCode = EARref.ExpectedQuantity.unitCode;                                                       
+		}
+		if (!EARref.ProductLifetimeCode.IsInitial())
+		{
+			RFQitm.ProductLifetimeCode = EARref.ProductLifetimeCode;
+		}
+
+		//RFQitm.Military = EARref.MilFlag;
+		if(EARref.ConfLevel.content == "3")
+		RFQitm.Military = true;
+
+		if (!EARref.ProductCategoryInternalID.IsInitial())
+		{
+			RFQitm.ProductCategoryInternalID = EARref.ProductCategoryInternalID;
+			RFQitm.ProductCategoryDescription = EARref.ProductCategoryDescription;
+		}
+		if (!EARref.DimOut.IsInitial())
+		{
+		    if(EARref.DimOut.content == "1")
+			RFQitm.ItemDimensionUnit = "MM";
+			else
+			RFQitm.ItemDimensionUnit = "IN";
+		}
+		if (!EARref.Mat_Code.IsInitial())
+		{
+			RFQitm.Mat_Code = EARref.Mat_Code;
+		}				
+		if (!EARref.MaterialType.IsInitial())
+		{
+			RFQitm.MaterialType.content = EARref.MaterialType.content;
+			RFQitm.MaterialTypeDesc = EARref.MaterialType.GetDescription();
+		}			
+		if (!EARref.AppCode.IsInitial())
+		{
+			this.AppCode = EARref.AppCode;
+		}
+		if (EARref.Dimensions.Count() > 0)
+		{
+			foreach (var dim in EARref.Dimensions)
+			{
+				if (!dim.DimNumm.IsInitial())
+				{
+					switch (dim.DimName)
+					{
+						case ("Inner Diameter (face)")
+						{
+							RFQitm.In_Diam = dim.DimNumm;
+						}
+						case ("Outer Diameter (face)")
+						{
+							RFQitm.Out_Diam = dim.DimNumm;
+						}
+						case ("Width")
+						{
+							RFQitm.Width = dim.DimNumm;
+						}
+						case ("Thickness")
+						{
+							RFQitm.Thickness = dim.DimNumm;
+						}
+						case ("Length")
+						{
+							RFQitm.Length = dim.DimNumm;
+						}
+					}
+				}
+			}
+		}
+		if(!EARref.LotSize.IsInitial())   
+		{
+		   RFQitm.LotSize.content =  EARref.LotSize.content;
+           RFQitm.LotSize.unitCode =  EARref.LotSize.unitCode;
+		}  
+	}
+}
+

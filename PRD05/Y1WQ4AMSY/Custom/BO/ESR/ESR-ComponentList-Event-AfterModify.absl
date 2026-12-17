@@ -1,0 +1,56 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: ComponentList
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+
+// Mandatory validation
+var locMsg				: elementsof BusinessObject::LocalizedMessage;
+var params				: collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area				= "OpportunityAndESRItems";
+var LangCode			= Context.GetCurrentUserLanguage();
+var Error				= SeverityCode.CO_E;
+var Warning				= SeverityCode.CO_W;
+
+//Check if the Type Of Material is "Rigid Body" then the Requested Material = N/A
+if(!this.CompPart.content.IsInitial())
+{
+	if((this.CompMaterial.IsInitial()) && (this.CompPart.content.Matches("02")))
+	{
+		this.CompMaterial = "N/A";
+	}
+	else if ((this.CompMaterial.Matches("N/A")) && (this.CompPart.content.Matches("01")))
+	{
+		this.CompMaterial.Clear();
+	}
+}
+
+	if(this.ToParent.ConsistencyFlag == false)
+	{
+		this.ToParent.FEAConsistency();
+	}
+
+	if(this.ZTUnits.IsInitial())
+	{
+		this.ZTUnits = this.CompUnits.GetDescription();
+	}
+
+	if(this.ZTpart.IsInitial())
+	{
+		this.ZTpart = this.CompPart.GetDescription();
+	}

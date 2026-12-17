@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20260423" time="170007" uuid="F20EEE3E2AC24E2EA47CF80E3EBB0ECD" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="QUERY" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_RFQ9DAF747611AED9D0/ass:LISTOFTIONS56E59FB20F6EDB7F" type="BusinessObjectNode" d2p1:mdrsBinding="RFQ.ListofRelatedTransactions" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_RFQ9DAF747611AED9D0" dataSource="DS" d3p1:mdrsName="RFQ.ListofRelatedTransactions" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="Y1WQ4AMSY_PANS9184E42AA92837B8" binding="PARENTITYID4935C8AAAEE5DA11-CONTENT" d3p1:mdrsName="ParentOpportunityID/content" />
+      <sadl:attribute name="Y1WQ4AMSY_PANS55864D9C17EC92B8" binding="PARENTYDATEBE72A937A0C00C51" d3p1:mdrsName="ParentOpportunityInquiryDate" />
+      <sadl:attribute name="Y1WQ4AMSY_QUNS8E2CABD9BF0B82AD" binding="QUOTESTDATE6C578178F93812EE" d3p1:mdrsName="QuoteSentDate" />
+      <sadl:attribute name="Y1WQ4AMSY_QUNS5FC28C203373D418" binding="QUOTEIDB266A75E1B025447-CONTENT" d3p1:mdrsName="QuoteID/content" />
+      <sadl:attribute name="Y1WQ4AMSY_QUNSE134BCA0985399A8" binding="QUOTEIYDATE58914515B17942A8" d3p1:mdrsName="QuoteInquiryDate" />
+      <sadl:attribute name="Y1WQ4AMSY_OPNSEC1F309C6B96EBC8" binding="OPPORTNDATE14416D7E384DFB8A" d3p1:mdrsName="OpportunityCreationDate" />
+      <sadl:attribute name="Y1WQ4AMSY_RFNS32AA1A5AE33A5847" binding="RFQCONDDATE6DA7B17D86146DFE" d3p1:mdrsName="RfQConfirmedDate" />
+      <sadl:attribute name="Y1WQ4AMSY_ISNSC3096D92B40CB043" binding="ISMAINQUOTECDDF90244C9AB3C2" d3p1:mdrsName="isMainRelatedQuote" />
+      <sadl:attribute name="Y1WQ4AMSY_ISNSA13987F8B5FD6E51" binding="ISMAINUNITY0A13F8523D4B923A" d3p1:mdrsName="isMainRelatedOpportunity" />
+      <sadl:attribute name="Y1WQ4AMSY_TONS21AE2C959CCF1B90" binding="TOTALDAYSD2E9AC02960FBBF0" d3p1:mdrsName="TotalDays" />
+      <sadl:structure name="Y1WQ4AMSY_TONS95F6B1232865331F" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="Y1WQ4AMSY_IDNS2261E465EFEB8472" binding="ID5B6AA03D69E6EFEB-CONTENT" d3p1:mdrsName="ID/content" />
+        <sadl:attribute name="Y1WQ4AMSY_RFNSAD7C5FCA040EB5AE" binding="RFQINQYDATEFE0FEA26E228156F" d3p1:mdrsName="RFQInquiryDate" />
+        <sadl:attribute name="Y1WQ4AMSY_RFNSC99E51F2AD5E89AF" binding="RFQDUEDATE11896768E5CB287B" d3p1:mdrsName="RFQDueDate" />
+        <sadl:structure name="TOOPPONITTY5820729C2B62B694" binding="ass:TOOPPONITTY5820729C2B62B694/ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+          <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+  <sadl:query bo="Y1WQ4AMSY_RFQ9DAF747611AED9D0" name="QUERY_BY_ELEMENTS" node="LORT77FADA85A1FE2E85" type="ESI_QUERY">
+    <sadl:inputStructure>
+      <sadl:inputParameter name="PARENTTIONS424E4C013D3DAFBE-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_PANS9184E42AA92837B8" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="PARENTTIONSC8FD92B935DC7566">
+        <sadl:attribute binding="Y1WQ4AMSY_PANS55864D9C17EC92B8" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="QUOTESTIONSB2CE7240D2EA9662">
+        <sadl:attribute binding="Y1WQ4AMSY_QUNS8E2CABD9BF0B82AD" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="QUOTEITIONS495B126B1EE36F5A-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_QUNS5FC28C203373D418" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="QUOTEITIONSAB67BE2F539B3EB7">
+        <sadl:attribute binding="Y1WQ4AMSY_QUNSE134BCA0985399A8" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="OPPORTTIONSF14C0DC50DBF10EA">
+        <sadl:attribute binding="Y1WQ4AMSY_OPNSEC1F309C6B96EBC8" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="RFQCONTIONSF38DDD37715AF19C">
+        <sadl:attribute binding="Y1WQ4AMSY_RFNS32AA1A5AE33A5847" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="ISMAINTIONS62FC0F3455EB991F">
+        <sadl:attribute binding="Y1WQ4AMSY_ISNSC3096D92B40CB043" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="ISMAINTIONS5F5841EC2633D303">
+        <sadl:attribute binding="Y1WQ4AMSY_ISNSA13987F8B5FD6E51" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="TOTALDTIONS24AAFD755B5F9A32">
+        <sadl:attribute binding="Y1WQ4AMSY_TONS21AE2C959CCF1B90" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="IDTOPTIONS31CC1DEDC102CE62-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_IDNS2261E465EFEB8472" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="RFQINQTIONS091C3EC30184AD46">
+        <sadl:attribute binding="Y1WQ4AMSY_RFNSAD7C5FCA040EB5AE" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="RFQDUETIONS7CEDE69B3B90C490">
+        <sadl:attribute binding="Y1WQ4AMSY_RFNSC99E51F2AD5E89AF" />
+      </sadl:inputParameter>
+    </sadl:inputStructure>
+    <sadl:outputStructure>
+      <sadl:attribute name="PARENTTIONS424E4C013D3DAFBE-CONTENT" binding="Y1WQ4AMSY_PANS9184E42AA92837B8" />
+      <sadl:attribute name="PARENTTIONSC8FD92B935DC7566" binding="Y1WQ4AMSY_PANS55864D9C17EC92B8" />
+      <sadl:attribute name="QUOTESTIONSB2CE7240D2EA9662" binding="Y1WQ4AMSY_QUNS8E2CABD9BF0B82AD" />
+      <sadl:attribute name="QUOTEITIONS495B126B1EE36F5A-CONTENT" binding="Y1WQ4AMSY_QUNS5FC28C203373D418" />
+      <sadl:attribute name="QUOTEITIONSAB67BE2F539B3EB7" binding="Y1WQ4AMSY_QUNSE134BCA0985399A8" />
+      <sadl:attribute name="OPPORTTIONSF14C0DC50DBF10EA" binding="Y1WQ4AMSY_OPNSEC1F309C6B96EBC8" />
+      <sadl:attribute name="RFQCONTIONSF38DDD37715AF19C" binding="Y1WQ4AMSY_RFNS32AA1A5AE33A5847" />
+      <sadl:attribute name="ISMAINTIONS62FC0F3455EB991F" binding="Y1WQ4AMSY_ISNSC3096D92B40CB043" />
+      <sadl:attribute name="ISMAINTIONS5F5841EC2633D303" binding="Y1WQ4AMSY_ISNSA13987F8B5FD6E51" />
+      <sadl:attribute name="TOTALDTIONS24AAFD755B5F9A32" binding="Y1WQ4AMSY_TONS21AE2C959CCF1B90" />
+      <sadl:attribute name="IDTOPTIONS31CC1DEDC102CE62-CONTENT" binding="Y1WQ4AMSY_IDNS2261E465EFEB8472" />
+      <sadl:attribute name="RFQINQTIONS091C3EC30184AD46" binding="Y1WQ4AMSY_RFNSAD7C5FCA040EB5AE" />
+      <sadl:attribute name="RFQDUETIONS7CEDE69B3B90C490" binding="Y1WQ4AMSY_RFNSC99E51F2AD5E89AF" />
+    </sadl:outputStructure>
+  </sadl:query>
+</sadl:definition>

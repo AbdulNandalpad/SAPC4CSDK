@@ -1,0 +1,59 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: Update_BPhase 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+////Update the Buying Phase as 4 Negotiation, When Quote IS Sent to CUstomer
+//For Sales Cycle Oppotunity = Z05
+//Map the "Valid From" in sales quotes
+var Qstatus = this.Status.CustomerQuoteResultStatusCode;
+
+if(Qstatus == "2")
+{
+	if(this.BusinessTransactionDocumentReference.Count() > 0)
+	{
+		
+				var ref = this.BusinessTransactionDocumentReference;
+				//Fetch the opportunity ID based on the document type code 72
+				var opportunity = ref.Where(n=>n.BusinessTransactionDocumentReference.TypeCode == "72");
+				if(opportunity.GetFirst().IsSet())
+				{
+					var Oppt = opportunity.GetFirst();
+					if(Oppt.Opportunity.IsSet())
+					{
+						var OptDetails = Oppt.Opportunity;
+
+						var area = OptDetails.SalesAndServiceBusinessArea;
+						if(area.IsSet())
+						{
+							//Exclude Automotive HUB Business Segment
+							if(area.SalesTerritoryID.content != "186" && area.SalesTerritoryID.content != "185")
+							{
+
+								if(OptDetails.SalesCycle.IsSet())
+								{
+									var Cycle = OptDetails.SalesCycle;
+									var Phase = Cycle.SalesCyclePhaseCode.content;
+									if(Phase == "Z01" || Phase == "Z02" || Phase == "Z03")
+									{
+										//4 Negotiations
+										Cycle.SalesCyclePhaseCode.content = "Z05";
+									}
+								}
+
+							}
+						}
+					}
+				}
+	}
+}

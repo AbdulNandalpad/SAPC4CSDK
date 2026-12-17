@@ -1,0 +1,74 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR
+		Node: ActivityPlaceHolder
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.PC.ActivityManagement.Global;
+
+var NewActivity		: elementsof Activity;
+var CreatedActivity	: Activity;
+var NewParty		: elementsof Activity.Party;
+
+if (this.ProcessingTypeCode == "0006") {
+	NewActivity.SubjectName				= this.SubjectName;
+	NewActivity.ProcessingTypeCode		= this.ProcessingTypeCode;
+	NewActivity.TypeCode				= "542";
+	NewActivity.CompletionPercent		= this.CompletionPercent;
+	//NewActivity.GroupCode = this.GroupCode;
+	//NewActivity.PriorityCode = this.PriorityCode;
+	NewActivity.ReferenceEAR			= this.ToRoot.ID;
+	NewActivity.IsVisibleReferenceEAR	= true;
+	CreatedActivity = Activity.Create(NewActivity);
+
+	if (CreatedActivity.IsSet()) {
+		this.ActivityTask = CreatedActivity;
+		if (this.ActivityTask.IsSet()) {
+			// Account
+			var ActivityParty = this.ActivityTask.MainActivityParty;
+			if (!ActivityParty.IsSet()) {
+				NewParty.MainIndicator	= true;
+				//NewParty.PartyUUID = this.MainActivityParty.PartyUUID;
+				NewParty.RoleCode		= "34";
+				ActivityParty			= this.ActivityTask.MainActivityParty.Create(NewParty);
+			}
+
+			// Primary Contact
+			var ContactParty = this.ActivityTask.MainContactParty;
+			if (!ContactParty.IsSet()) {
+				NewParty.MainIndicator	= true;
+				//NewParty.PartyUUID = this.MainContactParty.PartyUUID;
+				NewParty.RoleCode		= "34";
+				ContactParty			= this.ActivityTask.MainContactParty.Create(NewParty);
+			}
+
+			// Processor
+			var ProcessorParty = this.ActivityTask.ProcessorParty;
+			if (!ProcessorParty.IsSet()) {
+				NewParty.MainIndicator	= true;
+				//NewParty.PartyUUID = this.ProcessorParty.PartyUUID;
+				NewParty.RoleCode		= "34";
+				ProcessorParty			= this.ActivityTask.ProcessorParty.Create(NewParty);
+			}
+
+			// Owner
+			var OwnerParty = this.ActivityTask.EmployeeResponsibleParty;
+			if (!OwnerParty.IsSet()) {
+				NewParty.MainIndicator	= true;
+				//NewParty.PartyUUID = this.EmployeeResponsibleParty.PartyUUID;
+				NewParty.RoleCode		= "34";
+				OwnerParty				= this.ActivityTask.EmployeeResponsibleParty.Create(NewParty);
+			}
+		}
+	}
+}

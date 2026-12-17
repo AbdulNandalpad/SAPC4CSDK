@@ -1,0 +1,33 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: Root
+		Action: Decline 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+// Set ESR  USER status as Declined
+this.UStatus.content = "12";
+// Set ESR System status as Closed
+this.Status1.content = "07";
+//Below Flag is for SUBIT Button
+this.OwnerFlag = false;
+this.IsRequestor = false;
+//Below Flag is Set , to verify if the Reason for Rejection is filled or not 
+if(this.ServiceType.content.Matches("002"))
+{
+this.SpringFlag = true;}
+//this.SubmitFlag = true;
+//End Date
+if (!this.ExpectedProcessingDatePeriod.IsSet()) { this.ExpectedProcessingDatePeriod.Create(); }
+if (this.ExpectedProcessingDatePeriod.IsSet() && this.ExpectedProcessingDatePeriod.EndDate.IsInitial()) { this.ExpectedProcessingDatePeriod.EndDate = Context.GetCurrentSystemDate(); }
+
+/*if (this.ExpectedProcessingDatePeriod.IsSet() && this.ExpectedProcessingDatePeriod.CompletedDate.IsInitial()) 
+{ this.ExpectedProcessingDatePeriod.CompletedDate = Context.GetCurrentSystemDate(); }*/

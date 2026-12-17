@@ -1,0 +1,13 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import BASIS.Global;
+
+businessobject LocalizedMessage {
+    [AlternativeKey]			element ID			: ID;
+	[Label("Message Number")]	element MsgNbr		: IntegerValue;
+	[Label("Application Area")]	element AppArea		: LANGUAGEINDEPENDENT_MEDIUM_Name;
+	[Label("Language Code")]	element LangCode	: LanguageCode;
+	[Label("Message Severity")]	element MsgSeverity	: SeverityCode;
+	[Label("Message Text")]		element MsgText		: LANGUAGEINDEPENDENT_LONG_Description;
+	// Delete action
+	action DeleteBOInstance;
+}

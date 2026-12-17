@@ -1,0 +1,340 @@
+﻿
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Enhancement Option: ExitForGettingWorkflowRecipients
+		Operation: DETERMINE_CUST_RECIP
+
+		Script file signature
+		----------------------------
+		Parameter: InputData of type InputStructureWorkflowsGetCustomRecipient
+		Returns: OutputStructureForWorkflowGetCustomRecipient
+
+	Note: 
+	  - To use code completion, press CTRL+J.
+*/
+import AP.Workflow.Global;
+import AP.CRM.Global;
+import ABSL;
+import AP.Common.GDT;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.PDI.bo;
+var Country;
+var result : OutputStructureForWorkflowGetCustomRecipient;
+var ls_email : OutputStructureForWorkflowGetCustomRecipient.AgentEmail;
+var SMCLeadName;
+var split_pos;
+var Segment;
+var Source;
+var loop_var = 0;
+var string_pos = 0;
+var sub_str_len;
+var LeadName : String;
+var LeadText : LANGUAGEINDEPENDENT_EXTENDED_Text;
+var SPLIT_QU_RE;
+var Segments;
+var ResultData;
+var Employees;
+var selectionParams;
+//var LeadNames;
+//var LeadName;
+var LeadNames1;
+var LeadName1;
+var SMCLeadName1;
+var Recipients : collectionof DataType::LANGUAGEINDEPENDENT_EXTENDED_Text;
+var query = LeadRecipients.QueryByElements;
+if (!InputData.TriggerBOUUID.IsInitial())
+{
+	var LeadUUID = InputData.TriggerBOUUID;
+	var LeadDs = Lead.Retrieve(LeadUUID);
+	var LeadDetails = LeanLead.Retrieve(LeadUUID);
+	if (LeadDetails.IsSet())
+	{
+		var Lead = LeadDetails.Association::Lead;
+		if (Lead.IsSet())
+		{
+			var Continent = Lead.Continent;
+			var MarkCompany = Lead.MarkCompany;
+			var Channel = Lead.LeadChannel.content;
+			var BusSeg = Lead.LeadSeg.content;
+			LeadText = Lead.Name.content.ToUpperCase();
+			var contry = LeadDetails.Address.PostalAddressElements.CountryCode; 
+			//Source          = Lead.OriginTypeCode.content;
+			if (Lead.ExtAccount == true)
+			{
+				////FETCH Account Team
+				var AccountDetails = Lead.ProspectParty;
+				if (AccountDetails.IsSet())
+				{
+					if (AccountDetails.Customer.IsSet())
+					{
+						////Fetch Account Category
+						var CustomerDetails = AccountDetails.Customer;
+						if (CustomerDetails.CurrentCommon.IsSet())
+						{
+							if (CustomerDetails.CurrentCommon.StrategicAccount.content == "141" || CustomerDetails.CurrentCommon.StrategicAccount.content == "151")
+							{
+								////now add the ZKAM and ZOUT
+								foreach (var AccountTeammember in CustomerDetails.CurrentEmployeeResponsible)
+								{
+									if (AccountTeammember.PartyRoleCode == "ZKAM" || AccountTeammember.PartyRoleCode == "ZOUTS")
+									{
+										var EmployeeDetails = AccountTeammember.Employee;
+										if (EmployeeDetails.IsSet())
+										{
+											var EmailURIEmp : EXTENDED_EmailURI; 
+											EmailURIEmp.content = EmployeeDetails.AddressSnapshot.DefaultEMail.NormalisedURI.content;
+											result.AgentEmail.Add(EmailURIEmp);
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			if (result.AgentEmail.Count() < 1)
+			{
+				var ConfigQry1 = CONFIG.QueryByElements;
+				var ConfigPrm1 = ConfigQry1.CreateSelectionParams();
+				ConfigPrm1.Add(ConfigQry1.CONFIGCode.content, "I", "EQ", "SMC_LEAD_ORG");
+				var ConfigRst1 = ConfigQry1.ExecuteDataOnly(ConfigPrm1);
+				if (!ConfigRst1.Count().IsInitial())
+				{
+					LeadNames1 = ConfigRst1.GetFirst().VALUE;
+					if (!LeadNames1.IsInitial())
+					{
+						LeadName1 = LeadNames1;
+						var StrResult = LeadText.Contains(LeadName);
+						if (StrResult == true) 
+						{
+							SMCLeadName1 = LeadName1;
+						}
+						
+					}
+				}
+			
+				if (!SMCLeadName1.IsInitial())
+				{
+					selectionParams = query.CreateSelectionParams();
+					selectionParams.Add(query.LeadName.content, "I", "CP", SMCLeadName1);
+					selectionParams.Add(query.RouteIdent.content, "I", "EQ", "01");
+					// Result
+					ResultData = query.Execute(selectionParams);
+					if (ResultData.Count() > 0)
+					{
+						var Channelss = ResultData.Channels;
+						var Chanel = Channelss.Where(n => n.Channel.content.Matches(Channel));
+						if (Chanel.Count() > 0)
+						{
+							Employees = ResultData.GetFirst().Employees; 
+						}
+					}
+					if (Employees.Count() > 0)
+					{
+						foreach (var Emp in Employees)
+						{
+							var Email = Emp.EmailID;
+							result.AgentEmail.Add(Email);
+							
+						}
+					}
+				}
+
+				else
+				{
+					if (!LeadText.IsInitial())
+					{	
+
+				
+				
+						var ConfigQry = CONFIG.QueryByElements;
+						var ConfigPrm = ConfigQry.CreateSelectionParams();
+						ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "SMC_LEAD_QUEUE");
+						var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+						if (!ConfigRst.Count().IsInitial())
+						{
+							var LeadNames = ConfigRst.GetFirst().VALUE;
+							if (!LeadNames.IsInitial())
+							{
+								var Names = StringFunctions.ZSTRING_URL(LeadNames, ";");
+								foreach (var Name in Names)
+								{
+									LeadName = Name;	
+																
+									var StrResult = LeadText.Contains(LeadName);
+									if (StrResult == true) 
+									{
+										SMCLeadName = LeadName;
+
+										// 1. Selection Based on the Lead Name and Continent / Country (Oil & Gas ; Semicon)
+				
+										selectionParams = query.CreateSelectionParams();
+										selectionParams.Add(query.LeadName.content, "I", "CP", SMCLeadName);
+										selectionParams.Add(query.ContText.content, "I", "EQ", Continent);
+										selectionParams.Add(query.RouteIdent.content, "I", "EQ", "01");
+										// Result
+										ResultData = query.Execute(selectionParams);
+										if (ResultData.Count() > 0)
+										{
+											Employees = ResultData.GetFirst().Employees;
+										}
+										else if (!contry.IsInitial())
+										{	
+											selectionParams.Clear();
+											selectionParams.Add(query.LeadName.content, "I", "CP", SMCLeadName);
+											selectionParams.Add(query.Country, "I", "EQ", contry);
+											selectionParams.Add(query.RouteIdent.content, "I", "EQ", "01");
+											ResultData.Clear();
+											// Result
+											ResultData = query.Execute(selectionParams);
+											if (ResultData.Count() > 0)
+											{
+												Employees = ResultData.GetFirst().Employees;
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+					//}//Employee Count 
+					// 2. Selection Based on the Country / Channel / Business Segment 
+					if (SMCLeadName.IsInitial() || Employees.Count() == 0) // Added Employee for CRM-4665
+					{
+						if (!contry.IsInitial())
+						{
+							ResultData.Clear();
+							selectionParams.Clear();
+							selectionParams.Add(query.Country, "I", "EQ", contry);
+							selectionParams.Add(query.RouteIdent.content, "I", "EQ", "01");
+							ResultData = query.Execute(selectionParams);
+							if (ResultData.Count() > 0)
+							{
+								var Channelss = ResultData.Channels;
+								var Chanel = Channelss.Where(n => n.Channel.content.Matches(Channel));
+								foreach (var cha in Chanel)
+								{
+									var parent = cha.ToParent;
+									Segments = parent.Segments;
+
+									if ((Segments.Count() > 0) && (!BusSeg.IsInitial()))
+									{
+										Segment = Segments.Where(n => n.BuSeg.content.Matches(BusSeg));
+									}
+									else
+									{
+										Segment = Segments.Where(n => n.BuSeg.content.IsInitial());
+									}
+									if (Segment.Count() > 0)
+									{
+										Employees = Segment.ToParent.Employees; 
+									}
+
+								}
+							}
+							// 3. Selection Based on the Continent / Business Segment / Marketing Company(Local Lead Queue)
+							if (Employees.Count() == 0) //&& (!contry.Matches("DE")))
+							{
+								ResultData.Clear();
+								selectionParams.Clear();
+								selectionParams.Add(query.ContText.content, "I", "CP", Continent);
+								selectionParams.Add(query.RouteIdent.content, "I", "EQ", "01");
+								ResultData = query.Execute(selectionParams);
+								if (ResultData.Count() > 0)
+								{
+									Segments = ResultData.Segments;
+
+									if ((Segments.Count() > 0) && (!BusSeg.IsInitial()))
+									{Segment = Segments.Where(n => n.BuSeg.content.Matches(BusSeg)); }
+									else
+									{Segment = Segments.Where(n => n.BuSeg.content.IsInitial()); }
+
+									var ConfigQry = CONFIG.QueryByElements;
+									var ConfigPrm = ConfigQry.CreateSelectionParams();
+									ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "SMC_BUS_SEG");
+									var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+									if (!ConfigRst.Count().IsInitial())
+									{
+										var Seg = ConfigRst.GetFirst().VALUE;
+										if ((Seg.Matches(BusSeg)) || (BusSeg.IsInitial()))
+										{
+											if ((Segment.Count() > 0) && (!MarkCompany.IsInitial()))
+											{
+												var Company = Segment.ToParent.Where(n => n.MarkCompany.content.Matches(MarkCompany.content));
+												if (Company.Count() > 0)
+												{
+													Employees = Company.Employees;
+												}
+											}
+											else
+											{
+												//Employees = Segment.ToParent.Employees;
+												var BlankMktCmpny = Segment.ToParent.Where(n => n.MarkCompany.IsInitial());
+												if (BlankMktCmpny.Count() > 0)
+												{
+													Employees = BlankMktCmpny.GetFirst().Employees;
+												}
+											}
+										}
+										else
+										{
+											if ((Segment.Count() > 0) && (!MarkCompany.IsInitial()))
+											{
+												var Company = Segment.ToParent.Where(n => n.MarkCompany.content.Matches(MarkCompany.content));
+												if (Company.Count() > 0)
+												{
+													Employees = Company.GetFirst().Employees;
+												}
+												else
+												{
+													var BlankMktCmpny = Segment.ToParent.Where(n => n.MarkCompany.IsInitial());
+													if (BlankMktCmpny.Count() > 0)
+													{
+														Employees = BlankMktCmpny.GetFirst().Employees;
+													}
+													//else
+													//{
+													//Employees = Segment.ToParent.Employees;
+													//}
+												}
+											}
+											else
+											{
+												// Start of Hotfix Ravi
+												if ((Segment.Count() > 0) && (MarkCompany.IsInitial()))
+												{
+													var BlankMktCmpny = Segment.ToParent.Where(n => n.MarkCompany.IsInitial());
+													if (BlankMktCmpny.Count() > 0)
+													{
+														Employees = BlankMktCmpny.GetFirst().Employees;
+													}
+
+												}
+												//Employees = Segment.ToParent.Employees;
+												// End of Hotfix Ravi
+											}
+										}
+									}
+						 
+								}
+							}
+						}//Second Selection Close
+
+					}//Country
+					if (Employees.Count() > 0)
+					{
+						foreach (var Emp in Employees)
+						{
+							var Email = Emp.EmailID;
+							result.AgentEmail.Add(Email);
+							
+						}
+					}
+				}
+			}
+		}
+	}
+}	
+Employees.Clear();
+return result;

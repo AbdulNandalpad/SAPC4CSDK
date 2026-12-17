@@ -1,0 +1,40 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: Root
+		Action: SubmitR 
+		Action Submitted by R&D
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.IS.DateAndTime.Global;
+
+//Submit Back to R&D
+this.UStatus.content = "03";
+this.WaitFlag = false;
+
+/*//Assign the status as "Assiged" on submit of a form
+this.UStatus.content = "06";
+// Set ESR System status as Closed
+this.Status1.content = "07";
+//Disable the SUBMITR Button
+this.OwnerFlag = false;
+this.IsRequestor = false;
+
+
+//End Date
+if (!this.ExpectedProcessingDatePeriod.IsSet()) { this.ExpectedProcessingDatePeriod.Create(); }
+if (this.ExpectedProcessingDatePeriod.IsSet() && this.ExpectedProcessingDatePeriod.EndDate.IsInitial()) { this.ExpectedProcessingDatePeriod.EndDate = Context.GetCurrentSystemDate(); }*///Commented for new change request
+//Submit the FORM back to Requetsor
+/*if(!this.Requestor.IsInitial())
+{
+if (this.ExpectedProcessingDatePeriod.IsSet() && this.ExpectedProcessingDatePeriod.CompletedDate.IsInitial()) 
+{ this.ExpectedProcessingDatePeriod.CompletedDate = Context.GetCurrentSystemDate(); }
+	this.Owner = this.Requestor;
+}*/

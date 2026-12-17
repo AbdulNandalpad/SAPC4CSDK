@@ -1,0 +1,21 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ProdRiskAsses
+		Node: Root
+		Action: OnSubmit 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+if(this.ToOpportunittyItem.IsSet())
+{
+   var Itm_Ases = this.ToOpportunittyItem.ProdRiskAsesmnt;
+   Itm_Ases.Score = this.Score;
+   Itm_Ases.RiskConcl = this.RiskConcl;
+}
+

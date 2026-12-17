@@ -1,0 +1,28 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.Common.Global;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global as party;
+import AP.FO.Address.Global;
+import AP.PC.ActivityManagement.Global;
+
+[WithAdministrativeData] [ChangeHistory] businessobject EAR_Integration {
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+				
+
+		[AlternativeKey] [Label("Opportunity UUID")]	element OPPORTUNITYID : BusinessTransactionDocumentID;
+		[AlternativeKey] [Label("Line Item UUID")]	element LINEUUID		: UUID;
+		[Label("EAR ID")]	element EAR_INT_ID		: BusinessTransactionDocumentID;
+		[Label("EAR Type")]	element EAR_TYPE		: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("EAR Name")]		element Name	: LANGUAGEINDEPENDENT_EXTENDED_Name;
+}

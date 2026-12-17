@@ -1,0 +1,32 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: ItemGroupWinLoss
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+var Root = this.ToParent;
+if(this.IndividualReasonSelected == false){
+ if(this.LossReasonGroup.IsInitial()){
+	foreach(var item in Root.Item.Where(n=>n.Series == this.Series_Main)){
+		if(item.ItemSalesTerms.IsSet()){
+			item.ItemSalesTerms.CancellationReasonCode.content.Clear();
+		}
+	}
+ }else{
+		foreach(var item in Root.Item.Where(n=>n.Series == this.Series_Main)){
+		if(item.ItemSalesTerms.IsSet()){
+			item.ItemSalesTerms.CancellationReasonCode.content = this.LossReasonGroup.content;
+		}
+	}
+ }
+}

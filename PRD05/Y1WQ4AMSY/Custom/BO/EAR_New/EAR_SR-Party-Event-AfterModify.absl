@@ -1,0 +1,35 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Party
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global;
+
+if (!this.PartyUUID.IsInitial())
+{
+		if(this.RoleCategoryCode.IsInitial())
+			{
+			this.RoleCategoryCode = "46";
+			this.PartyKey.PartyTypeCode = "147";
+			}
+			var BusPar : BusinessPartner = BusinessPartner.Retrieve(this.PartyUUID);
+			if (BusPar.IsSet())
+			{
+				this.Party = Party.Retrieve(BusPar.UUID);
+				if (this.Party.IsSet()) this.AddressSnapshot = this.Party.BusinessPartner.AddressSnapshot;
+				this.PartyKey.PartyID.content = BusPar.InternalID.AddLeadingZeros();
+			}
+	}
+

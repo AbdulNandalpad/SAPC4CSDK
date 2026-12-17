@@ -1,0 +1,54 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: IND_Validity_Update 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+
+import ABSL;
+var dur;
+dur = "P" + this.QuoteValidity.RoundToString(0) + "D";
+/*var test = this.SalesAndServiceBusinessArea;
+var test1 = this.SalesAndServiceBusinessArea.SalesOrganisationID; 
+if(this.SalesAndServiceBusinessArea.IsSet()){
+	if( this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSSEGCHETRAOPER" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSHMTUSTIN" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSHMUSDL" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSHMUSLS" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSHMNB" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSSEGFLUIDPOWER" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSUSLIFESCIENCES" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSWEST" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSSOUTHWEST" ||
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSNEWBERLIN" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSMIDWEST" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSHANOVERPARK" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSEAST" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSUSSTRATEGICINIT" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSCANADA" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSCHARLOTTE" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSSEGCHETRAOPER" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSNORTHWEST" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSGREATLAKES" ||	
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSALBANY" || 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSHMUSNB")
+	{
+		dur = "P180D";
+	}
+}
+*/
+		var durat =	Library::Duration.ParseFromString(dur);
+		//Fetch the "Valid FROM"
+		if(this.ValidityPeriod.IsSet())
+		{
+//Add Duration abount 30 Days
+			var ValidTo = this.ValidityPeriod.TimePointPeriod.StartTimePoint.Date.AddDuration(durat);
+			this.ValidityPeriod.TimePointPeriod.EndTimePoint.Date = ValidTo ;
+	    }

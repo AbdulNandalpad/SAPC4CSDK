@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20171214" time="085102" uuid="F5BA26BBD7BB4260AA3EE110B156A1CB" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_ORTA0FEFF9E9CC72675F/ass:WAREHOUSEBD594F3EFCC079CC" type="BusinessObjectNode" d2p1:mdrsBinding="OriginOfData.Warehouse" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_ORTA0FEFF9E9CC72675F" dataSource="DS" d3p1:mdrsName="OriginOfData.Warehouse" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="WAREHOEHOUSE08920D5FBB8D2330" binding="WAREHOUSEBD594F3EFCC079CC" d3p1:mdrsName="Warehouse" />
+      <sadl:attribute name="WAREHOEHOUSEC6651959B888A661" binding="WAREHOSEKEYBB2E51F67C491DFD" d3p1:mdrsName="WarehouseKey" />
+      <sadl:attribute name="WAREHOEHOUSEB6EB13E76BF0DB1D" binding="WAREHOUSEIDF6ABBAAB213AF5B9" d3p1:mdrsName="WarehouseID" />
+      <sadl:attribute name="PREFEREHOUSE74F04FD9737D5327" binding="PREFERHOUSE759C7F6D2D8CB664" d3p1:mdrsName="PreferredWarehouse" />
+      <sadl:attribute name="STOCKCEHOUSEE28297C0AF3B8AFF" binding="STOCKCLASSC5ED96C18F21CCF0" d3p1:mdrsName="StockClass" />
+      <sadl:attribute name="QUANTIEHOUSE53633788A79ECDD1" binding="QUANTILABLEE894BDBD5CEE6433-UNIT_CODE" d3p1:mdrsName="QuantityAvailable/unitCode" />
+      <sadl:attribute name="QUANTIEHOUSE7C8C5EDC76B934DA" binding="QUANTILABLEE894BDBD5CEE6433-CONTENT" d3p1:mdrsName="QuantityAvailable/content" />
+      <sadl:attribute name="QUANTIEHOUSE67CAC85A499DB6C2" binding="QUANTINHAND09634EAB0E2BD727-UNIT_CODE" d3p1:mdrsName="QuantityOnHand/unitCode" />
+      <sadl:attribute name="QUANTIEHOUSEB1B8399CEDCF1603" binding="QUANTINHAND09634EAB0E2BD727-CONTENT" d3p1:mdrsName="QuantityOnHand/content" />
+      <sadl:attribute name="LEADTIEHOUSE0FDDBF732951E886" binding="LEADTIMEEC0E9A71517EB051" d3p1:mdrsName="LeadTime" />
+      <sadl:attribute name="COUNTREHOUSE35FD16D6CAA55DAE" binding="COUNTRY_WH665A408EBF2B3F6A" d3p1:mdrsName="Country_WH" />
+      <sadl:attribute name="SAP_UUEHOUSE246A1212B8010150" binding="SAP_UUID" />
+      <sadl:structure name="TOPAREEHOUSE358FB67FC6C878B3" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="ORIGINEHOUSEECCA2B2B94E8D896" binding="ORIGINFDATA0FEFF9E9CC72675F" d3p1:mdrsName="OriginOfData" />
+        <sadl:attribute name="ORIGINEHOUSEC33709EE7A2501EE" binding="ORIGINTAKEY3DB8298D4E0C45D7" d3p1:mdrsName="OriginOfDataKey" />
+        <sadl:attribute name="ORIGINEHOUSE83BF65097C40553D" binding="ORIGINATAIDAEA87B50344093F2-CONTENT" d3p1:mdrsName="OriginOfDataID/content" />
+        <sadl:attribute name="SHORTNEHOUSEAF44B9BD025881B0" binding="SHORTNUMBER795D012EE68DF0FA" d3p1:mdrsName="ShortNumber" />
+        <sadl:attribute name="WRK_OREHOUSE2D3BECD55D8BC14D" binding="WRK_OR_ITEM71C8553CA9CCEBEE" d3p1:mdrsName="Wrk_Ord_Item" />
+        <sadl:attribute name="STOCK_EHOUSE64D9A819275B70C1" binding="STOCK_TYPE55AF3DEF4D839041" d3p1:mdrsName="Stock_Type" />
+        <sadl:attribute name="OB_REAEHOUSE64E2FCA7325C3D91" binding="OB_REA_CODE96E8B4CAE4114DAC" d3p1:mdrsName="Ob_Reason_Code" />
+        <sadl:attribute name="COM_COEHOUSEC618D0BAFFAE5ECF" binding="COM_CODE2CA011B37D6AF068" d3p1:mdrsName="Com_Code" />
+        <sadl:attribute name="BASEMEEHOUSEB206620786954C33" binding="BASEMETCODE42F6C0D7A070009C" d3p1:mdrsName="BaseMeasureUnitCode" />
+        <sadl:attribute name="SPU_QTEHOUSEE6EC1F5537F0F803" binding="SPU_QTY2A444BA0736C1301" d3p1:mdrsName="Spu_Qty" />
+        <sadl:attribute name="LARGE_EHOUSEEA460B71C8A88EC4" binding="LARGE_U_QTY9B4B0D68EFAD841E" d3p1:mdrsName="Large_Spu_Qty" />
+        <sadl:structure name="TOPAREEHOUSE625A328FE1EEA2CC" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+          <sadl:attribute name="MATERIEHOUSEA91F77FD76D28911" binding="MATERIALIDAA0BD3506BE2C13C-CONTENT" d3p1:mdrsName="MaterialID/content" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

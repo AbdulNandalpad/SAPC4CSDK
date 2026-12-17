@@ -1,0 +1,453 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: OppAttachMaint
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.Common.Global;
+import AP.CRM.Global;
+import AP.Common.GDT;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.ActivityManagement.Global; 
+import AP.PlatinumEngineering as Platinum;
+import AP.FO.Party.Global;
+var QueryID;
+var QueryRFQFromOldRFQID;
+var ParamID;
+var ParamRFQFromOldRFQID;
+var ResultID;
+var ResultRFQFromOldRFQID;
+var InsOppt;
+var OppTmpl_New		: elementsof RFQ;
+var ZActivity_PromotionEle : elementsof ZActivity_Promotion;
+
+var VisitID = this.OpportId;
+var query = Activity.QueryByElements;
+
+// 2. Selection
+var selectionParams = query.CreateSelectionParams();
+selectionParams.Add(query.ID, "I", "EQ", VisitID.content);
+selectionParams.Add(query.TypeCode, "I", "EQ", "12");
+// Result
+var resultData = query.ExecuteDataOnly(selectionParams);
+if(resultData.Count() > 0 ){
+	//Now Query the 
+	var queryZ = ZActivity_Promotion.QueryByElements;
+	// 2. Selection
+	var selectionParamsZ = queryZ.CreateSelectionParams();
+	selectionParamsZ.Add(queryZ.ZTASKID.content, "I", "EQ", "472");
+	// Result
+	var rs = queryZ.ExecuteDataOnly(selectionParamsZ);
+	if(rs.Count() > 0){
+		//Check Child if not there add child
+	}
+	else{
+		ZActivity_PromotionEle.ZUUID.content = resultData.GetFirst().UUID;
+		ZActivity_PromotionEle.ZTASKID.content = resultData.GetFirst().ID;
+		var BOCreate = ZActivity_Promotion.Create(ZActivity_PromotionEle);
+		if(BOCreate.IsSet()){
+			var zchild : elementsof  ZActivity_Promotion.zpromotions;
+			zchild.ZPromotionID.content = "1101";
+			zchild.ZPromotionName.content = "Local for Local";
+			BOCreate.zpromotions.Create(zchild);
+		}
+	}
+	
+}
+//var VisitBO = Activity.Retrieve;
+//if(VisitBO.IsSet()){
+
+	//ZActivity_Promotion.Create(ZActivity_PromotionEle);
+//}
+
+//var HistoryWonLost1 = ChangeHistory.Read("AP.CRM.Global:Opportunity",OpportBO.UUID,"Root",OpportBO.SystemAdministrativeData.CreationDateTime,OpportBO.SystemAdministrativeData.LastChangeDateTime).Where(n=>n.ElementName == "Status-LifeCycleStatusCode").OrderByDescending(n=>n.ChangeDateTime);
+/*
+OppTmpl_New.ID.content = "12593";
+var RFQBO = RFQ.Retrieve(OppTmpl_New.ID);
+
+var HistoryWonLost1 = ChangeHistory.Read("YPYPHWFHY_RFQBO",RFQBO.UUID,"Root",RFQBO.SAP_SystemAdministrativeData.CreationDateTime,RFQBO.SAP_SystemAdministrativeData.LastChangeDateTime); //.Where(n=>n.ElementName == "Status-LifeCycleStatusCode").OrderByDescending(n=>n.ChangeDateTime);
+if(HistoryWonLost1.Count() > 0){
+	var test = true;
+}
+*/
+/*OppTmpl_New.ID.content = "RFQ IPYS000001S56RA, PO 1758891";
+var RFQBO = RFQ.Retrieve(OppTmpl_New.ID);
+	QueryID = Opportunity.QueryByElements;
+	ParamID = QueryID.CreateSelectionParams();
+	ParamID.Add(QueryID.ID.content, "I","EQ", "320480");
+	ResultID = QueryID.Execute(ParamID);
+	if(ResultID.GetFirst().IsSet())
+	{
+		foreach(InsOppt in ResultID)
+			{
+				RFQBO.ToOpportunitty = InsOppt;
+			}
+	}
+	if (RFQBO.ToOpportunitty.IsSet ()){
+		RFQBO.Consistent = "3";
+	}
+	else{
+		RFQBO.Consistent = "2";
+	}
+	*/
+//var abc = this.OpportId.content;
+//if(!abc.IsInitial())
+	//{
+		//// first fetch the "RFQ BO" and see if already a new RFQ Exists 
+		//QueryRFQFromOldRFQID = RFQ.QueryByElements;
+		//ParamRFQFromOldRFQID = QueryRFQFromOldRFQID.CreateSelectionParams();
+		//ParamRFQFromOldRFQID.Add(QueryRFQFromOldRFQID.oldRFQID.content, "I","EQ",this.OpportId.content.RemoveLeadingZeros());
+		//ResultRFQFromOldRFQID = QueryRFQFromOldRFQID.Execute(ParamRFQFromOldRFQID);
+		//if(ResultRFQFromOldRFQID.Count() == 0)
+		//{
+			//QueryID = Opportunity.QueryByElements;
+			//ParamID = QueryID.CreateSelectionParams();
+			//ParamID.Add(QueryID.ID.content, "I","EQ", this.OpportId.content.RemoveLeadingZeros());
+			//ResultID = QueryID.Execute(ParamID);
+			//if(ResultID.GetFirst().IsSet())
+			//{
+				//foreach(InsOppt in ResultID)
+				//{		//Root Data
+						//OppTmpl_New.Name = InsOppt.Name.content;
+						//var NewRFQID             = NumberRange.DrawNumber("RFQ"); 
+						//OppTmpl_New.ID.content	= NewRFQID.RoundToString(0);
+						//OppTmpl_New.Account = InsOppt.ProspectParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+						//OppTmpl_New.OOD_Routing.content = InsOppt.OOD_Routing;
+						//OppTmpl_New.oldRFQID = InsOppt.ID.RemoveLeadingZeros();
+						//if(!InsOppt.BUS_SEG_CDE.IsInitial()){
+								//var length = InsOppt.BUS_SEG_CDE.Length();
+								//var BusinessSeg = InsOppt.BUS_SEG_CDE.Substring(0,length);
+								//OppTmpl_New.BusSeg.content = BusinessSeg;
+							//}
+							//if(!InsOppt.MKT_SEG_CODE.IsInitial()){
+								//var length = InsOppt.MKT_SEG_CODE.Length();
+								//var MarketSegment = InsOppt.MKT_SEG_CODE.Substring(0,length);
+								//OppTmpl_New.MarketSeg.content	= MarketSegment;
+							//}
+							//if(!InsOppt.ApplicationCode.IsInitial()){
+								//var length = InsOppt.ApplicationCode.Length();
+								//var AppCode = InsOppt.ApplicationCode.Substring(0,length);
+								//OppTmpl_New.AppCode.content = AppCode;
+							//}
+							//OppTmpl_New.RFQInquiryDate = InsOppt.SystemAdministrativeData.CreationDateTime.ConvertToDate();
+							//OppTmpl_New.SOP = InsOppt.ZSOP;
+							//OppTmpl_New.RequestedSupplierLevel = InsOppt.RFQRequestedSupplierLevel;
+							//OppTmpl_New.GMPIndicator	= InsOppt.RFQGMPIndicator;
+							//OppTmpl_New.ZLayoutOppt_SDK  = InsOppt.ZLayoutOppt_KUT;
+							//var tempCat = "";
+							//tempCat = InsOppt.ItemCategory;
+							//if(!tempCat.IsInitial()){
+								//OppTmpl_New.ItemCategory	= tempCat;
+							//}
+							//var tempEv = "";
+							//tempEv = InsOppt.Evaluation;
+							//if(!tempEv.IsInitial()){
+								//OppTmpl_New.Evaluation	= tempEv;
+							//}
+						////ParentOpportunity and ParentOpportunityItemData
+						//var Par = InsOppt.BusinessTransactionDocumentReference.Where(n => n.BusinessTransactionDocumentReference.TypeCode == "72" && n.BusinessTransactionDocumentRelationshipRoleCode == "1").GetFirst();
+						//if (Par.IsSet())
+						//{
+							//var ParOpp : Opportunity=Opportunity.Retrieve(Par.BusinessTransactionDocumentReference.ID);
+							//if (ParOpp.IsSet())
+							//{
+								//OppTmpl_New.ParentOpportunityID = ParOpp.ID;
+								//var oppItemID = ParOpp.Item.Where(n=>n.RFQ_ID.content.RemoveLeadingZeros() == InsOppt.ID.content.RemoveLeadingZeros()).GetFirst();
+								//if(oppItemID.IsSet()){
+									//OppTmpl_New.ParentOpportunityItemID = oppItemID.ID;
+									//OppTmpl_New.ParentOpportunityItemIDs = oppItemID.ID;
+								//}
+							//}
+							//
+						//}
+							//
+							//
+//
+							//if(InsOppt.ExternalUserStatusCode.content == "Z1"){
+								//OppTmpl_New.ExternalUserStatusCode.content = "Z1";
+								//OppTmpl_New.RFQStatus.content				= "Z1";
+								//OppTmpl_New.SystemStatus = "I1002";
+							//}
+							//if(InsOppt.ExternalUserStatusCode.content == "Z3"){
+								//OppTmpl_New.ExternalUserStatusCode.content = "Z3";
+								//OppTmpl_New.RFQStatus.content				= "Z3";
+								//OppTmpl_New.SystemStatus = "I1003";
+							//}
+							//if(InsOppt.ExternalUserStatusCode.content == "Z5"){
+								//OppTmpl_New.ExternalUserStatusCode.content = "Z5";
+								//OppTmpl_New.RFQStatus.content				= "Z5";
+								//OppTmpl_New.SystemStatus = "I1041";
+							//}
+							//if(InsOppt.ExternalUserStatusCode.content == "Z6"){
+								//OppTmpl_New.ExternalUserStatusCode.content = "Z6";
+								//OppTmpl_New.RFQStatus.content				= "Z6";
+								//OppTmpl_New.SystemStatus = "I1041";
+							//}
+							//if(InsOppt.ExternalUserStatusCode.content == "Z9"){
+								//OppTmpl_New.ExternalUserStatusCode.content = "Z9";
+								//OppTmpl_New.RFQStatus.content				= "Z9";
+								//OppTmpl_New.SystemStatus = "I1003";
+							//}
+							//if(InsOppt.ExternalUserStatusCode.content == "Z8"){
+								//OppTmpl_New.ExternalUserStatusCode.content = "Z104";
+								//OppTmpl_New.RFQStatus.content				= "Z104";
+								//OppTmpl_New.SystemStatus = "I1003";
+							//}
+							//var BusParSalesTeam		: BusinessPartner;
+							//var Supplier = InsOppt.Party.Where(n=>n.RoleCode == "29" && n.MainIndicator == true).GetFirst();
+							//if(Supplier.IsSet()){
+								//OppTmpl_New.Supplier = Supplier.PartyKey.PartyID.content.RemoveLeadingZeros();
+								//if(OppTmpl_New.Supplier.StartsWith("E_")||
+								   //OppTmpl_New.Supplier.StartsWith("P_")||
+								   //OppTmpl_New.Supplier.StartsWith("A_")||
+								   //OppTmpl_New.Supplier.StartsWith("H_")){
+									//OppTmpl_New.isaGS = true;
+								//}
+							//}
+							//OppTmpl_New.Unassigned = InsOppt.Unassigned;
+							//OppTmpl_New.UnassignedHistory = InsOppt.UnassignedHistory;
+							//if(InsOppt.ExternalUserStatusCode.content == "Z4"){
+								//if(OppTmpl_New.isaGS == true)
+								//{
+									//OppTmpl_New.ExternalUserStatusCode.content = "Z103";
+									//OppTmpl_New.RFQStatus.content			   = "Z103";
+									//OppTmpl_New.SystemStatus = "I1003";
+								//}
+								//else{
+									//OppTmpl_New.ExternalUserStatusCode.content = "Z102";
+									//OppTmpl_New.RFQStatus.content			   = "Z102";
+									//OppTmpl_New.SystemStatus = "I1003";
+								//}
+							//}
+							//if(InsOppt.ExternalUserStatusCode.content == "Z2"){
+								//if(OppTmpl_New.isaGS == true)
+								//{
+									//OppTmpl_New.ExternalUserStatusCode.content = "Z103";
+									//OppTmpl_New.RFQStatus.content			   = "Z103";
+									//OppTmpl_New.SystemStatus = "I1003";
+								//}
+								//else{
+									//OppTmpl_New.ExternalUserStatusCode.content = "Z102";
+									//OppTmpl_New.RFQStatus.content			   = "Z102";
+									//OppTmpl_New.SystemStatus = "I1003";
+								//}
+							//}
+							//if(InsOppt.ExternalUserStatusCode.content == "Z91"){
+								//if(OppTmpl_New.isaGS == true)
+								//{
+									//OppTmpl_New.ExternalUserStatusCode.content = "Z103";
+									//OppTmpl_New.RFQStatus.content			   = "Z103";
+									//OppTmpl_New.SystemStatus = "I1003";
+								//}
+								//else{
+									//OppTmpl_New.ExternalUserStatusCode.content = "Z102";
+									//OppTmpl_New.RFQStatus.content			   = "Z102";
+									//OppTmpl_New.SystemStatus = "I1003";
+								//}
+							//}
+//
+						//var RFQVar = RFQ.Create(OppTmpl_New);
+						//if(RFQVar.IsSet())
+						//{
+							//
+							//var NewParty			: elementsof RFQ.Party;
+							//var NewSalesTeam		: elementsof RFQ.SalesTeam;
+							//
+							//foreach(var MainOppSalesParty in InsOppt.SalesTeamParty){
+								//NewSalesTeam.Clear();
+								//NewSalesTeam.DeleteAllowed = true;
+								//NewSalesTeam.MainIndicator = MainOppSalesParty.MainIndicator;
+								//NewSalesTeam.PartyKey.PartyID = MainOppSalesParty.PartyKey.PartyID;
+								//NewSalesTeam.RoleCode = MainOppSalesParty.RoleCode;
+									//NewSalesTeam.PartyUUID = MainOppSalesParty.PartyUUID;
+									//var NewSalesTeamParty =	RFQVar.SalesTeam.Create(NewSalesTeam);
+									//if(NewSalesTeamParty.IsSet()){
+										//BusParSalesTeam = BusinessPartner.Retrieve(NewSalesTeam.PartyUUID);
+										//if (BusParSalesTeam.IsSet())
+										//{
+											//NewSalesTeamParty.Party = Party.Retrieve(BusParSalesTeam.UUID);
+											//if (NewSalesTeamParty.IsSet()) NewSalesTeamParty.AddressSnapshot = NewSalesTeamParty.Party.BusinessPartner.AddressSnapshot;
+										//}
+									//}
+							//}
+								//// create sub nodes Item data will be fetched from parent oppi item
+								//// fetch Opp attachments
+								//var RFQAtt = RFQVar.Attachments;
+								//var typeCode :  DocumentTypeCode;
+								//typeCode.content = "10001";
+								//var DocTmpl		: elementsof RFQ.Attachments.Document;
+								//var FileTmpl	: elementsof RFQ.Attachments.Document.FileContent;
+								//var PropTmpl	: elementsof RFQ.Attachments.Document.Property;
+								//var ValTmpl		: elementsof RFQ.Attachments.Document.Property.PropertyValue;
+									//if(InsOppt.AttachmentFolder.IsSet()){
+										//var CurAtt		= InsOppt.AttachmentFolder;
+										//if(!RFQVar.Attachments.IsSet()){
+											//RFQAtt = RFQVar.Attachments.Create();
+										//}
+												//if(RFQVar.Attachments.IsSet()){
+													//foreach (var att in CurAtt.Document) {
+														//DocTmpl.Clear();
+															//DocTmpl.AlternativeName				= att.AlternativeName;
+															//DocTmpl.CategoryCode				= att.CategoryCode;
+															//DocTmpl.Description					= att.Description;
+															//DocTmpl.ExternalLinkWebURI			= att.ExternalLinkWebURI;
+															//DocTmpl.MIMECode					= att.MIMECode;
+															//DocTmpl.Name						= att.Name;
+															//DocTmpl.OutputRelevanceIndicator	= att.OutputRelevanceIndicator;
+															//DocTmpl.TypeCode					= typeCode;
+															//DocTmpl.VisibleIndicator			= att.VisibleIndicator;
+															//var DocCreated = RFQAtt.Document.Create(DocTmpl);
+																//if (DocCreated.IsSet()) {
+																	//var CurFile = att.FileContent;
+																	//if (CurFile.IsSet()) {
+																		//var File = DocCreated.FileContent;
+																		//if (!File.IsSet()) {
+																			//FileTmpl.Clear();
+																			//FileTmpl.BinaryObject = CurFile.BinaryObject;
+																			//DocCreated.FileContent.Create(FileTmpl);
+																	//}
+																		//else File.BinaryObject = CurFile.BinaryObject;
+																	//}
+																	//var CurProp = att.Property;
+																//foreach (var prop in att.Property) {
+																	//PropTmpl.Clear();
+																	//PropTmpl.DataTypeFormatCode	= prop.DataTypeFormatCode;
+																	//PropTmpl.Description		= prop.Description;
+																	//PropTmpl.Name				= prop.Name;
+//
+																	//PropTmpl.NamespaceURI		= prop.NamespaceURI;
+																	//PropTmpl.VisibleIndicator	= prop.VisibleIndicator;
+																	//var PropCreated = DocCreated.Property.Create(PropTmpl);
+																		//if (PropCreated.IsSet()) {
+																			//foreach (var val in prop.PropertyValue) {
+																				//ValTmpl.Clear();
+																				//ValTmpl.Text		= val.Text;
+																				//PropCreated.PropertyValue.Create(ValTmpl);
+																			//}
+																		//}
+																	//}
+																//}
+															//}
+														//}
+												//}
+						////Notes Data 	Fetch from Inst Opp
+							//var Col = InsOppt.TextCollection;
+							//var text : elementsof RFQ.notes;
+							//if (Col.IsSet()) {
+								//foreach(var txt in Col.Text.OrderBy(n=>n.SystemAdministrativeData.CreationDateTime)){
+									//if(txt.TextContent.IsSet()){
+										//text.HistryNote = txt.TextContent.Text.content;
+										//text.ChangedBy = txt.CreationIdentity.BusinessPartnerUUID;
+										//var ChangingParty = Party.Retrieve(text.ChangedBy);
+										//if(ChangingParty.IsSet()){
+											//text.ChangedByName = ChangingParty.CurrentName.PartyFormattedName;
+										//}
+										//text.ChangedOn2 = txt.SystemAdministrativeData.LastChangeDateTime.ConvertToLocalDateTime();
+										//var createdNote = RFQVar.notes.Create(text);
+										//if(createdNote.IsSet()){
+										//}
+									//}
+								//}
+							//}
+						//}
+				//}
+			//}
+		//}
+	//}
+
+
+
+
+
+
+
+//var currentOppi = this.GetFirst().OpportId.AddLeadingZeros();
+//var OpportBO = Opportunity.Retrieve(currentOppi);
+	//if	(OpportBO.IsSet())
+	//{
+		////	if(OpportBO.SalesCycle.IsSet()){ // Deleting Sales Cycle
+		////		OpportBO.SalesCycle.Delete();
+		////	}
+		////if(OpportBO.AttachmentFolder.IsSet()){ // Delete Attachment
+		////	foreach (var docu in OpportBO.AttachmentFolder.Document) //Deleting each document
+		////	{
+		////		docu.Delete();
+		////	}
+		////	if(OpportBO.AttachmentFolder.DocumentList.Count() > 0 ) {OpportBO.AttachmentFolder.DocumentList.Delete();} // Deleting DocumentList
+		////	OpportBO.AttachmentFolder.Delete(); 
+		////	}// Deleting folder 		ElementName	"Status-LifeCycleStatusCode"	ABSL:String 
+//
+//
+	//var CorrectVal; // Maintain Expected Close date
+	//var HistoryWonLost1 = ChangeHistory.Read("AP.CRM.Global:Opportunity",OpportBO.UUID,"Root",OpportBO.SystemAdministrativeData.CreationDateTime,OpportBO.SystemAdministrativeData.LastChangeDateTime).Where(n=>n.ElementName == "Status-LifeCycleStatusCode").OrderByDescending(n=>n.ChangeDateTime);
+	//var HistoryWonLost = HistoryWonLost1.Where(n=>n.NewContent == "4" || n.NewContent == "5").OrderByDescending(n=>n.ChangeDateTime);
+	//// Post March Logic.
+	//if(HistoryWonLost.Count() > 0 ){
+	//if( this.GetFirst().productive == "M"){
+	//if( OpportBO.SalesForecast.IsSet()){
+		//// Setting Close Date as Actual Close Date.
+		//var ExpectedClosedate = OpportBO.SalesForecast.ExpectedProcessingDatePeriod.EndDate;
+		//if(OpportBO.SalesForecast.ExpectedProcessingDatePeriod.EndDate != HistoryWonLost.GetFirst().ChangeDateTime.ConvertToDate()){
+			//OpportBO.SalesForecast.ExpectedProcessingDatePeriod.EndDate = HistoryWonLost.GetFirst().ChangeDateTime.ConvertToDate();
+			//OpportBO.StatusChangeDate1 = ExpectedClosedate;
+		//}
+		//else{
+			//var changesOnCloseDate = ChangeHistory.Read("AP.CRM.Global:Opportunity",OpportBO.UUID,"SalesForecast",OpportBO.SystemAdministrativeData.CreationDateTime,OpportBO.SystemAdministrativeData.LastChangeDateTime).Where(n=>n.ElementName == "ExpectedProcessingDatePeriod-EndDate").OrderByDescending(n=>n.ChangeDateTime);
+			//if( changesOnCloseDate.Count() > 1){
+				//var lastChanges = changesOnCloseDate.GetByIndex(2);
+				//if(!lastChanges.NewContent.IsInitial()){ OpportBO.StatusChangeDate1 = Date.ParseFromString(lastChanges.NewContent);
+				//}
+				//else{ OpportBO.StatusChangeDate1  = Date.ParseFromString(lastChanges.OldContent);}
+			//}
+			//else{ if(changesOnCloseDate.Count() == 1){ //2
+					//var onlyChanges = changesOnCloseDate.GetFirst();
+					//if( !onlyChanges.OldContent.IsInitial()){  //1
+						//OpportBO.StatusChangeDate1 = Date.ParseFromString(onlyChanges.OldContent);
+					//}//1
+				//}
+			//}
+		  //}
+		//}
+	//}
+	//else{
+	//// Pre March Logic.
+	//// When Close date is not the same as Won or lost date
+	//if(HistoryWonLost.GetFirst().ChangeDateTime.ConvertToDate() != OpportBO.SalesForecast.ExpectedProcessingDatePeriod.EndDate)
+	//{
+			//OpportBO.StatusChangeDate1 = OpportBO.SalesForecast.ExpectedProcessingDatePeriod.EndDate;
+			//OpportBO.SalesForecast.ExpectedProcessingDatePeriod.EndDate = HistoryWonLost.GetFirst().ChangeDateTime.ConvertToDate();
+	//}
+	//else{ // Wehen the Close date is same as Won or lost date , We need to fetch hisorical Close date and set as Expected close date
+		//var changesOnCloseDate = ChangeHistory.Read("AP.CRM.Global:Opportunity",OpportBO.UUID,"SalesForecast",OpportBO.SystemAdministrativeData.CreationDateTime,OpportBO.SystemAdministrativeData.LastChangeDateTime).Where(n=>n.ElementName == "ExpectedProcessingDatePeriod-EndDate").OrderByDescending(n=>n.ChangeDateTime);
+		//if( changesOnCloseDate.Count() > 1){
+			//var lastChanges = changesOnCloseDate.GetByIndex(2);
+			//if(!lastChanges.NewContent.IsInitial()){ OpportBO.StatusChangeDate1 = Date.ParseFromString(lastChanges.NewContent);
+			//}
+			//else{ OpportBO.StatusChangeDate1  = Date.ParseFromString(lastChanges.OldContent);}
+		//}
+		//else{ if(changesOnCloseDate.Count() == 1){ //2
+				//var onlyChanges = changesOnCloseDate.GetFirst();
+				//if( !onlyChanges.OldContent.IsInitial()){  //1
+					//OpportBO.StatusChangeDate1 = Date.ParseFromString(onlyChanges.OldContent);
+				//}//1
+			//}
+		//}
+	//}
+ //}
+//}	//var Oppotcus = OppAttachMaint.Retrieve(opport.OpportId);
+//}	
+	////this.GetFirst().productive = "DONE";
+	//this.GetFirst().deletedOn = Context.GetCurrentSystemDateTime();
+//

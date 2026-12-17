@@ -1,0 +1,277 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Enhancement Option: CustomAccessControlListWrite
+		Operation: WRITE_ACL_ENTRIES
+
+		Script file signature
+		----------------------------
+		Parameter: InputData of type BadiCustomAccessControlListWriteImport
+		Returns: BadiCustomAccessControlListWriteChanging
+
+	Note: 
+	  - To use code completion, press CTRL+J.
+*|----------------------------------------------------------------------------------------------------------------
+*| Version    | Date (y-m-d)  | User            | Short description
+*|----------------------------------------------------------------------------------------------------------------
+*| Initial    | 2019-06-03    | Shweta.Kulkarni	| Process the access control entried of a confidential opportunity
+*|----------------------------------------------------------------------------------------------------------------
+*/
+import ABSL;
+
+import AP.FO.MOM.Global;
+import AP.CRM.Global;
+import AP.PC.ActivityManagement.Global;
+
+var result : BadiCustomAccessControlListWriteChanging;
+var instResultACLEntry : BadiCustomAccessControlEntry;
+
+
+var colOpportunityUUID : collectionof Opportunity.UUID;
+var colApptUUID        : collectionof Activity.UUID;
+//var colContractUUID    : collectionof Contract.UUID;
+var colQuoteUUID       : collectionof CustomerQuote.UUID;
+var colConfidentialParties : collectionof Opportunity.Party.PartyUUID;
+
+// ATTENTION: 
+// Enhancement is called during SAVE (maybe multiple times); call for multiple business object instances is possible!
+// -> check ObjectTypeCode
+// -> fill input data to result to avoid unintentional modifications of ACL (Access Control List)
+//
+
+// first retrieve BO instances
+foreach (var instRootObjNodeRefACL in InputData.RootObjectNodeReferenceACLTable)
+{
+	
+	// IMPORTANT: 
+	// mandatory: ensure standard SAP ACL entries are not modified unintentionally -> move whole input to output result	
+	instResultACLEntry.BusinessObjectUUID = instRootObjNodeRefACL.RootObjectNodeReference.UUID.content;
+	instResultACLEntry.AccessControlListEntryUUID = instRootObjNodeRefACL.AccessControlListEntryUUID;
+	result.BadiCustomAccessControlListEntries.Add(instResultACLEntry);
+
+	// Prepare mass retrieval of business object instances for which ACL shall be written.
+	// This example is only for Opportunity, so we pick up Opportunities for processing.
+	if (instRootObjNodeRefACL.RootObjectNodeReference.ObjectTypeCode.content == "72")
+	{	
+		colOpportunityUUID.Add(instRootObjNodeRefACL.RootObjectNodeReference.UUID);	
+	}	
+
+	//Appointment//Visit//Task//Email//Phone
+	else if (instRootObjNodeRefACL.RootObjectNodeReference.ObjectTypeCode.content == "12"  || 
+	         instRootObjNodeRefACL.RootObjectNodeReference.ObjectTypeCode.content == "542" ||
+			 instRootObjNodeRefACL.RootObjectNodeReference.ObjectTypeCode.content == "39"  ||
+			 instRootObjNodeRefACL.RootObjectNodeReference.ObjectTypeCode.content == "86"  )
+	{
+		colApptUUID.Add(instRootObjNodeRefACL.RootObjectNodeReference.UUID.content);	
+	}
+	
+	//Contract
+	/*Commented CRM-3924
+	else if (instRootObjNodeRefACL.RootObjectNodeReference.ObjectTypeCode.content == "2004")
+	{	
+		colContractUUID.Add(instRootObjNodeRefACL.RootObjectNodeReference.UUID.content);	
+	}*/
+	//Quote
+	else if (instRootObjNodeRefACL.RootObjectNodeReference.ObjectTypeCode.content == "30")
+	{
+		colQuoteUUID.Add(instRootObjNodeRefACL.RootObjectNodeReference.UUID);	
+	}
+}
+
+
+// Only continue if there is at least one Opportunity to be processed.
+if (colOpportunityUUID.Count() == 0 && colApptUUID.Count() == 0 &&
+     colQuoteUUID.Count() == 0) //colContractUUID.Count() == 0    && Commented CRM-3924
+{ 
+	return result; 
+}
+
+//Process Opportunities ACL
+if(colOpportunityUUID.Count() > 0){
+// ...process Opportunity: write ACL entries
+var colOppt   = Opportunity.Retrieve(colOpportunityUUID);
+
+foreach(var instOpportunity in colOppt)
+{
+
+// Example: Confidential opportunity. Only for Owner or parties in the custom role 'ZCON'.
+	// This is indicated by a checkbox added to the Opportunity TI for the custom field 'ZConfidential'
+	// added to the Opportunity-Root. When the ZConfidential is checked, then the ACL will be retricted to
+	// only the Opportunity Owner and the employees added to the Opportunity in the role 'ZCON' ('Confidential Party').
+	if (instOpportunity.ZConfidential == true)
+	{
+		// Keep a list of only the Owner and Confidential Parties
+		colConfidentialParties.Clear();
+
+			//Check for each entry in the ACL to see if the entry should be removed
+			foreach (var instResultACLEntryModify in result.BadiCustomAccessControlListEntries)
+			{
+				//Initialize an indicator to track if an ACL entry should be removed
+				var isConfidentialParty = false;
+	    
+				// Check the entry against the confidential parties
+				//foreach (var instConfidentialParty in colConfidentialParties)
+				foreach (var instParty in instOpportunity.Party)//new
+				{
+				if(instParty.Party.IsSet())
+				{
+					if (instResultACLEntryModify.AccessControlListEntryUUID == instParty.Party.UUID.content)
+					{ 
+						//Note that this is a confidential party that should be retained
+						isConfidentialParty = true;
+						break;
+					}
+                }
+				}
+
+				//Set the deletion indicator for non-confidential parties
+				if (isConfidentialParty == false)
+				{
+					instResultACLEntryModify.AccessControlListEntryDeleteIndicator = true;
+				}
+			}
+		}
+	}
+}
+
+//Process Activities- Task /Email/Phone/Visit/Appointent
+else if(colApptUUID.Count() > 0)
+{
+// write ACL entries
+var colAppt   = Activity.Retrieve(colApptUUID);
+
+foreach(var instOpportunity in colAppt)
+{
+
+	// This is indicated by a checkbox added to the Activity TI for the custom field 'ZConfidential'
+   // ACL will be retricted to only the Owner and the employees added to the team
+	if (instOpportunity.ZConfidential1 == true)
+	{
+		// Keep a list of only the Owner and Confidential Parties
+		colConfidentialParties.Clear();
+
+			//Check for each entry in the ACL to see if the entry should be removed
+			foreach (var instResultACLEntryModify in result.BadiCustomAccessControlListEntries)
+			{
+				//Initialize an indicator to track if an ACL entry should be removed
+				var isConfidentialParty = false;
+	    
+				// Check the entry against the involved parties
+				foreach (var instParty in instOpportunity.Party)//new
+				{
+				if(instParty.Party.IsSet())
+				{
+					//if (instResultACLEntryModify.AccessControlListEntryUUID == instConfidentialParty.content)
+					if (instResultACLEntryModify.AccessControlListEntryUUID == instParty.Party.UUID.content)
+					{ 
+						//Note that this is a confidential party that should be retained
+						isConfidentialParty = true;
+						break;
+					}
+				}
+				}
+
+				//Set the deletion indicator for non-confidential parties
+				if (isConfidentialParty == false)
+				{
+					instResultACLEntryModify.AccessControlListEntryDeleteIndicator = true;
+				}
+			}
+		}
+	}
+}
+
+//Process CONTRACTS ACL - Commented CRM-3924
+/*
+else if(colContractUUID.Count() > 0){
+// ...process Contracts: write ACL entries
+var colOppt   = Contract.Retrieve(colContractUUID);
+
+foreach(var instOpportunity in colOppt)
+{
+
+   // This is indicated by a checkbox added to the Contract TI for the custom field 'ZConfidential'
+   // ACL will be retricted to only the Owner and the employees added to the team
+	if (instOpportunity.ZConfdntial == true)
+	{
+		// Keep a list of only the Owner and Confidential Parties
+		colConfidentialParties.Clear();
+
+			//Check for each entry in the ACL to see if the entry should be removed
+			foreach (var instResultACLEntryModify in result.BadiCustomAccessControlListEntries)
+			{
+				//Initialize an indicator to track if an ACL entry should be removed
+				var isConfidentialParty = false;
+	    
+				// Check the entry against the confidential parties
+				//foreach (var instConfidentialParty in colConfidentialParties)
+				foreach (var instParty in instOpportunity.Party)//new
+				{
+				 if(instParty.Party.IsSet())
+				 {
+					//if (instResultACLEntryModify.AccessControlListEntryUUID == instConfidentialParty.content)
+					if (instResultACLEntryModify.AccessControlListEntryUUID == instParty.Party.UUID.content)
+					{ 
+						//Note that this is a confidential party that should be retained
+						isConfidentialParty = true;
+						break;
+					}
+                  }
+				}
+
+				//Set the deletion indicator for non-confidential parties
+				if (isConfidentialParty == false)
+				{
+					instResultACLEntryModify.AccessControlListEntryDeleteIndicator = true;
+				}
+			}
+		}
+	}
+}*/
+
+//Process Customer Quotes ACL
+else if(colQuoteUUID.Count() > 0){
+// ...process Customer Quote: write ACL entries
+var colOppt   = CustomerQuote.Retrieve(colQuoteUUID);
+
+foreach(var instOpportunity in colOppt)
+{
+
+// This is indicated by a checkbox added to the Quote TI for the custom field 'ZConfidential'
+   // ACL will be retricted to only the Owner and the employees added to the team
+	if (instOpportunity.ZConfidntial == true)
+	{
+		// Keep a list of only the Owner and Confidential Parties
+		colConfidentialParties.Clear();
+
+			//Check for each entry in the ACL to see if the entry should be removed
+			foreach (var instResultACLEntryModify in result.BadiCustomAccessControlListEntries)
+			{
+				//Initialize an indicator to track if an ACL entry should be removed
+				var isConfidentialParty = false;
+	    
+				// Check the entry against the confidential parties
+				//foreach (var instConfidentialParty in colConfidentialParties)
+			  foreach (var instParty in instOpportunity.Party)//new
+			  {
+				if(instParty.Party.IsSet())
+				{
+					if (instResultACLEntryModify.AccessControlListEntryUUID == instParty.Party.UUID.content)
+					{ 
+						//Note that this is a confidential party that should be retained
+						isConfidentialParty = true;
+						break;
+					}
+                }
+			  }
+
+				//Set the deletion indicator for non-confidential parties
+				if (isConfidentialParty == false)
+				{
+					instResultACLEntryModify.AccessControlListEntryDeleteIndicator = true;
+				}
+			}
+		}
+	}
+}
+
+return result;

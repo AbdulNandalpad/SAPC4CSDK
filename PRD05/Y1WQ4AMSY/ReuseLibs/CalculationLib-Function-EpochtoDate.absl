@@ -1,0 +1,61 @@
+﻿import ABSL;
+import AP.PDI.bo;
+
+var result : DataType::String;
+var Content = Epochdate;
+//var result1 : GLOBAL_DateTime;
+var trimContent = Content.Substring(0, 10);
+var trimContentHalfSec = Content.Substring(10);
+var trimContentHalfSecNumber = Library::Numeric.ParseFromString(trimContentHalfSec);
+var aSec = 0;
+
+var ePValue = Library::Numeric.ParseFromString(trimContent);
+
+var epochstart = "19700101000000";
+//var epochdate = Library::DateTime.ParseFromString(epochstart);
+var epochdate = GlobalDateTime.ParseFromString(epochstart);
+//var epochstartJustDate = Library::DateTime.ConvertToGlobalDateTime(epochdate);
+var epochstartJustDate = epochdate.ConvertToDate();
+
+if (trimContentHalfSecNumber > 499) { aSec = 1; }
+var min = ePValue / 60;
+var sec = (ePValue % 60) + aSec; //second value
+var secString = sec.ToString();
+
+var minTrimmedDecimal = min.ToString().TrimRight("1234567890");
+var minTrimmDot = minTrimmedDecimal.TrimRight(".");
+
+var hrs = Library::Numeric.ParseFromString(minTrimmDot) / 60;
+var minRemainder = Library::Numeric.ParseFromString(minTrimmDot) % 60; //minute value
+var minRemainderString = minRemainder.ToString();
+
+var hrsTrimmedDecimal = hrs.ToString().TrimRight("1234567890");
+var hrsTrimmDot = hrsTrimmedDecimal.TrimRight(".");
+
+var dys = Library::Numeric.ParseFromString(hrsTrimmDot) / 24;
+var hrsRemainder = Library::Numeric.ParseFromString(hrsTrimmDot) % 24; //hour value
+var hrsRemainderString = hrsRemainder.ToString();
+
+var dysTrimmedDecimal = dys.ToString().TrimRight("1234567890");
+var dysTrimmDot = dysTrimmedDecimal.TrimRight(".");
+
+dys = Library::Numeric.ParseFromString(dysTrimmDot);
+
+var duration = "P" + dys.ToString() + "D";
+//var addDuration = epochstartJustDate.AddDuration(Library::Duration.ParseFromString(duration));
+var addDuration = epochstartJustDate.AddDuration(Library::Duration.ParseFromString(duration));
+var dateAsString = addDuration.ToString();
+
+if (secString.Length() == 1) { secString = "0" + secString; }
+if (minRemainderString.Length() == 1) { minRemainderString = "0" + minRemainderString; }
+if (hrsRemainderString.Length() == 1) { hrsRemainderString = "0" + hrsRemainderString; }
+
+
+var ePochCalculatedString = dateAsString + "T" + hrsRemainderString + ":" + minRemainderString + ":" + secString + "Z";
+var epochCalcDate = Library::DateTime.ParseFromString(ePochCalculatedString);
+var ePochCalculatedDate = Library::DateTime.ConvertToGlobalDateTime(epochCalcDate);
+var Finaldate = ePochCalculatedDate.ToString();
+
+result = Finaldate;
+
+return result;

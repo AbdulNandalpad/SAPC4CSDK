@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions targetNamespace="urn:sap-com:document:sap:rfc:functions" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:wsp="http://schemas.xmlsoap.org/ws/2004/09/policy" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="urn:sap-com:document:sap:rfc:functions" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:wsoap12="http://schemas.xmlsoap.org/wsdl/soap12/">
+	<wsdl:documentation>
+		<sidl:sidl xmlns:sidl="http://www.sap.com/2007/03/sidl"/>
+	</wsdl:documentation>
+	<wsdl:types>
+		<xsd:schema attributeFormDefault="qualified" targetNamespace="urn:sap-com:document:sap:rfc:functions">
+			<xsd:simpleType name="char10">
+				<xsd:restriction base="xsd:string">
+					<xsd:maxLength value="10"/>
+				</xsd:restriction>
+			</xsd:simpleType>
+			<xsd:simpleType name="numeric12">
+				<xsd:restriction base="xsd:string">
+					<xsd:maxLength value="12"/>
+					<xsd:pattern value="\d*"/>
+				</xsd:restriction>
+			</xsd:simpleType>
+			<xsd:element name="Z_MDG_BP_C4C_CR_NO">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="IV_C4CID" type="tns:char10"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			<xsd:element name="Z_MDG_BP_C4C_CR_NOResponse">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="EV_CRID" type="tns:numeric12"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:schema>
+	</wsdl:types>
+	<wsdl:message name="Z_MDG_BP_C4C_CR_NO">
+		<wsdl:part name="parameters" element="tns:Z_MDG_BP_C4C_CR_NO">
+		</wsdl:part>
+	</wsdl:message>
+	<wsdl:message name="Z_MDG_BP_C4C_CR_NOResponse">
+		<wsdl:part name="parameter" element="tns:Z_MDG_BP_C4C_CR_NOResponse">
+		</wsdl:part>
+	</wsdl:message>
+	<wsdl:portType name="Z_MDG_BP_C4C_CR_NO">
+		<wsdl:operation name="Z_MDG_BP_C4C_CR_NO">
+			<wsdl:input message="tns:Z_MDG_BP_C4C_CR_NO">
+			</wsdl:input>
+			<wsdl:output message="tns:Z_MDG_BP_C4C_CR_NOResponse">
+			</wsdl:output>
+			</wsdl:operation>
+	</wsdl:portType>
+	<wsdl:binding name="binding" type="tns:Z_MDG_BP_C4C_CR_NO">
+		<soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+		<wsdl:operation name="Z_MDG_BP_C4C_CR_NO">
+			<soap:operation soapAction="urn:sap-com:document:sap:rfc:functions:Z_MDG_BP_C4C_CR_NO:Z_MDG_BP_C4C_CR_NORequest" style="document"/>
+			<wsdl:input>
+				<soap:body use="literal"/>
+			</wsdl:input>
+			<wsdl:output>
+				<soap:body use="literal"/>
+			</wsdl:output>
+		</wsdl:operation>
+	</wsdl:binding>
+	<wsdl:service name="service">
+		<wsdl:port name="binding" binding="tns:binding">
+			<soap:address location="https://apimint.tss.trelleborg.com/P2CCRValidationFromC4CService/v1"/>
+		</wsdl:port>
+	</wsdl:service>
+</wsdl:definitions>

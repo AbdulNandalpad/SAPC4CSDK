@@ -1,0 +1,258 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: CalculateTotals 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+
+var AprvlTot : DataType::Amount;
+var AprvlMrgn : DataType::DecimalValue;
+var NonLost : DataType::Amount;
+var quote = this;
+//Approval Total
+var itemValue : DecimalValue;
+var maxItemValue : DecimalValue;
+var maxItemValues : collectionof DecimalValue;
+var priceBreaks : collectionof CustomerQuote.Item.PriceBreak;
+var maxItemValuesWhole : collectionof DecimalValue;
+
+//Approval Margin
+// Groupping the quote items, where each group consist of the item and all its associated alternative items
+var groupedItems : collectionof CustomerQuote.Item;
+var processedParentItemUUIDs : collectionof DataType::UUID;
+var itemMargin : DecimalValue;
+var minItemGroupMarginPercents : collectionof DecimalValue;
+var minItemGroupMarginPercentsWhole : collectionof DecimalValue;
+var itemGroupCount : IntegerValue=0;
+var ExternalMargin;
+var ExternalMarginCurrencyCode;
+var ExternalMarginPercent;
+
+//NonLostTotalQuote
+var TtlNonLst : DataType::Amount;
+var fetchedFromPB : Indicator=false;
+// Changed the where condition to pick up , normal products as well as Pricebreak.
+var nonAlternativeItems = quote.Item.Where(item => (item.AlternativeToItemUUID.IsInitial())); // || (item.ProcessingTypeCode == "ZPRB") );
+
+foreach (var item in quote.Item.Where(n => n.ProcessingTypeCode == "AGN"))
+{ 
+	var parentID;
+	if (item.AlternativeToItemUUID.IsInitial())
+	{
+		maxItemValues.Clear();
+		parentID = item.ID;
+		if (item.ItemTotalValues.IsSet())
+		{
+			maxItemValues.Add(item.ItemTotalValues.NetAmount.content);
+		}
+		else
+		{
+		}
+		itemValue.Clear();
+		priceBreaks = item.PriceBreak;
+		//Normal Pricebreak will have priority
+		if (priceBreaks.Count() > 0)
+		{
+			var maxPriceBreakLiveValue = priceBreaks.GetFirst().LineValue;
+			foreach (var pb in priceBreaks)
+			{
+				if (pb.LineValue.content > maxPriceBreakLiveValue.content) maxPriceBreakLiveValue = pb.LineValue;
+			}
+			itemValue = maxPriceBreakLiveValue.content;
+		}
+		else
+		{ 
+			if (item.ItemTotalValues.IsSet())
+			{
+				itemValue = item.ItemTotalValues.NetAmount.content;
+			}
+		}
+		// Quick Quote Pricebreak
+		var qqPBs = quote.Item.Where(itm => (itm.AlternativeToItemID == parentID && itm.PriceBreakIndicator == true)); //&& itm.ProcessingTypeCode == "ZPRB"));
+		if (qqPBs.Count() > 0)
+		{
+			foreach (var qqPB in qqPBs)
+			{
+				maxItemValues.Add(qqPB.ItemTotalValues.NetAmount.content);
+				maxItemValuesWhole.Add(qqPB.ItemTotalValues.NetAmount.content);
+			}
+		}
+		maxItemValues.Add(itemValue);
+		maxItemValuesWhole.Add(itemValue);
+		// After adding every maximum value get the highest one
+		maxItemValue = maxItemValues.OrderByDescending(el => el).GetFirst();
+		AprvlTot.content = AprvlTot.content + maxItemValue;
+	}
+	//Start of Approval Margin Percent
+	// Check if item was not already processed
+	var wasItemGroupProcessed = processedParentItemUUIDs.Where(el => (item.AlternativeToItemUUID.IsInitial() && el.content == item.UUID.content)
+															   || (!item.AlternativeToItemUUID.IsInitial() && el.content == item.AlternativeToItemUUID.content)).Count() > 0;
+	if (wasItemGroupProcessed) continue;
+	
+	// Mark parent item UUID as processed
+	if (item.AlternativeToItemUUID.IsInitial()) 
+		processedParentItemUUIDs.Add(item.UUID);
+	else processedParentItemUUIDs.Add(item.AlternativeToItemUUID);
+	// Match the items which belong to a group (master item with all associated alternative items)
+	groupedItems = quote.Item.Where(el => (item.AlternativeToItemUUID.IsInitial() && (el.UUID.content == item.UUID.content || el.AlternativeToItemUUID.content == item.UUID.content))
+									|| (!item.AlternativeToItemUUID.IsInitial() && (el.UUID.content == item.AlternativeToItemUUID.content || el.AlternativeToItemUUID.content == item.AlternativeToItemUUID.content)));
+
+	itemGroupCount = itemGroupCount + 1;
+	minItemGroupMarginPercents.Clear();
+	// Process all grouped items and get minim Approval Maring % value per group (parent item and all assocaited alternative items)
+	foreach (var gItem in groupedItems)
+	{
+		parentID = gItem.ID;
+		minItemGroupMarginPercents.Add(gItem.ZItemMarginPercent);
+		minItemGroupMarginPercentsWhole.Add(gItem.ZItemMarginPercent);
+		itemMargin.Clear();
+		priceBreaks = gItem.PriceBreak;
+		// Normal Pricebreak
+		if (priceBreaks.Count() > 0)
+		{
+			var minPriceBreakMarginPercent = priceBreaks.GetFirst().MarginPercent;
+			foreach (var pb in priceBreaks)
+			{
+				if (pb.MarginPercent < minPriceBreakMarginPercent) minPriceBreakMarginPercent = pb.MarginPercent;
+			}
+			itemMargin = minPriceBreakMarginPercent;
+		}
+		else
+		{ 
+			// get the list of all PB from 
+			itemMargin = gItem.ZItemMarginPercent;
+		}
+		// Quick Quote Pricebreak -0 No need to add this below code since in margin Alternatives are taken 
+		//into consideration and ZPRB will be an alternative to the main product.
+
+		// Keep the min margin percent from the items group
+		minItemGroupMarginPercents.Add(itemMargin);
+		minItemGroupMarginPercentsWhole.Add(itemMargin);
+	}
+	// Get the min margin percent from the items group
+	var minItemGroupMarginPercent = minItemGroupMarginPercents.OrderBy(el => el).GetFirst();
+	AprvlMrgn = AprvlMrgn + minItemGroupMarginPercent;
+
+	// Start Of Calculate Non Lost Total Quote
+	if (quote.Status.CustomerQuoteResultStatusCode == "3" || quote.Status.CustomerQuoteResultStatusCode == "4")
+	{
+		if (item.AlternativeToItemUUID.IsInitial())
+		{ 
+			//fetchedFromPB = false;
+			parentID = item.ID;
+			maxItemValue.Clear();
+	
+			if (item.ItemSalesTerms.IsSet())
+			{
+				// item is lost
+				if (!item.ItemSalesTerms.CancellationReasonCode.IsInitial()) //check if the item had any PB which wasnt Lost
+				{
+					// item has Pricebreaks
+					var qqPBs = quote.Item.Where(itm => (itm.AlternativeToItemID == parentID && itm.PriceBreakIndicator == true));
+					if (qqPBs.Count() > 0)
+					{
+						foreach (var qqPB in qqPBs)
+						{
+							if (qqPB.ItemSalesTerms.CancellationReasonCode.IsInitial())
+							{
+								maxItemValues.Add(qqPB.ItemTotalValues.NetAmount.content);
+								continue;
+							}
+						}
+					}
+					// item has no pricebreaks
+					else
+					{
+						// no need to add any values and item is lost so no need to add anything
+					}
+				}
+				else
+				{ // item is not lost
+					if (item.ItemTotalValues.IsSet())
+					{
+						if (item.ItemTotalValues.IsSet())
+						{
+							itemValue = item.ItemTotalValues.NetAmount.content;
+							maxItemValues.Add(itemValue);
+						}
+					}
+				}
+				maxItemValue = maxItemValues.OrderByDescending(el => el).GetFirst();
+				NonLost .content = NonLost.content + maxItemValue;
+				maxItemValues.Clear();
+			}
+		}
+	}
+	else
+	{
+		foreach (var nonitem in nonAlternativeItems)
+		{ 
+			if (nonitem.ItemSalesTerms.IsSet())
+			{
+				if (!nonitem.ItemSalesTerms.CancellationReasonCode.IsInitial())
+				{
+					continue;
+				}
+			}
+			maxItemValues.Clear();
+			if (nonitem.ItemTotalValues.IsSet())
+			{
+				maxItemValues.Add(nonitem.ItemTotalValues.NetAmount.content);
+			}
+			itemValue.Clear();
+			if (nonitem.ItemTotalValues.IsSet())
+			{
+				itemValue = nonitem.ItemTotalValues.NetAmount.content;
+				maxItemValues.Add(itemValue);
+				maxItemValue = maxItemValues.OrderByDescending(el => el).GetFirst();
+				NonLost .content =NonLost.content + maxItemValue;
+			}
+		}
+	}
+}
+
+if (itemGroupCount > 0) AprvlMrgn = AprvlMrgn / itemGroupCount;
+if (quote.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSEURAUTOHUB")
+{
+	if (quote.BUS_SEG_CDE == "AUT")
+	{
+		if (minItemGroupMarginPercentsWhole.Count() > 0)
+		{
+			var minItemGroupMarginPercentWhole = minItemGroupMarginPercentsWhole.OrderBy(el => el).GetFirst();
+			AprvlMrgn = minItemGroupMarginPercentWhole;
+		}
+	}
+
+}
+
+// Reuse the currency code from Sales Quote's total
+if (!AprvlTot.IsInitial()) AprvlTot.currencyCode = quote.TotalValues.NetAmount.currencyCode;
+if (quote.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSEURAUTOHUB")
+{
+	if (quote.BUS_SEG_CDE == "AUT")
+	{
+		if (maxItemValuesWhole.Count() > 0)
+		{
+			var maxItemValueWhole = maxItemValuesWhole.OrderByDescending(el => el).GetFirst();
+			AprvlTot.content = maxItemValueWhole;
+		}
+	}
+}
+AprvlTot.currencyCode = "EUR";
+NonLost.currencyCode = "EUR";
+this.ApprovalTotal = AprvlTot;
+this.ApprovalMarginPercent = AprvlMrgn;
+this.TotalNonLostItems = NonLost;
+
+
+

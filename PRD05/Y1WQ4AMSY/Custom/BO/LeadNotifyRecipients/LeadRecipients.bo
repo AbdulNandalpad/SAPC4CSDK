@@ -1,0 +1,64 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.PDI.bo;
+
+[WithAdministrativeData] [ChangeHistory] businessobject LeadRecipients {
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+
+		[AlternativeKey]
+		[Label("Sequence ID")]	     element ID			 : BusinessTransactionDocumentID;
+
+		[Label("Continent")]	     element SMContinent : SMCCONTINENTCode;
+		[Label("Continent")]	     element ContText	 : MEDIUM_Description;
+		[Label("Country")]			 element Country	 : CountryCode;
+		[Label("Lead Name")]         element LeadName    : EXTENDED_Name;
+		[Label("Marketing Company")] element MarkCompany : MUNITCode;
+		[Label("Routing Identifications")]	element RouteIdent	: UNIQINDENTCode;
+		[Label("Sales Organization")]		element ZOrgId	    : OrganisationalCentreID;
+		[Label("State")]			        element ZState	    : RegionCode;
+									        element RefID       : BusinessTransactionDocumentID;
+		//Obsolete
+		[Label("Obs-Channel")]			 element Channel	: CHANNELCode;
+		[Label("Obs-Lead Name")]         element LeadDesc   : String;
+		[Label("Obs-Recipient BP UUID")] element Recipients : String;
+		[Label("Obs-Recipient Email")]   element EmailURI   : EXTENDED_EmailURI; 
+		[Label("Obs-Recipient BP UUID")] element RecUUID    : UUID;
+		[Label("Obs-Business Segment")]	 element BusSeg		: BUSINESSEGCode;
+		[Label("Obs-Marketing Company")] element MCompany	: MARKUNITCode;
+		[Label("Obs-Continent")]	     element Continent	: CONTINENTCode;
+
+		
+		[ChangeHistory] node Cntry[0,n]
+		{
+			[Label("Operator Country")]		element Opcntry  :CompareOperatorCode;
+			[Label("Country")]				element Country	 : CountryCode;
+		}
+		[ChangeHistory] node Channels[0,n]
+		{
+			[Label("Channel")]				element Channel	: CHANNELCode;
+		}
+
+		[ChangeHistory] node Segments[0,n]
+		{
+			[Label("Business Segment")]	    element BuSeg		: BUSINESSSEGMENTCode;
+		}
+		[ChangeHistory] node Employees[0,n]
+		{
+			[Label("Lead Recipient ID")]	element LeadQueueID	  : BusinessPartnerInternalID;
+			[Label("Lead Recipient Name")]	element LeadQueueName : LANGUAGEINDEPENDENT_EXTENDED_Name;
+			[Label("Email")]				element EmailID       : EXTENDED_EmailURI; 
+
+		}
+
+		action Copy;
+		
+}

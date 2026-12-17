@@ -1,0 +1,35 @@
+﻿import ABSL;
+import AP.Common.GDT;
+
+var salesCycleCode		= this.SalesCycleCode.content;
+var salesCyclePhaseCode	= this.SalesCyclePhaseCode.content;
+
+// Create the query to match the buying phase code by sales cycle and sales phase
+// Note: It is possible to have many sales phase belonging to the same buying phase
+var bpmQuery = BUYINGPHASEMAPPING.QueryByElements;
+var bpmQueryParams = bpmQuery.CreateSelectionParams();
+bpmQueryParams.Add(bpmQuery.SCYCLECODE, "I", "EQ", salesCycleCode);
+bpmQueryParams.Add(bpmQuery.SPHASECODE, "I", "EQ", salesCyclePhaseCode);
+
+// Execute the buying phase mapping query
+var buyingPhaseMappingResults = bpmQuery.Execute(bpmQueryParams);
+
+var buyingPhaseDefCodeText : LANGUAGEINDEPENDENT_MEDIUM_Text;
+// Read the buying phase definition code as text value from matching mapping record
+if (buyingPhaseMappingResults.Count() > 0) buyingPhaseDefCodeText = buyingPhaseMappingResults.GetFirst().BPHASECODE;
+
+var buyingPhaseDefCode : BUYINGPHASEDEFINITIONCode;
+// Check if buying phase definition was matched
+if (! buyingPhaseDefCodeText.IsInitial()) {
+	// Create the query to find the buying phase code by its text value
+	var bpdQuery = BUYINGPHASEDEFINITION.QueryByElements;
+	var bpdQueryParams = bpdQuery.CreateSelectionParams();
+	bpdQueryParams.Add(bpdQuery.BUYINGPHASEDEFINITIONCode.content, "I", "EQ", buyingPhaseDefCodeText);
+	// Execute the buying phase definition query
+	var buyingPhaseDefResults = bpdQuery.Execute(bpdQueryParams);
+	// Read the matched buying phase definition code
+	if (buyingPhaseDefResults.Count() > 0) buyingPhaseDefCode = buyingPhaseDefResults.GetFirst().CODE;
+}
+
+this.ToRoot.BuyingPhaseDef = buyingPhaseDefCode;
+this.ToRoot.IsBuyingPhaseVisible = !this.ToRoot.BuyingPhaseDef.IsInitial();

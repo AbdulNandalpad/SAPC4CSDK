@@ -1,0 +1,35 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: AdtnlDets
+		Action: MsrmntAdtnlCopy 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+var Adtnl : elementsof ESR.TestInfo.AdtnlDets;
+
+Adtnl.PartProdID = this.PartProdID;
+Adtnl.MatType = this.MatType;
+Adtnl.NoOfSampls = this.NoOfSampls;
+Adtnl.SmplArvlDate = this.SmplArvlDate;
+Adtnl.SmplRtntn = this.SmplRtntn;
+Adtnl.DrwngNo = this.DrwngNo; 
+Adtnl.ProductSubCategoryInternalID = this.ProductSubCategoryInternalID;
+Adtnl.Sysele = this.Sysele; 
+Adtnl.AddtnlProdID = this.AddtnlProdID;   
+Adtnl.lotno = this.lotno;
+Adtnl.AltRef = this.AltRef;
+Adtnl.SmplLin = this.ToParent.AdtnlDets.Count() + 1;;
+
+
+this.ToParent.AdtnlDets.Create(Adtnl);
+
+
+

@@ -1,0 +1,34 @@
+﻿import AP.Common.GDT as apCommonGDT;
+
+businessobject EARPDIMashup {
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+		[AlternativeKey] element itemUUID:UUID; //Will be used for the EC Inport
+		element OpportunityID:BusinessTransactionDocumentID;
+		element ItemID : BusinessTransactionDocumentItemID;
+		[Transient] element isCreateallowed : Indicator;
+		[Transient] element isViewallowed : Indicator;
+		// Below are the parameter for Create EAR Mashup	
+		element Param1Line : BusinessTransactionDocumentItemID;
+		element Param2ItemNum : LANGUAGEINDEPENDENT_MEDIUM_Name;
+		// This two will be used in View EAR Mashup		
+		element Param3ID : BusinessTransactionDocumentID;
+		element Param4Rev : BusinessTransactionDocumentID;
+		//Again all from Create
+		element Param5NewEAR : LANGUAGEINDEPENDENT_MEDIUM_Name;
+		element Param6EARType : LANGUAGEINDEPENDENT_MEDIUM_Name;
+		element Param7C4C : LANGUAGEINDEPENDENT_MEDIUM_Name;
+		element Param8Origin : LANGUAGEINDEPENDENT_MEDIUM_Name;
+		element Param9OppID : BusinessTransactionDocumentID;
+		element Param10CustNum : BusinessPartnerInternalID;
+		action fillparams;
+}

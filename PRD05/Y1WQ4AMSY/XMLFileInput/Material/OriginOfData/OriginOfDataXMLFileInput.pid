@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ProcessIntegration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://sap.com/ByD/PDI/ProcessIntegrationDefinition">
+  <Header>
+    <Name>OriginOfDataXMLFileInput</Name>
+    <Namespace>http://0001086552-one-off.sap.com/Y1WQ4AMSY_</Namespace>
+    <IntegrationTypeCode>7</IntegrationTypeCode>
+    <IntegrationPatternTypeCode>0</IntegrationPatternTypeCode>
+    <IntegrationTriggerTypeCode>0</IntegrationTriggerTypeCode>
+    <ConsistencyStatus>2</ConsistencyStatus>
+  </Header>
+  <InteractionModel name="OriginOfDataXMLFileInput">
+    <ExecutionModeCode>1</ExecutionModeCode>
+    <TransmissionModeCode>1</TransmissionModeCode>
+    <PreventDataDeletion>false</PreventDataDeletion>
+    <Reconciliation>false</Reconciliation>
+    <InteractionRole type="1" name="OfferingOriginOfDataXMLFileInput" />
+    <InteractionRole type="2" name="ConsumingOriginOfDataXMLFileInput" />
+    <Interaction>
+      <InteractionMessage name="Input">
+        <Request formattedIdField="MaterialID" formattedIdReadOnly="false" list="true">
+          <LeadingBusinessObject name="OriginOfData" namespace="http://0001086552-one-off.sap.com/Y1WQ4AMSY_" node="Root" />
+          <Mapping type="sadl" href="OriginOfDataXMLFileInput-Input-In.sadl" uuid="FA163E099B901FD1B8A1F0A56FDED6DA" timestamp="20170616122816" />
+        </Request>
+      </InteractionMessage>
+    </Interaction>
+  </InteractionModel>
+  <InteractionActor type="1" roleType="1">
+    <Outbound name="Input" code="2" conditionTraversalDir="0">
+      <BusinessObject name="FileInputControl" namespace="http://sap.com/xi/AP/FO/FileInputControl/Global">
+        <Node name="Root" />
+      </BusinessObject>
+    </Outbound>
+  </InteractionActor>
+  <InteractionActor type="2" roleType="2">
+    <Inbound name="Input">
+      <BusinessObject name="OriginOfData" namespace="http://0001086552-one-off.sap.com/Y1WQ4AMSY_">
+        <Node name="Root" readOnly="false">
+          <AlternativeKey name="MaterialID" readOnly="false" />
+        </Node>
+        <SubNode name="OriginOfData" readOnly="false">
+          <KeyField name="OriginOfData" readOnly="false" />
+        </SubNode>
+        <SubNode name="Warehouse" readOnly="false">
+          <KeyField name="Warehouse" readOnly="false" />
+        </SubNode>
+        <SubNode name="Supplier" readOnly="false">
+          <KeyField name="Supplier" readOnly="false" />
+        </SubNode>
+      </BusinessObject>
+      <ErrorHandling />
+    </Inbound>
+  </InteractionActor>
+</ProcessIntegration>

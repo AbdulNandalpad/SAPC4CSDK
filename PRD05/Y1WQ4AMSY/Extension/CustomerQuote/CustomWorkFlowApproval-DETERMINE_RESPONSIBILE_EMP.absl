@@ -1,0 +1,19 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Enhancement Option: BADIforApprovalCustomResponsibilityDetermination
+		Operation: DETERMINE_RESPONSIBILE_EMP
+
+		Script file signature
+		----------------------------
+		Parameter: InputData of type BADIforApprovalCustomResponsibilityDetermination
+		Returns: CustomApprovalCategoryEmployeeResponsibles
+
+	Note: 
+	  - To use code completion, press CTRL+J.
+*/
+import AP.FO.Task.Global;
+var abc = InputData.CategoryCode;
+var def = InputData.BOName.ESRNAME;
+var pqr = InputData.KeyFieldValue.content.ToString();
+var result : CustomApprovalCategoryEmployeeResponsibles;
+return result;

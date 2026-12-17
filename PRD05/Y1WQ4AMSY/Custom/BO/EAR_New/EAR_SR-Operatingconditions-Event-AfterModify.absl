@@ -1,0 +1,52 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Operatingconditions
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+
+if(this.ApplParam.content == "01" || this.ApplParam.content == "04")
+	{
+		this.OperatorFlag = false;
+	}
+	else
+	{
+		this.OperatorFlag = true;
+	}
+
+		if(this.ApplParam.content.IsInitial())
+		{
+		this.ZParamTxt.Clear();
+		}
+		if(this.AppUnits.content.IsInitial())
+		{
+		this.ZUnitsTxt.Clear();
+		}
+
+
+	if(!this.ApplParam.content.IsInitial() && this.ZParamTxt.IsInitial())
+		{
+			this.ZParamTxt = this.ApplParam.GetDescription();
+		}
+		if(!this.AppUnits.content.IsInitial() && this.ZUnitsTxt.IsInitial())
+		{
+			this.ZUnitsTxt = this.AppUnits.GetDescription();
+		}
+
+	//If the operating cond param = Others then, Unit = N/A
+
+		if((!this.ApplParam.content.IsInitial()) && (this.ApplParam.content == "99"))
+		{
+			this.AppUnits.content = "72";
+		}
+		

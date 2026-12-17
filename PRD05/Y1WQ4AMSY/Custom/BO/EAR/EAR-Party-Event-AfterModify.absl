@@ -1,0 +1,47 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR
+		Node: Party
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global;
+
+// Account
+if (!this.PartyKey.PartyID.IsInitial()) {
+	var Cus : Customer = Customer.Retrieve(this.PartyKey.PartyID.content);
+	if (Cus.IsSet()) {
+		this.Party = Party.Retrieve(Cus.UUID);
+		if (this.Party.IsSet()) this.AddressSnapshot = this.Party.Customer.AddressSnapshot;
+		this.PartyUUID = Cus.UUID;
+	}
+}
+
+if (this.RoleCode == "2" || this.RoleCode == "29" || this.RoleCode == "30" || this.RoleCode == "46" || this.RoleCode == "213") {
+	if (this.RoleCode == "2" || this.RoleCode == "29")	this.RoleCategoryCode = "131";
+	if (this.RoleCode == "30")							this.RoleCategoryCode = "30";
+	if (this.RoleCode == "46" || this.RoleCode == "213") {
+		this.RoleCategoryCode = "46";
+
+		if (!this.PartyKey.PartyID.IsInitial()) {
+			this.PartyKey.PartyTypeCode = "147";
+
+			var BusPar : BusinessPartner = BusinessPartner.Retrieve(this.PartyKey.PartyID.content.RemoveLeadingZeros());
+			if (BusPar.IsSet()) {
+				this.Party = Party.Retrieve(BusPar.UUID);
+				if (this.Party.IsSet()) this.AddressSnapshot = this.Party.BusinessPartner.AddressSnapshot;
+				this.PartyUUID = BusPar.UUID;
+			}
+		}
+	}
+}

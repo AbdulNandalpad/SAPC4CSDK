@@ -1,0 +1,622 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Lead
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*|----------------------------------------------------------------------------------------------------------------
+*| Version    | Date (y-m-d)  | User            | Short description
+*|----------------------------------------------------------------------------------------------------------------
+*| Initial    | 2019-06-18    | Shweta.Kulkarni	| Default sales unit details of logged in user
+*|----------------------------------------------------------------------------------------------------------------
+*/
+
+import ABSL;
+import AP.CRM.Global as CRM;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+var OrgID;
+var SalesOrg;
+
+var CrntUser = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+if (!CrntUser.Person.IsSet()) //Bypass for System Users
+{
+	if (CrntUser.ID.content.Trim() == "SAP_SYSTEM")
+	{ return; }
+}
+
+if (this.GroupCode.content.Matches("Z13"))//0026
+{
+	//Check if the sales unit party is not set
+	if (!this.SalesUnitParty.IsSet())		
+	{
+		var IdentityUUID = Context.GetCurrentIdentityUUID();
+		var Identity1 = Identity.Retrieve(IdentityUUID);
+		var bpuuid = Identity1.BusinessPartnerUUID;
+		var CurrentEmployee = Employee.Retrieve(bpuuid);
+		var OrgUnit = CurrentEmployee.CurrentOrganisationalUnitAssignment.GetFirst();
+		//Fetch the or unit details of logged in user
+		if (OrgUnit.IsSet())
+		{
+			var OrgUnitNode = OrgUnit.ToParent;
+			if (OrgUnitNode.IsSet())
+			{			
+				if (OrgUnitNode.CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+				{
+					OrgID = OrgUnitNode.ID;
+					SalesOrg = OrgUnitNode.ParentOrganisationalUnit;
+					
+
+				}
+				else
+				{
+					var parent1 = OrgUnitNode.ParentOrganisationalUnit;
+					if (parent1.GetFirst().IsSet())
+					{
+						if (parent1.GetFirst().CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+						{
+							OrgID = parent1.GetFirst().ID;
+							SalesOrg = parent1.ParentOrganisationalUnit;
+						}
+						else
+						{
+							var parent2 = parent1.ParentOrganisationalUnit;
+							if (parent2.GetFirst().IsSet())
+							{
+								if (parent2.GetFirst().CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+								{
+									OrgID = parent2.GetFirst().ID;
+									SalesOrg = parent2.ParentOrganisationalUnit;
+								}
+								else
+								{
+									var parent3 = parent2.ParentOrganisationalUnit;
+									if (parent3.GetFirst().IsSet())
+									{
+										if (parent3.GetFirst().CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+										{
+											OrgID = parent3.GetFirst().ID;
+											SalesOrg = parent3.ParentOrganisationalUnit;
+										}
+										else
+										{
+											var parent4 = parent3.ParentOrganisationalUnit;
+											if (parent4.GetFirst().IsSet())
+											{
+												if (parent4.GetFirst().CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+												{
+													OrgID = parent4.GetFirst().ID;
+													SalesOrg = parent4.ParentOrganisationalUnit;
+												}
+												else
+												{
+													var parent5 = parent4.ParentOrganisationalUnit;
+													if (parent5.GetFirst().IsSet())
+													{
+														if (parent5.GetFirst().CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+														{
+															OrgID = parent5.GetFirst().ID;
+															SalesOrg = parent5.ParentOrganisationalUnit;
+														}
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+				//Sales Unit
+							
+				var su : elementsof this.Party;
+				//Create a party with "Sales Unit Party" as role code	
+							
+				su.RoleCode = "44";
+				su.PartyKey.PartyID.content = OrgID;//SalesUnit;
+				this.Party.Create(su);
+
+				//Create "Regional Director" as Account Team Member 							
+
+				//Check if account team is set
+				if (this.Party.GetFirst().IsSet())
+				{
+					//Check if the account team has regional Director 
+					var RegD = this.Party.Where(n => n.RoleCode.Contains("ZRDR"));
+					if (!RegD.GetFirst().IsSet())
+					{
+						//Fetch the Reporting Line Manager of 
+						if (SalesOrg.CurrentReportingLineManager.GetFirst().IsSet())
+						{
+							var Sorg = SalesOrg.CurrentReportingLineManager.GetFirst();
+							if (Sorg.ReportingLineManagerIndicator.ToString().Contains("X"))
+							{
+								if (Sorg.Employee.IsSet())
+								{
+									var Semp = Sorg.Employee;
+									if (Semp.BusinessPartnerSolutionExtensions.IsSet())
+									{
+										//Fetch the Business Partner ID
+										var EmpID = Semp.BusinessPartnerSolutionExtensions.BusinessPartner.InternalIDNoAlphaConversion;
+										if (!EmpID.IsInitial())
+										{
+											//Create a account team member of type role code "Regional Director"
+											var rd : elementsof this.Party;
+											//Create a party with "Regional Director" as role code	
+											rd.RoleCode = "ZRDR";
+											rd.PartyKey.PartyID.content = EmpID;//SalesUnit;
+											this.Party.Create(rd);
+										}
+									}
+								}
+							}						
+						}
+					}		
+				}
+			}
+		}
+	}	
+}			
+  
+//SMC Integration - Query the Continent codelist , update the region in Lead
+
+var LeadID = this.ID;
+var Lean = LeanLead.Retrieve(LeadID);
+
+//Check if the Prospect party Set Or Not , to determine the Flag "Existing Account"
+if (Lean.ProspectParty.IsSet())
+{
+	this.ExtAccount = true;
+}
+else
+{
+	this.ExtAccount = false;
+}
+if (this.ExtAccount == true)
+{
+	var EmpResp = this.Party.Where(n => n.RoleCode == "39");
+	// Below logic should run when Created by and Owener is TSS Integration basically leads coming from outside
+	var EmpResp_First;
+	if (EmpResp.Count() > 0)
+	{
+		EmpResp_First = this.Party.Where(n => n.RoleCode == "39").GetFirst();
+	}
+
+	var Createdidentity = Identity.Retrieve(Lean.SystemAdministrativeData.CreationIdentityUUID);
+
+	if (!Createdidentity.Person.IsSet() || Createdidentity.ID.content.Trim() == "TSS.INTEGRATION" // We should run this if the Lead comes from Web Service or OData
+										|| Createdidentity.ID.content.Trim() == "RAVITEJA.GUPTHA2")
+	{
+		if (EmpResp.Count() > 0)
+		{
+			if (EmpResp_First.PartyKey.PartyID.RemoveLeadingZeros().content == "8000000326")
+			{
+				// We have to update
+				var OutsideSE;
+				var InsideSE;
+				var AddCont;
+				var ele_party : elementsof Lead.Party;
+				if (Lean.ProspectParty.IsSet())
+				{
+					if (Lean.ProspectParty.ToParent.IsSet())
+					{
+						if (Lean.ProspectParty.ToParent.Customer.IsSet())
+						{
+							if (Lean.ProspectParty.ToParent.Customer.CurrentEmployeeResponsible.Count() > 0)
+							{
+								OutsideSE = Lean.ProspectParty.ToParent.Customer.CurrentEmployeeResponsible.Where(n => n.PartyRoleCode == "ZOUTS").GetFirst();
+								if (OutsideSE.IsSet())
+								{
+									var Employee = OutsideSE.Employee;
+									if (Employee.IsSet())
+									{
+										var BusPar = Employee.BusinessPartnerSolutionExtensions;
+										if (BusPar.IsSet())
+										{
+											ele_party.PartyKey.PartyID.content = BusPar.BusinessPartner.InternalID.RemoveLeadingZeros();
+											EmpResp_First.PartyKey.PartyID.content = BusPar.BusinessPartner.InternalID.RemoveLeadingZeros();
+										}
+									}
+								}
+								//Start Of Insert for 	CRM-4216
+								if (ele_party.PartyKey.PartyID.content.IsInitial() || ele_party.PartyKey.PartyID.content == "8000000326")
+								{
+									AddCont = Lean.ProspectParty.ToParent.Customer.CurrentEmployeeResponsible.Where(n => n.PartyRoleCode == "ZADDS").GetFirst();
+									if (AddCont.IsSet())
+									{
+										var Employee = AddCont.Employee;
+										if (Employee.IsSet())
+										{
+											var BusPar = Employee.BusinessPartnerSolutionExtensions;
+											if (BusPar.IsSet())
+											{
+												ele_party.PartyKey.PartyID.content = BusPar.BusinessPartner.InternalID.RemoveLeadingZeros();
+												EmpResp_First.PartyKey.PartyID.content = BusPar.BusinessPartner.InternalID.RemoveLeadingZeros();
+											}
+										}
+									}
+								}
+								//End Of Insert for 	CRM-4216
+								if (ele_party.PartyKey.PartyID.content.IsInitial() || ele_party.PartyKey.PartyID.content == "8000000326")
+								{
+									InsideSE = Lean.ProspectParty.ToParent.Customer.CurrentEmployeeResponsible.Where(n => n.PartyRoleCode == "ZINSS").GetFirst();
+									if (InsideSE.IsSet())
+									{
+										var Employee = InsideSE.Employee;
+										if (Employee.IsSet())
+										{
+											var BusPar = Employee.BusinessPartnerSolutionExtensions;
+											if (BusPar.IsSet())
+											{
+												EmpResp_First.PartyKey.PartyID.content = BusPar.BusinessPartner.InternalID.RemoveLeadingZeros();
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			// We have to create
+			var ele_party : elementsof Lead.Party;
+			var OutsideSE;
+			var InsideSE;
+			var AddCont;
+			if (Lean.ProspectParty.IsSet())
+			{
+				if (Lean.ProspectParty.ToParent.IsSet())
+				{
+					if (Lean.ProspectParty.ToParent.Customer.IsSet())
+					{
+						if (Lean.ProspectParty.ToParent.Customer.CurrentEmployeeResponsible.Count() > 0)
+						{
+							OutsideSE = Lean.ProspectParty.ToParent.Customer.CurrentEmployeeResponsible.Where(n => n.PartyRoleCode == "ZOUTS").GetFirst();
+							if (OutsideSE.IsSet())
+							{
+								var Employee = OutsideSE.Employee;
+								if (Employee.IsSet())
+								{
+									var BusPar = Employee.BusinessPartnerSolutionExtensions;
+									if (BusPar.IsSet())
+									{
+										ele_party.PartyKey.PartyID.content = BusPar.BusinessPartner.InternalID.RemoveLeadingZeros();
+									}
+								}
+							}
+							//Start Of Insert for 	CRM-4216
+							if (ele_party.PartyKey.PartyID.content.IsInitial())
+							{
+								AddCont = Lean.ProspectParty.ToParent.Customer.CurrentEmployeeResponsible.Where(n => n.PartyRoleCode == "ZADDS").GetFirst();
+								if (AddCont.IsSet())
+								{
+									var Employee = AddCont.Employee;
+									if (Employee.IsSet())
+									{
+										var BusPar = Employee.BusinessPartnerSolutionExtensions;
+										if (BusPar.IsSet())
+										{
+											ele_party.PartyKey.PartyID.content = BusPar.BusinessPartner.InternalID.RemoveLeadingZeros();
+										}
+									}
+								}
+							}
+							//End Of Insert for 	CRM-4216
+							if (ele_party.PartyKey.PartyID.content.IsInitial())
+							{
+								InsideSE = Lean.ProspectParty.ToParent.Customer.CurrentEmployeeResponsible.Where(n => n.PartyRoleCode == "ZINSS").GetFirst();
+								if (InsideSE.IsSet())
+								{
+									var Employee = InsideSE.Employee;
+									if (Employee.IsSet())
+									{
+										var BusPar = Employee.BusinessPartnerSolutionExtensions;
+										if (BusPar.IsSet())
+										{
+											ele_party.PartyKey.PartyID.content = BusPar.BusinessPartner.InternalID.RemoveLeadingZeros();
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			if (!ele_party.PartyKey.PartyID.content.IsInitial())
+			{
+				ele_party.RoleCode = "39";
+				this.Party.Create(ele_party);
+			}
+		}
+	}
+}
+
+
+//Retrieve the address details
+if (!Lean.Address.IsInitial())
+{
+	//Postal Address
+	if (!Lean.Address.PostalAddressElements.IsInitial())
+	{	
+		//Country
+		var contry = Lean.Address.PostalAddressElements.CountryCode;
+		if (!contry.IsInitial()) // Modified from Initial to Country check for CRM-4592
+		{
+			var Cont = MUNIT_CONTIENT.QueryByElements;
+			var ContParam = Cont.CreateSelectionParams();
+			ContParam.Add(Cont.COUNTRY, "I", "EQ", contry);
+			var ContResult = Cont.Execute(ContParam);
+			if (ContResult.GetFirst().IsSet())
+			{
+				var lv_continent = ContResult.TEXT.GetFirst().CONTINENT.content;
+				this.Continent = lv_continent;
+			
+				var unit = ContResult.GetFirst().Element::MCOMP.content;
+				this.MarkCompany.content = unit;
+
+			}
+		}
+		
+	}
+}
+if (this.ZBusniessArea.IsInitial())
+{
+	if (this.Continent == "Europe")
+	{
+		if (this.BUS_SEG_CDE == "IND")
+		{
+			this.ZBusniessArea = "INDEU";
+		}
+		if (this.BUS_SEG_CDE == "AUT")
+		{
+			this.ZBusniessArea = "INDEU";
+		}
+		if (this.BUS_SEG_CDE == "")
+		{
+			this.ZBusniessArea = "INDEU";
+		}
+	}
+	if (this.Continent == "APAC")
+	{
+		if (this.BUS_SEG_CDE == "IND")
+		{
+			this.ZBusniessArea = "INDAPAC";
+		}
+		if (this.BUS_SEG_CDE == "AUT")
+		{
+			this.ZBusniessArea = "INDAPAC";	
+		}
+		if (this.BUS_SEG_CDE == "")
+		{
+			this.ZBusniessArea = "INDAPAC";
+		}
+	}
+	if (this.Continent == "Latin America" || this.Continent == "North America")
+	{
+		if (this.BUS_SEG_CDE == "IND")
+		{
+			this.ZBusniessArea = "INDSMA";
+		}
+		if (this.BUS_SEG_CDE == "AUT")
+		{
+			this.ZBusniessArea = "INDSMA";
+		}
+		if (this.BUS_SEG_CDE == "")
+		{
+			this.ZBusniessArea = "INDSMA";
+		}
+	}
+	if (this.BUS_SEG_CDE == "HM")
+	{
+		this.ZBusniessArea = "TMS";
+	}
+	if (this.BUS_SEG_CDE == "AER")
+	{
+		this.ZBusniessArea = "AERO";
+	}
+	// Start Of CRM-4678
+	if (Lean.Customer.IsSet())
+	{
+		var Cust = Lean.Customer;
+		if (Cust.SalesArrangement.Count() > 0)
+		{
+			var SA = Cust.SalesArrangement.GetFirst();
+			if (SA.SalesOrganisation_V1.ID == "TSSALBANY")
+			{
+				this.ZBusniessArea = "OPER";
+			}
+		}
+	}
+	if (this.SalesAndServiceBusinessArea.IsSet() && 
+		this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSALBANY")
+	{
+		this.ZBusniessArea = "OPER";
+	}
+	// End Of CRM-4678
+}
+//Map the Conglomerate as account team member 
+if (this.Party.GetFirst().IsSet())
+{
+	var RegD = this.Party.Where(n => n.RoleCode.Contains("ZCON"));
+	if (!RegD.GetFirst().IsSet())
+	{
+		var ProsParty = this.ProspectParty;
+		if (ProsParty.IsSet())
+		{
+			var party = ProsParty.Party;
+			if (party.IsSet())
+			{
+				if (party.Customer.IsSet())
+				{
+					var customer = party.Customer;
+					var Id = customer.InternalID;
+					var BPHierQry = BusinessPartnerHierarchy.Group.QueryByElements;
+					var BPHierPrm = BPHierQry.CreateSelectionParams();
+					BPHierPrm.Add(BPHierQry.BusinessPartnerInternalID, "I", "EQ", Id);
+					var BPHierRst = BPHierQry.Execute(BPHierPrm);
+
+					if (!BPHierRst.Count().IsInitial())
+					{
+						var BPHierPar = BPHierRst.GetFirst().ParentGroup;
+						if (!BPHierPar.Count().IsInitial())
+						{
+							var ParBP = BPHierPar.GetFirst().BusinessPartner;
+							if (!ParBP.Count().IsInitial())
+							{
+								var ParBPnode = ParBP.GetFirst().BusinessPartner;	
+								var Cgl_Act = ParBPnode.InternalIDNoAlphaConversion;							
+								//Check if the account team has Conglomerate Account
+								if (!Cgl_Act.IsInitial())
+								{	
+									var lv_cong : elementsof this.Party;
+									//Create a party with "Conglomerate" as role code	
+									lv_cong.RoleCode = "ZCON";
+									lv_cong.PartyKey.PartyID.content = Cgl_Act;
+									this.Party.Create(lv_cong);
+								}
+							}
+						}	
+					}
+				}
+			}
+		}
+	}
+}
+//Map the Source Field to Contact Source
+var source = this.OriginTypeCode.content;
+if (!source.IsInitial())
+{
+	this.ContactSource = source;
+}
+// Associate Lead to Account and Contact missing Sales Terr and Sales Org in Contact.
+
+var Contact = BusinessPartner.Retrieve(Lean.ContactPersonUUID);
+if (Contact.IsSet())
+{
+	if (Contact.CurrentCommon.SalesOrganisationID.IsInitial()) //Now this should be changed only when associated account has a changed value only for the first time it should save sales org id
+	{
+		if (Contact.CurrentDefaultIsContactPersonFor.IsSet())
+		//if(this.DefaultHasContactPersonBusinessPartnerRelationship.FirstBusinessPartner.CurrentCommon.GetFirst().IsSet())
+		{
+			var ContactBP = Contact.CurrentDefaultIsContactPersonFor;
+			if (ContactBP.BusinessPartnerRelationship.IsSet())
+			{
+				var CntactBP = ContactBP.BusinessPartnerRelationship;
+				if (CntactBP.FirstBusinessPartner.IsSet())
+				{
+					if (CntactBP.FirstBusinessPartner.CurrentCommon.IsSet())
+					{
+						var SalesOrg_BP = CntactBP.FirstBusinessPartner.CurrentCommon.SalesOrganisationID;
+						Contact.CurrentCommon.SalesOrganisationID = CntactBP.FirstBusinessPartner.CurrentCommon.SalesOrganisationID;
+						Contact.CurrentCommon.SALESTERRITORYDETCODE = CntactBP.FirstBusinessPartner.CurrentCommon.SALESTERRITORYDETCODE;
+						Contact.CurrentCommon.AccountTypeUI = CntactBP.FirstBusinessPartner.CurrentCommon.AccountTypeUI;
+					}
+				}
+			}
+		}
+	}
+}
+
+/*if(this.SystemAdministrativeData.CreationIdentityUUID
+
+	var lead:BusinessObject::Lead;
+var refParty:BusinessObject::Lead.Party;
+var elParty:elementsof lead.Party;
+
+	if(this.MainSalesEmployeeParty.IsSet())
+{
+	var emp = this.MainSalesEmployeeParty;
+	var ownerID = emp.PartyKey.PartyID.content;
+	elParty.RoleCode = "ZLEADREC";
+	elParty.PartyKey.PartyID.content = ownerID;
+	refParty = this.Party.Create(elParty);
+}*/
+
+/*import AP.FO.MOM.Global;
+var query = OrganisationalUnit.QueryByIDAndName;
+var resultData = query.ExecuteDataOnly();
+// 2. Selection
+var selectionParams = query.CreateSelectionParams();
+selectionParams.Add(query.ID, "I", "EQ", "TSSSALAREADCMT");
+// Result
+resultData = query.ExecuteDataOnly(selectionParams);
+
+this.DetermineOrg();*/
+
+if (this.SalesAndServiceBusinessArea.IsSet())
+{
+	if (this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSSEALSHOP")
+	{
+		if (this.Status.UserStatusCode == "01")
+		{
+			this.Status.UserStatusCode = "02";
+		}
+		else if (this.Status.UserStatusCode == "02")
+		{
+			this.Status.UserStatusCode = "05";
+			this.ResultReasonCode.content = "Z35";
+		}
+	}
+}
+///
+if (this.TextCollection.IsSet())
+{
+	foreach (var txt in this.TextCollection.Text.OrderBy(n => n.SystemAdministrativeData.LastChangeDateTime))
+	{
+		if (txt.TextContent.IsSet())
+		{
+			if (txt.LastChangeIdentity.IsSet())
+			{
+				if (!txt.LastChangeIdentity.FormattedName.IsInitial())
+				{
+					this.OutboundEmailNotes = this.OutboundEmailNotes + "<br><strong>Note From: " + txt.LastChangeIdentity.FormattedName + "</strong> <br>";
+					this.OutboundEmailNotes_all = this.OutboundEmailNotes_all + "<br><strong>Note From: " + txt.LastChangeIdentity.FormattedName + "</strong> <br>"; 
+				}
+			}
+			this.OutboundEmailNotes = this.OutboundEmailNotes + "<br>" + txt.TextContent.Text.content.Replace("\n", "<br>");
+			this.OutboundEmailNotes_all = this.OutboundEmailNotes_all + "<br>" + txt.TextContent.Text.content.Replace("\n", "<br>");
+		}
+	}
+	if (this.TextCollection.Text.OrderBy(n => n.SystemAdministrativeData.LastChangeDateTime).GetFirst().IsSet())
+	{
+		var txt = this.TextCollection.Text.OrderBy(n => n.SystemAdministrativeData.LastChangeDateTime).GetFirst();
+		if (txt.TextContent.IsSet())
+		{
+			this.OutboundEmailFirstNote = txt.TextContent.Text.content.Replace("\n", "<br>");
+		}
+	}
+}
+
+
+
+var query = ZLead_Promotion.QueryByElements;
+var resultData;
+// 2. Selection
+var selectionParams = query.CreateSelectionParams();
+selectionParams.Add(query.ZLeadID.content, "I", "EQ", this.ID.content.RemoveLeadingZeros());
+// Result
+resultData = query.Execute(selectionParams);
+foreach (var res in resultData)
+{
+	res.ZStatus = this.Status.UserStatusCode.GetDescription();
+}
+
+
+// reove reason for closure for open leads
+//Root-.Lead-~ResultReasonCode-~content
+if (!this.ResultReasonCode.content.IsInitial() && this.Status.UserStatusCode != "05")
+{
+	
+	this.ResultReasonCode.content.Clear();
+}

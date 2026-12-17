@@ -1,0 +1,230 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: PickLocation 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+var AppCode;
+var MarkSeg;
+var MarkSegRes;
+var MainCode;
+var PrdCat;
+var AppFlag;
+var MatMismatch;
+var ZPrdMatch;
+var EARqry;
+var PrdCatRes;
+var ZmatMatch;
+var MktMatch;
+var EARQryRst;
+var MatPrdAll;
+var PrdMrkMatch;
+var Locations : elementsof this.Locations;
+var EAR_Tbl : collectionof EAR_Routing;
+var EAR_Tbl1 : collectionof EAR_Routing;
+var MaterFam = this.ZMaterFam.content; 
+var Region = this.ZRegion.content;
+var BusSeg = this.BusSeg.content;
+var MarkSegt = this.MarketSeg.content;
+var AppCodes = this.AppCode.content;
+var PrdCatogry = this.ProductCategoryInternalID;
+var MatType = this.MaterialType.content;
+var MatSpl;
+var PrdSpl;
+
+var ApCode = this.AppCode.content;
+var query = EAR_Routing.QueryByElements;
+var selectionParams = query.CreateSelectionParams();
+
+if (this.RDSer.content == "CMP")
+{
+	selectionParams.Add(query.ZPlantID, "I", "CP", "TSSRDSOLDEVEU");
+	selectionParams.Add(query.ZPlantID, "I", "CP", "TSSRDSOLDEVUS");
+	var cmpResCol = query.Execute(selectionParams);
+	foreach (var cmpRes in cmpResCol)
+	{
+		EAR_Tbl.Add(cmpRes);
+	}
+	selectionParams.Clear();
+}
+else
+{
+
+	var ConfigQry = CONFIG.QueryByElements;
+	var ConfigPrm = ConfigQry.CreateSelectionParams();
+	ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "EAR_APPLICATION");
+	var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+
+	if (!ConfigRst.Count().IsInitial())
+	{
+		var cond = ConfigRst.GetFirst().VALUE;
+		var skeyy = ",";
+		var values = StringFunctions.ZSTRING_URL(cond, skeyy);
+						
+		if (!ApCode.IsInitial())
+		{
+			var ZAPMatch = values.Where(n => n.Matches(ApCode));
+			if (ZAPMatch.Count() > 0)
+			{
+				ApCode = "AC" + "*";
+			}
+			else
+			{
+				ApCode = "U&" + "*";
+			}
+		}
+		else
+		{
+			ApCode = "U&" + "*";
+		}
+	}
+	else
+	{
+		ApCode = "U&" + "*";
+	}
+
+	if (MaterFam == "1")//Elastomer
+	{
+		selectionParams.Add(query.ZMaterFam.content, "I", "EQ", MaterFam);
+	}
+	else if (MaterFam == "U&")//Undefined
+	{
+		selectionParams.Add(query.ZMaterFam.content, "I", "EQ", MaterFam);
+	}
+	else//Thermoplastics & Metals
+	{
+		selectionParams.Add(query.ZMaterFam.content, "E", "EQ", "1");
+		selectionParams.Add(query.ZMaterFam.content, "E", "EQ", "U&");
+	}
+	var EARFamQryRst = query.Execute(selectionParams);
+	if (EARFamQryRst.Count() > 0)
+	{
+		var AppQuery = ApCode;
+		EARFamQryRst = EARFamQryRst.Where(n => n.AppCodeQuery.Matches(AppQuery));
+
+		if ((!Region.IsInitial()) && (!BusSeg.IsInitial()))
+		{
+			var EARSeg = EARFamQryRst.Where(n => n.ZRegion.content.Matches(Region) && n.ZBusSeg.content.Matches(BusSeg));
+			if (EARSeg.Count() > 0)
+			{
+				EARFamQryRst = EARSeg;
+			}
+		}
+		var PrdCatgry = this.ProductCategoryInternalID;
+		if (EARFamQryRst.Count() > 0)
+		{
+			foreach (var MatRst in EARFamQryRst)
+			{
+				
+				if (PrdCatgry == "U&" || PrdCatgry.IsInitial() || PrdCatgry == "CUSTOM PRODUCTS")//undefined rules
+				{
+					if (MatRst.ZMat_SDK.Matches("U&") && MatRst.ZPrdCatgry.Matches("U&"))
+					{
+						EAR_Tbl.Add(MatRst);
+						continue;
+					}
+				}
+				else
+				{
+					if (MatRst.ZMat_SDK.Matches("U&") && MatRst.ZPrdCatgry.IsInitial()
+										   && !MatRst.ZExcl_PrdCatgry.Contains(PrdCatgry))//Any Rules (!MatRst.ZPrdCatgry.Matches("U&*")))
+					//Exclude the Product Categories if there are any maintained from ALL
+					{
+						EAR_Tbl.Add(MatRst);
+						continue;
+					}
+				}
+				
+
+				if (!MatType.IsInitial())//Specific Mat types
+				{
+					if ((!MatRst.ZMat_SDK.Matches("U&*")) && (MatRst.ZMat_SDK.Contains(MatType)))
+					{
+						var MatResult = MatRst.ZMat_SDK;
+						var skeyy = ",";
+						var values = StringFunctions.ZSTRING_URL(MatResult, skeyy);
+						if (!MatType.IsInitial())
+						{
+							ZmatMatch = values.Where(n => n.Matches(MatType)); 
+						}
+						if (ZmatMatch.Count() > 0)
+						{
+							MatMismatch = MatRst;
+							EAR_Tbl.Add(MatMismatch);
+							continue;
+						}	
+					}
+
+				}//Material Types
+
+				//Filter The Rules Where Prd Category is Not = UnDefined/All and Matches the Specific Ones
+				if (!PrdCatogry.IsInitial())
+				{
+		    				
+					//prd cat = Specific one and Not Defined for All
+					if ((!MatRst.ZPrdCatgry.Matches("U&*")) && MatRst.ZPrdCatgry.Contains(PrdCatogry))
+					{
+						var CatRes = MatRst.ZPrdCatgry;
+						var skeyy = ",";
+						var values = StringFunctions.ZSTRING_URL(CatRes, skeyy);
+						if (!PrdCatogry.IsInitial())
+						{
+							ZPrdMatch = values.Where(n => n.Matches(PrdCatogry));
+						}
+						if (ZPrdMatch.Count() > 0)
+						{
+							MatMismatch = MatRst;
+							EAR_Tbl.Add(MatMismatch); continue;
+						}	
+					}
+				}//Therma
+			}
+						
+	
+
+		}//Foreach
+	}//Family Results
+}// CMP Check	
+if (this.Locations.Count() > 0)
+{
+	this.Locations.Delete();
+}
+
+EAR_Tbl.OrderByDescending(et => et.ZPrdCatgry);
+if (EAR_Tbl.Count() > 0)
+{
+	foreach (var Tbl in EAR_Tbl)
+	{
+								
+		if (this.Locations.Count() > 0)
+		{
+			var Exist = this.Locations.Where(n => n.ZPlantID == Tbl.ZPlantID);
+			if (Exist.Count() == 0)
+			{
+				Locations.ZEmail = Tbl.ZEmail;
+				Locations.ZConfEmail = Tbl.ZConfEmail;
+				Locations.ZPlantID = Tbl.ZPlantID;
+				Locations.ZPlantName = Tbl.ZPlantName;
+				this.Locations.Create(Locations);
+			}
+		}
+		else
+		{
+			Locations.ZEmail = Tbl.ZEmail;
+			Locations.ZConfEmail = Tbl.ZConfEmail;
+			Locations.ZPlantID = Tbl.ZPlantID;
+			Locations.ZPlantName = Tbl.ZPlantName;
+			this.Locations.Create(Locations);
+		}
+
+	}
+}//Map Design Locations

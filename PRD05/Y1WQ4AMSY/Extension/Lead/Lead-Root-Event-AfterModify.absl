@@ -1,0 +1,146 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Lead
+		Node: Root
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.Common.GDT as CGDT;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.CRM.Global as CRM;
+
+var locMsg				: elementsof BusinessObject::LocalizedMessage;
+var params				: collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area				= "LeadMessages";
+var LangCode			= Context.GetCurrentUserLanguage();
+var Error				= SeverityCode.CO_E;
+var contry;
+var Warning				= SeverityCode.CO_W;
+if(!this.Account.IsInitial()){
+	if(this.ExtAccount == false){
+		if(this.ProspectParty.IsSet())
+		{
+			this.ProspectParty.PartyKey.PartyID.content = this.Account;
+		}else{
+			var prospect= this.ProspectParty.Create();
+			prospect.PartyKey.PartyID.content = this.Account;
+		
+		}
+	}
+}
+
+/*
+if(this.ProspectParty.IsSet())
+{
+var prop = this.ProspectParty;
+if(this.ProspectParty.Customer.IsSet())
+	{
+	var Date = this.ProspectParty.Customer.PartialSystemAdministrativeData.CreationIdentityUUID;
+		if(Date.content.IsInitial())
+		{
+		this.ExtAccount = false;
+		}
+		else
+		{
+		this.ExtAccount = true;
+		}
+	}
+}*/
+		/*if(prop.PartyContactParty.GetFirst().IsSet())
+		{
+			var party = prop.PartyContactParty.GetFirst();
+			var source = party.ToRoot.ContactSource;
+			if(source.IsInitial())
+			{
+				prop.PartyContactParty.GetFirst().ToRoot.ContactSource = "002"; 
+			}
+		}*/
+
+/*Commented as part of CRM-3656
+var identity = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+var CurRole = Context.GetAssignedBusinessRoles();
+var isAdmin;
+foreach(var curRole in CurRole.BusinessRoles.Where(n=>n.content == "SUPERADMIN")){
+	if(curRole.content == "SUPERADMIN"){
+		isAdmin = true;
+	}
+}
+if (identity.IsSet()) {
+		if (identity.Person.IsSet()) {
+	}else{ isAdmin = true;}
+}
+if( isAdmin != true){ // Non SuperAdmins 
+	 if(this.GetFromDB().Channel != "161"){ // IT was not on DB
+		if(this.Channel == "161"){
+			locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Value Channel: Marketing only allowed for Integrarion", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText); 
+		}
+	  }
+	}*/
+
+
+//Populate Account Name in Distribution Partner field.
+var query       = Customer.QueryByIdentification;
+var CustID : Customer.InternalID;
+CustID  = this.ZDistpart;
+var selectionParams = query.CreateSelectionParams();
+selectionParams.Add(query.InternalID, "I", "EQ", CustID);
+var result = query.Execute(selectionParams);
+if(result.CurrentCommon.GetFirst().IsSet()){
+	this.ZDistdesc = result.CurrentCommon.GetFirst().BusinessPartnerFormattedName;
+}
+/*
+//Retrieve the address details
+if(this.Continent.IsInitial()){
+var LeadID = this.ID;
+var Lean = LeanLead.Retrieve(LeadID);
+
+if(!Lean.Address.IsInitial())
+{
+//Postal Address
+if(!Lean.Address.PostalAddressElements.IsInitial())
+	{	
+//Country
+	  contry = Lean.Address.PostalAddressElements.CountryCode;
+
+//Map the Continent and Marketing Company based on the country
+
+	var Cont = MUNIT_CONTIENT.QueryByElements;
+	var ContParam = Cont.CreateSelectionParams();
+	ContParam.Add(Cont.COUNTRY, "I", "EQ", contry);
+	var ContResult = Cont.Execute(ContParam);
+		if(ContResult.GetFirst().IsSet())
+		{
+		var lv_continent = ContResult.TEXT.GetFirst().CONTINENT.content;
+		this.Continent = lv_continent;
+		
+		var unit  =ContResult.GetFirst().Element::MCOMP.content;
+		this.MarkCompany.content  =  unit;
+		}
+		
+	}
+}}*/
+
+if(this.SystemAdministrativeData.CreationDateTime.IsInitial())
+this.MailSent = false;
+
+
+//Territory sales Org mapping
+
+var Sorg = this.SalesAndServiceBusinessArea;
+if(Sorg.IsSet())
+{
+	var Sorg1 = Sorg.SalesOrganisationID;
+	this.ZSorgcopy_KUT = Sorg1;
+
+}

@@ -1,0 +1,46 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.Common.Global;
+import  BASIS.Global;
+import AP.CRM.Global;
+
+businessobject TextFragements raises MsgMandatory{
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+		message MsgMandatory text "& is mandatory" : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[AlternativeKey] [Label("ID")]	element ID		: BusinessTransactionDocumentID;
+		[Label("Query ID")]				element ID2	    : ID;
+		[Label("Text ID")]			    element TextID	: ID;
+		[Label("Language Code")]	    element Langu	: BASIS.Global:LanguageCode;
+		[Label("Text Position")]	    element TextPosition : TextPositionCode;
+		[Label("Business Segment")]     element BusinessSegment : BUSINESSSEGMENTCode;
+		[Label("Customer")]				element PartyID : PartyID;
+		[Label("Customer Name")]		element PartyName : apCommonGDT:MEDIUM_Name;
+		[Label("Product")]				element ProductID : ProductID;
+		[Label("RFQ")]					element	forRFQ : apCommonGDT:Indicator;
+		[Label("Automatic Determinatioin on Quote Header")] element autdetHead : apCommonGDT:Indicator;
+		[Label("Automatic Determinatioin on Quote Footer")] element autdetFoot : apCommonGDT:Indicator;
+		[Label("Automatic Determinatioin on Quote Item")] element autdetItem   : apCommonGDT:Indicator;
+		[Label("Product Category")]				element ProductCategoryInternalID	: ProductCategoryInternalID;
+		[Label("Product Category Description")]	element ProductCategoryDescription	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Sales Organization")]			element SalesOrganisationID			: OrganisationalCentreID;
+		[DependentObject(TextCollection)] node TextCollection;
+		[DependentObject(AttachmentFolder)] node Attachments;
+		node textcoll[0,n]{
+			element noteid:ID;
+			[DependentObject(TextCollection)] node TextCollection1;
+		}
+		node MultipleCustomers[0,n]{
+			[Label("Customer")]				element CustomerPartyID : PartyID;
+			[Label("Customer Name")]		element CustomerPartyName : apCommonGDT:MEDIUM_Name;
+		}
+		action DeleteBOInstance;
+}

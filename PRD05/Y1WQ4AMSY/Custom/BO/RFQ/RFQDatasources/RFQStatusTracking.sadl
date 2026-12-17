@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20220901" time="152817" uuid="4C61BFC705B34272B50C81AC0C0C4385" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_RFQ9DAF747611AED9D0/ass:STATUSCKINGB275185E19B66D24" type="BusinessObjectNode" d2p1:mdrsBinding="RFQ.StatusChangesTracking" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_RFQ9DAF747611AED9D0" dataSource="DS" d3p1:mdrsName="RFQ.StatusChangesTracking" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="OLDSTAACKINGEC506536C5F059ED" binding="OLDSTATUS2CDC57C641297554-CONTENT" d3p1:mdrsName="oldStatus/content" />
+      <sadl:attribute name="NEWSTAACKING57331BAA51B4D26A" binding="NEWSTAUS89B434B8BAD8510D-CONTENT" d3p1:mdrsName="newStaus/content" />
+      <sadl:attribute name="SUPPLIACKING757B8DB34E317FC3" binding="SUPPLIEDOLD4E65F5591DAF96E2" d3p1:mdrsName="SupplierAssignedOLD" />
+      <sadl:attribute name="SUPPLIACKING13D7F55198FFFCF4" binding="SUPPLIEDNEW2FA728B2B411B721" d3p1:mdrsName="SupplierAssignedNEW" />
+      <sadl:attribute name="CHANGEACKINGE9F4C617A025EFC4" binding="CHANGEDBY0F46F9F326A3864C-CONTENT" d3p1:mdrsName="ChangedBy/content" />
+      <sadl:attribute name="CHANGEACKINGBF263513645E2AEF" binding="CHANGEYNAMEB423AD3B27197F63-LANGUAGE_CODE" d3p1:mdrsName="ChangedByName/languageCode" />
+      <sadl:attribute name="CHANGEACKINGF1AFEE5AD4E5BF75" binding="CHANGEYNAMEB423AD3B27197F63-CONTENT" d3p1:mdrsName="ChangedByName/content" />
+      <sadl:attribute name="CHANGEACKINGD7EDE189F0E687FA" binding="CHANGEDONB726F70C13BE9065-TIME_ZONE_CODE" d3p1:mdrsName="ChangedOn/timeZoneCode" />
+      <sadl:attribute name="CHANGEACKING3283523DC3BB7BD2" binding="CHANGEDONB726F70C13BE9065-CONTENT" d3p1:mdrsName="ChangedOn/content" />
+      <sadl:attribute name="CHANGEACKING9E0AC342EF849E75" binding="CHANGE_DATE486C6757AF50E29E" d3p1:mdrsName="ChangedOn_date" />
+      <sadl:attribute name="OLDSTAACKINGDFC60E550960A4D7" binding="OLDSTASDESC2B1D28F4A9A361AF" d3p1:mdrsName="oldstatusDesc" />
+      <sadl:attribute name="NEWSTAACKING61D77A30054E08B4" binding="NEWSTASDESC06483131C751DAA2" d3p1:mdrsName="newStatusDesc" />
+      <sadl:attribute name="CHANGEACKING9E0AC342EF849E57" binding="CHANGE_DATE486C6757AF50E29E" d3p1:mdrsName="K#F_ChangedOn_date" />
+      <sadl:structure name="TOPAREACKINGCA2D16DE4F73745E" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="IDCONTACKINGE025E29FDA8AD92A" binding="ID5B6AA03D69E6EFEB-CONTENT" d3p1:mdrsName="ID/content" />
+        <sadl:attribute name="NAMETOACKING8B8A71C303972E8C" binding="NAMEA810EA9E23CAB4C3" d3p1:mdrsName="Name" />
+        <sadl:structure name="TOOPPONITTY5820729C2B62B694" binding="ass:TOOPPONITTY5820729C2B62B694/ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+          <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

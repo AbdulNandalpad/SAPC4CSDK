@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QueryDefinition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://sap.com/xi/BASIS/Global">
+  <ProxyName xmlns="">Y1WQ4AMSY_GHYHKYDIHFLPRJ</ProxyName>
+  <QueryDefintionXrepPath xmlns="">/Y1WQ4AMSY_MAIN/SRC/DataSource/DocumentOutputRequestItem.sadl</QueryDefintionXrepPath>
+  <Description xmlns="" />
+  <AnalyticalQueryIndicator xmlns="">true</AnalyticalQueryIndicator>
+  <SensitiveQueryIndicator xmlns="">false</SensitiveQueryIndicator>
+  <LanguageCode xmlns="">EN</LanguageCode>
+  <ParentNodeProxyName xmlns="">ITEM</ParentNodeProxyName>
+  <BOProxyName xmlns="">/DOC/OM_DOCUMENT_OUT_REQ</BOProxyName>
+  <LogReferenceFields xmlns="">false</LogReferenceFields>
+  <MdavAnnotationElements xmlns="">
+    <ProxyName>Y1WQ4AMSY_2WAEIOVMG1JRED</ProxyName>
+    <UiText>
+      <ProxyName>DOCUMEUITEXT89980BF425E27E79</ProxyName>
+      <ShortText>DocumentOutputRequestItem</ShortText>
+      <ColumnHeaderText>DocumentOutputRequestItem</ColumnHeaderText>
+      <ToolTipText>DocumentOutputRequestItem</ToolTipText>
+      <HelpText>DocumentOutputRequestItem</HelpText>
+    </UiText>
+    <AccessControlListIndicator>false</AccessControlListIndicator>
+    <Reference>
+      <ReferenceAllowed>false</ReferenceAllowed>
+    </Reference>
+    <ViewElementElements>
+      <ProxyName>STATUSUSITEM91A8A2D6A274D40A</ProxyName>
+      <QueryDefinitionElementProxyName>STATUSUSITEM91A8A2D6A274D40A</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>STATUSUSITEM91A8A2D6A274D40A</ProxyName>
+        <ShortText>Status/OutputStatusCode</ShortText>
+        <ColumnHeaderText>Status/OutputStatusCode</ColumnHeaderText>
+        <ToolTipText>Status/OutputStatusCode</ToolTipText>
+        <HelpText>Status/OutputStatusCode</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>REFERENTITEM30E9411A0154F22D</ProxyName>
+      <QueryDefinitionElementProxyName>REFERENTITEM30E9411A0154F22D</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>REFERENTITEM30E9411A0154F22D</ProxyName>
+        <ShortText>ReferenceObjectNodeID</ShortText>
+        <ColumnHeaderText>ReferenceObjectNodeID</ColumnHeaderText>
+        <ToolTipText>ReferenceObjectNodeID</ToolTipText>
+        <HelpText>ReferenceObjectNodeID</HelpText>
+      </UiText>
+      <MdavReferenceProxyName>
+        <MDAVRefProxyName>Y1WQ4AMSY_COZ38LFHFIDXLJ</MDAVRefProxyName>
+        <MDAVRefKeyCharacteristicProxyName>REFEREIDROOT1E800F13D54A953D</MDAVRefKeyCharacteristicProxyName>
+      </MdavReferenceProxyName>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>true</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>SYSTEMTAITEM335953300029C7AA</ProxyName>
+      <QueryDefinitionElementProxyName>SYSTEMTAITEM335953300029C7AA</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>SYSTEMTAITEM335953300029C7AA</ProxyName>
+        <ShortText>SystemAdministrativeData/CreationDateTime</ShortText>
+        <ColumnHeaderText>SystemAdministrativeData/CreationDateTime</ColumnHeaderText>
+        <ToolTipText>SystemAdministrativeData/CreationDateTime</ToolTipText>
+        <HelpText>SystemAdministrativeData/CreationDateTime</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>UUIDCONTITEM49F3AB08E2663576</ProxyName>
+      <QueryDefinitionElementProxyName>UUIDCONTITEM49F3AB08E2663576</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>UUIDCONTITEM49F3AB08E2663576</ProxyName>
+        <ShortText>UUID</ShortText>
+        <ColumnHeaderText>UUID</ColumnHeaderText>
+        <ToolTipText>UUID</ToolTipText>
+        <HelpText>UUID</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>true</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+  </MdavAnnotationElements>
+</QueryDefinition>

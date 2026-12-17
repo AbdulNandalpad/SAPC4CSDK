@@ -1,0 +1,20 @@
+﻿import AP.Common.GDT as apCommonGDT;
+
+businessobject ZUSpricing {
+
+       [AlternativeKey]		[Label("ID")]						element ZID:ID;	
+							[Label("Product Type")]				element ZPrdtype:LANGUAGEINDEPENDENT_EXTENDED_Text;
+							[Label("Dash Size")]				element ZDsize:LANGUAGEINDEPENDENT_EXTENDED_Text;
+							[Label("Material Type")]			element ZMattype:LANGUAGEINDEPENDENT_EXTENDED_Text;
+							[Label("TSS WWPN")]					element ZPrdid:LANGUAGEINDEPENDENT_EXTENDED_Text;
+							[Label("Direct Sales list price")]	element ZDSpl:Amount;
+							[Label("Ecommerce list price")]		element ZECpl:Amount;
+							[Label("List price Alternative")]	element ZLPalt:LANGUAGEINDEPENDENT_EXTENDED_Text;
+							[Label("Net price Recommendation")]	element ZNPR:Amount;
+							[Label("TSS Catalog")]				element ZTSScat:LANGUAGEINDEPENDENT_EXTENDED_Text;
+							[Label("NBA Source")]				element ZNBAsource:LANGUAGEINDEPENDENT_EXTENDED_Text;
+							[Label("Value chain step")]			element ZVCStep:NumberValue;
+							[Label("Minimum pruchase amount")]	element ZMPA:Amount;
+
+
+}

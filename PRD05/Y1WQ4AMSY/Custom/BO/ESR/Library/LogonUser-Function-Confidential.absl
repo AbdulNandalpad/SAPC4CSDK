@@ -1,0 +1,6 @@
+﻿import ABSL;
+import AP.Common.GDT;
+
+var result : DataType::Indicator;
+result = true;
+return result;

@@ -1,0 +1,475 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Customer
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+
+*|----------------------------------------------------------------------------------------------------------------
+*| Version    | Date (y-m-d)  | User            | Short description
+*|----------------------------------------------------------------------------------------------------------------
+*| Initial    | 2019-08-29    | Shweta.Kulkarni	| 
+*|----------------------------------------------------------------------------------------------------------------
+*/
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartnerRelationship.Global;
+import AP.FO.BusinessPartner.Global; 
+import AP.CRM.Global as CRM;
+import AP.PC.IdentityManagement.Global;
+
+var Char = this.CurrentBusinessCharacters;
+var CurEmpResp = this.CurrentEmployeeResponsible;
+var CurCommon = this.CurrentCommon;
+var ReadOnlyRoles = CurCommon.ReadOnlyRoles;
+
+if (Char.IsSet())
+{
+	if (Char.CustomerIndicator)
+	{
+		var FilterRst = ACCTEAMFILTER.QueryByElements.ExecuteDataOnly();
+		if (!FilterRst.Count().IsInitial())
+		{
+			var CurCount = 0;
+			foreach (var empresp in CurEmpResp)
+			{
+				empresp.ManualChangeAllowed = true;
+
+				foreach (var role in FilterRst.Where(n => n.PARTYROLE == empresp.PartyRoleCode && n.INTEGONLY))
+				{
+					empresp.ManualChangeAllowed = false;
+					CurCount = CurCount + 1;
+				}
+			}
+
+			var counter;
+			if (!ReadOnlyRoles.IsInitial() && ReadOnlyRoles != "Reset")
+			{
+				var pointer = ReadOnlyRoles.Find(";");
+				counter = Numeric.ParseFromString(ReadOnlyRoles.Substring(0, pointer));
+
+				pointer = pointer + 1;
+
+				var tempRoles = ReadOnlyRoles.Substring(pointer, ReadOnlyRoles.Length() - pointer);
+				var PartyRole : PartyRoleCode;
+
+				while (!tempRoles.IsInitial())
+				{
+					pointer = tempRoles.Find(",");
+					PartyRole = tempRoles.Substring(0, pointer);
+					if (CurEmpResp.Where(n => n.PartyRoleCode == PartyRole).Count().IsInitial() && FilterRst.Where(n => n.PARTYROLE == PartyRole && n.MANUAL_OK).Count() > 0)
+					{ 
+						ReadOnlyRoles = ReadOnlyRoles.Replace(PartyRole + ",", "");
+					}
+					tempRoles = tempRoles.Replace(PartyRole + ",", "");
+				}
+				this.CurrentCommon.ReadOnlyRoles = ReadOnlyRoles;
+			}
+
+			if ((CurCount >= counter) || ReadOnlyRoles.IsInitial() || ReadOnlyRoles == "Reset")
+			{
+				ReadOnlyRoles = CurCount.ToString() + ";";
+				foreach (var empresp in CurEmpResp.Where(n => n.ManualChangeAllowed == false)) { ReadOnlyRoles = ReadOnlyRoles.Concatenate(empresp.PartyRoleCode) + ","; }
+				this.CurrentCommon.ReadOnlyRoles = ReadOnlyRoles;
+			}
+		}
+		else
+		{
+			foreach (var empresp in CurEmpResp)
+			{
+				empresp.ChangeError = false;
+				empresp.ManualChangeAllowed = true;
+			}
+
+			this.CurrentCommon.ReadOnlyRoles.Clear();
+		}
+	}
+}
+
+var SalesArrangement = this.SalesOrganisationDependentSalesArrangement;
+if (!SalesArrangement.Count().IsInitial())
+{
+	var so = SalesArrangement.GetFirst().SalesOrganisation_V1;
+	if (so.IsSet()) CurCommon.SalesOrganisationID = so.ID;
+}
+
+var orbis = Orbis.Retrieve(this.InternalID);
+if (orbis.IsSet())
+{
+	var orbisResults = orbis.Result;
+	orbisResults.Clear();
+}
+
+var CPCommon;
+foreach (var cp in this.HasContactPerson)
+{
+	CPCommon = cp.RelationshipBusinessPartner.CurrentCommon;
+	CPCommon.SALESTERRITORYDETCODE = CurCommon.SALESTERRITORYDETCODE;
+	CPCommon.SalesOrganisationID = CurCommon.SalesOrganisationID;
+	CPCommon.AccountTypeUI = CurCommon.AccountTypeUI;
+	//CPCommon.CurCommon.AccountTypeUI;
+}
+/*
+//Map the CGL account ID
+var BPHierQry = BusinessPartnerHierarchy.Group.QueryByElements;
+var BPHierPrm = BPHierQry.CreateSelectionParams();
+BPHierPrm.Add(BPHierQry.BusinessPartnerInternalID, "I", "EQ", this.InternalID);
+var BPHierRst = BPHierQry.Execute(BPHierPrm);
+
+if (!BPHierRst.Count().IsInitial()) {
+	var BPHierPar = BPHierRst.GetFirst().ParentGroup;
+	if (!BPHierPar.Count().IsInitial()) {
+		var ParBP = BPHierPar.GetFirst().BusinessPartner;
+		if (!ParBP.Count().IsInitial()) {
+			var ParBPnode = ParBP.GetFirst().BusinessPartner;	
+
+			this.CurrentCommon.ZCGL_ACCOUNT = ParBPnode.InternalIDNoAlphaConversion;
+			CurCommon.CONGLOCODE		= ParBPnode.CurrentCommon.CONGLOCODE;
+			CurCommon.ConglomerateClass	= ParBPnode.CurrentCommon.ConglomerateClass;
+		}
+	}
+}*/
+
+/*
+if(this.CurrentCommon.Archive == true)
+{
+var DocTmpl		: elementsof CustomerArchival.Attachment.Document;
+var FileTmpl	: elementsof CustomerArchival.Attachment.Document.FileContent;
+var PropTmpl	: elementsof CustomerArchival.Attachment.Document.Property;
+var ValTmpl		: elementsof CustomerArchival.Attachment.Document.Property.PropertyValue;
+var CurAtt		= this.AttachmentFolder; 
+var copyflag; 
+var CustomerArchivalBONewStruct	: elementsof CustomerArchival;
+if(this.AttachmentFolder.IsSet()){
+// First try and retrive if the archival BO for customer has the instance
+	var CustomerArchivalBO = CustomerArchival.Retrieve(this.InternalID);
+	if(CustomerArchivalBO.IsSet()){// Work on retrived instance 	
+	}
+	else{// Create a new instance
+		CustomerArchivalBONewStruct.AccountID = this.InternalID;
+		CustomerArchivalBO = CustomerArchival.Create(CustomerArchivalBONewStruct);	
+		if(CustomerArchivalBO.IsSet()){
+		var ArchAtt = CustomerArchivalBO.Attachment;
+			if(!ArchAtt.IsSet()){ArchAtt = CustomerArchivalBO.Attachment.Create();}
+			if(ArchAtt.IsSet()){
+			foreach(var att in this.AttachmentFolder.Document){
+				DocTmpl.Clear();
+				DocTmpl.AlternativeName				= att.AlternativeName;
+				DocTmpl.CategoryCode				= att.CategoryCode;
+				DocTmpl.Description					= att.Description;
+				DocTmpl.ExternalLinkWebURI			= att.ExternalLinkWebURI;
+				DocTmpl.MIMECode					= att.MIMECode;
+				DocTmpl.Name						= att.Name;
+				DocTmpl.OutputRelevanceIndicator	= att.OutputRelevanceIndicator;
+				DocTmpl.TypeCode					= att.TypeCode;
+				DocTmpl.VisibleIndicator			= att.VisibleIndicator;
+				var DocCreated = ArchAtt.Document.Create(DocTmpl);
+			  	if (DocCreated.IsSet()) {
+							var CurFile = att.FileContent;
+							if (CurFile.IsSet()) {
+								var File = DocCreated.FileContent;
+								if (!File.IsSet()) {
+									FileTmpl.Clear();
+									FileTmpl.BinaryObject = CurFile.BinaryObject;
+									DocCreated.FileContent.Create(FileTmpl);
+									copyflag = "True";
+							}
+							else File.BinaryObject = CurFile.BinaryObject;
+							}
+							var CurProp = att.Property;
+							foreach (var prop in att.Property) {
+								PropTmpl.Clear();
+								PropTmpl.DataTypeFormatCode	= prop.DataTypeFormatCode;
+								PropTmpl.Description		= prop.Description;
+								PropTmpl.Name				= prop.Name;
+								copyflag = "True";
+								PropTmpl.NamespaceURI		= prop.NamespaceURI;
+								PropTmpl.VisibleIndicator	= prop.VisibleIndicator;
+								var PropCreated = DocCreated.Property.Create(PropTmpl);
+								if (PropCreated.IsSet()) {
+									foreach (var val in prop.PropertyValue) {
+										ValTmpl.Clear();
+										ValTmpl.Text		= val.Text;
+										PropCreated.PropertyValue.Create(ValTmpl);
+									}
+							 }
+						}
+					}
+			  }
+			}
+		}
+	}
+}
+if(copyflag == "True")
+{
+		if(this.AttachmentFolder.IsSet()){
+			foreach (var docu in this.AttachmentFolder.Document) //Deleting each document
+			{
+				docu.Delete();
+			}
+			if(this.AttachmentFolder.DocumentList.Count() > 0 ) {this.AttachmentFolder.DocumentList.Delete();} // Deleting DocumentList
+			this.AttachmentFolder.Delete(); 
+		}
+   }
+}
+*/
+this.CurrentCommon.StrategicAccount.content = this.CurrentCommon.StrategicAccount.content;
+/* Stratergic Account change (Account category)
+
+if (this.CurrentCommon.IsSet())
+{
+	var acntType = this.CurrentCommon.AccountTypeUI;
+	if (acntType == "CU" || acntType == "CUI" || 
+		acntType == "AD" || acntType == "CL" || acntType == "DI") //Added new Types for CRM-4230
+	{ 
+		var Count_Outside = CurEmpResp.Where(n => n.PartyRoleCode == "ZOUTS");
+		var Count_APPI = CurEmpResp.Where(n => n.PartyRoleCode == "ZAPPI");
+		var Count_Inside = CurEmpResp.Where(n => n.PartyRoleCode == "ZINSS");
+		var Count_Zkam = CurEmpResp.Where(n => n.PartyRoleCode == "ZKAM");
+		if (Count_Outside.Count() > 0)
+		{
+			this.CurrentCommon.StrategicAccount = "151"; // Focused Account
+			this.
+		}
+		if (Count_Outside.Count() <= 0 && Count_APPI.Count() > 0 && Count_Inside.Count() > 0)
+		{
+			this.CurrentCommon.StrategicAccount = "141"; // Managed Account
+		}
+		if (Count_Outside.Count() <= 0 && Count_APPI.Count() <= 0)
+		{
+			if (Count_Inside.Count() > 0)
+			{
+				this.CurrentCommon.StrategicAccount = "131"; // Housed Account
+			}
+		}
+		if (Count_Outside.Count() == 0 && Count_APPI.Count() == 0 && Count_Inside.Count() == 0)
+		{
+			this.CurrentCommon.StrategicAccount.Clear( );
+		}
+			
+	}
+}*/
+// 
+
+
+/*
+//Change Log history For The Customer
+var CreateDateTime = this.PartialSystemAdministrativeData.CreationDateTime;
+var ChangeDateTime = this.PartialSystemAdministrativeData.LastChangeDateTime;
+var CustomerUUID   = this.UUID;
+//Read Change History for the Customer Role
+var RoleChanges = ChangeHistory.Read("AP.FO.BusinessPartner.Global:Customer",CustomerUUID,"Role",CreateDateTime,ChangeDateTime).Where(n=>n.ElementName == "RoleCode");
+if(RoleChanges.Count() > 0)
+{
+		var myChanges = RoleChanges;
+		var LatestChanges = myChanges.OrderByDescending(n=>n.ChangeDateTime);
+		var lastChanges = LatestChanges.GetFirst();
+						if( !lastChanges.NewContent.IsInitial())
+						{
+							//Process Director
+							if(lastChanges.NewContent == "CRM000" && lastChanges.OldContent == "BUP002")
+							{
+							var RoleChangeDate  = lastChanges.ChangeDateTime.ConvertToDate();
+							if(this.Common.GetFirst().RoleChangeOn.IsInitial()){
+							this.Common.GetFirst().RoleChangeOn = RoleChangeDate;}
+							}
+							//MDG
+							else if(lastChanges.NewContent == "CRM000" && lastChanges.OldContent == "ZCRMPC")
+							{
+								var RoleChangeDate  = lastChanges.ChangeDateTime.ConvertToDate();
+								if(this.Common.GetFirst().RoleChangeOn.IsInitial()){
+								this.Common.GetFirst().RoleChangeOn = RoleChangeDate;}
+							}
+						
+						}
+
+}
+*/
+/*
+Language logic but needs a lot of attention before implemanting it
+if(this.CurrentDefaultAddressInformation.IsSet()){
+	//if(this.PartialSystemAdministrativeData.LastChangeDateTime == this.PartialSystemAdministrativeData.CreationDateTime){ // Creation re
+		var DB = this.GetFromDB();
+		var query = LeanLead.QueryByElements;
+		var selectionParams = query.CreateSelectionParams();
+		selectionParams.Add(query.PartyProspectPartyKey.PartyID.content, "I", "EQ",this.InternalID);
+		// Result
+		var resultData = query.ExecuteDataOnly(selectionParams);
+		if(resultData.Count() == 1){
+			// this is the Lead from which the Account is getting created! 
+			var SourceLead = resultData.GetFirst();
+			var SourceLeadBO = LeanLead.Retrieve(SourceLead.UUID);
+			if(SourceLeadBO.IsSet()){
+				if(SourceLeadBO.Association::Lead.Status.LifeCycleStatusCode == "6")
+				{
+					if(this.CurrentDefaultAddressInformation.Address.IsSet()){
+						this.CurrentDefaultAddressInformation.Address.CommunicationPreference.CorrespondenceLanguageCode.Clear();
+					}
+				}
+			}
+		}
+//	}
+}
+*/
+// Check if this account has any NDA Contract
+//var query = Contract.QueryByElements;
+//var contractResult;
+//// 2. Selection
+//var selectionParams = query.CreateSelectionParams();
+//selectionParams.Add(query.BuyerPartyKey.PartyID.content, "I", "EQ", this.InternalID.RemoveLeadingZeros());
+//// Result
+//contractResult = query.ExecuteDataOnly(selectionParams);
+//if(contractResult.Count() > 0){
+//foreach(var contract in contractResult.Where(n=>n.Category1.Contains("ZNDA"))){
+//this.CurrentCommon.NDAContract = true;
+//}
+//}
+
+
+// Update BA/BU field in Customer
+
+if (this.CurrentDefaultAddressInformation.IsSet() && this.CurrentDefaultAddressInformation.Address.IsSet() &&
+   this.CurrentDefaultAddressInformation.Address.DefaultPostalAddressRepresentation.IsSet())
+{
+	if (!this.CurrentDefaultAddressInformation.Address.DefaultPostalAddressRepresentation.CountryCode.IsInitial())
+	{
+		var contry = this.CurrentDefaultAddressInformation.Address.DefaultPostalAddressRepresentation.CountryCode;
+		var Cont = MUNIT_CONTIENT.QueryByElements;
+		var ContParam = Cont.CreateSelectionParams();
+		ContParam.Add(Cont.COUNTRY, "I", "EQ", contry);
+		var ContResult = Cont.Execute(ContParam);
+		if (ContResult.GetFirst().IsSet())
+		{
+			var lv_continent = ContResult.TEXT.GetFirst().CONTINENT.content;
+			this.CurrentCommon.Continent = lv_continent;
+		}
+	}
+}
+if (this.CurrentCommon.ZBusniessArea.IsInitial())
+{
+	if (this.CurrentCommon.Continent == "Europe")
+	{
+		if (this.CurrentCommon.BUS_SEG_CDE == "IND")
+		{
+			this.CurrentCommon.ZBusniessArea = "INDEU";
+		}
+		if (this.CurrentCommon.BUS_SEG_CDE == "AUT")
+		{
+			this.CurrentCommon.ZBusniessArea = "INDEU";
+		}
+		if (this.CurrentCommon.BUS_SEG_CDE == "")
+		{
+			this.CurrentCommon.ZBusniessArea = "INDEU";
+		}
+	}
+	if (this.CurrentCommon.Continent == "APAC")
+	{
+		if (this.CurrentCommon.BUS_SEG_CDE == "IND")
+		{
+			this.CurrentCommon.ZBusniessArea = "INDAPAC";
+		}
+		if (this.CurrentCommon.BUS_SEG_CDE == "AUT")
+		{
+			this.CurrentCommon.ZBusniessArea = "INDAPAC";	
+		}
+		if (this.CurrentCommon.BUS_SEG_CDE == "")
+		{
+			this.CurrentCommon.ZBusniessArea = "INDAPAC";
+		}
+	}
+	if (this.CurrentCommon.Continent == "Latin America" || this.CurrentCommon.Continent == "North America")
+	{
+		if (this.CurrentCommon.BUS_SEG_CDE == "IND")
+		{
+			this.CurrentCommon.ZBusniessArea = "INDSMA";
+		}
+		if (this.CurrentCommon.BUS_SEG_CDE == "AUT")
+		{
+			this.CurrentCommon.ZBusniessArea = "INDSMA";
+		}
+		if (this.CurrentCommon.BUS_SEG_CDE == "")
+		{
+			this.CurrentCommon.ZBusniessArea = "INDSMA";
+		}
+	}
+	if (this.CurrentCommon.BUS_SEG_CDE == "HM")
+	{
+		this.CurrentCommon.ZBusniessArea = "TMS";
+	}
+	if (this.CurrentCommon.BUS_SEG_CDE == "AER")
+	{
+		this.CurrentCommon.ZBusniessArea = "AERO";
+	}
+}
+//this.CurrentCommon.Continent
+
+if (this.CurrentCommon.SendSAP_SDK == true)
+{
+	if (this.CustomerRole.RoleCode.content != "ZCRMPC")
+	{
+		this.CustomerRole.RoleCode.content = "ZCRMPC";
+	}
+	this.CurrentCommon.SendSAP_SDK = false;
+}
+if (this.CurrentCommon.SendSAP_C2C_SDK == true)
+{
+	if (this.CustomerRole.RoleCode.content != "ZCRMCC")
+	{
+		this.CustomerRole.RoleCode.content = "ZCRMCC";
+	}
+	this.CurrentCommon.SendSAP_C2C_SDK = false;
+}
+var ExtensionBO = BusinessPartnerSolutionExtensions.Retrieve(this.UUID);
+if (ExtensionBO.IsSet())
+{
+	ExtensionBO.CustRole_EXT = this.CustomerRole.RoleCode;
+}
+
+var AccTeamTmpl : elementsof Customer.CurrentEmployeeResponsible;
+//Check if the Account manager is set on PRospect if not it should be the "Creator" 
+//TSS INTEGRATION USER should not ever run  this code
+var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+if (Ident.IsSet())
+{
+	if (Ident.Person.IsSet())
+	{
+		if (Ident.ID.content != "TSS.INTEGRATION")
+		{
+			if (this.CurrentBusinessCharacters.IsSet())
+			{
+				if (this.CurrentBusinessCharacters.CustomerIndicator == false)
+				{
+					// but historically if the account manager was changed do not update it
+					var checkCreatedDate = this.PartialSystemAdministrativeData.CreationDateTime;
+					var checkChangedonDate = this.PartialSystemAdministrativeData.LastChangeDateTime;
+					if (checkCreatedDate == checkChangedonDate || checkChangedonDate.IsInitial())
+					{
+						//var HistoryWonLost1 = ChangeHistory.Read("",this.UUID,
+						if (this.CurrentEmployeeResponsible.Where(n => n.PartyRoleCode == "ZOUTS").Count() < 1)
+						{
+							var IdentityUUID = Context.GetCurrentIdentityUUID();
+							var Identity1 = Identity.Retrieve(IdentityUUID);
+							AccTeamTmpl.EmployeeUUID = Identity1.BusinessPartnerUUID;
+							AccTeamTmpl.PartyRoleCode = "ZOUTS";
+							//AccTeamTmpl.DefaultIndicator = TRUE;
+							this.CurrentEmployeeResponsible.Create(AccTeamTmpl);
+						}
+					}
+				}
+			}
+		}
+	}
+}
+if(this.ObjectIdentifierMapping.Count() > 0){
+	var thisExternalID = this.ObjectIdentifierMapping.GetFirst();
+	var thisExternalIDwithout0 = thisExternalID.RemoteObjectID.content;
+	thisExternalIDwithout0 = thisExternalIDwithout0.TrimLeft("0");
+	this.CurrentCommon.ExternalIDOhne0 = thisExternalIDwithout0;
+}

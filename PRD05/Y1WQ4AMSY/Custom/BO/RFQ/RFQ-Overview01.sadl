@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20251209" time="135013" uuid="1D8D71CB3D5D4366ABB1AF3EDE8AE9F9" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="QUERY" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_RFQ9DAF747611AED9D0/ass:ROOT4F903855210031B0" type="BusinessObjectNode" d2p1:mdrsBinding="RFQ.Root" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_RFQ9DAF747611AED9D0" dataSource="DS" d3p1:mdrsName="RFQ.Root" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="Y1WQ4AMSY_IDOT2C0191C14B785F9A" binding="ID5B6AA03D69E6EFEB-CONTENT" d3p1:mdrsName="ID/content" />
+      <sadl:attribute name="Y1WQ4AMSY_NAOT1030193CB5B31453" binding="NAMEA810EA9E23CAB4C3" d3p1:mdrsName="Name" />
+      <sadl:attribute name="Y1WQ4AMSY_UUOT7B468967C758B384" binding="UUID9D5856A83EA6999B-CONTENT" d3p1:mdrsName="UUID/content" />
+      <sadl:attribute name="Y1WQ4AMSY_UNOTFFF8113E36D049E9" binding="UNASSIGNEDBF8D6B6C5F527870" d3p1:mdrsName="Unassigned" />
+      <sadl:attribute name="Y1WQ4AMSY_UNOT2BA60D029E87B95E" binding="UNASSISTORY3736924578E3E605" d3p1:mdrsName="UnassignedHistory" />
+      <sadl:attribute name="Y1WQ4AMSY_SYOT985AE5BD8EE075EA" binding="SYSTEMTATUSA36F1A8D702CC505" d3p1:mdrsName="SystemStatus" />
+      <sadl:attribute name="Y1WQ4AMSY_RFOT2DAB13BA157C838B" binding="RFQSTA_DESCE559216376F61E7F" d3p1:mdrsName="RFQStatus_Desc" />
+      <sadl:attribute name="Y1WQ4AMSY_EXOTF9D12DB2FAAFA6D5" binding="EXTERNSCODEB1CE600FAC835D54-LIST_ID" d3p1:mdrsName="ExternalUserStatusCode/listID" />
+      <sadl:attribute name="Y1WQ4AMSY_EXOT9363F00E782BB63B" binding="EXTERNSCODEB1CE600FAC835D54-CONTENT" d3p1:mdrsName="ExternalUserStatusCode/content" />
+      <sadl:attribute name="Y1WQ4AMSY_RFOT48CB8875B2A21FE3" binding="RFQSTATUSBAABE4A43D54DE45-CONTENT" d3p1:mdrsName="RFQStatus/content" />
+      <sadl:attribute name="Y1WQ4AMSY_EVOT5E312177E785E92A" binding="EVALUATION31A118D7C8E46F02" d3p1:mdrsName="Evaluation" />
+      <sadl:attribute name="Y1WQ4AMSY_ITOTC5AFEB6BDE40A793" binding="ITEMCAEGORY656B43E98EF88EF6" d3p1:mdrsName="ItemCategory" />
+      <sadl:attribute name="Y1WQ4AMSY_SUOT9E71FEC35BB0FD17" binding="SUPPLIRUUID783CDBB76883A9D5-CONTENT" d3p1:mdrsName="SupplierUUID/content" />
+      <sadl:attribute name="Y1WQ4AMSY_REOTD1AC90B2F21468B8" binding="REQTUUIDF06C76181F5BCDB9-CONTENT" d3p1:mdrsName="ReqtUUID/content" />
+      <sadl:attribute name="Y1WQ4AMSY_CROT788D4F2722EFB4A4" binding="CREATE_DATE549DF8742CD4070D" d3p1:mdrsName="CreatedOn_date" />
+      <sadl:attribute name="Y1WQ4AMSY_SAOT541154E99E4531C3" binding="SAP_SYEDATAAF54AFE70C7CAE6F-LAST_CHANGE_DATE_TIME" d3p1:mdrsName="SAP_SystemAdministrativeData/LastChangeDateTime" />
+      <sadl:structure name="Y1WQ4AMSY_TOOTEB5A1395D25EDA77" binding="ass:TOOPPONITTY5820729C2B62B694" d3p1:mdrsName="ToOpportunitty">
+        <sadl:attribute name="Y1WQ4AMSY_IDOT11888AC0D7EAADB8" binding="ID-CONTENT" d3p1:mdrsName="ID/content" />
+      </sadl:structure>
+      <sadl:structure name="Y1WQ4AMSY_TOOTA1C4FEC903B68CEB" binding="ass:TOCUSTR_NEW6C814649CA49F828" d3p1:mdrsName="ToCustomer_new">
+        <sadl:attribute name="Y1WQ4AMSY_INOT6DBF501F356CBB41" binding="INTERNAL_ID" d3p1:mdrsName="InternalID" />
+      </sadl:structure>
+      <sadl:structure name="Y1WQ4AMSY_RFOTB2B539AE6753BECB" binding="ass:RFQREQPARTY96FD4986D0296C34" d3p1:mdrsName="RFQRequestorParty">
+        <sadl:attribute name="Y1WQ4AMSY_MAOTF011561BDF6AF7AB" binding="MAININCATOR04F09F539969A655" d3p1:mdrsName="MainIndicator" />
+        <sadl:attribute name="Y1WQ4AMSY_PAOT97C7F55D3BA2574C" binding="PARTYKEY8371FFEF07F74FB0-PARTY_TYPE_CODE" d3p1:mdrsName="PartyKey/PartyTypeCode" />
+        <sadl:attribute name="Y1WQ4AMSY_PAOT060E9600437F6DA0" binding="PARTYKEY8371FFEF07F74FB0-PARTY_ID-CONTENT" d3p1:mdrsName="PartyKey/PartyID/content" />
+        <sadl:attribute name="Y1WQ4AMSY_ROOTBBCC6B40C3B6D7B0" binding="ROLECAYCODE2895AE3002A750F4" d3p1:mdrsName="RoleCategoryCode" />
+        <sadl:attribute name="Y1WQ4AMSY_ROOT783642D51930BF29" binding="ROLECODEC4C2E314B676492F" d3p1:mdrsName="RoleCode" />
+        <sadl:attribute name="Y1WQ4AMSY_PAOT85E4DFE48CB84E00" binding="PARTYUUIDECB584049495471B-CONTENT" d3p1:mdrsName="PartyUUID/content" />
+        <sadl:attribute name="Y1WQ4AMSY_DEOTA4FF97FC4FDC7AAE" binding="DELETELOWED3AF81094D8D6A5DF" d3p1:mdrsName="DeleteAllowed" />
+      </sadl:structure>
+      <sadl:structure name="Y1WQ4AMSY_MAOT41E20FD52FB15F06" binding="ass:MAINRFPLIERACCAA0D537492DD1" d3p1:mdrsName="MainRFQSupplier">
+        <sadl:attribute name="Y1WQ4AMSY_MAOTE31D7A5C2CB9DD32" binding="MAININCATOR04F09F539969A655" d3p1:mdrsName="MainIndicator" />
+        <sadl:attribute name="Y1WQ4AMSY_PAOTF16B3EBAE9522476" binding="PARTYKEY8371FFEF07F74FB0-PARTY_TYPE_CODE" d3p1:mdrsName="PartyKey/PartyTypeCode" />
+        <sadl:attribute name="Y1WQ4AMSY_PAOTCD9BE0963EE9554D" binding="PARTYKEY8371FFEF07F74FB0-PARTY_ID-CONTENT" d3p1:mdrsName="PartyKey/PartyID/content" />
+        <sadl:attribute name="Y1WQ4AMSY_ROOTDBF28C511E925400" binding="ROLECAYCODE2895AE3002A750F4" d3p1:mdrsName="RoleCategoryCode" />
+        <sadl:attribute name="Y1WQ4AMSY_ROOTCAD3953BF8992DBC" binding="ROLECODEC4C2E314B676492F" d3p1:mdrsName="RoleCode" />
+        <sadl:attribute name="Y1WQ4AMSY_PAOTC90733C5B413EC9B" binding="PARTYUUIDECB584049495471B-CONTENT" d3p1:mdrsName="PartyUUID/content" />
+        <sadl:attribute name="Y1WQ4AMSY_DEOT023275EBE6DF3EA7" binding="DELETELOWED3AF81094D8D6A5DF" d3p1:mdrsName="DeleteAllowed" />
+      </sadl:structure>
+      <sadl:structure name="Y1WQ4AMSY_RFOTB4544D9B6C52712C" binding="ass:RFQREQESTORCADA3AC294D20490" d3p1:mdrsName="RFQRequestor">
+        <sadl:attribute name="Y1WQ4AMSY_MAOTD965CFC62E82CDE3" binding="MAININCATOR04F09F539969A655" d3p1:mdrsName="MainIndicator" />
+        <sadl:attribute name="Y1WQ4AMSY_PAOTD3B8E54C1BDD69EE" binding="PARTYKEY8371FFEF07F74FB0-PARTY_TYPE_CODE" d3p1:mdrsName="PartyKey/PartyTypeCode" />
+        <sadl:attribute name="Y1WQ4AMSY_PAOTF6E50B52C480EFBA" binding="PARTYKEY8371FFEF07F74FB0-PARTY_ID-CONTENT" d3p1:mdrsName="PartyKey/PartyID/content" />
+        <sadl:attribute name="Y1WQ4AMSY_ROOT0E1E78BE7A07072A" binding="ROLECAYCODE2895AE3002A750F4" d3p1:mdrsName="RoleCategoryCode" />
+        <sadl:attribute name="Y1WQ4AMSY_ROOTCF4713089267EF17" binding="ROLECODEC4C2E314B676492F" d3p1:mdrsName="RoleCode" />
+        <sadl:attribute name="Y1WQ4AMSY_PAOTA7D7951D1EBFC085" binding="PARTYUUIDECB584049495471B-CONTENT" d3p1:mdrsName="PartyUUID/content" />
+        <sadl:attribute name="Y1WQ4AMSY_DEOTD6B7D901EA7DABC7" binding="DELETELOWED3AF81094D8D6A5DF" d3p1:mdrsName="DeleteAllowed" />
+      </sadl:structure>
+      <sadl:structure name="TOOPPONITTY5820729C2B62B694" binding="ass:TOOPPONITTY5820729C2B62B694/ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+        <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+  <sadl:query bo="Y1WQ4AMSY_RFQ9DAF747611AED9D0" name="QUERY_BY_ELEMENTS" node="OVERVIEW01FD6765E04180CBFE" type="ESI_QUERY">
+    <sadl:inputStructure>
+      <sadl:inputParameter name="IDROOT5B57ADF3C76011D1-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_IDOT2C0191C14B785F9A" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="OBJECT_NAME">
+        <sadl:attribute binding="Y1WQ4AMSY_NAOT1030193CB5B31453" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="UUIDROOTBC3B40220A24AA67-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_UUOT7B468967C758B384" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="UNASSIROOT985126B6FADAA924">
+        <sadl:attribute binding="Y1WQ4AMSY_UNOTFFF8113E36D049E9" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="UNASSIROOT74943291AC112C90">
+        <sadl:attribute binding="Y1WQ4AMSY_UNOT2BA60D029E87B95E" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="SYSTEMROOT8B955F078FCE575E">
+        <sadl:attribute binding="Y1WQ4AMSY_SYOT985AE5BD8EE075EA" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="RFQSTAROOT2C4CAC9307883C65">
+        <sadl:attribute binding="Y1WQ4AMSY_RFOT2DAB13BA157C838B" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="EXTERNROOTAB14DF9A825B878E-LIST_ID">
+        <sadl:attribute binding="Y1WQ4AMSY_EXOTF9D12DB2FAAFA6D5" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="EXTERNROOTAB14DF9A825B878E-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_EXOT9363F00E782BB63B" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="RFQSTAROOTE49D42F5E5CA5177-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_RFOT48CB8875B2A21FE3" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="EVALUAROOTDB50BA9086CBB4E4">
+        <sadl:attribute binding="Y1WQ4AMSY_EVOT5E312177E785E92A" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="ITEMCAROOT2FFC8526E4F23DB0">
+        <sadl:attribute binding="Y1WQ4AMSY_ITOTC5AFEB6BDE40A793" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="SUPPLIROOT40A53B3106C43250-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_SUOT9E71FEC35BB0FD17" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="REQTUUROOTDF51D5B10F900A10-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_REOTD1AC90B2F21468B8" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="CREATEROOTE32DF1017E24D09E">
+        <sadl:attribute binding="Y1WQ4AMSY_CROT788D4F2722EFB4A4" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="SAPSYROOT6D5F7029BBEA12E5">
+        <sadl:attribute binding="Y1WQ4AMSY_SAOT541154E99E4531C3" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="IDTOOROOT7331F966C163FB8B-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_IDOT11888AC0D7EAADB8" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="INTERNROOT610E7CC8659414EB">
+        <sadl:attribute binding="Y1WQ4AMSY_INOT6DBF501F356CBB41" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="MAININROOT30CCB3829F312E4C">
+        <sadl:attribute binding="Y1WQ4AMSY_MAOTF011561BDF6AF7AB" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="PARTYKROOTE311EAECD0E9D261">
+        <sadl:attribute binding="Y1WQ4AMSY_PAOT97C7F55D3BA2574C" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="PARTYKROOT1AD47CF5E4CC380E-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_PAOT060E9600437F6DA0" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="ROLECAROOTCB7A5A670FEA3B64">
+        <sadl:attribute binding="Y1WQ4AMSY_ROOTBBCC6B40C3B6D7B0" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="ROLECOROOTA85578EB4780B739">
+        <sadl:attribute binding="Y1WQ4AMSY_ROOT783642D51930BF29" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="PARTYUROOTC5F9C526B1CEE90A-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_PAOT85E4DFE48CB84E00" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="DELETEROOTA4EF3C77F6D2BB5D">
+        <sadl:attribute binding="Y1WQ4AMSY_DEOTA4FF97FC4FDC7AAE" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="MAININROOTBDFD144D3B54EB58">
+        <sadl:attribute binding="Y1WQ4AMSY_MAOTE31D7A5C2CB9DD32" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="PARTYKROOT8FB9F8356EA879C6">
+        <sadl:attribute binding="Y1WQ4AMSY_PAOTF16B3EBAE9522476" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="PARTYKROOTFFFD9B1540F9EE80-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_PAOTCD9BE0963EE9554D" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="ROLECAROOT03170CF30A6329E6">
+        <sadl:attribute binding="Y1WQ4AMSY_ROOTDBF28C511E925400" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="ROLECOROOTCB32CF26D92DBA1D">
+        <sadl:attribute binding="Y1WQ4AMSY_ROOTCAD3953BF8992DBC" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="PARTYUROOTB41D3A470B3748B0-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_PAOTC90733C5B413EC9B" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="DELETEROOT8C30A61A3BCF6DCA">
+        <sadl:attribute binding="Y1WQ4AMSY_DEOT023275EBE6DF3EA7" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="MAININROOT720DFB3CB563F135">
+        <sadl:attribute binding="Y1WQ4AMSY_MAOTD965CFC62E82CDE3" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="PARTYKROOTC4BA0C70361AAA46">
+        <sadl:attribute binding="Y1WQ4AMSY_PAOTD3B8E54C1BDD69EE" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="PARTYKROOT802DF47967C6ADC6-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_PAOTF6E50B52C480EFBA" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="ROLECAROOT55C0DDE7E71D408F">
+        <sadl:attribute binding="Y1WQ4AMSY_ROOT0E1E78BE7A07072A" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="ROLECOROOT84427EAAFB7FA95B">
+        <sadl:attribute binding="Y1WQ4AMSY_ROOTCF4713089267EF17" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="PARTYUROOTF4111B3B2A45D4F9-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_PAOTA7D7951D1EBFC085" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="DELETEROOTF82BF1C83D0930F8">
+        <sadl:attribute binding="Y1WQ4AMSY_DEOTD6B7D901EA7DABC7" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="SEARCH_TEXT" type="SEARCH_TEXT">
+        <sadl:inputParameter name="IDROOT5B57ADF3C76011D1-CONTENT" />
+        <sadl:inputParameter name="OBJECT_NAME" />
+      </sadl:inputParameter>
+    </sadl:inputStructure>
+    <sadl:outputStructure>
+      <sadl:attribute name="IDROOT5B57ADF3C76011D1-CONTENT" binding="Y1WQ4AMSY_IDOT2C0191C14B785F9A" />
+      <sadl:attribute name="OBJECT_NAME" binding="Y1WQ4AMSY_NAOT1030193CB5B31453" />
+      <sadl:attribute name="UUIDROOTBC3B40220A24AA67-CONTENT" binding="Y1WQ4AMSY_UUOT7B468967C758B384" />
+      <sadl:attribute name="UNASSIROOT985126B6FADAA924" binding="Y1WQ4AMSY_UNOTFFF8113E36D049E9" />
+      <sadl:attribute name="UNASSIROOT74943291AC112C90" binding="Y1WQ4AMSY_UNOT2BA60D029E87B95E" />
+      <sadl:attribute name="SYSTEMROOT8B955F078FCE575E" binding="Y1WQ4AMSY_SYOT985AE5BD8EE075EA" />
+      <sadl:attribute name="RFQSTAROOT2C4CAC9307883C65" binding="Y1WQ4AMSY_RFOT2DAB13BA157C838B" />
+      <sadl:attribute name="EXTERNROOTAB14DF9A825B878E-LIST_ID" binding="Y1WQ4AMSY_EXOTF9D12DB2FAAFA6D5" />
+      <sadl:attribute name="EXTERNROOTAB14DF9A825B878E-CONTENT" binding="Y1WQ4AMSY_EXOT9363F00E782BB63B" />
+      <sadl:attribute name="RFQSTAROOTE49D42F5E5CA5177-CONTENT" binding="Y1WQ4AMSY_RFOT48CB8875B2A21FE3" />
+      <sadl:attribute name="EVALUAROOTDB50BA9086CBB4E4" binding="Y1WQ4AMSY_EVOT5E312177E785E92A" />
+      <sadl:attribute name="ITEMCAROOT2FFC8526E4F23DB0" binding="Y1WQ4AMSY_ITOTC5AFEB6BDE40A793" />
+      <sadl:attribute name="SUPPLIROOT40A53B3106C43250-CONTENT" binding="Y1WQ4AMSY_SUOT9E71FEC35BB0FD17" />
+      <sadl:attribute name="REQTUUROOTDF51D5B10F900A10-CONTENT" binding="Y1WQ4AMSY_REOTD1AC90B2F21468B8" />
+      <sadl:attribute name="CREATEROOTE32DF1017E24D09E" binding="Y1WQ4AMSY_CROT788D4F2722EFB4A4" />
+      <sadl:attribute name="SAPSYROOT6D5F7029BBEA12E5" binding="Y1WQ4AMSY_SAOT541154E99E4531C3" />
+      <sadl:attribute name="IDTOOROOT7331F966C163FB8B-CONTENT" binding="Y1WQ4AMSY_IDOT11888AC0D7EAADB8" />
+      <sadl:attribute name="INTERNROOT610E7CC8659414EB" binding="Y1WQ4AMSY_INOT6DBF501F356CBB41" />
+      <sadl:attribute name="MAININROOT30CCB3829F312E4C" binding="Y1WQ4AMSY_MAOTF011561BDF6AF7AB" />
+      <sadl:attribute name="PARTYKROOTE311EAECD0E9D261" binding="Y1WQ4AMSY_PAOT97C7F55D3BA2574C" />
+      <sadl:attribute name="PARTYKROOT1AD47CF5E4CC380E-CONTENT" binding="Y1WQ4AMSY_PAOT060E9600437F6DA0" />
+      <sadl:attribute name="ROLECAROOTCB7A5A670FEA3B64" binding="Y1WQ4AMSY_ROOTBBCC6B40C3B6D7B0" />
+      <sadl:attribute name="ROLECOROOTA85578EB4780B739" binding="Y1WQ4AMSY_ROOT783642D51930BF29" />
+      <sadl:attribute name="PARTYUROOTC5F9C526B1CEE90A-CONTENT" binding="Y1WQ4AMSY_PAOT85E4DFE48CB84E00" />
+      <sadl:attribute name="DELETEROOTA4EF3C77F6D2BB5D" binding="Y1WQ4AMSY_DEOTA4FF97FC4FDC7AAE" />
+      <sadl:attribute name="MAININROOTBDFD144D3B54EB58" binding="Y1WQ4AMSY_MAOTE31D7A5C2CB9DD32" />
+      <sadl:attribute name="PARTYKROOT8FB9F8356EA879C6" binding="Y1WQ4AMSY_PAOTF16B3EBAE9522476" />
+      <sadl:attribute name="PARTYKROOTFFFD9B1540F9EE80-CONTENT" binding="Y1WQ4AMSY_PAOTCD9BE0963EE9554D" />
+      <sadl:attribute name="ROLECAROOT03170CF30A6329E6" binding="Y1WQ4AMSY_ROOTDBF28C511E925400" />
+      <sadl:attribute name="ROLECOROOTCB32CF26D92DBA1D" binding="Y1WQ4AMSY_ROOTCAD3953BF8992DBC" />
+      <sadl:attribute name="PARTYUROOTB41D3A470B3748B0-CONTENT" binding="Y1WQ4AMSY_PAOTC90733C5B413EC9B" />
+      <sadl:attribute name="DELETEROOT8C30A61A3BCF6DCA" binding="Y1WQ4AMSY_DEOT023275EBE6DF3EA7" />
+      <sadl:attribute name="MAININROOT720DFB3CB563F135" binding="Y1WQ4AMSY_MAOTD965CFC62E82CDE3" />
+      <sadl:attribute name="PARTYKROOTC4BA0C70361AAA46" binding="Y1WQ4AMSY_PAOTD3B8E54C1BDD69EE" />
+      <sadl:attribute name="PARTYKROOT802DF47967C6ADC6-CONTENT" binding="Y1WQ4AMSY_PAOTF6E50B52C480EFBA" />
+      <sadl:attribute name="ROLECAROOT55C0DDE7E71D408F" binding="Y1WQ4AMSY_ROOT0E1E78BE7A07072A" />
+      <sadl:attribute name="ROLECOROOT84427EAAFB7FA95B" binding="Y1WQ4AMSY_ROOTCF4713089267EF17" />
+      <sadl:attribute name="PARTYUROOTF4111B3B2A45D4F9-CONTENT" binding="Y1WQ4AMSY_PAOTA7D7951D1EBFC085" />
+      <sadl:attribute name="DELETEROOTF82BF1C83D0930F8" binding="Y1WQ4AMSY_DEOTD6B7D901EA7DABC7" />
+    </sadl:outputStructure>
+  </sadl:query>
+</sadl:definition>

@@ -1,0 +1,181 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Root
+		Action: CheckAssignment 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+
+//Check if the Milatary assignments are changed.
+
+if(this.Military == "01"){ // If the military flag sets to Yes on Heaader Level.
+	foreach(var item in this.Item){
+		item.Military = true;
+		//Lets check if there are any existing RFQs
+		var RFQBO = RFQ.Retrieve(item.Custom_RFQ_ID);
+		if(RFQBO.IsSet()){
+			foreach(var itemRFQ in RFQBO.Item){
+				itemRFQ.Military = true;
+			}
+		}
+	}
+}
+if(this.Military == "02"){
+	foreach(var item in this.Item){
+	// Header level is "No"
+	// So we should check if the UD and NM is true
+		var Mat = item.ItemProduct.MaterialV1;
+		if (Mat.IsSet()) {
+			var CheckNM =	Mat.InternalID.content.RemoveLeadingZeros().Substring(2,2);
+			if( CheckNM == "NM"){
+				 continue;
+			}
+			if( CheckNM == "UD"){
+				continue;
+			}
+			CheckNM =	Mat.InternalID.content.RemoveLeadingZeros().Substring(3,2);
+			if( CheckNM == "NM"){
+				 continue;
+			}
+			if( CheckNM == "UD"){
+				continue;
+			}
+			item.Military = false;
+		}
+		
+		//Lets check if there are any existing RFQs
+		var RFQBO = RFQ.Retrieve(item.Custom_RFQ_ID);
+		if(RFQBO.IsSet()){
+			foreach(var itemRFQ in RFQBO.Item){
+				itemRFQ.Military = false;
+			}
+		}
+
+	}
+}
+//if (this.ProcessingTypeCode == "ZRFQ") {
+	//// Check Purchaser Unassigned
+	//var ConfigQry	= CONFIG.QueryByElements;
+	//var ConfigPrm	= ConfigQry.CreateSelectionParams();
+	//ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "DUMMY_SUPPLIER_ID");
+	//var ConfigRst	= ConfigQry.ExecuteDataOnly(ConfigPrm);
+//
+	//ConfigPrm.Clear();
+	//ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "DUMMY_PARTNER_ID");
+	//var ConfigRst_Partner	= ConfigQry.ExecuteDataOnly(ConfigPrm);
+//
+	//if (this.RoutePurchaser && !ConfigRst.Count().IsInitial()) {
+		//var Pur	= this.Party.Where(n=>n.RoleCode == "ZCATPURCH");
+		//if (Pur.Count() == 1) {
+			//if (Pur.GetFirst().PartyKey.PartyID.content.RemoveLeadingZeros() == ConfigRst.GetFirst().VALUE)	{
+				//this.Unassigned	= true;
+				//Pur.GetFirst().Delete();
+			//}
+			//else this.Unassigned = false;
+		//}
+		//else if (Pur.Count() > 1) {
+			//foreach (var pty in Pur) {
+				//if (pty.PartyKey.PartyID.content.RemoveLeadingZeros() == ConfigRst.GetFirst().VALUE) {
+					//pty.Delete();
+				//}
+				//else	this.Unassigned	= false;
+			//}
+		//}
+	//}
+//
+	//var Itm = this.Item.GetFirst();
+	//if (Itm.IsSet()) {
+		//var ItmProd	= Itm.ItemProduct;
+		//if (ItmProd.IsSet()) {
+			//if (ItmProd.ProductKey.ProductID.content == "CUSTOM_PROD") {
+				//if (!ConfigRst.Count().IsInitial()) {
+				////var Sup	= this.Party.Where(n=>n.RoleCode == "ZSUPP");
+				//var Sup	= this.Party.Where(n=>n.RoleCode == "29");
+				//if (Sup.Count() == 1) {
+					//if (Sup.GetFirst().PartyKey.PartyID.content.RemoveLeadingZeros() == ConfigRst_Partner.GetFirst().VALUE)	{
+						//this.RoutePurchaser = true;
+						//Sup.GetFirst().Delete();
+					//}
+					//else this.Unassigned	= false;
+				//}
+				//else if (Sup.Count() > 1) {
+					//foreach (var pty in Sup) {
+						//if (pty.PartyKey.PartyID.content.RemoveLeadingZeros() == ConfigRst_Partner.GetFirst().VALUE) {
+							//this.EmailSupplier = true;
+							//pty.Delete();
+						//}
+						//else this.Unassigned	= false;
+					//}
+				//}
+			//}
+			//}
+		//}
+	//}
+//}
+//// Add a logic for Roterham for deleting dummy pricing specliast.
+//var PricS	= this.Party.Where(n=>n.RoleCode == "ZPRFQ");
+//if (PricS.Count() > 1) {
+	////var Sups	= this.Party.Where(n=>n.RoleCode == "ZSUPP");
+	//var Sups	= this.Party.Where(n=>n.RoleCode == "29");
+	//var Sup = Sups.GetFirst();
+	//foreach( var Pric in PricS){
+		//var Cust = Sup.Customer;
+		//if (Cust.IsSet()) {
+			//if(Cust.InternalID.RemoveLeadingZeros() == "549"){
+			//var PtyTmpl	: elementsof Opportunity.Party;
+			//var PtyRole	= "ZPRFQ";
+			//var dummyPricSpls = Cust.CurrentEmployeeResponsible.Where(n=>n.PartyRoleCode == "ZPRFQ");
+			//if(dummyPricSpls.Count() > 0){
+				//var dummyPricSpl = dummyPricSpls.GetFirst();
+				//if(dummyPricSpl.IsSet()){
+					//if(dummyPricSpl.Employee.IsSet() && Pric.Employee.IsSet()){
+						//if(dummyPricSpl.Employee.UUID.content ==  Pric.Employee.UUID.content){
+							//Pric.Delete();
+						//}
+					//}
+				//}
+			 //}	
+           //}
+		//}
+	//}
+//}
+//
+//
+//// Change in llogic for unassigned
+//var Itm = this.Item.GetFirst();
+//if(Itm.IsSet())
+//{ var ItmProd	= Itm.ItemProduct;
+	//if(ItmProd.IsSet())
+	//{	var Sup	= this.Party.Where(n=>n.RoleCode == "ZPRFQ");
+		//var Pur	= this.Party.Where(n=>n.RoleCode == "ZCATPURCH");
+		//if(Sup.Count().IsInitial() &&  Pur.Count().IsInitial()) {	
+			//if(this.Unassigned == false){this.Unassigned = true; 
+				//this.UnassignedHistory = true;
+			//}
+		//} else{ 
+			//if(this.Unassigned == true){ this.Unassigned = false; 
+			//this.UnassignedHistory = true;
+		  //}
+		//} 
+	 //}
+//}
+//
+//// Check history of unassigend flag
+//if(this.UnassignedHistory == false){
+//var myChanges = ChangeHistory.Read("AP.CRM.Global:Opportunity",this.UUID,"Root",this.SystemAdministrativeData.CreationDateTime,this.SystemAdministrativeData.LastChangeDateTime);
+//var changesonStatus = myChanges.Where(n=>n.ElementName == "Unassigned");
+	//if(changesonStatus.Count() > 0){	
+		//foreach( var changesonStats in changesonStatus.Where(n=>n.NewContent == "" && n.OldContent == "X")){
+			//this.UnassignedHistory = true;
+		//}
+	//}
+//}		
+//

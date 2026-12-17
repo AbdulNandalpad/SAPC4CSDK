@@ -1,0 +1,36 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: AutoCloseQuote 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+//Run the below logic only for the quotes status = Open/InProgress
+//Fetch the Quote Doc Flow - Opportunity
+  if(this.BusinessTransactionDocumentReference.GetFirst().IsSet())
+  {
+//Check if the Relationship role = Predecssor and the Doc Type = Opportunity	
+		var Predessor = this.BusinessTransactionDocumentReference.Where(n=>n.BusinessTransactionDocumentRelationshipRoleCode == "1" && n.BusinessTransactionDocumentReference.TypeCode == "72");
+		if(!Predessor.GetFirst().IsSet())
+		{
+			this.AutoClose = true;
+		}
+		else
+		{
+			this.AutoClose = false;
+		}
+	
+  }
+  else
+  {
+		  this.AutoClose = true;
+  }
+

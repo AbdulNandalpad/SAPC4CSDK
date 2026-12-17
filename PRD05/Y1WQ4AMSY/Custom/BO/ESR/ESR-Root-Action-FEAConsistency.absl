@@ -1,0 +1,233 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: Root
+		Action: FEAConsistency 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+// Mandatory validation
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area = "OpportunityAndESRItems";
+var LangCode = Context.GetCurrentUserLanguage();
+var Error = SeverityCode.CO_E;
+var Warning = SeverityCode.CO_W;
+var AttachmentExists;
+
+					
+					
+if (this.ServiceType.content.Matches("002"))
+{
+	this.ESRConsistent = true;
+	//Based on the status = Assigned, Make the consistency field enabled 
+	if (this.UStatus.content == "01" || this.UStatus.content == "02")
+	{				
+		//Picture of assembly	
+		if (this.PicAssm == true)
+		{
+			if (this.Attachments.IsSet())
+			{
+				AttachmentExists = this.Attachments.AttachmentExistsIndicator;
+				if (AttachmentExists == false)
+				{
+					//this.ESRConsistent = false;
+					params.Clear();
+					params.Add(" Picture Of Assembly( 5. Additional Information) ");
+					locMsg = LocalizedMessageUtils.getMessage(area, 32, LangCode, params, "Please add an attachment for the (&1).", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				}
+			}
+			else
+			{
+				params.Clear();
+				params.Add(" Picture Of Assembly( 5. Additional Information) ");
+				locMsg = LocalizedMessageUtils.getMessage(area, 32, LangCode, params, "Please add an attachment for the (&1).", Error);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			}
+		}
+
+		if (this.ProjPurpose.IsInitial())
+		{
+			this.ESRConsistent = false;
+			params.Clear();
+			params.Add(" Project Purpose(3. Request Details) ");
+			locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		}
+
+		if (this.ProjScope.IsInitial())
+		{
+			this.ESRConsistent = false;
+			params.Clear();
+			params.Add(" Project Scope and Variations(3. Request Details) ");
+			locMsg = LocalizedMessageUtils.getMessage(area, 13, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		}		
+		foreach (var Comp in this.ComponentList)
+		{
+						
+			if ((Comp.CompMaterial.IsInitial()) || (Comp.CompName.IsInitial()) || (Comp.CompPart.IsInitial())
+				|| (Comp.CompUnits.IsInitial()))
+			{
+				this.ESRConsistent = false;
+				params.Clear();
+				params.Add(" 6. Components Details ");
+				locMsg = LocalizedMessageUtils.getMessage(area, 16, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			}
+					
+		}
+		if (this.Clsfctn.content == "FEA")
+		{
+			foreach (var OpCond in this.Operatingconditions)
+			{
+				if ((OpCond.ApplParam.content == "99") && (OpCond.ReqValue.IsInitial()))
+				{
+					this.ESRConsistent = false;
+					params.Clear();
+					params.Add(" 9. Operating Condition Details ");
+					locMsg = LocalizedMessageUtils.getMessage(area, 17, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				}
+				else if (OpCond.ApplParam.content != "99") 
+				{
+					if ((OpCond.ApplParam.IsInitial()) || (OpCond.AppUnits.IsInitial()) || (OpCond.ReqValue.IsInitial()))
+					{
+						this.ESRConsistent = false;
+						params.Clear();
+						params.Add(" 9. Operating Condition Details ");
+						locMsg = LocalizedMessageUtils.getMessage(area, 17, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+						raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+					}
+				}
+			}
+
+			//CAD Data availibility
+			if (this.Prints == false && this.NX == false && 
+			   this.AutoCAD == false && this.DXF == false &&
+			   this.STEP == false && this.CADOther == false)
+			{
+				params.Clear();
+				params.Add("4. CAD Data Availability ");
+				locMsg = LocalizedMessageUtils.getMessage(area, 22, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				this.ESRConsistent = false;
+			}
+		}
+							 
+		if (this.OutputData.IsInitial())
+		{
+			params.Clear();
+			params.Add(" Desired Output Description(13. Desired Output Format) ");
+			locMsg = LocalizedMessageUtils.getMessage(area, 23, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			this.ESRConsistent = false;	
+		}	
+
+		if (this.Clsfctn.content == "MLD")
+		{
+			if (this.OutputData.IsInitial())
+			{
+				params.Clear();
+				params.Add("No.Of Heating Cycle (3.Request Details) ");
+				locMsg = LocalizedMessageUtils.getMessage(area, 23, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				this.ESRConsistent = false;	
+			}	
+			if (this.OutputData.IsInitial())
+			{
+				params.Clear();
+				params.Add("No of Production cycles (3.Request Details) ");
+				locMsg = LocalizedMessageUtils.getMessage(area, 23, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				this.ESRConsistent = false;	
+			}				
+		}		
+	}
+	//The SubmitFlag is set to True when "Submit To RD" is clicked 
+	else if ((this.SubmitFlag == false) && (this.UStatus.content.Matches("03")) && (!this.Owner.IsInitial()))
+	{
+		this.SubmitFlag = false;
+		//var FEAMat = this.ComponentList.Where(n => n.FEAMaterial.IsInitial());
+		if (this.SimMat.IsInitial())  // Modified for RDMS
+		{
+					
+			this.OwnerFlag = false;
+			this.ESRConsistent = false;
+			params.Clear();
+			params.Add(" Material used in Simulation(16. Type of FEA - Model/Drawing) is missing under R&D's Simulation Checklist");
+			locMsg = LocalizedMessageUtils.getMessage(area, 20, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		}
+				
+
+		if (this.TwoD == false && this.ThreeD == false)
+		{
+			this.OwnerFlag = false;
+			this.ESRConsistent = false;
+			params.Clear();
+			params.Add(" Type Of FEA(Model/Drawing)(16. Type of FEA - Model/Drawing) is missing under R&D's Simulation Checklist");
+			locMsg = LocalizedMessageUtils.getMessage(area, 21, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		}
+		//Only if these mandat fields are filled ,then Enbale the SUBMIT/Reject Buttons 
+		if ((this.TwoD == true || this.ThreeD == true) && !(this.SimMat.IsInitial()))
+		{
+			this.OwnerFlag = true;
+		}
+		//Output form 
+		if (this.Picture == true || this.Movie == true || this.TableData == true || this.OutOther == true)
+		{
+			params.Clear();
+			params.Add(" Output Form ");
+			locMsg = LocalizedMessageUtils.getMessage(area, 32, LangCode, params, "Please add an attachment for the respective (&1).", Warning);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+							
+		}
+						
+		this.ESRConsistent = false;
+		if ((!this.UStatus.content.Matches("05")) || (!this.UStatus.content.Matches("06")))
+		{
+			if (this.Spring.IsInitial())
+			{
+				this.ESRConsistent = false;
+				this.IsRequestor = false;
+				params.Clear();
+				params.Add(" Reason For Rejection(14. Design Project Information) ");
+				locMsg = LocalizedMessageUtils.getMessage(area, 14, LangCode, params, "The field (&1) is mandatory to reject the form", Warning);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			}
+			else
+			{
+				this.IsRequestor = true;
+			}
+		}
+						
+	}
+
+	//If the status is neither Open Nor In Progress then ESRConsistent=False and sUBMIT button will be disabled 
+	else
+	{
+		this.ESRConsistent = false;
+	}
+
+	//Only if"Check Consistency" action is clicked
+	if ((this.ConsistentMes == true) && (this.ESRConsistent == true))
+	{
+		raise Msg.Create("S", "Form is Consistent");
+	}
+	this.SubmitFlag = false;
+	this.ConsistentMes = false;
+}
+

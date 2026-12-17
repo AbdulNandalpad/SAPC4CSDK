@@ -1,0 +1,31 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: TPO_Gen
+		Node: Root
+		Action: fillparams 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+import AP.CRM.Global;
+
+if (this.GetFirst().IsSet())
+{
+	var vr_tpo = this.GetFirst();
+	var oppi = Opportunity.Retrieve(vr_tpo.transUUID);
+	if(oppi.IsSet()){
+		if(oppi.ProcessingTypeCode != "ZRFQ"){
+		if(vr_tpo.OpportunityID.IsInitial()){ vr_tpo.OpportunityID = oppi.ID; }
+		if(vr_tpo.AccountID.IsInitial()){ vr_tpo.AccountID = oppi.ProspectParty.PartyKey.PartyID.content.RemoveLeadingZeros();}
+		if(vr_tpo.urlparam1.IsInitial()){ var urlparam1 = vr_tpo.AccountID; vr_tpo.urlparam1 = urlparam1;}
+	  }
+   }
+}
+

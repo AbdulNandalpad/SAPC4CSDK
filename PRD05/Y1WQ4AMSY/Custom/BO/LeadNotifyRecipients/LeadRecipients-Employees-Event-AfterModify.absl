@@ -1,0 +1,73 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: LeadRecipients
+		Node: Employees
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import AP.CRM.Global;
+import AP.FO.Party.Global;
+import AP.PC.IdentityManagement.Global;
+var BusPar				: BusinessPartner;
+if(!this.LeadQueueID.IsInitial())
+{
+	var Rec     = this.LeadQueueID;
+	BusPar	    = BusinessPartner.Retrieve(Rec);
+	if(BusPar.IsSet())
+	{
+		var BPUUID       = BusPar.UUID;
+		var Partyy        = Party.Retrieve(BPUUID);
+		if (Partyy.IsSet())
+		{
+			  var AddressSnapshot = Partyy.BusinessPartner.AddressSnapshot;
+			  if(AddressSnapshot.IsSet())
+			 {
+				if(AddressSnapshot.DisplayNameSuitableForLogonLanguage.IsSet())
+				{
+					var Display          = AddressSnapshot.DisplayNameSuitableForLogonLanguage;
+					this.LeadQueueName   = Display.FormattedName.content;
+					if(AddressSnapshot.DefaultEMail.IsSet())
+					{
+						var Email = AddressSnapshot.DefaultEMail.URI.content;
+						this.EmailID.content = Email;
+						
+					}
+					else
+					{
+						var Emp        = Employee.Retrieve(BPUUID);
+						if(Emp.IsSet())
+						{
+							var Address = Emp.CurrentDefaultEmployeeWorkplaceAddressInformation;
+							if(Address.IsSet())
+							{
+								if(Address.EmployeeWorkplaceAddressWorkplaceAddress.IsSet())
+								{
+									if(Address.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.IsSet())
+									{
+									var Email = Address.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.URI.content;
+									this.EmailID.content = Email;
+									}
+								}
+							}
+						}
+					
+					}
+				}
+				
+			 }//Address Snapshot
+
+		}
+	}
+
+}

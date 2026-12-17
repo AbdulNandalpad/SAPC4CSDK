@@ -1,0 +1,25 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: retriveTextforFooter 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+
+
+var TxtTmpl	: elementsof CustomerQuote.TextCollection.Text;
+var ConTmpl	: elementsof CustomerQuote.TextCollection.Text.TextContent;
+
+if(!this.GetFirst().textfragheaderid.IsInitial()) // Check if Text ID is selected or not
+{
+			this.GetFirst().ZEXT_FOOTER_NOTE = this.GetFirst().ZEXT_FOOTER_NOTE + this.GetFirst().textpreview;
+}

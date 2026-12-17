@@ -1,0 +1,49 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: ComponentList
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+
+if(!this.ZSurfName.content.IsInitial() && this.ZSurfTxt.IsInitial())
+		{
+			this.ZSurfTxt = this.ZSurfName.GetDescription();
+		}
+		else if(this.ZSurfName.content.IsInitial())
+		{
+			this.ZSurfTxt.Clear();
+		}
+
+		if(!this.CompNamee.content.IsInitial() && this.ZCompTxt.IsInitial())
+		{
+			this.ZCompTxt = this.CompNamee.GetDescription();
+		}
+		else if(this.CompNamee.content.IsInitial())
+		{ this.ZCompTxt.Clear();
+		}
+
+		if(!this.ZHardUnit.content.IsInitial() && this.ZHardUTxt.IsInitial())
+		{
+			this.ZHardUTxt = this.ZHardUnit.GetDescription();
+		}
+		else if(this.ZHardUnit.content.IsInitial())
+		{ this.ZHardUTxt.Clear();
+		}
+
+		if(!this.ZSurfUnit.content.IsInitial() && this.ZSurfUTxt.IsInitial())
+		{
+			this.ZSurfUTxt = this.ZSurfUnit.GetDescription();
+		}
+		else if(this.ZSurfUnit.content.IsInitial())
+		{ this.ZSurfUTxt.Clear();
+		}

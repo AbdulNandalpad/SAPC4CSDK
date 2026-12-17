@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20211201" time="133045" uuid="DFA1CEAFABB84480BF4BBBC49DCE1794" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_EASRDABB2E6DF50669C6/ass:PLATFORMM29075C119AFE117F" type="BusinessObjectNode" d2p1:mdrsBinding="EAR_SR.Platformm" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_EASRDABB2E6DF50669C6" dataSource="DS" d3p1:mdrsName="EAR_SR.Platformm" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="PLATFOTFORMM30DC4C1E54417FB4" binding="PLATFORMM29075C119AFE117F-CONTENT" d3p1:mdrsName="Platformm/content" />
+      <sadl:structure name="TOPARETFORMMB6E7203065C2D5ED" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="IDCONTTFORMM1FF4A41CE5875AC3" binding="ID5B6AA03D69E6EFEB-CONTENT" d3p1:mdrsName="ID/content" />
+        <sadl:attribute name="NAMETOTFORMM0B6A41F512036182" binding="NAMEA810EA9E23CAB4C3" d3p1:mdrsName="Name" />
+        <sadl:attribute name="EARIDCTFORMM50D900A1222A250B" binding="EARID2E069192F96C7CAC-CONTENT" d3p1:mdrsName="EARID/content" />
+        <sadl:attribute name="EARUUITFORMM2423E142E611F726" binding="EARUUID4E00FAE298F0C178-CONTENT" d3p1:mdrsName="EARUUID/content" />
+        <sadl:structure name="TOOPPONITTY5820729C2B62B694" binding="ass:TOOPPONITTY5820729C2B62B694/ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+          <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

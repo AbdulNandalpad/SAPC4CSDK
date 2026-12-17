@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20250514" time="181716" uuid="7CE36B1001BF4694A9A0E1B5EAE8FD48" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="QUERY" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_RFQ9DAF747611AED9D0/ass:STATUSCKINGB275185E19B66D24" type="BusinessObjectNode" d2p1:mdrsBinding="RFQ.StatusChangesTracking" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_RFQ9DAF747611AED9D0" dataSource="DS" d3p1:mdrsName="RFQ.StatusChangesTracking" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="Y1WQ4AMSY_OLNG4156EDED0145F624" binding="OLDSTATUS2CDC57C641297554-LIST_ID" d3p1:mdrsName="oldStatus/listID" />
+      <sadl:attribute name="Y1WQ4AMSY_OLNGEC506536C5F059ED" binding="OLDSTATUS2CDC57C641297554-CONTENT" d3p1:mdrsName="oldStatus/content" />
+      <sadl:attribute name="Y1WQ4AMSY_NENG7BF4A6F9BAC4A3C4" binding="NEWSTAUS89B434B8BAD8510D-LIST_ID" d3p1:mdrsName="newStaus/listID" />
+      <sadl:attribute name="Y1WQ4AMSY_NENG57331BAA51B4D26A" binding="NEWSTAUS89B434B8BAD8510D-CONTENT" d3p1:mdrsName="newStaus/content" />
+      <sadl:attribute name="Y1WQ4AMSY_SUNG757B8DB34E317FC3" binding="SUPPLIEDOLD4E65F5591DAF96E2" d3p1:mdrsName="SupplierAssignedOLD" />
+      <sadl:attribute name="Y1WQ4AMSY_SUNG13D7F55198FFFCF4" binding="SUPPLIEDNEW2FA728B2B411B721" d3p1:mdrsName="SupplierAssignedNEW" />
+      <sadl:attribute name="Y1WQ4AMSY_CHNGE9F4C617A025EFC4" binding="CHANGEDBY0F46F9F326A3864C-CONTENT" d3p1:mdrsName="ChangedBy/content" />
+      <sadl:attribute name="Y1WQ4AMSY_CHNGBF263513645E2AEF" binding="CHANGEYNAMEB423AD3B27197F63-LANGUAGE_CODE" d3p1:mdrsName="ChangedByName/languageCode" />
+      <sadl:attribute name="Y1WQ4AMSY_CHNGF1AFEE5AD4E5BF75" binding="CHANGEYNAMEB423AD3B27197F63-CONTENT" d3p1:mdrsName="ChangedByName/content" />
+      <sadl:attribute name="Y1WQ4AMSY_CHNGD7EDE189F0E687FA" binding="CHANGEDONB726F70C13BE9065-TIME_ZONE_CODE" d3p1:mdrsName="ChangedOn/timeZoneCode" />
+      <sadl:attribute name="Y1WQ4AMSY_CHNG0560ECFD3F8042E4" binding="CHANGEDONB726F70C13BE9065-DAYLIGHT_SAVING_TIME_INDICATOR" d3p1:mdrsName="ChangedOn/daylightSavingTimeIndicator" />
+      <sadl:attribute name="Y1WQ4AMSY_CHNG3283523DC3BB7BD2" binding="CHANGEDONB726F70C13BE9065-CONTENT" d3p1:mdrsName="ChangedOn/content" />
+      <sadl:attribute name="Y1WQ4AMSY_CHNG9E0AC342EF849E75" binding="CHANGE_DATE486C6757AF50E29E" d3p1:mdrsName="ChangedOn_date" />
+      <sadl:attribute name="Y1WQ4AMSY_OLNGDFC60E550960A4D7" binding="OLDSTASDESC2B1D28F4A9A361AF" d3p1:mdrsName="oldstatusDesc" />
+      <sadl:attribute name="Y1WQ4AMSY_NENG61D77A30054E08B4" binding="NEWSTASDESC06483131C751DAA2" d3p1:mdrsName="newStatusDesc" />
+      <sadl:structure name="Y1WQ4AMSY_TONGCA2D16DE4F73745E" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="Y1WQ4AMSY_IDNGE025E29FDA8AD92A" binding="ID5B6AA03D69E6EFEB-CONTENT" d3p1:mdrsName="ID/content" />
+        <sadl:attribute name="Y1WQ4AMSY_NANG8B8A71C303972E8C" binding="NAMEA810EA9E23CAB4C3" d3p1:mdrsName="Name" />
+        <sadl:structure name="Y1WQ4AMSY_TONGF7B849DF38E13435" binding="ass:TOOPPONITTY5820729C2B62B694" d3p1:mdrsName="ToOpportunitty">
+          <sadl:attribute name="Y1WQ4AMSY_IDNGED7D74F2DDECB6D4" binding="ID-CONTENT" d3p1:mdrsName="ID/content" />
+        </sadl:structure>
+        <sadl:structure name="Y1WQ4AMSY_TONG5B14177869ECF959" binding="ass:TOCUSTR_NEW6C814649CA49F828" d3p1:mdrsName="ToCustomer_new">
+          <sadl:attribute name="Y1WQ4AMSY_INNGB0A3C92B98F8D218" binding="INTERNAL_ID" d3p1:mdrsName="InternalID" />
+        </sadl:structure>
+        <sadl:structure name="TOOPPONITTY5820729C2B62B694" binding="ass:TOOPPONITTY5820729C2B62B694/ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+          <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+  <sadl:query bo="Y1WQ4AMSY_RFQ9DAF747611AED9D0" name="QUERY_BY_ELEMENTS" node="STATUSTRACK597843560098C29E" type="ESI_QUERY">
+    <sadl:inputStructure>
+      <sadl:inputParameter name="OLDSTACKING2EE261F91C58D898-LIST_ID">
+        <sadl:attribute binding="Y1WQ4AMSY_OLNG4156EDED0145F624" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="OLDSTACKING2EE261F91C58D898-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_OLNGEC506536C5F059ED" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="NEWSTACKINGD61831AE311C1653-LIST_ID">
+        <sadl:attribute binding="Y1WQ4AMSY_NENG7BF4A6F9BAC4A3C4" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="NEWSTACKINGD61831AE311C1653-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_NENG57331BAA51B4D26A" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="SUPPLICKINGC3EA7C7A11E1341B">
+        <sadl:attribute binding="Y1WQ4AMSY_SUNG757B8DB34E317FC3" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="SUPPLICKING567A437327D96089">
+        <sadl:attribute binding="Y1WQ4AMSY_SUNG13D7F55198FFFCF4" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="CHANGECKING1D687401F2E54FFF-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_CHNGE9F4C617A025EFC4" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="CHANGECKING3E9489529C311636-LANGUAGE_CODE">
+        <sadl:attribute binding="Y1WQ4AMSY_CHNGBF263513645E2AEF" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="CHANGECKING3E9489529C311636-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_CHNGF1AFEE5AD4E5BF75" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="CHANGECKING3622E67D5865C09E-TIME_ZONE_CODE">
+        <sadl:attribute binding="Y1WQ4AMSY_CHNGD7EDE189F0E687FA" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="CHANGECKING3622E67D5865C09E-DAYLIGHT_SAVING_TIME_INDICATOR">
+        <sadl:attribute binding="Y1WQ4AMSY_CHNG0560ECFD3F8042E4" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="CHANGECKING3622E67D5865C09E-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_CHNG3283523DC3BB7BD2" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="CHANGECKINGFCC7A5646992A3FA">
+        <sadl:attribute binding="Y1WQ4AMSY_CHNG9E0AC342EF849E75" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="OLDSTACKING04EFF06EAF2E61EC">
+        <sadl:attribute binding="Y1WQ4AMSY_OLNGDFC60E550960A4D7" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="NEWSTACKINGEEDDC9D60B15ABD7">
+        <sadl:attribute binding="Y1WQ4AMSY_NENG61D77A30054E08B4" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="IDTOPCKING0F9E0FD600FF05E6-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_IDNGE025E29FDA8AD92A" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="NAMETCKING88F383CC1C5E103B">
+        <sadl:attribute binding="Y1WQ4AMSY_NANG8B8A71C303972E8C" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="IDTOOCKING7F4CD994FC0FB11E-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_IDNGED7D74F2DDECB6D4" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="INTERNCKING0316AF333310B6DF">
+        <sadl:attribute binding="Y1WQ4AMSY_INNGB0A3C92B98F8D218" />
+      </sadl:inputParameter>
+    </sadl:inputStructure>
+    <sadl:outputStructure>
+      <sadl:attribute name="OLDSTACKING2EE261F91C58D898-LIST_ID" binding="Y1WQ4AMSY_OLNG4156EDED0145F624" />
+      <sadl:attribute name="OLDSTACKING2EE261F91C58D898-CONTENT" binding="Y1WQ4AMSY_OLNGEC506536C5F059ED" />
+      <sadl:attribute name="NEWSTACKINGD61831AE311C1653-LIST_ID" binding="Y1WQ4AMSY_NENG7BF4A6F9BAC4A3C4" />
+      <sadl:attribute name="NEWSTACKINGD61831AE311C1653-CONTENT" binding="Y1WQ4AMSY_NENG57331BAA51B4D26A" />
+      <sadl:attribute name="SUPPLICKINGC3EA7C7A11E1341B" binding="Y1WQ4AMSY_SUNG757B8DB34E317FC3" />
+      <sadl:attribute name="SUPPLICKING567A437327D96089" binding="Y1WQ4AMSY_SUNG13D7F55198FFFCF4" />
+      <sadl:attribute name="CHANGECKING1D687401F2E54FFF-CONTENT" binding="Y1WQ4AMSY_CHNGE9F4C617A025EFC4" />
+      <sadl:attribute name="CHANGECKING3E9489529C311636-LANGUAGE_CODE" binding="Y1WQ4AMSY_CHNGBF263513645E2AEF" />
+      <sadl:attribute name="CHANGECKING3E9489529C311636-CONTENT" binding="Y1WQ4AMSY_CHNGF1AFEE5AD4E5BF75" />
+      <sadl:attribute name="CHANGECKING3622E67D5865C09E-TIME_ZONE_CODE" binding="Y1WQ4AMSY_CHNGD7EDE189F0E687FA" />
+      <sadl:attribute name="CHANGECKING3622E67D5865C09E-DAYLIGHT_SAVING_TIME_INDICATOR" binding="Y1WQ4AMSY_CHNG0560ECFD3F8042E4" />
+      <sadl:attribute name="CHANGECKING3622E67D5865C09E-CONTENT" binding="Y1WQ4AMSY_CHNG3283523DC3BB7BD2" />
+      <sadl:attribute name="CHANGECKINGFCC7A5646992A3FA" binding="Y1WQ4AMSY_CHNG9E0AC342EF849E75" />
+      <sadl:attribute name="OLDSTACKING04EFF06EAF2E61EC" binding="Y1WQ4AMSY_OLNGDFC60E550960A4D7" />
+      <sadl:attribute name="NEWSTACKINGEEDDC9D60B15ABD7" binding="Y1WQ4AMSY_NENG61D77A30054E08B4" />
+      <sadl:attribute name="IDTOPCKING0F9E0FD600FF05E6-CONTENT" binding="Y1WQ4AMSY_IDNGE025E29FDA8AD92A" />
+      <sadl:attribute name="NAMETCKING88F383CC1C5E103B" binding="Y1WQ4AMSY_NANG8B8A71C303972E8C" />
+      <sadl:attribute name="IDTOOCKING7F4CD994FC0FB11E-CONTENT" binding="Y1WQ4AMSY_IDNGED7D74F2DDECB6D4" />
+      <sadl:attribute name="INTERNCKING0316AF333310B6DF" binding="Y1WQ4AMSY_INNGB0A3C92B98F8D218" />
+    </sadl:outputStructure>
+  </sadl:query>
+</sadl:definition>

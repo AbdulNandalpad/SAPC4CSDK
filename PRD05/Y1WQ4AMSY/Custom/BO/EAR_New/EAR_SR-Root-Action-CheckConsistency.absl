@@ -1,0 +1,245 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: CheckConsistency 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+
+import AP.PC.IdentityManagement.Global;
+var logid = Context.GetCurrentIdentityUUID().content;
+var query_iden = Identity.QueryByElements;
+var resultData_iden;
+// 2. Selection
+var selectionParams_iden = query_iden.CreateSelectionParams();
+selectionParams_iden.Add(query_iden.UUID.content, "I", "EQ", logid.ToString());
+// Result
+resultData_iden = query_iden.ExecuteDataOnly(selectionParams_iden).GetFirst();
+if (resultData_iden.ID.content == "_C4C_DEV_ODA")
+{
+	return;
+}
+
+var AddDayDuration;
+var DueDate;
+var StartDate;
+var EndDate;
+// Mandatory validation
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area = "OpportunityAndESRItems";
+var LangCode = Context.GetCurrentUserLanguage();
+var Error = SeverityCode.CO_E;
+var Warning = SeverityCode.CO_W;
+		
+this.EARConsistent = true;
+
+if (this.UStatus.content == "03")
+{
+
+	if (!this.Owner.IsInitial())
+	{
+		if ((!this.UStatus.content.Matches("05")) || (!this.UStatus.content.Matches("06")))
+		{
+			if (this.Spring.IsInitial())
+			{
+				//this.EARConsistent = false;
+				params.Clear();
+				params.Add(" Reason For Rejection ");
+				locMsg = LocalizedMessageUtils.getMessage(area, 14, LangCode, params, "The field (&1) is mandatory to reject the form", Warning);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			}
+
+		}
+	}
+
+	if (this.Owner.IsInitial())
+	{
+		params.Clear();
+		params.Add(" Owner ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		this.EARConsistent = false;
+	}
+}
+else
+{
+	//Shweta New Changes 2205
+	if (this.RDSer.content.Matches("ZVA"))
+	{
+		if (this.ZPlantID.IsInitial())
+		{	
+			this.ZPlantDisp = true;
+			this.ZConPlant = true;
+			this.EARConsistent = false;
+			raise Msg.Create("E", "Please Maintain Location");
+		}//Shweta New Changes 2205
+									
+	}
+	//Shweta New Changes 2205
+
+	else if ((!this.ZMaterFam.content.IsInitial()) && (!this.MaterialType.content.IsInitial()))
+	{
+		if ((this.ProductCategoryInternalID.IsInitial() && (this.EnqFlg1 == true)))
+		{
+			this.EARConsistent = false;
+			this.ZPlantDisp = false;//Hide the Design location
+			this.ZConPlant = false; // Make the field Design location as Mandatory
+			raise Msg.Create("E", "Please select Article Group Code as this is Mandatory, for the Enquiry Type Modified Standard Solution");
+		}
+								
+		else if ((this.ZPlantID.IsInitial()) && (!this.RDSer.content.Matches("ZVA")))
+		{	
+			this.ZPlantDisp = true;
+									
+			this.ZConPlant = true;
+			this.EARConsistent = false;
+			raise Msg.Create("E", "Please Maintain Design Location");
+		}
+							
+		if (!this.ZPlantID.IsInitial())
+		{
+			this.ZOwnerFlg = true;
+		}
+	}
+	else
+	{
+								
+		this.ZConPlant = false; //Hide the Design location
+	}
+}
+if (this.UStatus.content == "01")
+{
+
+
+	if (this.ZConfLevel.IsInitial())
+	{
+		params.Clear();
+		params.Add(" Confidential Level ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Missing mandatory field (&1)  by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		this.EARConsistent = false;
+
+	}
+
+		
+	if (this.ProjNote.IsInitial())
+	{
+		params.Clear();
+		params.Add(" Project Comments(Customer Problem) ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 3, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		this.EARConsistent = false;	
+	}
+	if (this.DimOut.IsInitial() && this.RDSer.content != "CMP")
+	{
+		params.Clear();
+		params.Add(" Unit Of Outputs ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 4, LangCode, params, "Missing mandatory field (&1)  by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		this.EARConsistent = false;	
+	}
+	if ((this.ZMaterFam.IsInitial()) && (!this.RDSer.content.Matches("ZVA")))
+	{
+		params.Clear();
+		params.Add(" Material Family ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 5, LangCode, params, "Missing mandatory field (&1)  by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		this.EARConsistent = false;
+	}
+	if ((this.MaterialType.IsInitial()) && (!this.RDSer.content.Matches("ZVA")))
+	{
+		params.Clear();
+		params.Add(" Material Type ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 5, LangCode, params, "Missing mandatory field (&1)  by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		this.EARConsistent = false;
+	}
+	
+	if (this.ITARFlag == true)
+	{
+		raise Msg.Create("W", "Use of attachments containing technical data are forbidden");
+	}
+
+
+	if (this.BusSeg.content == "HM")//this.BusSeg.content.Matches("HM")
+	{
+		this.HMFlag = true;
+		if (this.SolFlag == true)
+		{
+			this.ZPlantFlag = true;
+		}
+		else
+		{
+			this.ZPlantFlag = false;
+		}
+	
+		if ((this.DimName.IsInitial()) && (this.SolFlag == true))
+		{
+			params.Clear();
+			params.Add(" Previous Solution Material ");
+			locMsg = LocalizedMessageUtils.getMessage(area, 16, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			this.EARConsistent = false;	
+		}
+	}
+
+	if (this.DueDate.IsInitial())
+	{
+		params.Clear();
+		params.Add(" Requested Due Date ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 8, LangCode, params, "Missing mandatory field (&1)  by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		this.EARConsistent = false;	
+	}
+	else
+	{
+		AddDayDuration = Library::Duration.ParseFromString("P5D");
+		StartDate = this.StartDate;
+		EndDate = StartDate.AddDuration(AddDayDuration);
+		DueDate = LogonUser.DueDate(StartDate, EndDate);
+		if (this.DueDate < DueDate)
+		{
+			this.EARConsistent = false;	
+			raise Msg.Create("E", "Please Enter Requested Due Date With Min.of 5 working days ");
+		}
+	}
+	if (!this.DueDate.IsInitial() && this.DueDate.LessThan(Context.GetCurrentUserDate()))
+	{
+	 
+		params.Clear();
+		params.Add(" Requested Due Date ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 8, LangCode, params, "(&1) cannot be in the Past.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		this.EARConsistent = false;	
+
+	}
+}							
+if (!this.UStatus.content.Matches("01"))//Open
+{
+	this.EARConsistent = false;
+}
+
+if (this.UStatus.content.Matches("05"))
+{
+	this.WaitFlag = true;
+	this.EARConsistent = false; 
+}
+
+
+if (this.EARConsistent == true)
+{
+	this.EARConsistent = true;
+	raise Msg.Create("S", "Form is Consistent");
+}

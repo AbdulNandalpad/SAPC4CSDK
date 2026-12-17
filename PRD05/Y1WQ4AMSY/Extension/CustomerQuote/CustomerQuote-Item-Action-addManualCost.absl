@@ -1,0 +1,41 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Item
+		Action: addManualCost 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+
+
+import ABSL;
+import AP.FO.PriceAndTax.Global;
+import AP.Common.GDT as APC;
+var Root	= this.ToRoot;
+var locMsg			: elementsof BusinessObject::LocalizedMessage;
+var params			: collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var OperItemPriComp : elementsof ExternalPriceDocument.Item.OperationalItemPriceComponent;
+
+if(this.ExternalPriceDocumentItem.IsSet()){
+	if(this.ExternalPriceDocumentItem.OperationalItemPriceComponent.Where(n=>n.TypeCode == "ZC4C").GetFirst().IsSet()){
+		var ZPRM = this.ExternalPriceDocumentItem.OperationalItemPriceComponent.Where(n=>n.TypeCode == "ZC4C").GetFirst();
+		if(ZPRM.IsSet()){
+			params.Clear();
+			params.Add(this.ID.RemoveLeadingZeros());
+			locMsg = LocalizedMessageUtils.getMessage("OpportunityAndQuotationItems", 14, Context.GetCurrentUserLanguage(), params, "Manual Cost(ZC4C) already Exist for Item '&1'", SeverityCode.CO_W);
+			raise  ManualPricingErrors.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		}
+	}else{
+		OperItemPriComp.TypeCode = "ZC4C";
+		var ZPRM_Add = this.ExternalPriceDocumentItem.OperationalItemPriceComponent.Create(OperItemPriComp);
+		if(ZPRM_Add.IsSet()){
+			ZPRM_Add.Rate.CurrencyCode =  Root.PricingTerms.CurrencyCode;
+		//	ZPRM_Add.Rate.BaseMeasureUnitCode = this.ItemProduct.QuantityMeasureUnitCode; // No need to add Cost Unit - it is Overall Cost 
+		}
+	}
+}

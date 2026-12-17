@@ -1,0 +1,73 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: OriginOfData
+		Node: Warehouse
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.ProductDataMaintenance.Global;
+
+foreach (var wh in this) {
+	switch (wh.QuantityAvailable.unitCode) {
+		case "CM"	{ wh.QuantityAvailable.unitCode = "CMT"; }
+		case "CM2"	{ wh.QuantityAvailable.unitCode = "CMK"; }
+		case "CM3"	{ wh.QuantityAvailable.unitCode = "CMQ"; }
+		case "EA"	{ wh.QuantityAvailable.unitCode = "EA"; }
+		case "FT"	{ wh.QuantityAvailable.unitCode = "FOT"; }
+		case "GM"	{ wh.QuantityAvailable.unitCode = "GRM"; }
+		case "LM"	{ wh.QuantityAvailable.unitCode = "MTR"; }
+		case "M"	{ wh.QuantityAvailable.unitCode = "MTR"; }
+		case "M2"	{ wh.QuantityAvailable.unitCode = "MTK"; }
+		case "MT"	{ wh.QuantityAvailable.unitCode = "MTR"; }
+		case "PC"	{ wh.QuantityAvailable.unitCode = "ZPC"; }
+		case "RL"	{ wh.QuantityAvailable.unitCode = "ZRL"; }
+		case "RO"	{ wh.QuantityAvailable.unitCode = "XRO"; }
+		case "ST"	{ wh.QuantityAvailable.unitCode = "SET"; }
+		case "YD"	{ wh.QuantityAvailable.unitCode = "YRD"; }
+	}
+
+	switch (wh.QuantityOnHand.unitCode) {
+		case "CM"	{ wh.QuantityOnHand.unitCode = "CMT"; }
+		case "CM2"	{ wh.QuantityOnHand.unitCode = "CMK"; }
+		case "CM3"	{ wh.QuantityOnHand.unitCode = "CMQ"; }
+		case "EA"	{ wh.QuantityOnHand.unitCode = "EA"; }
+		case "FT"	{ wh.QuantityOnHand.unitCode = "FOT"; }
+		case "GM"	{ wh.QuantityOnHand.unitCode = "GRM"; }
+		case "LM"	{ wh.QuantityOnHand.unitCode = "MTR"; }
+		case "M"	{ wh.QuantityOnHand.unitCode = "MTR"; }
+		case "M2"	{ wh.QuantityOnHand.unitCode = "MTK"; }
+		case "MT"	{ wh.QuantityOnHand.unitCode = "MTR"; }
+		case "PC"	{ wh.QuantityOnHand.unitCode = "ZPC"; }
+		case "RL"	{ wh.QuantityOnHand.unitCode = "ZRL"; }
+		case "RO"	{ wh.QuantityOnHand.unitCode = "XRO"; }
+		case "ST"	{ wh.QuantityOnHand.unitCode = "SET"; }
+		case "YD"	{ wh.QuantityOnHand.unitCode = "YRD"; }
+	}
+}
+
+var Mat : Material = Material.Retrieve(this.GetFirst().ToRoot.MaterialID);
+if (Mat.IsSet()) {
+	var MatCommon = Mat.Common;
+	var WHtext	: LANGUAGEINDEPENDENT_EXTENDED_Text = MatCommon.Warehouse;
+
+	foreach (var wh in this) {
+		if (WHtext.Find(wh.WarehouseID) == -1) {
+			WHtext = WHtext.Concatenate(wh.WarehouseID);
+			WHtext = WHtext.Concatenate(" ");
+		}
+	}
+
+	MatCommon.Warehouse = WHtext.TrimRight();
+}

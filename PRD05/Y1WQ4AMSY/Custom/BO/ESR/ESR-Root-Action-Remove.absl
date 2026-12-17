@@ -1,0 +1,72 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: Root
+		Action: Remove 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+//Remove the ESR instance assoicated with an opportunity
+if(!this.ID.content.IsInitial())
+{
+	var RefDoc = this.ReferenceDocument;
+	if(RefDoc.IsSet())
+	{
+		if(RefDoc.Opportunity.IsSet())
+		{	
+			var RefOppt = RefDoc.Opportunity;
+			var EsrID   = this.ID.content;
+
+			var Item = RefOppt.Item;
+					if(Item.GetFirst().IsSet())
+					{
+						foreach(var Itm in RefOppt.Item)
+						{
+
+							var ESRItems = Itm.ESRItems;
+					
+							var RefItm = ESRItems.Where(n => n.ESR_ID.content == EsrID);
+							if(RefItm.Count() > 0)
+							{
+								RefItm.Delete();
+								this.Function::Delete();
+							}
+
+						}
+  
+					
+					}
+
+
+
+
+			/*var RefItm = RefOppt.Item.Where(n => n.ESR_ID.content == EsrID);
+			
+			if(RefItm.GetFirst().IsSet())
+			{
+				var Item	 = RefItm.GetFirst();
+				var ServType = this.ServiceType;
+
+				if(Item.ESR_TYPE.Matches(ServType.content))
+				{
+					Item.ESR_ID.content =  "";
+					Item.ESR_Name.Clear();
+					Item.ESR_TYPE.Clear();
+					Item.ESRStatus.Clear();
+				}
+				RefItm.Delete();this.Delete();
+			}*/
+			
+		}
+	}
+}
+
+//Delete the ESR instance
+this.Delete();
+

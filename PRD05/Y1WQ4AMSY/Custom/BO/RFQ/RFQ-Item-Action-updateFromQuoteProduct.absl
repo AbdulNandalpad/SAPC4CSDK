@@ -1,0 +1,59 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Item
+		Action: updateFromQuoteProduct 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+var parent = this.ToParent;
+if (parent.ToQuote.IsSet())
+{
+	var itm = parent.ToQuote.Item.Where(n => n.ID == this.ParentQuoteItemID).GetFirst();
+	if (itm.IsSet())
+	{
+		var Mat = itm.ItemProduct.Material_V1;
+		var MatCmn = Mat.Common;
+		this.ZProductBuyerID = itm.ZProductBuyerID;
+		this.ProductDescription.content = itm.PROD_DESC;
+		this.CostUnit.content = 1;
+		this.CostUnit.unitCode = itm.CostUnit.unitCode;
+		if (itm.FirstRequestedItemScheduleLine.IsSet())
+		{
+			this.ExpectedAnnualQuantity = itm.FirstRequestedItemScheduleLine.Quantity;
+			this.ExpectedMaxAnnualQuantity = itm.FirstRequestedItemScheduleLine.Quantity;
+		}
+		this.ItemIDCustom.content = itm.ItemID;
+		this.LotSize = itm.LotSize;
+		this.ProductID = itm.ItemProduct.ProductKey.ProductID;
+		this.Quantity = itm.FirstRequestedItemScheduleLine.Quantity;
+		//this.SafetyRelevant = itm.SafetyRelevant;
+		if (itm.ProcessingTypeCode == "ZSMP")
+		{
+			this.SampleQuantity.content = itm.FirstRequestedItemScheduleLine.Quantity.content;
+			//this.InitialSampling = true;
+		}
+		//this.Shore = itm.Shore;
+		//this.Fcast_Supl_ind = itm.Fcast_Supl_ind;
+
+		if (itm.ItemTextCollection.IsSet())
+		{
+			if (itm.ItemTextCollection.Text.Count() > 0)
+			{
+				if (itm.ItemTextCollection.Text.GetFirst().TextContent.IsSet())
+				{
+					this.ItemNote = itm.ItemTextCollection.Text.GetFirst().TextContent.Text.content;
+				}
+			}
+		}
+
+	} 
+}
+
+

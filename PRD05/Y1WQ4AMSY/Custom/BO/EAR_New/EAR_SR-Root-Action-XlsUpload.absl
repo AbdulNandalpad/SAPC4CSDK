@@ -1,0 +1,74 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: XlsUpload 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.PDI.bo;
+import AP.Common.GDT;
+
+//Start of Logic to read EAR Excel upload file and add Product line items
+var Body;
+var Binary : String;
+var Obj;
+var BO;
+var system;
+var childUUIDs : collectionof LANGUAGEINDEPENDENT_LONG_Text; 
+var getLastChange = this.SAP_SystemAdministrativeData.LastChangeDateTime;
+var getBTE = this.Attachments.DocumentList.OrderByDescending(n => n.SystemAdministrativeData.LastChangeDateTime).Where(n => n.TypeCode.content == "10051").GetFirst();
+if (getBTE.IsSet())
+{
+
+	// Collect Existing Child Object IDs
+
+	var http;
+	var SYS;
+	if (Context.GetSystemURL().Contains("my324496"))
+	{
+		http = "http/update_ear_xls";
+		SYS = "Dev";
+	}
+
+	if (Context.GetSystemURL().Contains("my352500"))
+	{
+		http = "http/update_ear_xls";
+		SYS = "Qua";
+	}
+	if (Context.GetSystemURL().Contains("my332854"))
+	{
+		http = "http/update_ear_xls_prd";
+		SYS = "Prd";
+	}
+
+	system = SYS;
+	BO = "EAR";
+	Obj = this.EARUUID.content.ToString();
+	var Bdata = Library::Binary.ToBase64String(getBTE.FileContent.BinaryObject.content);
+	Body = "<record>" + "<system>" + system + "</system>" + "<BO>" + BO + "</BO>" + "<ObjID>" + Obj + "</ObjID>" + "<Binary>" + Bdata + "</Binary>" + "</record>";
+	var ScenarioName = "ZBI_Price_EWI_CS";
+	var ServiceName = "ZBI_Price_EWI";
+	var HttpMethod = "GET";
+	var HttpResource = http;
+	var ContentType = "";
+	var HeaderParameter : collectionof NameAndValue;
+	var URLParameter : collectionof NameAndValue;
+	var URLParameterEntry : NameAndValue;
+	var HeaderParameterEntry : NameAndValue;
+	var ws_result = WebServiceUtilities.ExecuteRESTServiceWithoutEncoding(ScenarioName, ServiceName, HttpMethod, HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+	if (!ws_result.Code.Contains("20"))
+	{
+		raise Msg.Create("E", "File Upload encountered an error, please contact admin");
+	}
+	else
+	{
+		raise Msg.Create("W", "Upload of items is in progress");
+	}
+}

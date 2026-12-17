@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xfa generator="AdobeLiveCycleDesigner_V8.0_SAP" APIVersion="2.5.8266.0"?><xdp:xdp xmlns:xdp="http://ns.adobe.com/xdp/">
+<template xmlns="http://www.xfa.org/schema/xfa-template/2.5/"><tags xmlns="http://www.xfa.org/schema/xfa-xliff/1.0/"/>
+   <subform layout="tb" locale="de_DE" name="RFQ_CustomPDFForm_DE_DE">
+      <pageSet>
+         <pageArea id="Page1" name="Page1">
+            <contentArea h="756pt" w="576pt" x="0.25in" y="0.25in"/>
+            <medium long="792pt" short="612pt" stock="default"/>
+            <?templateDesigner expand 1?>
+         </pageArea>
+         <?templateDesigner expand 1?>
+      </pageSet>
+      <subform h="756pt" w="576pt">
+         <?templateDesigner expand 1?>
+      </subform>
+      <proto/>
+      <desc>
+         <text name="version">8.01.3266.1.494682.458675</text>
+      </desc>
+      <?templateDesigner expand 1?>
+      <?renderCache.subset "Arial" 0 0 ISO-8859-1 4 16 4 0031004400480050Naem?>
+   </subform>
+   <?templateDesigner DefaultLanguage FormCalc?>
+   <?templateDesigner DefaultRunAt client?>
+   <?templateDesigner Grid show:1, snap:1, units:0, color:ff8080, origin:(0,0), interval:(125000,125000)?>
+   <?templateDesigner DefaultPreviewType print?>
+   <?templateDesigner Zoom 84?>
+   <?templateDesigner Rulers horizontal:1, vertical:1, guidelines:1, crosshairs:0?>
+</template>
+<connectionSet xmlns="http://www.xfa.org/schema/xfa-connection-set/2.4/">
+   <xsdConnection dataDescription="RFQ_CustomPDFForm_DE_DE" name="DataConnection">
+      <uri>.\RFQ_CustomPDFForm_DE_DE.xsd</uri>
+      <rootElement>RFQ_CustomPDFForm_DE_DE</rootElement>
+   </xsdConnection>
+</connectionSet>
+</xdp:xdp>

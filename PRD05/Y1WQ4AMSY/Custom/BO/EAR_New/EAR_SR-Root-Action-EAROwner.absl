@@ -1,0 +1,559 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: EAROwner 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.ActivityManagement.Global; 
+import AP.PlatinumEngineering as Platinum;
+import AP.FO.Party.Global;
+import AP.IS.DateAndTime.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.MOM.Global;
+var selectionParams;
+var Party1;
+var Confs;
+var OwnerParty = this.MainEmployee;//MainEmployeeResponsibleParty;
+var OwnerPartyy;
+if (this.Party.Count() > 0)
+{
+	Party1 = this.Party;
+}
+var BusPar : BusinessPartner;
+var NewParty : elementsof EAR_SR.Party;
+
+this.EARConsistent = false;
+var COMB_CO_BS_ALL;
+var AddEMail;
+var AddOwner;
+var MaterFam = this.ZMaterFam.content;
+var BusSeg = this.BusSeg.content;
+var Region = this.ZRegion.content;
+
+////Map the Due Date with Promised Due Date,when the Status is Not Open 
+//if (this.UStatus.content != "01")
+//{
+	//if (this.PromDueDate.IsInitial())
+	//{
+		//this.PromDueDate = this.DueDate;
+	//}
+//}
+
+//if((this.ZRoute == true) && (!this.ZDesignOrgID.Matches(this.ZPlantID)))
+if ((this.ZDesignID.content != this.ZPlantID) && (this.UStatus.content != "01"))
+{
+	//var ZPlantID = this.ZDesignOrgID;
+	var ZPlantID = this.ZDesignID.content;
+	this.ZDesignName = this.ZDesignID.GetDescription();
+
+	//this.ZPlantID = this.ZDesignOrgID;
+	/*var Query  = OrganisationalUnit.QueryByIDAndName;
+	var Params = Query.CreateSelectionParams();
+	Params.Clear();
+	var org = ZPlantID;
+	Params.Add(Query.ID, "I", "EQ", org);
+	var result = Query.Execute(Params);
+		if(result.GetFirst().IsSet())
+		{
+			if(result.NameAndAddress.GetFirst().IsSet())
+			{
+				var name = result.NameAndAddress.GetFirst();
+				this.ZDesignName = name.Name;
+			}
+		}*/
+
+	
+	if (this.Owner.IsInitial())
+	{////Shweta New Changes 2205 -Addition of this condition
+		var query = EAR_Routing.QueryByElements;
+		// 2. Selection
+		selectionParams = query.CreateSelectionParams();
+
+		//Shweta 2205 Changes --Addition of this validation
+		if (!this.RDSer.content.Matches("ZVA"))
+		{
+			selectionParams.Add(query.ZPlantID, "I", "EQ", ZPlantID);
+	
+			if (MaterFam == "1")//Elastomer
+			{
+				selectionParams.Add(query.ZMaterFam.content, "I", "EQ", MaterFam);
+			}
+			else if (MaterFam == "U&")//Undefined
+			{
+				selectionParams.Add(query.ZMaterFam.content, "I", "EQ", MaterFam);
+			}
+			else//Thermoplastics & Metals
+			{
+				selectionParams.Add(query.ZMaterFam.content, "E", "EQ", "1");
+				selectionParams.Add(query.ZMaterFam.content, "E", "EQ", "U&");
+			}
+
+			//selectionParams.Add(query.ZMaterFam.content, "I", "EQ", MaterFam);
+			selectionParams.Add(query.ZBusSeg.content, "I", "EQ", BusSeg);
+			selectionParams.Add(query.ZRegion.content, "I", "EQ", Region); 
+		}
+		else
+		{//Shweta 2205 Changes --Addition of this validation
+			// 2. Selection
+	
+			selectionParams.Add(query.ZPlantID, "I", "EQ", ZPlantID);
+			selectionParams.Add(query.ZBusSeg.content, "I", "EQ", BusSeg);
+			selectionParams.Add(query.ZRegion.content, "I", "EQ", Region);
+		}//Shweta 2205 Changes --Addition of this validation
+
+		var EARQryRst = query.ExecuteDataOnly(selectionParams);
+		if (EARQryRst.Count() == 0)
+		{
+			
+			selectionParams.Clear();
+			selectionParams.Add(query.ZPlantID, "I", "EQ", ZPlantID);
+			selectionParams.Add(query.ZRegion.content, "I", "EQ", Region);
+			EARQryRst = query.ExecuteDataOnly(selectionParams);
+			if (EARQryRst.Count() == 0)
+			{
+				selectionParams.Clear();
+				selectionParams.Add(query.ZPlantID, "I", "EQ", ZPlantID);
+				EARQryRst = query.ExecuteDataOnly(selectionParams);
+			}
+		}
+		if (EARQryRst.Count() > 0)
+		{
+			//this.ZPlantName = EARQryRst.GetFirst().ZPlantName;
+
+			if (this.Confidential == true)
+			{
+				COMB_CO_BS_ALL = EARQryRst.GetFirst().ZConfEmail;
+				this.ConfEmailID = COMB_CO_BS_ALL;
+				if (!EARQryRst.GetFirst().ZConfOwner.IsInitial())
+				{
+					//Confidential Owner
+					this.Owner = EARQryRst.GetFirst().ZConfOwner;
+				}
+				if (!EARQryRst.GetFirst().ZAddConfEmail.IsInitial())
+				{
+					//Additonal Confidential Owner
+					this.ZAddConfEmail = EARQryRst.GetFirst().ZAddConfEmail;
+					this.ZAddConfOwner = EARQryRst.GetFirst().ZAddConfOwner;
+					Confs = EARQryRst.GetFirst().ZAddConfs;
+				}
+
+			}
+			else
+			{
+				COMB_CO_BS_ALL = EARQryRst.GetFirst().ZEmail;
+				this.NonConfEmail = COMB_CO_BS_ALL;
+				if (!EARQryRst.GetFirst().ZNonConfOwner.IsInitial())
+				{
+					//Non-Confidential Owner
+					this.Owner = EARQryRst.GetFirst().ZNonConfOwner;
+				}
+				if (!EARQryRst.GetFirst().ZAddNConfEmail.IsInitial())
+				{
+					//Additonal Confidential Owner
+					this.ZAddNConfEmail = EARQryRst.GetFirst().ZAddNConfEmail;
+					this.ZAddNConfOwner = EARQryRst.GetFirst().ZAddNConfOwner;
+					Confs = EARQryRst.GetFirst().ZAddConfs;
+				}
+			}
+		}
+	}//Shweta New Changes 2205-Addition of this condition
+	
+}
+else
+{
+
+	if (((this.Owner.IsInitial()) && (!this.ZPlantID.IsInitial())) || (this.ZOldPlant != this.ZPlantID))
+	{
+		if (this.ZOldPlant != this.ZPlantID)
+		{
+			this.ClearOwner();
+		}
+		var ZPlantID = this.ZPlantID;
+		this.ZOwnerFlg = true;
+		//Map the Original Plant ID selected to the new Route Plant
+		//if(this.ZDesignID.IsInitial()){
+		var query = EAR_Routing.QueryByElements;
+		selectionParams = query.CreateSelectionParams();
+
+		//Shweta 2205 Changes --Addition of this validation
+		if (!this.RDSer.content.Matches("ZVA"))
+		{
+			this.ZDesignID.content = ZPlantID;
+
+			if (MaterFam == "1")//Elastomer
+			{
+				selectionParams.Add(query.ZMaterFam.content, "I", "EQ", MaterFam);
+			}
+			else if (MaterFam == "U&")//Undefined
+			{
+				selectionParams.Add(query.ZMaterFam.content, "I", "EQ", MaterFam);
+			}
+			else//Thermoplastics & Metals
+			{
+				selectionParams.Add(query.ZMaterFam.content, "E", "EQ", "1");
+				selectionParams.Add(query.ZMaterFam.content, "E", "EQ", "U&");
+			}
+
+			selectionParams.Add(query.ZPlantID, "I", "EQ", ZPlantID);
+			//selectionParams.Add(query.ZMaterFam.content, "I", "EQ", MaterFam);
+			selectionParams.Add(query.ZBusSeg.content, "I", "EQ", BusSeg);
+			selectionParams.Add(query.ZRegion.content, "I", "EQ", Region);
+		}//Shweta 2205 Changes --Addition of this validation
+
+		/*if(this.ZDesignOrgID.IsInitial()){
+		this.ZDesignOrgID = ZPlantID;}*/
+
+
+		/*if(this.CntryCode == "UK")
+		{
+			if(BusSeg == "AER" && Region == "01" &&
+		}
+		else
+		{*/
+
+	
+		else
+		{//Shweta 2205 Changes --Addition of this validation
+			// 2. Selection
+	
+			selectionParams.Add(query.ZPlantID, "I", "EQ", ZPlantID);
+			selectionParams.Add(query.ZBusSeg.content, "I", "EQ", BusSeg);
+			selectionParams.Add(query.ZRegion.content, "I", "EQ", Region);
+		}//Shweta 2205 Changes --Addition of this validation
+
+		// Result
+		//var resultData = query.ExecuteDataOnly(selectionParams);
+
+		// Result
+		var EARQryRst = query.ExecuteDataOnly(selectionParams);
+		if (EARQryRst.Count() == 0)
+		{
+			this.ZPlantName.Clear();
+			selectionParams.Clear();
+			selectionParams.Add(query.ZPlantID, "I", "EQ", ZPlantID);
+			selectionParams.Add(query.ZRegion.content, "I", "EQ", Region);
+			EARQryRst = query.ExecuteDataOnly(selectionParams);
+			if (EARQryRst.Count() == 0)
+			{
+				this.ZPlantName.Clear();
+				selectionParams.Clear();
+				selectionParams.Add(query.ZPlantID, "I", "EQ", ZPlantID);
+				EARQryRst = query.ExecuteDataOnly(selectionParams);
+			}
+		}
+
+		if (EARQryRst.Count() > 0)
+		{
+
+			this.ZPlantName = EARQryRst.GetFirst().ZPlantName;
+			/*if(this.ZPlantName.IsInitial())
+			{	this.ZPlantName = EARQryRst.GetFirst().ZPlantName; }*/
+
+			if (this.Confidential == true)
+			{
+				COMB_CO_BS_ALL = EARQryRst.GetFirst().ZConfEmail;
+				this.ConfEmailID = COMB_CO_BS_ALL;
+				if (!EARQryRst.GetFirst().ZConfOwner.IsInitial())
+				{
+					//Confidential Owner
+					this.Owner = EARQryRst.GetFirst().ZConfOwner;
+				}
+				if (!EARQryRst.GetFirst().ZAddConfEmail.IsInitial())
+				{
+					//Additonal Confidential Owner
+					this.ZAddConfEmail = EARQryRst.GetFirst().ZAddConfEmail;
+					this.ZAddConfOwner = EARQryRst.GetFirst().ZAddConfOwner;
+					Confs = EARQryRst.GetFirst().ZAddConfs;
+				}
+
+			}
+			else
+			{
+
+				// Start Of Change for OTRS 202409262003719 => Consider the Product Category result entry
+				var PrdCatogry = this.ProductCategoryInternalID;
+				var EARQryRstPrd1;
+				//Filter The Rules Where Prd Category is Not = UnDefined/All and Matches the Specific Ones
+				if (!PrdCatogry.IsInitial())
+				{
+					EARQryRstPrd1 = EARQryRst.Where(p => p.ZPrdCatgry == PrdCatogry);
+
+					if (EARQryRstPrd1.Count() == 0)
+					{
+						EARQryRstPrd1 = EARQryRst.Where(p => p.ZPrdCatgry.Contains(PrdCatogry));
+					}
+					if (EARQryRstPrd1.Count() > 0)
+					{
+						EARQryRst.Clear();
+						EARQryRst = EARQryRstPrd1;
+					}
+					else
+					{
+					   EARQryRst = EARQryRst.Where(i=>i.ZPrdCatgry.IsInitial());
+					}
+				}
+				// End Of Change for OTRS 202409262003719
+				COMB_CO_BS_ALL = EARQryRst.GetFirst().ZEmail;
+				this.NonConfEmail = COMB_CO_BS_ALL;
+				if (!EARQryRst.GetFirst().ZNonConfOwner.IsInitial())
+				{
+					//Non-Confidential Owner
+					this.Owner = EARQryRst.GetFirst().ZNonConfOwner;
+				}
+				if (!EARQryRst.GetFirst().ZAddNConfEmail.IsInitial())
+				{
+					//Additonal Confidential Owner
+					this.ZAddNConfEmail = EARQryRst.GetFirst().ZAddNConfEmail;
+					this.ZAddNConfOwner = EARQryRst.GetFirst().ZAddNConfOwner;
+					Confs = EARQryRst.GetFirst().ZAddConfs;
+				}
+			}
+		}
+		
+		//}
+
+	}
+	/*if(this.ZPlantID.IsInitial())
+	{
+		this.ZPlantName.Clear();
+		//this.ZDesignID.Clear();
+	}*/
+}
+/*else if(this.ZPlantFlag == true)
+{
+	this.ZPlantFlag = false;
+}*/
+
+
+
+
+//Owner
+if (!this.Owner.IsInitial())
+{
+
+	//If previous status is "Un ASSIGNED" and the owner is not initial
+	//if(this.UStatus.content.Matches("10"))
+	//{
+	//Set the status to "ASSIGNED"
+	//	this.UStatus.content = "03";
+	//	this.Status1.content = "02";
+	//	}
+	var MainEmployee = Party1.Where(n => n.RoleCategoryCode == "39" && n.RoleCode == "39");
+	if (MainEmployee.Count() == 0)
+	{
+		//if (!OwnerParty.IsSet())
+		//{
+		NewParty.Clear();
+		NewParty.MainIndicator = true;
+		NewParty.PartyKey.PartyID.content = this.Owner.AddLeadingZeros();
+		NewParty.PartyKey.PartyTypeCode = "167";
+		NewParty.RoleCategoryCode = "39";
+		NewParty.RoleCode = "39";
+		BusPar = BusinessPartner.Retrieve(this.Owner);
+
+		if (BusPar.IsSet())
+		{
+			NewParty.PartyUUID = BusPar.UUID;
+			this.OwnerUUID = BusPar.UUID;
+			OwnerParty = this.MainEmployeeResponsibleParty.Create(NewParty);
+		}
+
+	}		
+	/*else {
+			OwnerPartyy = MainEmployee.GetLast().Party.Key.PartyID.content.RemoveLeadingZeros();
+			var ownerparty = this.Owner;
+			if (!ownerparty.Matches(OwnerPartyy))
+			{
+				MainEmployee.Delete();
+				Party1.Delete();
+				//this.Party.Delete
+			}	
+		 }*/
+
+	if (OwnerParty.IsSet())
+	{
+		var ownerparty = this.Owner;
+		var owner = OwnerParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+
+		if (ownerparty != owner)
+		{
+			OwnerParty.PartyKey.PartyID.content = this.Owner.AddLeadingZeros();
+			BusPar = BusinessPartner.Retrieve(this.Owner);
+			if (BusPar.IsSet())
+			{
+				OwnerParty.PartyUUID = BusPar.UUID; 
+				this.OwnerUUID = BusPar.UUID; 
+			}
+		}
+
+		OwnerParty.Party = Party.Retrieve(OwnerParty.PartyUUID);
+		if (OwnerParty.Party.IsSet())
+		{
+			OwnerParty.AddressSnapshot = OwnerParty.Party.BusinessPartner.AddressSnapshot;
+			if (OwnerParty.AddressSnapshot.IsSet())
+			{
+				if (OwnerParty.AddressSnapshot.DisplayNameSuitableForLogonLanguage.IsSet())
+				{
+					var Display = OwnerParty.AddressSnapshot.DisplayNameSuitableForLogonLanguage;
+					this.OwnerName = Display.FormattedName.content;
+				}
+			}
+		}
+	}
+
+
+		
+		
+
+	//Retrieve the OWNER Sales Org
+	//if(this.OwnerOrgID.IsInitial())
+	//{
+	if ((!this.Owner.IsInitial()) && (!BusPar.IsSet()))
+	{
+		BusPar = BusinessPartner.Retrieve(this.Owner);
+	}
+		
+	if (BusPar.IsSet())
+	{
+		var bpuuid = BusPar.UUID;
+		var org = LogonUser.SalesOrg(bpuuid);
+		this.OwnerOrgID = org;
+
+		if (!org.IsInitial())
+		{	
+			
+			var Query = OrganisationalUnit.QueryByIDAndName;
+			var Params = Query.CreateSelectionParams();
+			Params.Clear();
+			Params.Add(Query.ID, "I", "EQ", org);
+			var result = Query.Execute(Params);
+			if (result.GetFirst().IsSet())
+			{
+				if (result.NameAndAddress.GetFirst().IsSet())
+				{
+					var name = result.NameAndAddress.GetFirst();
+					this.OwnerOrgName = name.Name;
+				}
+			}
+		}
+		else//Shweta New Changes 2205
+		{
+			this.OwnerOrgName.Clear();
+		}
+
+	}//buspar
+	//}//Orgid initial
+}
+	
+//}
+else
+{
+	if (OwnerParty.IsSet())
+	{
+		OwnerParty.Delete();
+	}
+}
+
+//Additional Confidential to Sales Team
+var US_Expos;
+if (this.Confidential == true)// Confidential
+{
+	if (Region == "03") //America
+	{
+		var ConfigQry = CONFIG.QueryByElements;
+		var ConfigPrm = ConfigQry.CreateSelectionParams();
+		ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "US_CONFIDENTIALS");
+		var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+
+		if (!ConfigRst.Count().IsInitial())
+		{
+			US_Expos = ConfigRst.GetFirst().VALUE;
+		}
+		if (!US_Expos.IsInitial())
+		{
+			var skeyy = ";";
+			var murl = US_Expos;
+			var Confss = StringFunctions.ZSTRING_URL(murl, skeyy);
+			foreach (var Con in Confss)
+			{
+						
+				if (Party1.Count() > 0)
+				{
+					var MainEmployee = Party1.Where(n => n.RoleCategoryCode == "46" && n.RoleCode == "ZEXP" && n.PartyKey.PartyID.content.RemoveLeadingZeros() == Con);
+					if (MainEmployee.Count() == 0)
+					{
+						NewParty.Clear();
+								
+						NewParty.PartyKey.PartyID.content = Con;
+						var Party = NewParty.PartyKey.PartyID.content;
+						var BusPar1 = BusinessPartner.Retrieve(Party);
+						var AddZero = NewParty.PartyKey.PartyID.content.AddLeadingZeros();
+						NewParty.PartyKey.PartyID.content = AddZero;
+						NewParty.PartyKey.PartyTypeCode = "167";
+						NewParty.RoleCategoryCode = "46";
+						NewParty.RoleCode = "ZEXP";
+										
+						if (BusPar1.IsSet())
+						{
+							NewParty.PartyUUID = BusPar1.UUID;
+						}
+
+						this.Party.Create(NewParty);
+					}
+				}//foreach
+			}//confs
+		}
+	}
+	// Start Of Insert for CRM-4220; Add Additional Designer if it is confidential
+	if (!Confs.IsInitial() && this.ConfLevel.content != "005")	//Exclude ITAR	 
+	{
+
+		var skeyy = ";";
+		var murl = Confs;
+		var Confss = StringFunctions.ZSTRING_URL(murl, skeyy);
+		foreach (var Con in Confss)
+		{
+						
+			if (Party1.Count() > 0)
+			{
+				var MainEmployee = Party1.Where(n => n.RoleCategoryCode == "46" && 
+													 n.RoleCode == "ZDENG" && 
+													 n.PartyKey.PartyID.content.RemoveLeadingZeros() == Con);
+				if (MainEmployee.Count() == 0)
+				{
+					NewParty.Clear();
+								
+					NewParty.PartyKey.PartyID.content = Con;
+					var Party = NewParty.PartyKey.PartyID.content;
+					var BusPar1 = BusinessPartner.Retrieve(Party);
+					var AddZero = NewParty.PartyKey.PartyID.content.AddLeadingZeros();
+					NewParty.PartyKey.PartyID.content = AddZero;
+					NewParty.PartyKey.PartyTypeCode = "167";
+					NewParty.RoleCategoryCode = "46";
+					NewParty.RoleCode = "ZDENG";
+										
+					if (BusPar1.IsSet())
+					{
+						NewParty.PartyUUID = BusPar1.UUID;
+					}
+
+					this.Party.Create(NewParty);
+				}
+			}//foreach
+		}//confs
+	}	
+	// End Of Insert for CRM-4220
+}

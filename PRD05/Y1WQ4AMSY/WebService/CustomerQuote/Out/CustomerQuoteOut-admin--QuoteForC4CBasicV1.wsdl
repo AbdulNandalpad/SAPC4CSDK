@@ -1,0 +1,339 @@
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="urn:tss.com/sia/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:common="urn:tss.com/sia/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:order="urn:tss.com/sia/" name="NewWSDLFile" targetNamespace="urn:tss.com/sia/">
+  <wsdl:types>
+    <xsd:schema targetNamespace="urn:tss.com/sia/">
+			<xsd:simpleType xmlns="http://www.w3.org/2001/XMLSchema" name="StatusCode">
+				<xsd:restriction base="string">
+					<xsd:enumeration value="Success"/>
+					<xsd:enumeration value="Failed"/>
+					<xsd:enumeration value="PartialSuccess"/>
+				</xsd:restriction>
+			</xsd:simpleType>
+			<xsd:complexType xmlns="http://www.w3.org/2001/XMLSchema" name="Status">
+				<xsd:sequence>
+					<xsd:element maxOccurs="1" minOccurs="1" name="statusCode" type="common:StatusCode"/>
+					<xsd:element maxOccurs="unbounded" minOccurs="0" name="fault" type="common:Fault"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			<xsd:simpleType xmlns="http://www.w3.org/2001/XMLSchema" name="ValueUnitType">
+				<xsd:restriction base="string">
+					<xsd:enumeration value="absolute"/>
+					<xsd:enumeration value="percent"/>
+				</xsd:restriction>
+			</xsd:simpleType>
+			<xsd:simpleType xmlns="http://www.w3.org/2001/XMLSchema" name="AddressType">
+				<xsd:restriction base="string">
+					<xsd:enumeration value="B"/>
+					<xsd:enumeration value="S"/>
+					<xsd:enumeration value="X"/>
+					<xsd:enumeration value=""/>
+				</xsd:restriction>
+			</xsd:simpleType>
+			<xsd:simpleType xmlns="http://www.w3.org/2001/XMLSchema" name="CheckedSearchFlagType">
+				<xsd:restriction base="string">
+					<xsd:enumeration value="Yes">
+						<xsd:annotation>
+							<xsd:documentation>The flag is checked</xsd:documentation>
+						</xsd:annotation>
+					</xsd:enumeration>
+					<xsd:enumeration value="No">
+						<xsd:annotation>
+							<xsd:documentation>The flag is not checked</xsd:documentation>
+						</xsd:annotation>
+					</xsd:enumeration>
+					<xsd:enumeration value="All">
+						<xsd:annotation>
+							<xsd:documentation>Both values are allowed (checked/no-checked)
+							</xsd:documentation>
+						</xsd:annotation>
+					</xsd:enumeration>
+				</xsd:restriction>
+			</xsd:simpleType>
+			<xsd:simpleType xmlns="http://www.w3.org/2001/XMLSchema" name="Email">
+				<xsd:restriction base="string"/>
+			</xsd:simpleType>
+			<xsd:complexType xmlns="http://www.w3.org/2001/XMLSchema" name="Fault">
+				<xsd:sequence>
+					<xsd:element name="faultActor" type="string"/>
+					<xsd:element name="faultCode" type="string"/>
+					<xsd:element name="faultMessage" type="string"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			<xsd:complexType xmlns="http://www.w3.org/2001/XMLSchema" name="OrderLine">
+				<xsd:sequence>
+					<xsd:element maxOccurs="1" minOccurs="1" name="index" type="int">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="1" name="tssId" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="1" name="quantity" type="int">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="1" name="unitSalePrice" type="double">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="1" name="applicationOrderLineId" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="999" minOccurs="0" name="textLines" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="requestedDate" type="date">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="freightLineFlag" type="boolean">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="originalOrderKey" type="string"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			<xsd:complexType xmlns="http://www.w3.org/2001/XMLSchema" name="OrderHeader">
+				<xsd:sequence>
+					<xsd:element maxOccurs="1" minOccurs="1" name="orginOfData" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="1" name="emailAddress" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="1" name="requestedDate" type="date">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="1" name="billToNumber" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="1" name="shipToNumber" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="1" name="customerPO" type="string">
+					</xsd:element>
+
+					<xsd:element maxOccurs="1" minOccurs="1" name="applicationOrderId" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="carrierCode" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="paymentTerms" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="applicationCode" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="tL1Flag" type="boolean">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="user" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="999" minOccurs="0" name="textLines" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="freightHandlingCode" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="originalOrderKey" type="string"/>
+					<xsd:element maxOccurs="1" minOccurs="1" name="documentType" type="order:DocumentType">
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:complexType>
+			<xsd:complexType xmlns="http://www.w3.org/2001/XMLSchema" name="OrderLineDetails">
+				<xsd:sequence>
+					<xsd:element maxOccurs="1" minOccurs="0" name="currencyCode" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="deliverBillNumber" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="documentNumber" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="expectedDeliveryDate" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="1" name="ocCommerceItemId" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="ordeLineStatus" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="orderLineJDEStatus" type="string">
+					</xsd:element>
+
+					<xsd:element maxOccurs="1" minOccurs="0" name="orderLineType" type="string"/>
+					<xsd:element maxOccurs="1" minOccurs="1" name="quantity" type="int">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="quantityBackOrdered" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="trackingId" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="1" name="tssId" type="string">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="1" name="unitSalePrice" type="decimal">
+					</xsd:element>
+					<xsd:element maxOccurs="1" minOccurs="0" name="jdeOrderLineID" type="int"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			<xsd:simpleType xmlns="http://www.w3.org/2001/XMLSchema" name="DocumentType">
+				<xsd:restriction base="string">
+					<xsd:enumeration value="CO"/>
+					<xsd:enumeration value="CA"/>
+					<xsd:enumeration value="SI"/>
+				</xsd:restriction>
+			</xsd:simpleType>
+			<xsd:complexType xmlns="http://www.w3.org/2001/XMLSchema" name="OrderLineList">
+				<xsd:sequence>
+					<xsd:element maxOccurs="unbounded" minOccurs="1" name="OrderLine" type="order:OrderLine"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			<xsd:element name="InGetOrderDetails">
+				<xsd:complexType>
+					<xsd:sequence maxOccurs="1" minOccurs="1">
+						<xsd:element name="OrderNumber" type="xsd:string">
+						</xsd:element>
+						<xsd:element name="OriginOfData" type="xsd:string">
+						</xsd:element>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+
+			<xsd:element name="OutGetOrderDetails">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element maxOccurs="unbounded" minOccurs="0" name="OrderLineDetails" type="order:OrderLineDetails">
+						</xsd:element>
+						<xsd:element maxOccurs="1" minOccurs="1" name="Status" type="common:Status">
+						</xsd:element>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			<xsd:element name="FaultException">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="Status" type="common:Status">
+						</xsd:element>
+						<xsd:element name="FaultMessage" type="xsd:string">
+						</xsd:element>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			<xsd:element name="InCreateOrder">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="OrderHeader" type="order:OrderHeader">
+						</xsd:element>
+						<xsd:element name="OrderLineList" type="order:OrderLineList">
+						</xsd:element>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			<xsd:element name="OutCreateOrder">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="Status" type="common:Status">
+						</xsd:element>
+						<xsd:element name="OrderNumber" type="xsd:string">
+						</xsd:element>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			<xsd:element name="InSearchOrders">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="OriginOfData" type="xsd:string">
+						</xsd:element>
+						<xsd:element name="FromTransmissionDate" type="xsd:dateTime">
+						</xsd:element>
+						<xsd:element name="ToTransmissionDate" type="xsd:dateTime">
+						</xsd:element>
+						<xsd:element name="CustomerNumber" type="xsd:int">
+						</xsd:element>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			<xsd:element name="OutSearchOrders">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="Status" type="common:Status">
+						</xsd:element>
+						<xsd:element name="TotalCount" type="xsd:int"/>
+						<xsd:element name="OrderLineList" type="order:OrderLine">
+						</xsd:element>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:schema>
+  </wsdl:types>
+  <wsdl:message name="searchOrdersRequest">
+    <wsdl:part name="parameters" element="common:InSearchOrders">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="createOrderResponse">
+    <wsdl:part name="parameters" element="common:OutCreateOrder">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getOrderDetailsRequest">
+    <wsdl:part name="parameters" element="common:InGetOrderDetails">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getOrderDetailsResponse">
+    <wsdl:part name="parameters" element="common:OutGetOrderDetails">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getOrderDetailsFault">
+    <wsdl:part name="parameters" element="common:FaultException">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="createOrderRequest">
+    <wsdl:part name="parameters" element="common:InCreateOrder">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="searchOrdersFault">
+    <wsdl:part name="parameters" element="common:FaultException">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="createOrderFault">
+    <wsdl:part name="parameters" element="common:FaultException">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="searchOrdersResponse">
+    <wsdl:part name="parameters" element="common:OutSearchOrders">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="Order">
+    <wsdl:operation name="getOrderDetails">
+      <wsdl:input message="common:getOrderDetailsRequest">
+    </wsdl:input>
+      <wsdl:output message="common:getOrderDetailsResponse">
+    </wsdl:output>
+      <wsdl:fault name="fault" message="common:getOrderDetailsFault">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="createOrder">
+      <wsdl:input message="common:createOrderRequest">
+    </wsdl:input>
+      <wsdl:output message="common:createOrderResponse">
+    </wsdl:output>
+      <wsdl:fault name="fault" message="common:createOrderFault">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="searchOrders">
+      <wsdl:input message="common:searchOrdersRequest">
+    </wsdl:input>
+      <wsdl:output message="common:searchOrdersResponse">
+    </wsdl:output>
+      <wsdl:fault name="fault" message="common:searchOrdersFault">
+    </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="OrderWSDLSoapBinding" type="common:Order">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="getOrderDetails">
+      <soap:operation soapAction="getOrderDetails"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="fault">
+        <soap:fault name="fault" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="createOrder">
+      <soap:operation soapAction="createOrder"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="searchOrders">
+      <soap:operation soapAction="searchOrders"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="OrderService">
+    <wsdl:port name="OrderWSDLSOAP" binding="common:OrderWSDLSoapBinding">
+      <soap:address location="https://tssstrapi100.corp.trelleborg.com:8243/quotec4c/V1"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

@@ -1,0 +1,64 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Customer
+		Node: CurrentEmployeeResponsible
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.PC.IdentityManagement.Global;
+
+var Ident : Identity = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+var Par = this.ToParent;
+var ParChar = Par.CurrentBusinessCharacters;
+
+if (ParChar.IsSet()) {
+	if (ParChar.CustomerIndicator) {
+		this.ManualChangeAllowed	= true;
+		this.ChangeError			= false;
+
+		var FilterRst = ACCTEAMFILTER.QueryByElements.ExecuteDataOnly();
+		if (!FilterRst.Count().IsInitial()) {
+			foreach (var role in FilterRst.Where(n=>n.PARTYROLE == this.PartyRoleCode && n.INTEGONLY)) 
+			{ 
+				if(this.PartyRoleCode == "ZADDS" && Par.CurrentCommon.LogicalSysAccountID.Contains("IT2")){
+					this.ManualChangeAllowed = true; 
+					this.LocallyMaintained = true;
+					}
+				else{
+					this.ManualChangeAllowed = false; 
+					this.LocallyMaintained = false;
+				}
+			}
+			if(this.ManualChangeAllowed == true)
+			{
+				this.LocallyMaintained = true;
+			}
+			if (Ident.IsSet()) {
+				if (Ident.Person.IsSet()) {
+					if (!this.ManualChangeAllowed) {
+						raise MsgExceptionEmpResp.Create("E", "Party Role " + this.PartyRoleCode.GetDescription().Trim() + " is read only and updated only via interface");
+						var CurEmpResp = Par.CurrentEmployeeResponsible;
+						var ReadOnlyRoles = Par.CurrentCommon.ReadOnlyRoles;
+						if (CurEmpResp.Where(n=>n.ManualChangeAllowed == false).Count() > Numeric.ParseFromString(ReadOnlyRoles.Substring(0, ReadOnlyRoles.Find(";")))) this.Delete();
+						else {
+							this.ChangeError							= true;
+							this.ToParent.CurrentCommon.ReadOnlyRoles	= "Reset";
+						}
+					}
+					else this.ToParent.CurrentCommon.ReadOnlyRoles = "Reset";
+				}
+				else this.ToParent.CurrentCommon.ReadOnlyRoles = "Reset";
+			}
+		}
+		else this.ToParent.CurrentCommon.ReadOnlyRoles = "Reset";
+	}
+}

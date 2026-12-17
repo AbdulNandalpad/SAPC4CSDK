@@ -1,0 +1,14 @@
+﻿import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.IdentityManagement.Global;
+var BusPar : BusinessPartner;
+var result : DataType::BusinessPartnerInternalID;
+
+        var Ident : Identity	=  Identity.Retrieve(Context.GetCurrentIdentityUUID());
+		if (Ident.IsSet()) {
+		BusPar = BusinessPartner.Retrieve(Ident.BusinessPartnerUUID);
+		if (BusPar.IsSet()) { result  = BusPar.InternalID; }
+	}
+
+		return result;

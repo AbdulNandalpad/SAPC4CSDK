@@ -1,0 +1,35 @@
+﻿  import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+
+[Extension] businessobject AP.FO.BusinessPartner.Global:Customer raises MsgException {
+		
+		message MsgException text "&1" : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		
+   		node AddressInformation {
+   	    } 
+    
+   		node Common {
+			[Scenario (CustomerExt,CustomerExt2)]
+			[Label("Currency")]					element CURRENCY			: CurrencyCode;
+			[Label("Process Director WF")]		element ProcessDirectorWF	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Label("Sales Territory")]			element	SalesTerritory		: SALESTERRITORYCode;
+			[Scenario (CustomerExt)]
+			[Label("Read Only Roles")]			element ReadOnlyRoles		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Label("Send to SAP SDK:P2C")]		element SendSAP_SDK			: Indicator;
+			[Label("Send to SAP SDK:C2C")]		element SendSAP_C2C_SDK		: Indicator;
+			[Label("ZAccID")]					element	ZSalesOrgTrig		:LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Label("Territory Name")]			element	ZSalesOrgTrigName	:LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Label("Sales Territory")]          element TerritoryOVS        : ID;
+			[Label("PD Visibility")]			element ProcessDirectorVisibility : Indicator;
+			element SupplierType : SUPPLIER_TYPE_DESCCode;
+			element StrategicAccount : Code;
+		} 
+    
+   		node CurrentEmployeeResponsible raises MsgExceptionEmpResp {
+			[Label("Manual Change Allowed")]	element ManualChangeAllowed	: Indicator;
+			[Label("Change Error")]				element ChangeError			: Indicator;
+
+			message MsgExceptionEmpResp text "&1" : LANGUAGEINDEPENDENT_EXTENDED_Text;
+   	    } 
+		
+}

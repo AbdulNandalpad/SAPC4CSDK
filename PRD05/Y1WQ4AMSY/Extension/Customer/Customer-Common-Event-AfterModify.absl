@@ -1,0 +1,75 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Customer
+		Node: Common
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+
+var sarg = this.ToRoot.SalesArrangement;
+var CurCmn = this.GetFirst();
+
+if (sarg.Count() > 0)
+{
+
+	var SorgTab = sarg.SalesOrganisation_V1.GetFirst();
+	if (SorgTab.IsSet())
+	{
+		var Sorg = SorgTab.ID;
+
+		if (!Sorg.IsInitial())
+		{
+			var tar = this.ToRoot.Common.GetFirst();
+			tar.ZCopySales_KUT = Sorg;
+		
+		}
+	}
+
+
+}
+
+// Start of Insert for CRM-4421
+if (CurCmn.TerritoryOVS != CurCmn.SALESTERRITORYDETCODE)
+{
+	if (this.ToParent.CurrentBusinessCharacters.GetFirst().ProspectIndicator
+		&& !CurCmn.TerritoryOVS.IsInitial())
+	{
+		// For Prospect UI field is leading field
+		CurCmn.SALESTERRITORYDETCODE = CurCmn.TerritoryOVS;
+	}
+	else if (CurCmn.TerritoryOVS.IsInitial() && !CurCmn.SALESTERRITORYDETCODE.IsInitial())
+	{
+		CurCmn.TerritoryOVS = CurCmn.SALESTERRITORYDETCODE;
+	}
+	else
+	{
+		// For Customers Integration Territory field is leading
+		CurCmn.TerritoryOVS = CurCmn.SALESTERRITORYDETCODE;
+	}
+}
+if (!CurCmn.TerritoryOVS.IsInitial())
+{
+	
+	var TerOrgmap = ZTerritotySalesOrg.Retrieve(CurCmn.TerritoryOVS);
+	// Reusing the unused field ZSalesOrgTrigName to store the Territory name
+	if (TerOrgmap.IsSet())
+	{
+		CurCmn.ZSalesOrgTrigName = TerOrgmap.ZTerrName;
+		CurCmn.ZTerritoryMainCode = TerOrgmap.ZTerrMainCode.content;  // Added for (CRM-5128)
+	}
+}
+else
+{
+	CurCmn.ZSalesOrgTrigName.Clear();
+}

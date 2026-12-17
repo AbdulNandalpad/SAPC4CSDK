@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20220831" time="211309" uuid="89A486ADFDEB4198BAC3AE94B3168264" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_RFQ9DAF747611AED9D0/ass:PARTY52168E53BC225A67" type="BusinessObjectNode" d2p1:mdrsBinding="RFQ.Party" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_RFQ9DAF747611AED9D0" dataSource="DS" d3p1:mdrsName="RFQ.Party" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="MAININRPARTY247970C973394F26" binding="MAININCATOR04F09F539969A655" d3p1:mdrsName="MainIndicator" />
+      <sadl:attribute name="PARTYKYPARTYE2803BD984DD2318" binding="PARTYKEY8371FFEF07F74FB0-PARTY_TYPE_CODE" d3p1:mdrsName="PartyKey/PartyTypeCode" />
+      <sadl:attribute name="PARTYKYPARTY471BEF66AB19C935" binding="PARTYKEY8371FFEF07F74FB0-PARTY_ID-CONTENT" d3p1:mdrsName="PartyKey/PartyID/content" />
+      <sadl:attribute name="ROLECAEPARTY6508DBD3ACD16001" binding="ROLECAYCODE2895AE3002A750F4" d3p1:mdrsName="RoleCategoryCode" />
+      <sadl:attribute name="ROLECOEPARTY893C6892B0A5AFCF" binding="ROLECODEC4C2E314B676492F" d3p1:mdrsName="RoleCode" />
+      <sadl:attribute name="PARTYUDPARTYB3CA5329B9571D9A" binding="PARTYUUIDECB584049495471B-CONTENT" d3p1:mdrsName="PartyUUID/content" />
+      <sadl:structure name="TOPARETPARTYD8BE451D63E7E318" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="IDCONTTPARTY8180FFD028576A39" binding="ID5B6AA03D69E6EFEB-CONTENT" d3p1:mdrsName="ID/content" />
+        <sadl:attribute name="NAMETOTPARTY66BE81E950FDEE3B" binding="NAMEA810EA9E23CAB4C3" d3p1:mdrsName="Name" />
+        <sadl:structure name="TOOPPONITTY5820729C2B62B694" binding="ass:TOOPPONITTY5820729C2B62B694/ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+          <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+        </sadl:structure>
+      </sadl:structure>
+      <sadl:structure name="ADDRESTPARTY5E985A4A4C099092" binding="ass:ADDRESPSHOT7228C6639241B6CB" d3p1:mdrsName="AddressSnapshot">
+        <sadl:structure name="DISPLATPARTY080D6779367355AC" binding="ass:DISPLAY_NAME_FOR_LOGON_L" d3p1:mdrsName="DisplayNameSuitableForLogonLanguage">
+          <sadl:attribute name="FORMATTPARTY1A6CB0746CFF4A4A" binding="FORMATTED_NAME-CONTENT" d3p1:mdrsName="FormattedName/content" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

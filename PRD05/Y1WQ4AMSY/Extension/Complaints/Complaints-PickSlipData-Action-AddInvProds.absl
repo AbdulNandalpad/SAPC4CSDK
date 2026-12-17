@@ -1,0 +1,417 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ServiceRequest
+		Node: PickSlipData
+		Action: AddInvProds 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PDI.Utilities;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.ProductDataMaintenance.Global;
+
+var ScenarioName;
+var ServiceName;
+var IsDevSys : Indicator;
+var HttpResource;
+var i;
+var j;
+
+
+if (Context.IsPatchSolution())
+{
+	IsDevSys = true;
+}
+else
+{
+	IsDevSys = false;
+}
+// Communication details
+if (!IsDevSys)
+{
+	ScenarioName = "FetchDeliveries_S4_CSD";
+	ServiceName = "FetchDeliveries_S4";
+	HttpResource = "";
+}
+ 
+else
+{
+	ScenarioName = "ZBI_Price_EWI_CS";
+	ServiceName = "ZBI_Price_EWI";
+	//HttpResource = "http/pickslip";
+	HttpResource = ""; 
+}
+
+//ScenarioName = "FetchDeliveries_S4_CSD";
+//ServiceName = "FetchDeliveries_S4";
+//HttpResource = "";
+
+
+var HttpMethod = "POST";
+var ContentType = "application/json";
+var Body = "";
+var HeaderParameter : collectionof NameAndValue;  
+var HeaderP : NameAndValue;
+var URLParameter : collectionof NameAndValue;
+var Dlvrs : collectionof elementsof ServiceRequest.TrnsDeliveries;
+var ProdID;
+var AcntID;
+var Rqstr;
+var TktRoot;
+
+TktRoot = this.ToRoot;
+
+var Inv = this.invoiceNo;
+
+
+var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+if (Ident.Person.IsSet())
+{
+	Rqstr = Ident.ID.content.Trim();
+}
+
+if (this.ToRoot.MainServiceReferenceObject.IsSet())
+{
+	ProdID = this.ToRoot.MainServiceReferenceObject.MaterialKey.ProductID.content.RemoveLeadingZeros();
+}
+
+var length1 = Inv;
+var invlength = Numeric.ParseFromString(length1);
+
+
+
+Body = "{" + "\"originOfData\":" + "\"SAP\","
+			 + "\"invoiceNumber\":\"" + invlength.RoundToString(0) + "\","
+		   + "\"requestorId\":\"" + "x_wso2_read\"}";
+
+
+
+// Execute webservice call
+var ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, 
+					  HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+
+if (ws_result.Code.StartsWith("2"))
+{
+	var keys : collectionof LANGUAGEINDEPENDENT_Text;
+	var key;
+	var res = ws_result.Content;
+
+	key = "status.statusCode";
+	keys.Add(key);
+	key = "status.faultMessage[1].faultMessage";
+	keys.Add(key);
+	var msg = Json.ParseKeyValues(keys, res);
+	if (msg.KeyValue.Count() > 0)
+	{
+		var sucs = msg.KeyValue.Where(k => k.Key == "status.statusCode").GetFirst().Value;
+
+
+		if (sucs == "SUCCESS")
+		{
+			// Get the array length of "deliveryDetailsList.deliveryDetails"
+			keys.Clear();
+			key = "deliveryDetailsList.deliveryDetails";
+			keys.Add(key);
+			var deliveryCount = Json.GetArrayLength(keys, res);
+			i = 1;
+			// Loop through each delivery
+			if (deliveryCount.Arraylength.Count() > 0)
+			{
+				while (i <= deliveryCount.Arraylength.GetFirst().Length)
+				{
+					// Construct the path to the delivery header details
+					var deliveryPath = "deliveryDetailsList.deliveryDetails[" + i.ToString() + "].deliveryHeader";
+
+
+					var deliveryNumber; 
+					var deliveryDate;
+					keys.Clear();
+					key = "deliveryDetailsList.deliveryDetails[" + i.ToString() + "].deliveryItems.deliveryItems";
+					keys.Add(key);
+					// Get the array length of the items within this delivery
+					var itemCount = Json.GetArrayLength(keys, res);
+
+					// Loop through each item in the delivery
+					j = 1;
+					while (j <= itemCount.Arraylength.GetFirst().Length)
+					{
+			
+						// Construct the path to the delivery item details
+						var itemPath = "deliveryDetailsList.deliveryDetails[" + i.ToString() + "].deliveryItems.deliveryItems[" + j.ToString() + "]";
+
+						// Fetch details from the delivery item
+						keys.Clear();
+						key = itemPath + ".deliveredQuantity";
+						keys.Add(key);
+						key = itemPath + ".unitOfMeasure";
+						keys.Add(key);
+						key = itemPath + ".invoiceNumber";
+						keys.Add(key);
+						key = itemPath + ".plant";
+						keys.Add(key);
+						key = itemPath + ".customerBatchNumber";
+						keys.Add(key);
+						key = itemPath + ".vendorBatchNumber";
+						keys.Add(key);
+						key = itemPath + ".tssArticleNumber";
+						keys.Add(key);
+						key = itemPath + ".itemPosition";
+						keys.Add(key);
+						key = itemPath + ".salesOrderItem";
+						keys.Add(key);
+						key = itemPath + ".conditionUnit";
+						keys.Add(key);
+						key = itemPath + ".conditionValue";
+						keys.Add(key);
+						key = itemPath + ".totalValue";
+						keys.Add(key);
+
+						if (this.deliveryNote.IsInitial())
+						{
+							key = deliveryPath + ".deliveryNumber";
+							keys.Add(key);
+							key = deliveryPath + ".deliveryDate";
+							keys.Add(key);
+							key = itemPath + ".manufacturingDate";
+							keys.Add(key);
+							key = itemPath + ".salesOrderNumber";
+							keys.Add(key);
+						}
+
+						var Items : JsonResult;
+						Items = Json.ParseKeyValues(keys, res);
+						var vendorBatchNumber;
+						var itemPosition;
+						var deliveredQuantity;
+						var unitOfMeasure;
+						var salesOrderNumber;
+						var invoiceNumber;
+						var manufacturingDate;
+						var ProdNum;
+						var Plant;
+						var CustBatchNumber;
+						var salesOrderItem;
+						var totalValue;
+						var conditionUnit;
+						var conditionValue;
+
+						if (!Items.IsInitial())
+						{
+							if (Items.KeyValue.Count() > 0)
+							{
+								foreach (var Item in Items.KeyValue)
+								{
+									switch (Item.Key)
+									{
+										case (itemPath + ".deliveredQuantity")
+										{
+											deliveredQuantity = Item.Value;
+										}
+										case (itemPath + ".unitOfMeasure")
+										{
+											unitOfMeasure = Item.Value;
+										}
+										case (itemPath + ".plant")
+										{
+											Plant = Item.Value;
+										}
+										case (itemPath + ".customerBatchNumber")
+										{
+											CustBatchNumber = Item.Value;
+										}
+										case (itemPath + ".vendorBatchNumber")
+										{
+											vendorBatchNumber = Item.Value;
+										}
+										case (itemPath + ".tssArticleNumber")
+										{
+											ProdNum = Item.Value;
+										}
+										case (itemPath + ".invoiceNumber")
+										{
+											invoiceNumber = Item.Value;
+										}
+										case (itemPath + ".itemPosition")
+										{
+											itemPosition = Item.Value;
+										}
+										case (itemPath + ".salesOrderItem")
+										{
+											salesOrderItem = Item.Value;
+										}
+										case (deliveryPath + ".deliveryNumber")
+										{
+											deliveryNumber = Item.Value;
+										}
+										case (deliveryPath + ".deliveryDate")
+										{
+											deliveryDate = Item.Value;
+										}
+										case (itemPath + ".manufacturingDate")
+										{
+											manufacturingDate = Item.Value;
+										}
+										case (itemPath + ".salesOrderNumber")
+										{
+											salesOrderNumber = Item.Value;
+										}
+										case (itemPath + ".conditionUnit")
+										{
+											conditionUnit = Item.Value;
+										}
+										case (itemPath + ".conditionValue")
+										{
+											conditionValue = Item.Value;
+										}
+										case (itemPath + ".totalValue")
+										{
+											totalValue = Item.Value;
+										}
+									}
+								}
+							}
+						}
+						var itm : elementsof ServiceRequest.Item;
+						var itmPrd : elementsof ServiceRequest.Item.ItemProduct;
+						var scdl : elementsof ServiceRequest.Item.ItemScheduleLine;
+						var prdkey : ProductInternalID;
+						var qty;
+
+						if (!invoiceNumber.IsInitial())
+						{					  
+							var itminsta = TktRoot.Item.Create(itm);
+							if (itminsta.IsSet())
+							{
+								//itminsta.ID = itemPosition;
+								itminsta.InvoiceItemNo = itemPosition;
+								itminsta.ZCustBatchNo = CustBatchNumber;
+								itminsta.ZPlant = Plant;
+								itminsta.ZVendorBatch = vendorBatchNumber;
+								
+								if (TktRoot.TypeofComplaint == "1")
+								{
+									itminsta.UserServiceTransactionProcessingTypeCode = "ZCR";
+								}
+								else
+								{
+									itminsta.UserServiceTransactionProcessingTypeCode = "ZRE1";
+								}
+								if (IsDevSys)
+								{
+									itminsta.ItemProduct.ProductKey.ProductID.content = "ORAR00110-N7003";
+								}
+								else
+								{
+									itminsta.ItemProduct.ProductKey.ProductID.content = ProdNum;
+								}
+								var Mat : ProductInternalID;
+								Mat = itminsta.ItemProduct.ProductKey.ProductID;
+								var Prod = Material.Retrieve(Mat);
+								if (Prod.IsSet())
+								{
+									if (Prod.Description.Count() > 0)
+										itm.Description.content = Prod.Description.GetFirst().Description.content;
+								}
+								
+							}
+							if (itminsta.FirstRequestedItemScheduleLine.IsSet())
+							{
+								itminsta.FirstRequestedItemScheduleLine.Quantity.content = deliveredQuantity;
+						
+								if (unitOfMeasure == "PC")
+								{								
+									itminsta.FirstRequestedItemScheduleLine.Quantity.unitCode = "ZPC";
+								}
+								else
+								{
+									itminsta.FirstRequestedItemScheduleLine.Quantity.unitCode = unitOfMeasure;
+								}
+								itminsta.LinkedInvoice = invoiceNumber;
+								if (TktRoot.TypeofComplaint == "1")
+								{
+									if (!conditionValue.IsInitial() && conditionValue != "null")
+										itminsta.CreditUnit.content = conditionValue;
+									if (!conditionUnit.IsInitial() && conditionUnit != "null")
+										itminsta.CreditQuantity = conditionUnit;
+									if (!totalValue.IsInitial() && totalValue != "null")
+										itminsta.TotalCredit.content = totalValue;
+								}
+								
+								//itminsta.FlagFulfilmentProcessingAsNotRelevant();
+								
+							}
+							if (this.deliveryNote.IsInitial() && ProdNum == ProdID)
+							{
+								var Dlvry : elementsof ServiceRequest.TrnsDeliveries;				 
+								this.deliveryNote = deliveryNumber;
+								this.pos = itemPosition;
+								this.batchNo = vendorBatchNumber;
+								this.deliveryQuan.content = deliveredQuantity; 
+								this.deliveryQuan.unitCode = unitOfMeasure;
+								this.deliveryDate = ABSL:Date.ParseFromString(deliveryDate.Replace("-", "")); 
+								this.orderNo = salesOrderNumber;
+								this.invoiceNo = invoiceNumber;
+								this.custBatch = CustBatchNumber;
+								this.Plant = Plant;
+							
+								if (!manufacturingDate.IsInitial())
+								{
+							   
+									var Mfgdt = manufacturingDate;//.Replace("-", "");
+									var Curedt = ABSL:Date.ParseFromString(Mfgdt);
+									var month = Numeric.ParseFromString(Curedt.GetMonth());
+									if (month < 4)
+										this.currentDate_String = "1";
+									else if (month < 7)
+										this.currentDate_String = "2";
+									else if (month < 10)
+										this.currentDate_String = "3";
+									else
+										this.currentDate_String = "4";
+
+									var Year = Curedt.GetYear();
+									if (Year.Length() > 3)
+									{
+										this.currentDate_String = this.currentDate_String + Year.Substring(2);
+									}
+
+								}	
+							}												
+						}
+						j = j + 1;
+						invoiceNumber.Clear();
+					}
+					i = i + 1;
+				}
+			}
+		}
+		else
+		{
+			var flrmsg = msg.KeyValue.Where(k => k.Key == "status.faultMessage[1].faultMessage").GetFirst().Value;
+			raise Msg.Create("E", flrmsg);
+
+		}
+	}
+	if (j >= 1)
+	{
+		var scsmsg = "Products have been added from Invoice";
+		raise Msg.Create("S", scsmsg);
+
+	}
+
+}
+else
+{
+	raise Msg.Create("E", "Unable to fetch data at the moment");
+}
+
+
+
+

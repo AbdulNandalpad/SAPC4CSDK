@@ -1,0 +1,74 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ServiceRequest
+		Node: Root
+		Validation: Action 
+
+		Script file signature
+		----------------------------
+		Returns: Boolean
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This validation script can have a return value of either true or false, which determines whether the action implemented by SAP is executed or not.
+		All fields in this business object are read-only and cannot be changed.
+*/
+
+import ABSL;
+
+var Root = this;
+if (Root.IsSet() && Root.TypeofComplaint != "1")
+{
+	if (Root.RefundType.IsInitial() ||
+		Root.RefundControl.IsInitial() ||
+		Root.FollowupAct.IsInitial())
+	{
+		raise Msg.Create("E", "Please fill Refund Type, Refund Control and Follow Up Activity to release the document");
+		return false;
+	}
+}
+
+if (Root.TypeofComplaint == "1" && (Root.CreditDebitNoteType.IsInitial() ||
+								   Root.CreditDebitValue.content.IsInitial()))
+{
+	raise Msg.Create("E", "Please maintain 'Credit/Debit Value' and 'Credit/Debit Note Type' to release the item");
+	return false;
+}
+
+if (Root.TypeofComplaint == "1" && Root.ReasonCode.IsInitial())
+{
+	raise Msg.Create("E", "Please maintain 'Reason Code' to release the item");
+	return false;
+}
+
+foreach (var item in this.Item)
+{
+	if (item.UserServiceTransactionProcessingTypeCode.IsInitial())
+	{
+		raise Msg.Create("E", "Please fill Processing Type for all the Items, under General Data before releasing the document");
+		return false;	
+	}
+
+	if (item.Status.ServiceRequestExecutionLifeCycleStatusCode != "6")
+	{
+		raise Msg.Create("E", "Please do 'Check Consistency' before releasing the document");
+		return false;	
+	}
+
+	if(item.FirstFulfilledItemScheduleLine.Quantity.content.IsInitial())
+	{
+		raise Msg.Create("E", "Please fill the Return/Credit Quantity, cannot release the item with 0 Quantity");
+		return false;	
+	}
+
+	if ((item.InvoiceItemNo.StartsWith("9") && item.InvoiceItemNo.Length() == 6))
+	{
+		raise Msg.Create("E", "Batch Split items with 900000 series cannot be released to SAP ERP,pls. use main line item");
+		return false;
+	}
+}
+
+
+return true;

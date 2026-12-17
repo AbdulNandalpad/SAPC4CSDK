@@ -1,0 +1,61 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: AtlassianAPI
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.PlatinumEngineering;
+
+var TSR_Root = this.ToParent;
+var locked = false;
+var checkLock;
+
+//Check whether the Object is locked or not
+if (Context.IsPatchSolution())
+	checkLock = BOAction.CheckLock("ESR", "http://0001086552-one-off.sap.com/YPYPHWFHY_", "Root", TSR_Root.UUID.content);
+else
+	checkLock = BOAction.CheckLock("ESR", "http://0001086552-one-off.sap.com/Y1WQ4AMSY_", "Root", TSR_Root.UUID.content);
+
+if (checkLock.MessageTypeItem.Count() > 0)
+{
+	foreach (var item in checkLock.MessageTypeItem)
+	{
+		if (item.MessageSeverityText == "E" && item.MessageID.content == "AP_ESI_COMMON/101")
+		{
+			locked = true;
+			break;
+		}
+	}
+}
+
+// If Object is not locked, then update the Root Fields
+if (this.IsSet() && locked == false)
+{
+	if (this.JIRAStatus == "DONE")
+	{
+		TSR_Root.Status1.content = "07";
+		if (this.resolution.content == "DUPL")
+		{
+			TSR_Root.UStatus.content = "12";
+		}
+		else
+		{
+			TSR_Root.UStatus.content = "06";
+		}
+		//End Date
+		if (!TSR_Root.ExpectedProcessingDatePeriod.IsSet()) 
+		{ TSR_Root.ExpectedProcessingDatePeriod.Create(); }
+		if (TSR_Root.ExpectedProcessingDatePeriod.IsSet() && TSR_Root.ExpectedProcessingDatePeriod.EndDate.IsInitial()) 
+		{ TSR_Root.ExpectedProcessingDatePeriod.EndDate = Context.GetCurrentSystemDate(); }
+	}
+}

@@ -1,0 +1,13 @@
+﻿import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.MOM.Global;
+
+var topSalesManagerPartyID : DataType::PartyID;
+var employee = Employee.Retrieve(aaaw);
+
+// Return intial ID in case none owner Employee is matched by provided UUID
+if (!employee.IsSet()) return topSalesManagerPartyID;
+// Get the Oranisational Unit Assignments of the employee 
+
+return topSalesManagerPartyID;

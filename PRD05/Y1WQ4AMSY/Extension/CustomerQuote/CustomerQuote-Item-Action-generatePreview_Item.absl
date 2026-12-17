@@ -1,0 +1,54 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Item
+		Action: generatePreview_Item 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+import AP.PC.IdentityManagement.Global;
+var logid = Context.GetCurrentIdentityUUID().content;
+var query_iden = Identity.QueryByElements;
+var resultData_iden;
+// 2. Selection
+var selectionParams_iden = query_iden.CreateSelectionParams();
+selectionParams_iden.Add(query_iden.UUID.content, "I", "EQ", logid.ToString());
+// Result
+ resultData_iden = query_iden.ExecuteDataOnly(selectionParams_iden).GetFirst();
+if (resultData_iden.ID.content == "_C4C_DEV_ODA")
+{
+	return;
+}
+if(!this.GetFirst().textfragitemid.IsInitial())
+{
+	if(this.GetFirst().textfragitemid != this.GetFirst().textfragitemid_oval ){
+	this.GetFirst().textfragitemid_oval= this.GetFirst().textfragitemid;
+	var query = TextFragements.QueryByElements;
+	var resultData;
+	
+	// 2. Selection
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.ID2 , "I", "EQ",this.GetFirst().textfragitemid);
+	
+	// Result
+	 resultData = query.ExecuteDataOnly(selectionParams);
+	 if(resultData.Count() > 0)
+	 {
+		var BO = TextFragements.Retrieve(resultData.GetFirst().ID);
+		if(BO.IsSet()){
+			this.GetFirst().textpreviewitem = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+		}
+	 }
+   }
+}
+else{
+	this.GetFirst().textpreviewitem.Clear();
+}

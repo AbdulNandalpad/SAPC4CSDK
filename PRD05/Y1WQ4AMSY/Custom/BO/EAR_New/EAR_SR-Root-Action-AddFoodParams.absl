@@ -1,0 +1,65 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: AddFoodParams 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+/*
+var OpOth : elementsof this.OPOthers;
+var Opexs : elementsof this.OPOthers;
+var Opoths : collectionof elementsof this.OPOthers;
+var OpOthExst : collectionof elementsof this.OPOthers;
+
+var OpCond : elementsof this.Operatingconditions;
+var OpConds : collectionof elementsof this.Operatingconditions;
+var Food = this.FoodIndustry;
+if (Food.IsSet())
+{
+	if (Food.FoodApl && Food.ClngMda.IsInitial())
+	{ 
+		var ClngParm = this.OPOthers.Where(o => o.CondName.StartsWith("Cleaning"));
+		if (ClngParm.Count() == 0)
+		{
+			OpOth.CondName = "Cleaning Media Sequence";
+			Opoths.Add(OpOth);
+			OpOth.Clear();
+
+			OpOth.CondName = "Cleaning Media Solution Concentration(%)";
+			Opoths.Add(OpOth);
+			OpOth.Clear();
+
+			OpOth.CondName = "Cleaning Cycle Time Duration";
+			Opoths.Add(OpOth);
+			OpOth.Clear();
+
+			OpOth.CondName = "Cleaning Media Pressure";
+			Opoths.Add(OpOth);
+			OpOth.Clear();
+
+			OpOth.CondName = "Cleaning Media Temperature";
+			Opoths.Add(OpOth);
+			OpOth.Clear();
+
+			foreach (var Condt in this.OPOthers)
+			{
+				OpOth.CondName = Condt.CondName;
+				OpOth.CondDesc = Condt.CondDesc;
+				Opoths.Add(OpOth);
+				OpOth.Clear();
+
+			}
+
+			this.OPOthers.Delete();
+			this.OPOthers.CreateMass(Opoths);
+		}
+	}
+}
+*/

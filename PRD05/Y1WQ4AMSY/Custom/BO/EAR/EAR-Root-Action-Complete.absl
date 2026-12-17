@@ -1,0 +1,17 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR
+		Node: Root
+		Action: Complete 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+// Set EAR to status Completed
+this.Status = EARStatusCode.CO_4;

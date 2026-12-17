@@ -1,0 +1,144 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: txt2
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.CRM.Global as CRM;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.PC.ActivityManagement.Global;
+import CommunicationServicesManagement.Global;
+import AP.Common.GDT;
+import DocumentServices.Global;
+import BASIS.Global as apBASIS;
+import AP.FO.ProductDataMaintenance.Global;
+import AP.FO.MOM.Global;
+
+var elActivityEmpot  : elementsof Activity;
+var instActivity;
+var elActivityParty : elementsof Activity.Party;
+var elActivityTxtCollTxt : elementsof Activity.TextCollection.Text;
+var elActivityTxtCollTxtCntnt : elementsof Activity.TextCollection.Text.TextContent;
+var instActivityTxtColl;
+var instActivityTxtCollTxt;
+var ESRID;
+var ESRName;
+var ESRProd;
+var OpptID;
+var OpptName;
+var Service;
+var AccountName;
+var Notes;
+var Req;
+var Owner;
+var ReqName;
+var OwnName;
+var Date;
+if(!this.SAP_SystemAdministrativeData.LastChangeDateTime.IsInitial())
+		{
+			 Date = this.SAP_SystemAdministrativeData.LastChangeDateTime.ToString();
+		}
+
+if((this.CompareChange.IsInitial()) || (this.CompareChange != Date))
+{
+	
+		var Ident : Identity = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+		if (Ident.IsSet())
+		{
+			var bpuuid = Ident.BusinessPartnerUUID;
+			this.ChangedBy = bpuuid;
+		}
+		//var Date = this.ChangeOn;
+		
+			this.CompareChange = Date;
+		//	AccountName = Root.a
+		if(!this.Notes2.IsInitial())
+		{
+			 //Send an email on addition of Notes
+			ESRID =  this.ESRID.RemoveLeadingZeros();
+			if(this.ToRoot.IsSet())
+			{
+				var Root = this.ToRoot;
+				ESRName = Root.Name;
+				ESRProd = Root.PrdID.content;
+				OpptID  = Root.OpportunityID.content.RemoveLeadingZeros();
+				OpptName = Root.OpptName;
+				Service  = Root.ServiceType.GetDescription();
+				Req      = Root.ReqtUUID;
+				Owner    = Root.OwnerUUID;
+				ReqName = Root.RequestorName;
+				OwnName = Root.OwnerName;
+			}
+			Notes = this.Notes2;
+
+			elActivityEmpot.TypeCode="39";
+			//maintain Subject
+			elActivityEmpot.SubjectName = "Note is added/updated by your colleague for the ESR - " + ESRID.content + " - " + ESRName;
+			//create new instance 
+			instActivity = Activity.Create(elActivityEmpot);
+
+//Send To
+if(!Req.content.IsInitial())
+{
+var elActivityToParty3 : elementsof Activity.Party;
+//elActivityToParty3.PartyName = "Shweta.Kulkarni@bpterp.com";
+elActivityToParty3.PartyUUID = Req.content;
+instActivity.MessageToParty.Create(elActivityToParty3);
+}
+//cc
+var jiraExist = false;
+if(this.ToParent.AtlassianAPI.IsSet() && !this.ToParent.AtlassianAPI.JIRAKEY.IsInitial())
+jiraExist = true;
+if(!Owner.content.IsInitial() && !jiraExist)
+{
+var elActivityToParty2 : elementsof Activity.Party;
+elActivityToParty2.PartyUUID = Owner.content;
+instActivity.MessageToParty.Create(elActivityToParty2);}
+
+
+
+if((!Owner.content.IsInitial()) || (!Req.content.IsInitial()))
+{
+//Create a text of type "Body Text"
+
+	instActivityTxtColl = instActivity.TextCollection.Create();
+	elActivityTxtCollTxt.TypeCode.content = "10002";
+	instActivityTxtCollTxt = instActivityTxtColl.Text.Create(elActivityTxtCollTxt);
+
+	var text;
+
+	text = "</head><body><p>Dear User,</p>" +
+			"<p> There is a Note added/updated for the ESR ID - "+ " " + ESRID.content + " - " + ESRName + ".<br><br>Please find below ESR details :<br></p>" +
+			"<p><ul><li>ESR ID : <b>" + ESRID.content + "</b></li>" +
+					"<li>ESR Name : <b>" + ESRName + "</b></li>" +
+					"<li>Product : <b>" + ESRProd  + "</b></li>" +
+					"<li>Opportunity ID : <b>" + OpptID + "</b></li>" +
+					"<li>Opportunity Name : <b>" + OpptName + "</b></li>" +
+					"<li>Service Type: <b>" + Service + "</b></li>" +
+					"<li>Requestor : <b>" + ReqName + "</b></li>" +
+					"<li>Owner : <b>" + OwnName + "</b></li>" +
+					"<li>Notes : <b>" + Notes + "</b></li>" +
+			"</ul></p>" + 
+			 "<br><br><p>Regards, <br>" + "C4C" + "</p></body></html>";
+	elActivityTxtCollTxtCntnt.Text.content = "<html><head><meta content='text/html; charset=utf-8' http-equiv='Content-Type'>" + text;
+	instActivityTxtCollTxt.TextContent.Create(elActivityTxtCollTxtCntnt);
+	instActivity.Send();
+
+	}
+
+
+		}
+}
+
+

@@ -1,0 +1,69 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: TestInfo
+		Action: MsrmntCopy 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+var msrmnt : elementsof ESR.TestInfo;
+var Srvc  =  this.ToParent;
+
+msrmnt.MeasurementType = this.MeasurementType;  //Measurement Group
+msrmnt.MsrmntTyp = this.MsrmntTyp;
+msrmnt.MeasurementSubType = this.MeasurementSubType;
+msrmnt.ProdID = this.ProdID;
+msrmnt.MsurPlc = this.MsurPlc;
+msrmnt.MsurNo = this.MsurNo;
+msrmnt.AddTestInfo = this.AddTestInfo;
+msrmnt.SmplArvlDateHdr = this.SmplArvlDateHdr;
+msrmnt.SvcTyp = this.SvcTyp;
+msrmnt.line = this.ToParent.TestInfo.Count() + 1;
+msrmnt.TestTyp = this.TestTyp;
+msrmnt.MvmntTyp = this.MvmntTyp;
+msrmnt.RodTyp = this.RodTyp;
+msrmnt.StndTyp = this.StndTyp;
+msrmnt.AltRefHdr = this.AltRefHdr;    
+msrmnt.TstStnd = this.TstStnd;      
+msrmnt.TstCde = this.TstCde;        
+msrmnt.CustTSS = this.CustTSS;
+
+Srvc.TestInfo.Create(msrmnt);
+
+if (Srvc.ServiceType.content == "MLT" || Srvc.ServiceType.content == "TCM")
+{
+	var testcol = Srvc.TestInfo.Where(t => t.line == msrmnt.line);
+	var test = testcol.GetFirst();
+	foreach (var dtl in this.AdtnlDets)
+	{
+
+		var Adtnl : elementsof ESR.TestInfo.AdtnlDets;
+
+		Adtnl.PartProdID = dtl.PartProdID;
+		Adtnl.MatType = dtl.MatType;
+		Adtnl.NoOfSampls = dtl.NoOfSampls;
+		Adtnl.SmplArvlDate = dtl.SmplArvlDate;
+		Adtnl.SmplRtntn = dtl.SmplRtntn;
+		Adtnl.DrwngNo = dtl.DrwngNo; 
+		Adtnl.ProductSubCategoryInternalID = dtl.ProductSubCategoryInternalID;
+		Adtnl.Sysele = dtl.Sysele; 
+		Adtnl.AddtnlProdID = dtl.AddtnlProdID;   
+		Adtnl.lotno = dtl.lotno;
+		Adtnl.AltRef = dtl.AltRef;
+		Adtnl.SmplLin = dtl.SmplLin;
+
+		test.AdtnlDets.Create(Adtnl);
+
+	}
+}           
+
+
+
+

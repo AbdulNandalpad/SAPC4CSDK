@@ -1,0 +1,5 @@
+﻿import ABSL;
+var result : DataType::ESRSTATUSCode;
+
+result.content = "10";
+return result;

@@ -1,0 +1,22 @@
+﻿import ABSL;
+
+var result : elementsof BusinessObject::LocalizedMessage;
+
+// Build query object to read the localized messages
+var query = LocalizedMessage.FindMessage.QueryByElements;
+
+// Build Selection parameters
+var selectionParams = query.CreateSelectionParams();
+selectionParams.Add(query.AppArea,	"I", "EQ", appArea);
+selectionParams.Add(query.MsgNbr,	"I", "EQ", msgNbr);
+selectionParams.Add(query.LangCode,	"I", "EQ", langCode);
+// Exceute query
+var resultData = query.ExecuteDataOnly(selectionParams);
+
+if (resultData.Count() > 0) {
+	var locMsg			= resultData.GetFirst();
+	result.MsgSeverity	= locMsg.MsgSeverity;
+	result.MsgText		= locMsg.MsgText;
+}
+
+return result;

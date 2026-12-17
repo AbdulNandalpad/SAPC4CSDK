@@ -1,0 +1,163 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: SendEmail 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+import AP.Common.GDT;
+import AP.CRM.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.ActivityManagement.Global; 
+import AP.PlatinumEngineering as Platinum;
+
+var NewParty : elementsof EAR_SR.Party;
+this.EARConsistent = false;
+var COMB_CO_BS_ALL;
+var AddEMail;
+var AddOwner;
+var MaterFam = this.ZMaterFam.content; 
+this.CompletedDate = Context.GetCurrentSystemDate();
+if (this.Confidential == true)
+{
+	if (!this.ConfEmailID.IsInitial())
+	{
+		var Con = this.ConfEmailID.TrimLeft();
+		var Con1 = Con.TrimRight();
+
+		COMB_CO_BS_ALL = Con1; 
+	}//this.ConfEmailID;
+
+	if (!this.ZAddConfEmail.IsInitial())
+	{
+		var cmail = this.ZAddConfEmail.TrimLeft();
+		var cmaill = cmail.TrimRight();
+
+		AddEMail = cmaill; 
+	}//this.ZAddConfEmail;
+	AddOwner = this.ZAddConfOwner;
+}
+else
+{
+	if (!this.NonConfEmail.IsInitial())
+	{
+		var Con = this.NonConfEmail.TrimLeft();
+		var Con1 = Con.TrimRight();
+
+		COMB_CO_BS_ALL = Con1; 
+	}//this.NonConfEmail;
+
+	if (!this.ZAddNConfEmail.IsInitial())
+	{
+		var cmail = this.ZAddNConfEmail.TrimLeft();
+		var cmaill = cmail.TrimRight();
+
+		AddEMail = cmaill; 
+	}//this.ZAddNConfEmail;
+	AddOwner = this.ZAddNConfOwner;
+}
+if (this.Owner.IsInitial())
+{
+	this.UStatus.content = "10";//Unassigned
+}
+else
+{
+	this.UStatus.content = "03";//Assigned
+	this.Status1.content = "02";
+	
+	if (this.Spring.IsInitial())
+	{
+		this.OwnerFlag = true;
+		this.SpringFlag = false;
+	}
+	else
+	{
+		this.OwnerFlag = false;
+		this.SpringFlag = true;
+	}
+}
+
+if ((this.Owner.IsInitial()) || (!AddEMail.IsInitial()))
+{
+	if (!COMB_CO_BS_ALL.IsInitial())
+	{
+		var elActivityRoot : elementsof Activity;
+		var instActivity;
+		var elActivityParty : elementsof Activity.Party;
+		// Activity: define text collection
+		var elActivityTxtCollTxt : elementsof Activity.TextCollection.Text;
+		var elActivityTxtCollTxtCntnt : elementsof Activity.TextCollection.Text.TextContent;
+		var instActivityTxtColl;
+		var instActivityTxtCollTxt;
+		elActivityRoot.TypeCode = "39";
+		elActivityRoot.SubjectName = "EAR Form - " + this.ID.content + " is assigned to Designer Specialist Team";
+		instActivity = Activity.Create(elActivityRoot);
+
+		//MessageFromParty will be automatically set from your session but if from some reason is not set then you have to set/change it by yourself with REAL employee name from your system
+		/*if (! instActivity.MessageFromParty.IsSet()) {
+		//real employee from your system defined by ID, Name or Email:
+		elActivityParty.PartyName = "Shweta Kulkarni"; 
+		instActivity.MessageFromParty.Create(elActivityParty);
+		}*/
+
+		//MessageFromParty will be automatically set from your session but if from some reason is not set then you have to set/change it by yourself with REAL employee name from your system
+		if (!instActivity.EmployeeResponsibleParty.IsSet())
+		{
+			//real employee from your system defined by ID, Name or Email:
+			elActivityParty.PartyName = COMB_CO_BS_ALL; 
+			instActivity.EmployeeResponsibleParty.Create(elActivityParty);
+		}
+
+		//message sent to
+		elActivityParty.PartyName = COMB_CO_BS_ALL;//"Shweta Kulkarni"; 
+		instActivity.MessageToParty.Create(elActivityParty);
+
+		if (!AddEMail.IsInitial())
+		{
+			//message sent to Additional Emails
+			elActivityParty.PartyName = AddEMail;
+			instActivity.MessageToParty.Create(elActivityParty);
+
+			NewParty.Clear();
+			NewParty.PartyKey.PartyID.content = AddOwner;
+			NewParty.RoleCategoryCode = "46";
+			NewParty.RoleCode = "46";
+			this.Party.Create(NewParty);
+
+		}
+
+
+		instActivity.ActivityParty.Create(elActivityParty);
+		instActivityTxtColl = instActivity.TextCollection.Create();
+
+		elActivityTxtCollTxt.TypeCode.content = "10002";
+		instActivityTxtCollTxt = instActivityTxtColl.Text.Create(elActivityTxtCollTxt);
+
+
+		var text1 = "<html><head></head><body><div>Dear colleagues, <br><br>";
+		//https://my324496.crm.ondemand.com//sap/byd/nav?bo=YPYPHWFHY_EAR_SR_TT&nav_mode=TI&param.Key=
+		//https://my352500-sso.crm.ondemand.com/sap/byd/nav?bo=YPYPHWFHY_EAR_SR_TT&nav_mode=TI&param.Key=
+		var text2 = "EAR Form -" + this.ID.content + " is assigned to Designer Specialist Team , Please access through the link" + " : <a href=\"https://my332854-sso.crm.ondemand.com/sap/byd/nav?bo=Y1WQ4AMSY_EAR_SR_TT&nav_mode=TI&param.Key=" + this.EARUUID.content.ToString() + "\">" + this.ID.RemoveLeadingZeros().content + "</a>" + "<br><br>";
+		var text3 = "<br> Thanks, <br>";
+		var text4 = this.RequestorName;
+
+
+		elActivityTxtCollTxtCntnt.Text.content = text1 + text2 + text3 + text4; 
+		instActivityTxtCollTxt.TextContent.Create(elActivityTxtCollTxtCntnt);
+		this.SendEmailFlag = true;
+		this.EARConsistent = false;
+		//send messag
+		instActivity.Send();
+	}
+}
+

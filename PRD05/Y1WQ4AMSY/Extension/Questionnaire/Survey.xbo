@@ -1,0 +1,15 @@
+﻿import AP.Common.GDT;
+import AP.FO.Activity.Global;
+import AP.CRM.Global;
+[Extension] businessobject AP.FO.Activity.Global:Questionnaire {
+ 
+        // You must activate this business object before you can access the extension fields
+        // or messages in script files, forms, and screens.
+
+		element OpportLevel_Survey: String; 
+   		node ValuationCollection {
+			element CreatedBy : MediumText;
+   	    } 
+     
+  
+}

@@ -1,0 +1,325 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ServiceRequest
+		Node: Root
+		Action: CreateEAR 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.ActivityManagement.Global; 
+import AP.FO.MOM.Global;
+import AP.FO.Product.Global;
+import AP.FO.ProductDataMaintenance.Global;
+
+//Collect the data from Account
+var EARTmpl : elementsof EAR_SR;
+var items = this.Item;
+var EARType;
+var Continent;
+if (this.BuyerParty.IsSet())
+{
+	var Account = this.BuyerParty;
+	if (Account.Customer.IsSet())
+	{
+
+		if (Account.AddressSnapshot.IsSet())
+		{
+			var addr = Account.AddressSnapshot;
+			if (addr.PostalAddress.GetFirst().IsSet())
+			{
+				var cntry = addr.PostalAddress.GetFirst().CountryCode;
+				if (!cntry.IsInitial())
+				{
+					var Cont = CONTINENT.QueryByElements;
+					var ContParam = Cont.CreateSelectionParams();
+					ContParam.Add(Cont.COUNTRY, "I", "EQ", cntry);
+					var ContResult = Cont.Execute(ContParam);
+					if (ContResult.GetFirst().IsSet())
+					{
+						var lv_continent = ContResult.TEXT.GetFirst().CONTINENT.content;
+						Continent = lv_continent;
+					}
+				}
+			}
+		}
+		var AcntCmn = Account.Customer.CurrentCommon;
+		EARTmpl.MarketSeg.content = AcntCmn.MKT_SEG_CODE;
+
+		//Adjusting the Market Seg group code to SDK one - Have Key length Issues
+		if(AcntCmn.MKT_SEG_GRP_CDE.Contains("DU_"))
+		EARTmpl.MktSegGrpCode = AcntCmn.MKT_SEG_GRP_CDE.Replace("DU_","");
+		else if(AcntCmn.MKT_SEG_GRP_CDE.Contains("_"))
+		EARTmpl.MktSegGrpCode = AcntCmn.MKT_SEG_GRP_CDE.Replace("_","");
+		else
+		EARTmpl.MktSegGrpCode = AcntCmn.MKT_SEG_GRP_CDE;
+
+		EARTmpl.AppCode.content = AcntCmn.ApplicationCode;
+		if (Account.Customer.ABCClassifications.IsSet())
+			EARTmpl.CSLevel.content = Account.Customer.ABCClassifications.CustomerABCClassificationCode.content;
+		EARTmpl.BusSegt.content = AcntCmn.BUS_SEG_CDE.GetDescription();
+	}
+}
+
+
+
+// Collect the data from Complaint
+var RefObj = this.ServiceReferenceObject;
+foreach (var item in this.ServiceReferenceObject)
+{
+
+	var slctd = item.TechSrv;
+	//EAR ID
+	var EARID = NumberRange.DrawNumber("EAR_SR"); 
+	EARTmpl.EARID.content = EARID.ToString();
+	EARTmpl.RDSer = slctd.SrvType;
+	EARTmpl.ID.content = EARID.ToString() + "_" + "REV" + "0";
+	var ID = EARTmpl.ID.content;
+
+	//EAR Name
+	var SerType = slctd.SrvType.GetDescription();
+	var PrdID = item.MaterialKey.ProductID.content;
+	var OppName = this.Name.content;
+	EARTmpl.OpportunityID = this.ID.RemoveLeadingZeros();
+	EARTmpl.Name = ID + "-" + SerType + "-" + PrdID + "-" + OppName;
+	
+	//Complaint Items
+	if (!item.MaterialKey.ProductID.content.IsInitial())
+	{
+		var PrdIDD = item.MaterialKey.ProductID;
+		EARTmpl.PrdID = PrdIDD;
+
+			
+		if (item.Material_V1.IsSet())
+		{
+			var itm = item.Material_V1.Common;
+
+			EARTmpl.ItemAmount.content = this.CreditDebitValue.content;
+			EARTmpl.ItemAmount.currencyCode = this.CreditDebitValue.currencyCode;
+				
+			if (Continent.Contains("America"))
+			{
+				EARTmpl.ZRegion.content = "03";
+			}
+			else if (Continent.Contains("APAC"))
+			{
+				EARTmpl.ZRegion.content = "02";
+			}
+			else if (Continent.Contains("Europe"))
+			{
+				EARTmpl.ZRegion.content = "01";
+			}
+			if (!itm.MAT_TYPE.IsInitial())
+			{
+				EARTmpl.MaterialType.content = itm.MAT_TYPE;
+			}
+			if (!itm.MAT_CODE.IsInitial())
+			{
+				EARTmpl.Mat_Code = itm.MAT_CODE;
+			}
+			EARTmpl.CstPartNum = this.CustomerItemNo;
+			if (EARTmpl.CstPartNum.IsInitial())
+			{
+				var Mat = item.Material_V1;
+				var OoDID : OriginOfData.OriginOfData.OriginOfDataID;
+				if (Mat.IsSet())
+				{
+					if (Mat.IsSet())
+					{ 
+						var OoD : OriginOfData=OriginOfData.Retrieve(Mat.InternalID);
+						if (OoD.IsSet())
+						{ 
+
+							var UnitPtyOOD = this.SalesUnitParty.Party;
+							if (UnitPtyOOD.IsSet())
+							{
+								if (UnitPtyOOD.BusinessPartner.IsSet())
+								{
+									if (!UnitPtyOOD.BusinessPartner.CurrentCommon.OOD_Routing.IsInitial())
+									{
+										//OoDID.content = Root.OOD_Routing;
+									}
+								}
+							}	
+						}
+					}
+
+					if (!Mat.InternalID.IsInitial())
+					{
+						var OoD : OriginOfData=OriginOfData.Retrieve(Mat.InternalID);
+						if (OoD.IsSet())
+						{
+							var OIMQry = ObjectIdentifierMapping.QueryByElements;
+							var OIMPrm = OIMQry.CreateSelectionParams();
+							var OIMRst;
+
+							OIMPrm.Clear(); 
+							OIMPrm.Add(OIMQry.LocalObjectNodeReference.ObjectTypeCode.content, "I", "EQ", "147");
+							if (this.BuyerParty.IsSet())
+							{
+								if (this.BuyerParty.Customer.IsSet())
+								{
+									OIMPrm.Add(OIMQry.LocalObjectNodeReference.UUID.content, "I", "EQ", this.BuyerParty.Customer.UUID.content);
+									OIMPrm.Add(OIMQry.RemoteIdentifierDefiningSchemeCode, "I", "EQ", "918");
+									OIMRst = OIMQry.ExecuteDataOnly(OIMPrm);
+									if (!OIMRst.Count().IsInitial())
+									{ 
+										var custitms = OoD.OriginOfData.Where(n => n.OriginOfDataID.content == OoDID.content).CustomerItem;
+										foreach (var custitm in custitms.Where(n => n.ExternalID.content == OIMRst.GetFirst().RemoteObjectID.content)) 
+										{
+											EARTmpl.CstPartNum = custitm.CustomerItemID; 
+										}
+									}
+									var Cust = this.BuyerParty.Customer;
+								}
+							}
+						}
+					}
+				}
+			}
+			if (!itm.QualCh.IsInitial())
+			{
+				EARTmpl.Qualitychar.content = itm.QualCh.content;
+			}
+	
+			if (!this.QuantityComplained.content.IsInitial())
+			{
+				EARTmpl.ExpectedQuantity.content = this.QuantityComplained.content;
+				EARTmpl.ExpectedQuantity.unitCode = this.QuantityComplained.unitCode;
+			}
+			EARTmpl.MilFlag = itm.Military;
+			if (itm.IsSet())
+			{
+				EARTmpl.ProductCategoryInternalID  = item.Material_V1.CrossProcessCategory.ProductCategoryIDKey.ProductCategoryInternalID;
+				EARTmpl.ProductCategoryDescription = item.Material_V1.CrossProcessCategory.ProductCategory.ProductCategoryDescription.GetFirst().Description.content;	
+							
+				var ProdCatNew = EARTmpl.ProductCategoryInternalID;
+				if (!ProdCatNew.IsInitial())
+				{
+					var ProdCatQry = ProductCategoryHierarchy.QueryByIdentification;
+					var ProdCatPrm = ProdCatQry.CreateSelectionParams();
+					ProdCatPrm.Add(ProdCatQry.ProductCategoryInternalID, "I", "EQ", ProdCatNew);
+					var ProdCatRst = ProdCatQry.Execute(ProdCatPrm);
+					if (!ProdCatRst.Count().IsInitial())
+					{
+						var ProdCats = ProdCatRst.GetFirst().ProductCategory;
+						if (!ProdCats.Count().IsInitial())
+						{
+											
+							var ProdCat = ProdCats.Where(n => n.InternalID == ProdCatNew).GetFirst();
+							if (ProdCat.IsSet())
+							{
+								if (EARTmpl.ProductCategoryDescription.IsInitial())
+								{
+									var CatDesc = ProdCat.ProductCategoryDescription.Where(n => n.Description.languageCode == Context.GetCurrentUserLanguage()).GetFirst();
+									if (CatDesc.IsSet()) EARTmpl.ProductCategoryDescription = CatDesc.Description.content; 
+								}
+
+								if (EARTmpl.MainCode.IsInitial())
+								{
+
+									if (ProdCats.ParentProductCategory.Count() > 0)
+									{
+										if (ProdCat.ParentProductCategory.IsSet())
+										{
+											var parent = ProdCat.ParentProductCategory;
+											EARTmpl.MainCode = parent.InternalID.RemoveLeadingZeros();
+											if (parent.ProductCategoryDescription.GetFirst().IsSet())
+											{
+												EARTmpl.MainDesc = parent.ProductCategoryDescription.GetFirst().Description.content;
+												EARTmpl.MainFlag = true;//Control the visibility of Prd Main Code And Desc
+											}
+										}
+									}
+								}										
+							}
+						}
+					}
+
+				}
+			}
+			if (!itm.CustomerNS:Thickness.IsInitial())
+			{
+				EARTmpl.Thick = itm.CustomerNS:Thickness.ToString();
+			}
+			if (!itm.CustomerNS:Length.IsInitial())
+			{
+				EARTmpl.Lenth = itm.CustomerNS:Length.ToString();
+			}
+			if (!itm.CustomerNS:Width.IsInitial())
+			{
+				EARTmpl.Widthh = itm.CustomerNS:Width.ToString();
+			}
+			if (!itm.In_Diam.IsInitial())
+			{
+				EARTmpl.In_Diam = itm.In_Diam;
+			}
+			if (!itm.Out_Diam.IsInitial())
+			{
+				EARTmpl.Out_Diam = itm.Out_Diam;
+			}
+			if (!itm.Cleanliness.IsInitial())
+			{
+				EARTmpl.ReqClean.content = itm.Cleanliness.content;
+			}
+			if (!itm.InitialSampling.IsInitial())
+			{
+				EARTmpl.InitialSampling.content = itm.InitialSampling.content;
+			}
+		}
+		var itmid = item.ID;
+		EARTmpl.ItemID = "10";
+
+		var Act = this.BuyerParty.PartyKey.PartyID.RemoveLeadingZeros();
+		EARTmpl.Account = Act.content;
+		
+		EARTmpl.ConsistencyFlag = true;
+		EARTmpl.EARVersion = "0";
+		EARTmpl.CmplntNo.content = this.ID.content.RemoveLeadingZeros();
+		EARTmpl.CAQNo = this.CAQNo;
+		EARTmpl.SealType.content = "004";  //Related to Complaint
+		EARTmpl.projtyp.content = "SVC";     //Service
+		EARTmpl.projsubtyp.content = "CMPL"; //Complaint
+
+		var EAR = EAR_SR.Create(EARTmpl); 
+		
+		if (EAR.IsSet())
+		{
+			raise Msg.Create("S", SerType + " " + EARTmpl.ID.content.RemoveLeadingZeros() + " created" + " for the line item ");// + item.ID.RemoveLeadingZeros());
+	
+		    EAR.VersionFlag = true;
+			var EARitms = item.EARItems;
+			var EARItem : elementsof item.EARItems;
+			if (EARitms.Count() > 0)
+			{
+				var EARitm = EARitms.Where(n => n.EAR_ID.content == EARTmpl.ID.content);
+				if (EARitm.Count() == 0)
+				{
+					EARItem.EAR_ID.content = EARTmpl.ID.content;
+					var earinst = item.EARItems.Create(EARItem);
+					earinst.ToEAR = EAR;
+				}
+			}
+			else
+			{
+				EARItem.EAR_ID.content = EARTmpl.ID.content;
+				var earinst = item.EARItems.Create(EARItem);
+				earinst.ToEAR = EAR;
+			}
+			item.TechSrv.TechSrv.Clear();
+			item.TechSrv.SrvType.Clear();
+		}
+
+	}
+}
+

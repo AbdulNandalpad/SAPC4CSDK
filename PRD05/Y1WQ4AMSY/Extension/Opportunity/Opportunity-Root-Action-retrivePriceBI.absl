@@ -1,0 +1,1386 @@
+﻿import ABSL;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.PriceAndTax.Global;
+import AP.CRM.Global;
+import AP.Common.GDT;
+import AP.PDI.Utilities;
+import AP.FO.Product.Global;
+import CommunicationServicesManagement.Global;
+import DocumentServices.Global;
+import AP.FO.ProductDataMaintenance.Global;
+
+var Body;
+var originOD;
+var countryCode;
+var custcurrency;
+var salesunit;
+
+// Performance optimization: Cache for repeated queries
+var originOfDataCache : collectionof OriginOfData;
+var customerCache : collectionof Customer;
+var productCategoryCache : collectionof ProductCategoryHierarchy.ProductCategory;
+var commSystemUUID;
+var commSystemCached = false;
+
+foreach (var res in this)
+{
+	var item = res.Item; var BP = res.ProspectParty; var CustomerID; var CustomerPriceGroup;
+	var originOfData; var classCode; var SegmentCode; var MarSegmentgrpCode; var MarSegCode;
+	var requestorID; var currency; var Terr;
+	var minimumOrderLineAmt; var countrycdeJson; var classcdeJson;
+	// NOTE: supp1 removed from here   it is now declared per-item inside the item loop (Fix: country bleed-over)
+
+
+	// Requestor id hard code
+	requestorID = "\"requestorId\":\"X_WSO2_READ\",";
+
+	//Start of changes for CCP
+
+	var userIdentifierJson = "";
+	var userNameJson = "";
+	var opportunityIdJson = "";
+
+	// Collect quote-level data from root
+	var userUUID = Context.GetCurrentIdentityUUID();
+	var user = Identity.Retrieve(userUUID);
+
+	if (user.IsSet())
+	{
+		userIdentifierJson = "\"userIdentifier\":\"" + user.ID.content + "\",";
+		userNameJson = "\"userName\":\"" + user.FormattedName + "\",";
+
+	}
+	opportunityIdJson = "\"opportunityId\":\"" + res.ID.content.RemoveLeadingZeros() + "\",";
+	//End of changes for CCP
+
+	// ----------------------------
+	// Start of Collect Customer info
+	// ----------------------------
+	if (BP.IsSet() && BP.Customer.IsSet())
+	{
+		var cust = BP.Customer;
+		var doim = cust.DefaultObjectIdentifierMapping;
+
+		// CustomerID
+		if (doim.IsSet())
+		{
+			CustomerID = "\"customerId\":\"" + doim.RemoteObjectID.content + "\",";
+		}
+		else
+		{
+			CustomerID = "\"customerId\":\"" + cust.InternalID.RemoveLeadingZeros() + "\",";
+		}
+
+		// Customer Price Group
+		if (cust.SalesArrangement.Count() > 0)
+		{
+			var sa = cust.SalesArrangement.GetFirst();
+			if (sa.IsSet() && sa.PricingTerms.IsSet())
+			{
+				var priceGroup = sa.PricingTerms.PriceSpecificationCustomerGroupCode;
+				if (!priceGroup.IsInitial())
+				{
+					CustomerPriceGroup = "\"priceGroup\":\"" + priceGroup.content + "\",";
+				}
+			}
+		}
+
+		// DOIM -> originOD (once)
+		if (doim.IsSet())
+		{
+			originOD = doim.CommunicationSystemParticipatingBusinessSystem.ID.content;
+			if (!originOD.IsInitial())
+			{
+				originOfData = "\"originOfData\":\"" + originOD + "\",";
+			}
+		}
+
+		// SalesUnitParty (extract salesunit independently)
+		if (this.SalesUnitParty.Count() > 0)
+		{
+			var unit = this.SalesUnitParty.GetFirst();
+			if (unit.IsSet() && !unit.PartyKey.IsInitial())
+			{
+				salesunit = unit.PartyKey.PartyID.content;
+			}
+		}
+
+		// Fallback for originOD if still not resolved
+		if (originOD.IsInitial() && this.SalesUnitParty.Count() > 0)
+		{
+			var unit2 = this.SalesUnitParty.GetFirst();
+			if (unit2.IsSet())
+			{
+				// Business partner routing fallback
+				if (originOD.IsInitial() &&
+					unit2.BusinessPartner.IsSet() &&
+					!unit2.BusinessPartner.CurrentCommon.OOD_Routing.IsInitial())
+				{
+					originOD = unit2.BusinessPartner.CurrentCommon.OOD_Routing;
+					if (originOD == "SME") { originOD = "SAP"; }
+				}
+
+				if (!originOD.IsInitial())
+				{
+					originOfData = "\"originOfData\":\"" + originOD + "\",";
+				}
+			}
+		}
+
+		// Hungary override
+		if (salesunit == "TSSHUNGARY")
+		{
+			originOD = "SAP";
+			originOfData = "\"originOfData\":\"SAP\",";
+		}
+
+		// Country code
+		var addr = cust.CurrentDefaultAddressInformation;
+		if (addr.IsSet() && addr.Address.DefaultPostalAddressRepresentation.IsSet())
+		{
+			countrycdeJson = "\"countryCode\":\"" + addr.Address.DefaultPostalAddressRepresentation.CountryCode + "\",";
+			countryCode = addr.Address.DefaultPostalAddressRepresentation.CountryCode;
+		}
+
+		// Business segment, territory, and currency
+		if (cust.CurrentCommon.IsSet())
+		{
+			var c = cust.CurrentCommon;
+			custcurrency = "\"custcurrency\":\"" + c.CURRENCY + "\",";
+			Terr = "\"salesTerritory\":\"" + c.SALESTERRITORYDETCODE + "\",";
+			SegmentCode = c.BUS_SEG_CDE;
+			MarSegmentgrpCode = c.MKT_SEG_GRP_CDE;
+			MarSegCode = c.MKT_SEG_CODE;
+		}
+
+		// ABC classification
+		var abc = cust.ABCClassifications;
+		if (abc.IsSet())
+		{
+			classCode = abc.CustomerABCClassificationCode.content;
+			classcdeJson = "\"classCode\":\"" + classCode + "\"";
+		}
+		else
+		{
+			classcdeJson = "\"classCode\":\" \"";
+			classCode = "";
+		}
+	}
+	// ----------------------------
+	// End of Collect Customer info
+	// ----------------------------
+
+	// ----------------------------
+	// Start of Collect Item info
+	// ----------------------------
+	var itemProcessing : collectionof LANGUAGEINDEPENDENT_EXTENDED_Text;
+	var itemData;
+	var supplierMainGroupCode = "";
+
+	foreach (var it in item)
+	{
+		var c4c_pick_cnt = it.ZNumberOfPicks;
+		var RFQSupp = it.Fcast_Supplier.content;
+		var ZIsPriceFetch_KUT = true;
+
+		var Quan = it.Quantity;
+
+		// Opportunity does not use the standard Quote Price fields.
+		// Cost Unit on Opportunity is ZCostUnit_KUT (equivalent to Quote BaseDecimalValue).
+		var MultiplyAmnt = it.ZCostUnit_KUT.content.ToString().Trim();
+		var MultiplyAmntDB = "";
+
+		// Unit price fields are intentionally kept blank for Opportunity.
+		var unitPrice = "";
+		var unitPricecurr = "";
+		var unitCostCalc;
+
+		// Performance optimization: Only fetch DB values when needed for comparison
+		var needsDBCheck = true;
+		var itDB;
+		var QuanDB;
+		if (needsDBCheck)
+		{
+			itDB = it.GetFromDB();
+
+
+			if (!itDB.IsInitial())
+			{
+				QuanDB = itDB.Quantity;
+				MultiplyAmntDB = itDB.ZCostUnit_KUT.content.ToString().Trim();
+			}
+			else
+			{
+				ZIsPriceFetch_KUT = false;
+			}
+
+		}
+
+		// Compare only the Opportunity fields that determine whether cost
+		// needs to be fetched. Standard Price is intentionally ignored.
+		if (needsDBCheck && !itDB.IsInitial())
+		{
+			//var costAmountChanged = itDB.CostAmount.content != it.CostAmount.content;
+			var quantityChanged = false;
+			var costUnitChanged = false;
+
+			if (!QuanDB.IsInitial())
+			{
+				quantityChanged = QuanDB.content != Quan.content;
+			}
+
+			if (!MultiplyAmntDB.IsInitial() && !MultiplyAmnt.IsInitial())
+			{
+				costUnitChanged = MultiplyAmntDB != MultiplyAmnt;
+			}
+
+			// A changed quantity or cost unit still clears the stored cost, so BI
+			// recalculates it instead of being handed the old value.
+			if (quantityChanged || costUnitChanged)
+			{
+				it.CostAmount.Clear();
+			}
+		}
+
+		// -----------------------------------------------------------------------
+		// 2026-11-26 SEND ALL LINES
+		// The Opportunity sends EVERY line to BI on every Fetch. Previously only
+		// new lines, lines with a changed quantity / cost unit, or lines without a
+		// cost were sent; all others were skipped and kept their stored cost.
+		// The DB comparison above is kept only to clear the cost on a change.
+		// -----------------------------------------------------------------------
+		ZIsPriceFetch_KUT = false;
+
+		if (ZIsPriceFetch_KUT == false)
+		{
+			// -----------------------------------------------------------------------
+			// SUPPLIER BLOCK   all vars declared here, scoped per item
+			// FIX: supp1 was previously declared at outer foreach level which caused
+			//      supplier country from one item to bleed into all subsequent items.
+			//      All supplier vars are now local to this block.
+			// -----------------------------------------------------------------------
+			supplierMainGroupCode = "";
+			var supplierExternalID = "";
+			var suppliercurrcode;
+			var supplierCountry;
+			var stockClassGroupCode;
+			var supp1 = "";           // FIX: moved from outer scope   was root cause of country duplication
+			var mts;
+			var whmts;
+			var prodID = it.ItemProduct.ProductKey.ProductID.content;
+			var odId = it.OriginOfDataID.RemoveLeadingZeros();
+			var originalOdId = odId;
+			var smaNoCostFetch = false;
+			var smaStockClass = "";
+			var sapStockClass = "";
+			var lineIsMts = false;         // 2026-11 STRATEGY CODE 8a: replaces mts.Count() > 0 in the CN/IN write-back
+			var smaOdNodeMissing = false;  // flag for SMA external ID fallback via BP mapping
+
+			// Check whether Product OOD is blank (as on the Quote: originalOdId is
+			// taken AFTER the default, so a blank-OD line on an SMA customer runs
+			// the SMA fallback / rerouting paths instead of skipping them).
+			if (odId.IsInitial())
+			{
+				odId = originOD;
+				originalOdId = odId;
+			}
+
+			// -----------------------------------------------------------------------
+			// OriginOfData lookup - Performance: Use cache
+			// -----------------------------------------------------------------------
+			var odResult = originOfDataCache.Where(n => n.MaterialID.content == prodID).GetFirst();
+			if (!odResult.IsSet())
+			{
+				var queryOD = OriginOfData.QueryByElements;
+				var selOD = queryOD.CreateSelectionParams();
+				selOD.Add(queryOD.MaterialID.content, "I", "EQ", prodID);
+				odResult = queryOD.Execute(selOD).GetFirst();
+				if (odResult.IsSet())
+				{
+					originOfDataCache.Add(odResult);
+				}
+			}
+
+			// -----------------------------------------------------------------------
+			// 2026-11-26 WAREHOUSE FIX
+			// wareh is resolved HERE, before any stock class / strategy code logic,
+			// as on the Quote. Previously it was left unassigned until after the
+			// stock class was decided (8a/8b/8c read the wrong row) and, on Dev, it
+			// was never resolved at all (sent to BI as ""). The late resolution block
+			// that used to sit after the CN/IN write-back is removed.
+			// Order:
+			//   1. item warehouse (1030 -> 1020, as on the Quote) - BUT only if that
+			//      warehouse exists under the line's OD node. A warehouse that does not
+			//      belong to the node (e.g. 1020 on an SMA line, left there by an earlier
+			//      run or a default) is ignored and replaced on the item further down.
+			//   2. preferred warehouse of the line's OD node   (e.g. SMA -> LG01)
+			//   3. default per OD node: SAP/SME 1020, SMA LG01, CN CNSHF1, IN LCI
+			//   4. last resort by customer country (Quote rule): CN CNSHF1, IN LCI, else 1020
+			// Steps 2 and 3 are the old PROD Opportunity behaviour; the Quote only has
+			// 1 and 4, which sends 1020 for a blank warehouse on an SMA line - not wanted.
+			// The reroutes below (SMA -> SAP, CN/IN -> SAP) overwrite wareh with 1020.
+			// -----------------------------------------------------------------------
+			var wareh = it.WarehouseID.RemoveLeadingZeros();
+			if (wareh == "1030")
+			{
+				wareh = "1020";
+			}
+			var itemWhRejected = false;   // item warehouse not under the OD node -> replaced on the item below
+			var whNode;
+			if (odResult.IsSet())
+			{
+				whNode = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == odId).GetFirst();
+			}
+			if (!wareh.IsInitial() && odResult.IsSet() && whNode.IsSet() && whNode.Warehouse.Count() > 0)
+			{
+				var whOwn = whNode.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == wareh).GetFirst();
+				if (!whOwn.IsSet())
+				{
+					itemWhRejected = true;
+					wareh = "";
+				}
+			}
+			if (wareh.IsInitial() && odResult.IsSet() && whNode.IsSet())
+			{
+				var whPref = whNode.Warehouse.Where(n => n.PreferredWarehouse).GetFirst();
+				if (whPref.IsSet())
+				{
+					wareh = whPref.WarehouseID.RemoveLeadingZeros();
+				}
+			}
+			if (wareh.IsInitial())
+			{
+				if (odId == "SAP" || odId == "SME") { wareh = "1020"; }
+				else if (odId == "SMA") { wareh = "LG01"; }
+				else if (odId == "CN") { wareh = "CNSHF1"; }
+				else if (odId == "IN") { wareh = "LCI"; }
+			}
+			if (wareh.IsInitial())
+			{
+				if (countryCode == "CN") { wareh = "CNSHF1"; }
+				else if (countryCode == "IN") { wareh = "LCI"; }
+				else { wareh = "1020"; }
+			}
+
+			var odCNNotExist = false;
+			var odSAPNotExist = false;
+
+			if (odResult.IsSet())
+			{
+				// Detect early if SMA node is missing in OriginOfData (used later for external ID fallback)
+				// Only relevant when item OD is SMA   no impact on any other OD path
+				if (originalOdId == "SMA")
+				{
+					var smaCheck = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SMA").GetFirst();
+					smaOdNodeMissing = !smaCheck.IsSet();
+				}
+
+				var dataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == odId).GetFirst();
+
+				if (!dataIn.IsSet())
+				{
+					odCNNotExist = true;
+					odId = "SAP";
+					dataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == odId).GetFirst();
+					if (!dataIn.IsSet())
+					{
+						odSAPNotExist = true;
+					}
+				}
+
+				if (dataIn.IsSet())
+				{
+					// Stock class from preferred warehouse or MTS fallback
+					whmts = dataIn.Warehouse.Where(n => n.PreferredWarehouse);
+					if (whmts.Count() == 0)
+					{
+						whmts = dataIn.Warehouse.Where(n => n.StockClass == "MTS");
+					}
+					mts = whmts.Where(n => n.StockClass == "MTS");
+					lineIsMts = (mts.Count() > 0);
+					// -----------------------------------------------------------------------
+					// 2026-11 STRATEGY CODE 8a
+					// When the line's own node is SAP (item OOD = SAP, or CN node missing and
+					// switched to SAP above), MTS / non-MTS comes from Strategy_code.
+					// Z4 -> MTS, any other value -> non-MTS, blank -> StockClass as before.
+					// JDE / FourthShift nodes: unchanged.
+					// -----------------------------------------------------------------------
+					if (dataIn.OriginOfDataID.content == "SAP")
+					{
+						// 2026-11-26 WAREHOUSE FIX: wareh is resolved up front now (see top of
+						// block), so the row is read for it like on the Quote: wareh, 1020, preferred.
+						var sg8aRow = dataIn.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == wareh).GetFirst();
+						if (!sg8aRow.IsSet())
+						{
+							sg8aRow = dataIn.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == "1020").GetFirst();
+						}
+						if (!sg8aRow.IsSet())
+						{
+							var sg8aPref = dataIn.Warehouse.Where(w => w.PreferredWarehouse);
+							if (sg8aPref.Count() > 0) { sg8aRow = sg8aPref.GetFirst(); }
+							else { sg8aRow = dataIn.Warehouse.Where(n => n.StockClass == "MTS" || n.StockClass == "MTC" || n.StockClass == "MTO").GetFirst(); }
+						}
+						if (sg8aRow.IsSet())
+						{
+							var sg8aCode = sg8aRow.Strategy_code.Trim().ToUpperCase();
+							if (!sg8aCode.IsInitial())
+							{
+								if (sg8aCode == "Z4") { lineIsMts = true; }
+								else { lineIsMts = false; }
+							}
+						}
+					}
+
+					// -----------------------------------------------------------------------
+					// Supplier resolution   CN/IN and SMA rerouting logic (unchanged)
+					// -----------------------------------------------------------------------
+					var supp = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
+
+					// NEW: If SMA has no supplier or warehouse, fallback to SAP
+					if (originalOdId == "SMA" && (!supp.IsSet() || dataIn.Warehouse.Count() == 0))
+					{
+						var sapFallback = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+						if (sapFallback.IsSet())
+						{
+							// Switch to SAP OOD
+							odId = "SAP";
+							dataIn = sapFallback;
+							wareh = "1020";  // Set SAP default warehouse
+        
+							// Get SAP supplier
+							supp = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
+						}
+						else
+						{
+							// No SAP either - skip cost fetch for this item
+							smaNoCostFetch = true;
+						}
+					}
+
+
+					if (supp.IsSet())
+					{
+						supplierMainGroupCode = supp.GlobalSupplierCode.RemoveLeadingZeros();
+
+						// CN / IN + L_LCE with no MTS stock -> reroute to SAP
+						if ((odId == "CN" || odId == "IN") && (supplierMainGroupCode == "L_LCE" && mts.Count() == 0))
+						{
+							odId = "SAP";
+							dataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == odId).GetFirst();
+							supp = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
+						}
+
+						// SMA + L_LCE rerouting   check SMA stock class then SAP fallback
+						if (originalOdId == "SMA" && supplierMainGroupCode == "L_LCE")
+						{
+							var smaDataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SMA").GetFirst();
+							if (smaDataIn.IsSet())
+							{
+								var smaWhColl = smaDataIn.Warehouse.Where(m => m.PreferredWarehouse);
+								var smaWh;
+								if (smaWhColl.Count() == 0)
+								{
+									smaWh = smaDataIn.Warehouse.Where(n => n.StockClass == "MTS" || n.StockClass == "MTC" || n.StockClass == "MTO").GetFirst();
+								}
+								else
+								{
+									smaWh = smaWhColl.GetFirst();
+								}
+								if (smaWh.IsSet()) { smaStockClass = smaWh.StockClass; }
+							}
+
+							if (smaStockClass == "MTS")
+							{
+								// SMA MTS: use SMA weighted avg cost even if supplier is LCE
+								odId = "SMA";
+								dataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SMA").GetFirst();
+								if (dataIn.IsSet())
+								{
+									supp = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
+								}
+							}
+							else if (smaStockClass == "MTO" || smaStockClass == "MTC")
+							{
+								// SMA MTO/MTC: check SAP classification
+								var sapDataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+								if (sapDataIn.IsSet())
+								{
+									var sapWhColl = sapDataIn.Warehouse.Where(m => m.PreferredWarehouse);
+									var sapWh;
+									if (sapWhColl.Count() == 0)
+									{
+										sapWh = sapDataIn.Warehouse.Where(n => n.StockClass == "MTS" || n.StockClass == "MTC" || n.StockClass == "MTO").GetFirst();
+									}
+									else
+									{
+										sapWh = sapWhColl.GetFirst();
+									}
+									if (sapWh.IsSet()) { sapStockClass = sapWh.StockClass; }
+									// -----------------------------------------------------------
+									// 2026-11 STRATEGY CODE 8b
+									// "Is SAP MTS?" now comes from Strategy_code of the SAP row.
+									// Flow unchanged: SAP MTS -> SAP/1020, non-MTS -> smaNoCostFetch.
+									// Strategy_code blank -> sapStockClass from StockClass above.
+									// -----------------------------------------------------------
+									// 2026-11-26 WAREHOUSE FIX: same row order as the Quote (wareh, 1020, sapWh).
+									// wareh is still the SMA warehouse here, so in practice the 1020 row is read.
+									var sg8bRow = sapDataIn.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == wareh).GetFirst();
+									if (!sg8bRow.IsSet())
+									{
+										sg8bRow = sapDataIn.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == "1020").GetFirst();
+									}
+									if (!sg8bRow.IsSet())
+									{
+										sg8bRow = sapWh;
+									}
+									if (sg8bRow.IsSet())
+									{
+										var sg8bCode = sg8bRow.Strategy_code.Trim().ToUpperCase();
+										if (!sg8bCode.IsInitial())
+										{
+											if (sg8bCode == "Z4") { sapStockClass = "MTS"; }
+											else { sapStockClass = "MTO"; }
+										}
+									}
+
+									if (sapStockClass == "MTS")
+									{
+										odId = "SAP";
+										dataIn = sapDataIn;
+										supp = smaDataIn.Supplier.Where(n => n.OriginOfDataID.content == smaDataIn.OriginOfDataID.content).GetFirst();
+										wareh = "1020";
+									}
+									else
+									{
+										smaNoCostFetch = true;
+									}
+								}
+								else
+								{
+									smaNoCostFetch = true;
+								}
+								// Partial external ID set for MTO/MTC branch (kept as original)
+								supplierExternalID = supp.ExternalID.content;
+							}
+						}
+
+						// Final supplier field population   after all rerouting is resolved
+						if (supp.IsSet())
+						{
+							supplierMainGroupCode = supp.GlobalSupplierCode.RemoveLeadingZeros();
+							supplierExternalID = supp.ExternalID.content;
+							suppliercurrcode = supp.Currency;
+							supp1 = supplierMainGroupCode;
+							if (it.Fcast_Supplier.IsInitial())
+							{
+								it.Fcast_Supplier.content = supp1;
+							}
+						}
+					}
+
+					// -----------------------------------------------------------------------
+					// Stock class resolution
+					// -----------------------------------------------------------------------
+					var mtsOrMtcColl;
+					var mtsOrMtc;
+					mtsOrMtcColl = dataIn.Warehouse.Where(m => m.PreferredWarehouse);
+					if (mtsOrMtcColl.Count() == 0)
+					{
+						mtsOrMtc = dataIn.Warehouse.Where(n => n.StockClass == "MTS" || n.StockClass == "MTC" || n.StockClass == "MTO").GetFirst();
+					}
+					else
+					{
+						mtsOrMtc = mtsOrMtcColl.GetFirst();
+					}
+					// SAP OD always resolves to MTS or MTO; other ODs use warehouse stock class directly
+					if (odId == "SAP")
+					{
+						if (mtsOrMtc.IsSet() && mtsOrMtc.StockClass == "MTS")
+						{
+							stockClassGroupCode = "MTS";
+						}
+						else
+						{
+							stockClassGroupCode = "MTO";
+						}
+						// ---------------------------------------------------------------
+						// 2026-11 STRATEGY CODE 8c
+						// Final OD is SAP (direct, or SMA / CN / IN rerouted to SAP):
+						// Strategy_code overrides the stock class sent to BI.
+						// Z4 -> MTS, any other value -> MTO, blank -> value above.
+						// ---------------------------------------------------------------
+						// 2026-11-26 WAREHOUSE FIX: wareh is now the warehouse actually sent to BI,
+						// so the row order is the Quote's: wareh, 1020, mtsOrMtc.
+						var sg8cRow = dataIn.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == wareh).GetFirst();
+						if (!sg8cRow.IsSet())
+						{
+							sg8cRow = dataIn.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == "1020").GetFirst();
+						}
+						if (!sg8cRow.IsSet())
+						{
+							sg8cRow = mtsOrMtc;
+						}
+						if (sg8cRow.IsSet())
+						{
+							var sg8cCode = sg8cRow.Strategy_code.Trim().ToUpperCase();
+							if (!sg8cCode.IsInitial())
+							{
+								if (sg8cCode == "Z4") { stockClassGroupCode = "MTS"; }
+								else { stockClassGroupCode = "MTO"; }
+							}
+						}
+					}
+					else
+					{
+						if (mtsOrMtc.IsSet())
+						{
+							stockClassGroupCode = mtsOrMtc.StockClass;
+						}
+					}
+				}
+			}
+
+			// For SMA MTO/MTC where SAP is not MTS   skip cost fetch for this item
+			if (smaNoCostFetch)
+			{
+				it.CostAmount.Clear();
+				//it.ZMarginBI.Clear();
+				unitPrice = "";
+				continue;
+			}
+
+			// -----------------------------------------------------------------------
+			// RFQ fallback: if no supplier resolved from OD, use item-level RFQ supplier
+			// -----------------------------------------------------------------------
+			if (supp1.IsInitial() && !RFQSupp.IsInitial())
+			{
+				supp1 = RFQSupp;
+			}
+			// Truncate to 5 chars for BP lookup (supplier account IDs are max 5 chars)
+			var accountID = supp1;
+			if (accountID.Length() > 5)
+			{
+				accountID = supp1.Substring(0, 5);
+			}
+
+			// -----------------------------------------------------------------------
+			// Supplier BP lookup - Performance: Use cache
+			// -----------------------------------------------------------------------
+			if (!accountID.IsInitial())
+			{
+				var custSupp = customerCache.Where(n => n.InternalID.RemoveLeadingZeros() == accountID).GetFirst();
+				if (!custSupp.IsSet())
+				{
+					var custQ = Customer.QueryByIdentification;
+					var selC = custQ.CreateSelectionParams();
+					selC.Add(custQ.InternalID, "I", "EQ", accountID);
+					var custRs = custQ.Execute(selC);
+
+					if (custRs.Count() > 0)
+					{
+						custSupp = custRs.GetFirst();
+						customerCache.Add(custSupp);
+					}
+				}
+
+				if (custSupp.IsSet())
+				{
+
+					// -----------------------------------------------------------
+					// SMA External ID via BP ObjectIdentifierMapping (type 918)
+					// Performance: Cache CommunicationSystem query
+					// -----------------------------------------------------------
+					if (originalOdId == "SMA" && smaOdNodeMissing && custSupp.ObjectIdentifierMapping.Count() > 0)
+					{
+						if (!commSystemCached)
+						{
+							var CSQry = CommunicationSystem.ParticipatingBusinessSystem.QueryByElements;
+							var CSPrm = CSQry.CreateSelectionParams();
+							CSPrm.Add(CSQry.ID.content, "I", "EQ", "SMA");
+							var CSRst = CSQry.ExecuteDataOnly(CSPrm);
+							if (!CSRst.Count().IsInitial())
+							{
+								commSystemUUID = CSRst.GetFirst().UUID;
+								commSystemCached = true;
+							}
+						}
+						if (commSystemCached)
+						{
+							var OoDUUID = commSystemUUID;
+							var map918 = custSupp.ObjectIdentifierMapping
+								.Where(n => n.RemoteBusinessSystemUUID.content == OoDUUID.content
+										 && n.RemoteIdentifierDefiningSchemeCode == "918")
+								.GetFirst();
+
+							if (map918.IsSet())
+							{
+								supplierExternalID = map918.RemoteObjectID.content;
+							}
+
+							if (supplierExternalID.IsInitial())
+							{
+								var map9181 = custSupp.ObjectIdentifierMapping
+									.Where(n => n.RemoteBusinessSystemUUID.content == OoDUUID.content
+											 && n.RemoteIdentifierDefiningSchemeCode == "888")
+									.GetFirst();
+								if (map9181.IsSet())
+								{
+									supplierExternalID = map9181.RemoteObjectID.content;
+								}
+							}
+						}
+					}
+
+					// Supplier country   from BP default postal address (all OD paths)
+					if (custSupp.CurrentDefaultAddressInformation.IsSet())
+					{
+						var addrInfo = custSupp.CurrentDefaultAddressInformation;
+						if (addrInfo.Address.IsSet())
+						{
+							var addrSupp = addrInfo.Address;
+							if (addrSupp.DefaultPostalAddressRepresentation.IsSet())
+							{
+								var post = addrSupp.DefaultPostalAddressRepresentation;
+								if (!post.CountryCode.IsInitial())
+								{
+									supplierCountry = post.CountryCode;
+									it.ZManufacturingLocation = post.CountryCode + "-" + post.CountryCode.GetDescription();
+								}
+							}
+						}
+					}
+				}
+			}
+
+			// External ID last fallback   use item-stored SuppExtID if still empty
+			if (supplierExternalID.IsInitial() && !it.SuppExtID.IsInitial())
+			{
+				supplierExternalID = it.SuppExtID;
+			}
+
+			// -----------------------------------------------------------------------
+			// RFQ / CUSTOM_PROD override for supplier group code
+			// -----------------------------------------------------------------------
+			var originOfDataLine;
+			if ((prodID == "CUSTOM_PROD" && !RFQSupp.IsInitial()) || supplierMainGroupCode.IsInitial())
+			{
+				supplierMainGroupCode = RFQSupp;
+			}
+
+			// Combined condition (CN + OODSAP + MTO)   write OD and warehouse back to item
+			if (((countryCode == "CN" || countryCode == "IN") && (odId == "SAP" || supplierMainGroupCode == "L_LCE")
+				&& !lineIsMts) || (odCNNotExist && !odSAPNotExist))   // 2026-11 STRATEGY CODE 8a: was mts.Count() == 0
+			{
+				originOfDataLine = "SAP";
+				wareh = "1020";
+
+				if (!originOfDataLine.IsInitial())
+				{
+					it.OriginOfDataID = originOfDataLine;
+				}
+				it.WarehouseID = wareh;
+			}
+
+			// 2026-11-26 WAREHOUSE FIX: the late "resolve wareh here" block (item warehouse /
+			// preferred warehouse / per-OD default incl. SMA -> LG01, then skip the line) is
+			// REMOVED. wareh is resolved right after the OriginOfData lookup above and can no
+			// longer be empty here. Blank item fields are backfilled below, as on the Quote.
+
+			// Landed cost indicator
+			var useCostPlusFlag = 0;
+
+			/*
+			// Processing type tweaks
+			if (it.ProcessingTypeCode == "ZSRV" || it.ProcessingTypeCode == "ZTOL")
+			{
+				c4c_pick_cnt = 0;
+				useCostPlusFlag = "0";
+			}
+			*/
+
+			var CostUnitnew = it.ZCostUnit_KUT.content.ToString();
+			var CostUnitcodenew = it.ZCostUnit_KUT.unitCode;
+			//var CalMargin = it.ZMarginBI;
+			var PrdCat = it.ItemProduct.ProductCategoryHierarchyProductCategoryIDKey.ProductCategoryInternalID.RemoveLeadingZeros();
+			var PrdCatDesc = ""; // ensure non-null before .Contains()
+
+			// Performance: Cache ProductCategory queries
+			if (!PrdCat.IsInitial())
+			{
+				var catResult = productCategoryCache.Where(n => n.InternalID == PrdCat).GetFirst();
+				if (!catResult.IsSet())
+				{
+					var catQuery = ProductCategoryHierarchy.ProductCategory.QueryByElements;
+					var catSelection = catQuery.CreateSelectionParams();
+					catSelection.Add(catQuery.InternalID, "I", "EQ", PrdCat);
+					catResult = catQuery.Execute(catSelection).GetFirst();
+					if (catResult.IsSet())
+					{
+						productCategoryCache.Add(catResult);
+					}
+				}
+				if (catResult.IsSet())
+				{
+					var desc = catResult.ProductCategoryDescription.GetFirst();
+					if (desc.IsSet())
+					{
+						PrdCatDesc = desc.Description.content;
+					}
+				}
+			}
+
+			/*
+			// Default Margin for China and India
+			if (CalMargin.IsInitial())
+			{
+				// China
+				if (salesunit == "TSSCHINA")
+				{
+					if (SegmentCode == "AUT")
+					{
+						if (MarSegmentgrpCode == "DI_RT" || MarSegmentgrpCode == "INDU_AU") { CalMargin = 35; }
+						else { CalMargin = 35; }
+					}
+					else if (SegmentCode == "IND")
+					{
+						CalMargin = 65;
+					}
+				}
+
+				// India
+				if (salesunit == "TSSINDIA")
+				{
+					var productCategoryInternalID = it.ItemProduct.ProductCategoryHierarchyProductCategoryIDKey.ProductCategoryInternalID.RemoveLeadingZeros();
+					var supplierID = supplierMainGroupCode;
+					var currentMargin = it.ZMarginBI;
+					var marginFound = false;
+
+
+
+
+					if (currentMargin == 0.0 || currentMargin.IsInitial())
+					{
+						var isTSSB = false;
+
+						if (supplierID == "S_BNG")
+						{
+							isTSSB = true;
+						}
+
+						var cat = "|" + productCategoryInternalID + "|";
+
+						// TSSB 90%, Others/Imported 58%
+						var catTSSB90 = "|PG|PH|PS|PT|RG|RS|RT|TG|TJ|PR|RR|";
+
+						// TSSB 80%, Others/Imported 58%
+						var catTSSB80 = "|YV|YU|WA|WD|WK|WM|WN|WS|WX|WW|PD|" +
+										 "AP|AD|AR|AW|RH|PQ|RQ|PD|RD|WE|TV|TP|DV|" + "TB|RV|TE|PE|RE|TT|RN|PV|PU|RU|";
+
+						// TSSB 65%, Others/Imported 58%
+						var catTSSB65 = "|BA|BB|BC|BD|BG|BH|BM|BP|BU|BV|BX|GC|GL|GN|GP|GR|GT|PK|";
+
+						// TSSB 60%, Others/Imported 58%
+						var catTSSB60 = "|T|";
+
+						// Fixed 60%
+						var catFixed60 = "|OA|OB|OC|OD|OE|OF|OG|OH|OI|OJ|OK|OL|OM|ON|OP|OQ|OR|OS|OT|OU|OV|OW|OX|OY|OZ|";
+
+						// Fixed 55%
+						var catFixed55 = "|DC|DD|DF|DK|DP|DU|GB|MR|MX|PF|RF|TC|TM|XK|YC|YE|YF|YK|YR|YW|";
+
+						// Fixed 80%
+						var catFixed80 = "|YB|";
+
+						// Fixed 85%
+						//var catFixed85 = "|TW|";
+
+
+
+						if (catTSSB90.Contains(cat))
+						{
+							if (isTSSB)
+							{
+								CalMargin = 90;
+							}
+							else
+							{
+								CalMargin = 58;
+							}
+
+							marginFound = true;
+						}
+						else if (catTSSB80.Contains(cat))
+						{
+							if (isTSSB)
+							{
+								CalMargin = 80;
+							}
+							else
+							{
+								CalMargin = 58;
+							}
+
+							marginFound = true;
+						}
+						else if (catTSSB65.Contains(cat))
+						{
+							if (isTSSB)
+							{
+								CalMargin = 65;
+							}
+							else
+							{
+								CalMargin = 58;
+							}
+
+							marginFound = true;
+						}
+						else if (catTSSB60.Contains(cat))
+						{
+							if (isTSSB)
+							{
+								CalMargin = 60;
+							}
+							else
+							{
+								CalMargin = 58;
+							}
+
+							marginFound = true;
+						}
+						else if (catFixed60.Contains(cat))
+						{
+							CalMargin = 60;
+							marginFound = true;
+						}
+						else if (catFixed55.Contains(cat))
+						{
+							CalMargin = 55;
+							marginFound = true;
+						}
+						else if (catFixed80.Contains(cat))
+						{
+							CalMargin = 80;
+							marginFound = true;
+						}
+					
+						else if (catFixed85.Contains(cat))
+						{
+							CalMargin = 85;
+							marginFound = true;
+						}
+						
+						else
+						{
+							// Default margin for all other product categories
+							CalMargin = 58;
+							marginFound = true;
+						}
+
+						if (marginFound)
+						{
+							it.ZMarginBI = CalMargin;
+						}
+					}
+				}
+			}
+			*/
+			var cstamt = it.CostAmount.content;
+			var mulamt = Numeric.ParseFromString(MultiplyAmnt);
+			unitCostCalc = cstamt / mulamt;
+			var unitCostcurr = it.CostAmount.currencyCode;
+
+			var extid = it.ItemProduct.MaterialV1.ObjectIdentifierMapping.GetFirst();
+			var getProdShort = "";
+			if (extid.IsSet())
+			{
+				getProdShort = extid.RemoteObjectID.content;
+			}
+			var getProdLong = it.ItemProduct.ProductKey.ProductID.content;
+
+			// Normalise unit price to price/piece (not price/cost unit)
+			if (!unitPrice.IsInitial())
+			{
+				var intunitprice = Numeric.ParseFromString(unitPrice);
+				var test = intunitprice.ToString();
+				if (test != "0E-14")
+				{
+					if (!mulamt.IsInitial() && mulamt != 0)
+					{
+						var tUnitprice = intunitprice / mulamt;
+						unitPrice = tUnitprice.ToString().Replace(",", ".");
+					}
+				}
+			}
+
+			var sq;
+			var UUID = Context.GetCurrentIdentityUUID();
+			sq = Numeric.ParseFromString(it.Quantity.content.RoundToString(0));
+
+			// Truncate supplierMainGroupCode to 5 chars before payload
+			var TruncSMG = supplierMainGroupCode;
+			if (!TruncSMG.IsInitial() && !TruncSMG.Contains("?"))
+			{
+				supplierMainGroupCode = TruncSMG.Substring(0, 5);
+			}
+			/*
+			if (it.ZAddCost == "3")
+			{
+				useCostPlusFlag = "0";
+				c4c_pick_cnt = 0;
+			}
+			*/
+
+			// Prepare new item payload fields (For CCP)
+			var outerDiameter = "";
+			var innerDiameter = "";
+			var width = "";
+			var length = "";
+			var thickness = "";
+			var materialCode = "";
+			var uom;
+			var prodMat;
+			var prdCategory = "";
+
+			if (it.ItemProduct.MaterialV1.InternalID.content != "CUSTOM_PROD")
+				prodMat = Material.Retrieve(it.ItemProduct.MaterialV1.InternalID);
+            
+			if (prodMat.IsSet())
+			{
+				var Cat = prodMat.CrossProcessCategory;
+				if (Cat.IsSet())
+				{
+					prdCategory = Cat.ProductCategoryIDKey.ProductCategoryInternalID.RemoveLeadingZeros();
+				}
+				var prdCmn = prodMat.Common;
+
+				uom = prdCmn.DimensionUOM;
+				materialCode = prdCmn.MAT_CODE;
+				if (!prdCmn.OUT_DIAM.IsInitial()) { outerDiameter = prdCmn.OUT_DIAM.ToString(); }
+				if (!prdCmn.IN_DIAM.IsInitial()) { innerDiameter = prdCmn.IN_DIAM.ToString(); }
+				if (!prdCmn.CustomerNS:Width.IsInitial()) { width = prdCmn.CustomerNS:Width.ToString(); }
+				if (!prdCmn.CustomerNS:Length.IsInitial()) { length = prdCmn.CustomerNS:Length.ToString(); }
+				if (!prdCmn.CustomerNS:Thickness.IsInitial()) { thickness = prdCmn.CustomerNS:Thickness.ToString(); }
+
+			}
+			else
+			{
+				prdCategory = it.ProductCategoryInternalID.RemoveLeadingZeros();
+				uom = it.ItemDimensionUnit;
+				if (!it.Mat_Code.IsInitial())
+				{
+					materialCode = it.Mat_Code;
+				}
+				else if (!it.MaterialType.content.IsInitial())
+				{
+					materialCode = it.MaterialType.content;
+				}
+
+				if (!it.Out_Diam.IsInitial()) { outerDiameter = it.Out_Diam; }
+				if (!it.In_Diam.IsInitial()) { innerDiameter = it.In_Diam; }
+				if (!it.Width.IsInitial()) { width = it.Width.ToString(); }
+				if (!it.Length.IsInitial()) { length = it.Length.ToString(); }
+				if (!it.Thickness.IsInitial()) { thickness = it.Thickness.ToString(); }
+			}
+
+			if (!uom.IsInitial())
+			{
+				if (uom == "MM" || uom == "MMT")
+				{
+					uom = "mm";
+				}
+				else if (uom == "IN" || uom == "INH")
+				{
+					uom = "inch";
+				}
+				else if (uom == "CM" || uom == "CMT")
+				{
+					uom = "cm";
+				}
+			}
+
+			// 2026-11-26 WAREHOUSE FIX: fill blank item fields with what is sent to BI (as on
+			// the Quote), so the next fetch does not resolve them again from scratch. A
+			// warehouse on the item that did not belong to the OD node (itemWhRejected) is
+			// replaced by the resolved one, so the stale value does not come back next time.
+			if (it.WarehouseID.IsInitial() || (itemWhRejected && it.WarehouseID != wareh))
+			{
+				it.WarehouseID = wareh;
+			}
+			if (it.OriginOfDataID.IsInitial())
+			{
+				it.OriginOfDataID = odId;
+			}
+
+			// Performance: Build JSON as collection item instead of string concatenation
+			var itemJson = "{" +
+		"\"warehouseCode\":\"" + wareh + "\"," +
+		"\"buNumber\":\"" + wareh + "\"," +
+		"\"lineId\":\"" + it.ID.RemoveLeadingZeros() + "\"," +
+		"\"itemLongNumber\":\"" + getProdLong + "\"," +
+		"\"salesQuantity\":\"" + sq.ToString() + "\"," +
+		"\"unitCode\":\"" + it.Quantity.unitCode + "\"," +
+			//"\"itemTypeDesc\":\"" + it.ProcessingTypeCode + "\"," +
+		"\"itemShortNumber\":\"" + getProdShort + "\"," +
+		"\"c4cUnitPriceAmt\":\"" + unitPrice + "\"," +
+		"\"priceCurrencyCode\":\"" + unitPricecurr + "\"," +
+		"\"c4cUnitCostAmt\":\"" + unitCostCalc.ToString() + "\"," +
+		"\"costCurrencyCode\":\"" + unitCostcurr + "\"," +
+			//"\"c4cGPAmt\":\"" + CalMargin.ToString() + "\"," +
+		"\"c4cPickCount\":" + c4c_pick_cnt.ToString() + "," +
+		"\"useCostPlusFlag\":\"" + useCostPlusFlag.ToString() + "\"," +
+		"\"c4cMultiplyAmnt\":\"" + MultiplyAmnt + "\"," +
+		"\"custItemNbr\":\"" + it.ItemID + "\"," +
+		"\"itemCategoryCode\":\"" + prdCategory + "\"," +
+		"\"uom\":\"" + uom + "\"," +
+		"\"outerDiameter\":\"" + outerDiameter + "\"," +
+		"\"innerDiameter\":\"" + innerDiameter + "\"," +
+		"\"width\":\"" + width + "\"," +
+		"\"length\":\"" + length + "\"," +
+		"\"thickness\":\"" + thickness + "\"," +
+		"\"materialCode\":\"" + materialCode + "\"," +
+		"\"annualQuantity\":\"" + it.ExpectedAnnualQuantity.content.ToString() + "\"," +
+		"\"stockClassGroupCode\":\"" + stockClassGroupCode + "\"," +
+		"\"supplierCurrencyCode\":\"" + suppliercurrcode + "\"," +
+		"\"supplierCountryCode\":\"" + supplierCountry + "\"," +
+		"\"supplierExternalID\":\"" + supplierExternalID + "\"," +
+		"\"supplierMainGroupCode\":\"" + supplierMainGroupCode + "\"" + "}";
+			//"\"supplierMainGroupCode\":\"" + "E_TWC" + "\"" + "}";
+			itemProcessing.Add(itemJson);
+		}
+	}
+
+	// Performance: Build final JSON from collection
+	if (itemProcessing.Count() > 0)
+	{
+		var itemJsonStr = "";
+		var firstItem = true;
+		foreach (var itemStr in itemProcessing)
+		{
+			if (!firstItem)
+			{
+				itemJsonStr = itemJsonStr + ",";
+			}
+			itemJsonStr = itemJsonStr + itemStr;
+			firstItem = false;
+		}
+		itemData = "\"item\":[" + itemJsonStr + "]";
+		var custData = "\"customer\": {" + CustomerID + Terr + originOfData + userIdentifierJson + userNameJson + opportunityIdJson +
+		countrycdeJson + custcurrency + CustomerPriceGroup + classcdeJson + "},";
+		var payload = "{" + requestorID + custData + itemData + "}";
+		Body = payload;
+	}
+
+
+	// ---- Endpoint selection (same as Quote) ----
+	var http;
+	var url = Context.GetSystemURL();
+
+	if (url.Contains("my332854"))
+	{
+		http = "http/PROD/priceRest/V1/getCustomerPriceList";
+	}
+	else if (url.Contains("my324496") || url.Contains("my331182") || url.Contains("my352500"))
+	{
+		http = "http/QUA/priceRest/V1/getCustomerPriceList";
+	}
+
+	var ScenarioName = "ZBI_Price_EWI_CS";
+	var ServiceName = "ZBI_Price_EWI";
+	var HttpMethod = "POST";
+	var HttpResource = http;
+	var ContentType = "";
+	var HeaderParameter : collectionof NameAndValue;
+	var URLParameter : collectionof NameAndValue;
+
+	var ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+
+	// ---- Response parse: prefer itemPriceList[*].unitPriceAmt; fallback unitCostAmt ----
+	if (ws_result.Code.Contains("200") && !ws_result.Content.IsInitial())
+	{
+		var useItemList = false;
+		if (ws_result.Content.Contains("itemPriceList"))
+		{
+			useItemList = true;
+		}
+		var arrPrefix = "";
+		if (ws_result.Content.Contains("itemPriceList"))
+		{
+			arrPrefix = "itemPriceList";
+		}
+		else if (ws_result.Content.Contains("calculatedPriceList"))
+		{
+			arrPrefix = "calculatedPriceList";
+		}
+		else
+		{
+			// nothing useful returned for this header
+			continue;
+		}
+
+		// We align by index with the request items (simplest, avoids array-length helpers)
+		var Result : JsonArrayLength;
+		var keys : collectionof LANGUAGEINDEPENDENT_Text;
+		var key;
+
+		key = "calculatedPriceList";
+		keys.Add(key);
+		Result = Json.GetArrayLength(keys, ws_result.Content);
+		keys.Clear();
+		key.Clear();
+
+		var i = Result.Arraylength.GetFirst().Length;
+		var idx = 1;
+		while (idx <= i)
+		{
+			key = arrPrefix + "[" + idx.ToString() + "].lineId";
+			keys.Add(key);
+
+			key = arrPrefix + "[" + idx.ToString() + "].costPlusUnitAmt";
+			keys.Add(key);
+
+			key = arrPrefix + "[" + idx.ToString() + "].costCurrencyCode";
+			keys.Add(key);
+
+			key = arrPrefix + "[" + idx.ToString() + "].explainDesc";
+			keys.Add(key);
+
+			key = arrPrefix + "[" + idx.ToString() + "].explainCostDesc";
+			keys.Add(key);
+
+			key = arrPrefix + "[" + idx.ToString() + "].ccpMsg";
+			keys.Add(key);
+
+			key = arrPrefix + "[" + idx.ToString() + "].costFechedFrom";
+			keys.Add(key);
+
+			var slice : JsonResult=Json.ParseKeyValues(keys, ws_result.Content);
+
+			var unitPriceAmtStr = "";
+			var unitCostAmtStr = "";
+			var costCurr = "";
+			var explain = "";
+			var explainCostDesc = "";
+			var c4cItemLineId = "";
+			var ccpMsg = "";
+			var sourceDesc = "";
+
+			foreach (var kv in slice.KeyValue)
+			{
+				if (kv.Key.Contains(".costPlusUnitAmt"))
+				{
+					unitCostAmtStr = kv.Value;
+				}
+				else if (kv.Key.Contains(".costCurrencyCode"))
+				{
+					costCurr = kv.Value;
+				}
+				else if (kv.Key.Contains(".lineId"))
+				{
+					c4cItemLineId = kv.Value;
+				}
+				else if (kv.Key.Contains(".explainDesc"))
+				{
+					explain = kv.Value;
+				}
+				else if (kv.Key.Contains(".explainCostDesc"))
+				{
+					explainCostDesc = kv.Value;
+				}
+				else if (kv.Key.Contains(".ccpMsg"))
+				{
+					if (kv.Value != "null") { ccpMsg = kv.Value; }
+					else { ccpMsg = ""; }
+
+				}
+				else if (kv.Key.Contains(".costFechedFrom"))
+				{
+					sourceDesc = kv.Value;
+				}
+			}
+
+			var itResp = this.Item.Where(n => n.ID.RemoveLeadingZeros() == c4cItemLineId).GetFirst();
+			// Map preferred value → ItemCost/CostAmount
+			var amountStr = "";
+			if (!unitCostAmtStr.IsInitial()) { amountStr = unitCostAmtStr; }
+
+			if (!amountStr.IsInitial() && amountStr != "null")
+			{
+				var amt = Numeric.ParseFromString(amountStr);
+				itResp.ItemCost.content = amt;
+				if (!costCurr.IsInitial())
+				{
+					itResp.ItemCost.currencyCode = costCurr;
+					itResp.CostAmount.content = amt;
+					itResp.CostAmount.currencyCode = costCurr;
+				}
+				else
+				{
+					itResp.CostAmount.content = amt;
+				}
+
+				// Cost description + source system (costFechedFrom), as on the Quote
+				if (explainCostDesc == "null") { explainCostDesc = ""; }
+				if (sourceDesc == "null") { sourceDesc = ""; }
+				var costDescFull = explainCostDesc;
+				if (!sourceDesc.IsInitial())
+				{
+					if (costDescFull.IsInitial()) { costDescFull = sourceDesc; }
+					else { costDescFull = costDescFull + " - " + sourceDesc; }
+				}
+				if (costDescFull.Length() > 255) { costDescFull = costDescFull.Substring(0, 255); }
+
+				if (!explain.IsInitial())
+				{
+					itResp.Costdesc = costDescFull;
+				}
+				else if (!costDescFull.IsInitial())
+				{
+					itResp.Costdesc = costDescFull;
+				}
+			}
+			else
+			{
+				raise Msg.Create("W", "Cost not avalaible for line item " + itResp.ID.RemoveLeadingZeros());
+				itResp.RFQ = true;
+				if (itResp.ItemProduct.ProductKey.ProductID.content == "CUSTOM_PROD" && !ccpMsg.IsInitial())
+				{
+					if (supplierMainGroupCode.IsInitial() || !ccpMsg.Contains(supplierMainGroupCode))
+					{
+						var ccpMsg1 = itResp.ID.RemoveLeadingZeros() + " : CCP Message - " + ccpMsg;
+						raise Msg.Create("W", "Line " + ccpMsg1);
+
+					}
+					/*
+					 if (itResp.Mat_Code.IsInitial() && itResp.ProductCategoryInternalID.IsInitial() && itResp.ItemDimensionUnit.IsInitial() &&
+						 itResp.In_Diam.IsInitial() && itResp.Out_Diam.IsInitial() && itResp.Thickness.IsInitial() && itResp.Width.IsInitial() && itResp.Length.IsInitial())
+					 {
+						 raise Msg.Create("W", "Line" + itResp.ID.RemoveLeadingZeros() + ": Please maintain Material Code, Category, Dimensions to fetch the price from CCP");
+					 }
+					 else if (itResp.Mat_Code.IsInitial() && itResp.ProductCategoryInternalID.IsInitial())
+					 {
+						 raise Msg.Create("W", "Line" + itResp.ID.RemoveLeadingZeros() + ": Please maintain Material Code and Category to fetch the price from CCP");
+					 }
+					 else if (itResp.Mat_Code.IsInitial())
+					 {
+						 raise Msg.Create("W", "Line" + itResp.ID.RemoveLeadingZeros() + ": Please maintain Material Code to fetch the price from CCP");
+					 }
+					 else if (itResp.ProductCategoryInternalID.IsInitial())
+					 {
+						 raise Msg.Create("W", "Line" + itResp.ID.RemoveLeadingZeros() + ": Please maintain Producty Category to fetch the price from CCP");
+					 }
+					 else if (itResp.In_Diam.IsInitial() && itResp.Out_Diam.IsInitial() && itResp.Thickness.IsInitial() && itResp.Width.IsInitial() && itResp.Length.IsInitial())
+					 {
+						 raise Msg.Create("W", "Line" + itResp.ID.RemoveLeadingZeros() + ": Please maintain required dimensions to fetch the price from CCP");
+					 }
+					 */
+				}
+			}
+
+			idx = idx + 1;
+			keys.Clear();
+			key.Clear();
+		}
+	}
+}

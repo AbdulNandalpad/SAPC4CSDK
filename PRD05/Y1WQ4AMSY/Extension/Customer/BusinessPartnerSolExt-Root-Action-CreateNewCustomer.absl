@@ -1,0 +1,49 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: BusinessPartnerSolutionExtensions
+		Node: Root
+		Action: CreateNewCustomer 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.IdentityManagement.Global;
+var cust = Customer.Retrieve(this.BusinessPartnerUUID);
+var Accounttype = cust.CurrentCommon.AccountTypeUI;
+if (cust.IsSet())
+{
+	if (cust.SalesArrangement.Count().IsInitial()) raise MsgException.Create("E", "Please maintain a Sales Organization and trigger the request again");
+	else{
+			var currRole = cust.CustomerRole.RoleCode;
+	
+			if(currRole.content == "ZCRMPC"){
+				this.CustRole_EXT.content = "ZCRMPC";
+				this.SendSAP_SDK_EXT = true;
+				cust.CurrentCommon.SendSAP_SDK = true;
+				cust.CustomerRole.RoleCode.content = "ZCRMPC";
+				raise MsgException.Create("I", "You have requested the transfer,Kindly save & wait for the E-mail from Master Data System");
+			}
+			if(currRole.content == "CRM000" && Accounttype != "LGD" ){
+				raise MsgException.Create("E", "Customer is already converted");
+			}
+
+			if( currRole.content == "BUP002" || (currRole.content == "CRM000" && Accounttype == "LGD") || (currRole.content == "ZCRM04" && Accounttype == "LGD") || (currRole.content == "ZCRM02" && Accounttype == "LGD")) { // If customer is prospect
+				this.CustRole_EXT.content = "ZCRMPC";
+				this.SendSAP_SDK_EXT = true;
+				cust.CurrentCommon.SendSAP_SDK = true;
+				cust.CustomerRole.RoleCode.content = "ZCRMPC";
+				raise MsgException.Create("I", "You have requested the transfer,Kindly save & wait for the E-mail from Master Data System");
+	
+			}
+			var Ident : Identity	=  Identity.Retrieve(Context.GetCurrentIdentityUUID());
+			if (Ident.IsSet()) {
+				cust.CurrentCommon.requestorId = Ident.ID.content + "@trelleborg.com";
+			}
+		}
+}

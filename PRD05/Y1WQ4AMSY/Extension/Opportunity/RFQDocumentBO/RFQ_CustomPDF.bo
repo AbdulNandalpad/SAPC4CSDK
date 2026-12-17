@@ -1,0 +1,53 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.CRM.Global as apCRM;
+businessobject RFQ_CustomPDF {
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+		[Transient]element RFQPDFTriggeredAt	: DateTime;
+		[Transient]element OpportunityID:BusinessTransactionDocumentID;
+		[Transient]element AccountName:LANGUAGEINDEPENDENT_EXTENDED_Text;
+		   	node Item[0,n] {
+     
+
+				[Label("Product Category (Opp)")]				element ProductCategoryInternalID		: ProductCategoryInternalID;
+				[Label("Product Category Description (Opp)")]	element ProductCategoryDescription		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Material Name (Opp)")]					element MaterialName					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Material Type (Opp)")]					element MaterialType					: MATERIALTYPECode;
+				[Label("Military Use (Opp)")]					element Military						: Indicator;
+				[Label("NATO Use (Opp)")]						element NATO							: Indicator;
+				[Label("Customer Approval (Opp)")]				element CustomerApproval				: Indicator;
+				[Label("Institutional Approval (Opp)")]			element InstitutionalApproval			: Indicator;
+				[Label("Safety Relevant (Opp)")]				element SafetyRelevant					: Indicator;
+				[Label("Inside Diameter (Opp)")]				element In_Diam							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Outside Diameter (Opp)")]				element Out_Diam						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Thickness (Opp)")]						element Thickness						: DecimalValue;
+				[Label("Width (Opp)")]							element Width							: DecimalValue;
+				[Label("Length (Opp)")]							element Length							: DecimalValue;
+				[Label("Item Cost")]							element ItemCost						: Amount;
+				[Label("Create RFQ?")]							element RFQ								: Indicator;
+				[Label("Material Code (Opp)")]					element Mat_Code						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Material Type (Custom)")]				element Mat_Type						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Lot Size")]								element LotSize							: Quantity;
+				[Label("Expected Annual Quantity")]				element ExpectedAnnualQuantity			: Quantity;
+				[Label("Initial Sampling")]						element InitialSampling					: INITSAMPCode;
+				[Label("Sample Quantity")]						element SampleQuantity					: Quantity;
+				[Label("Annual Re-Qualification")]				element AnnualRequalification			: Indicator;
+				[Label("Cleanliness")]							element Cleanliness						: CLEANNESSCode;
+				[Label("Start of Production")]					element ProductionStartDate				: Date;
+				[Label("Cleanroom Needed")]						element CleanroomNeeded					: Indicator;
+				[Label("Lifetime of Product")]					element ProductLifetime					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Lifetime of Product")]					element ProductLifetimeCode				: ProductLifetimeCode;
+				[Label("[OBSOLETE] QCC")]						element QCC								: LANGUAGEINDEPENDENT_EXTENDED_Text;
+        }
+		association ToOpport[0,1] to Opportunity; // Because we want know the field RFQPDFTriggeredAt 
+		action updateTriggeredAt;
+}

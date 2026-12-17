@@ -1,0 +1,27 @@
+﻿import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+
+var result	: DataType::Amount;
+var quote	= CustomerQuote.Retrieve(quoteUUID);
+
+// Return initial ammount in case quote does not exists
+if (!quote.IsSet()) return result;
+
+// Set default amount and currency code
+result.content		= 0.0;
+result.currencyCode	= quote.PricingTerms.CurrencyCode.ToUpperCase();
+
+// Return default Quote Total amount in case the built-in Net Total was not calcualted yet
+if (!quote.TotalValues.IsSet() || quote.TotalValues.NetAmount.IsInitial()) return result;
+var altItemsValue = CustomerQuoteUtils.getAlternativeItemsValue(quote.UUID);
+
+// Reuse Net Total in case non alternative amount exists
+if (altItemsValue.IsInitial()) result = quote.TotalValues.NetAmount;
+// If any alternative item exists, substract the alternative amount from built-in Net Total
+else {
+	result.content		= quote.TotalValues.NetAmount.content - altItemsValue.content;
+	result.currencyCode	= quote.TotalValues.NetAmount.currencyCode;
+}
+
+return result;

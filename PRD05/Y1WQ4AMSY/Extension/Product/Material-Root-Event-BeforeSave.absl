@@ -1,0 +1,42 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Material
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+
+var OoDobj : OriginOfData = OriginOfData.Retrieve(this.InternalID);
+if (OoDobj.IsSet()) {
+	var OoDtext : LANGUAGEINDEPENDENT_EXTENDED_Text;
+	var SNtext	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+	var WHtext	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+	var STtext	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+	var CItext	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+
+	foreach (var OoD in OoDobj.OriginOfData) {
+		OoDtext = OoDtext.Concatenate(OoD.OriginOfDataID.content + " ");
+		SNtext	= SNtext.Concatenate(OoD.ShortNumber + ", ");
+		STtext	= STtext.Concatenate(OoD.Stock_Type + ", ");
+		foreach (var wh in OoD.Warehouse)		{ if (WHtext.Find(wh.WarehouseID) == -1)	WHtext = WHtext.Concatenate(wh.WarehouseID + " "); }
+		foreach (var ci in OoD.CustomerItem)	{ if (CItext.Find(ci.CustomerItemID) == -1)	CItext = CItext.Concatenate(ci.CustomerItemID + " "); }
+	}
+
+	if (this.Common.IsSet()) {
+		this.Common.OriginOfData	= OoDtext.TrimRight();
+		this.Common.ShortNumber		= SNtext.TrimRight(", ");
+		this.Common.Warehouse		= WHtext.TrimRight();
+		this.Common.Stock_Type		= STtext.TrimRight(", ");
+		this.Common.CustomerItem	= CItext.TrimRight();
+	}
+}

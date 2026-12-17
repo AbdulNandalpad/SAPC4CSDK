@@ -1,0 +1,204 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Root
+		Action: saveSurveyAttachments 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL as ABSL;
+import AP.Common.GDT as common;
+import AP.FO.BusinessPartnerRelationship.Global;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.PlatinumEngineering;
+import AP.PDI.bo;
+import AP.FO.Activity.Global;
+
+var ThisString : String;
+
+
+this.LessonsLearnedSurveyUUID.content = ABSL:UUID.ParseFromString(this.LessonsLearnedSurveyUUID_String);
+// Fetch Last Change Data from Survey 
+if (!this.LessonsLearnedSurveyUUID.content.IsInitial())
+{
+	var queryValuation = Questionnaire.ValuationCollection.QueryByElements;
+	// 2. Selection
+	var selectionParams = queryValuation.CreateSelectionParams();
+	selectionParams.Add(queryValuation.ValuationCollectionUUID, "I", "EQ", this.LessonsLearnedSurveyUUID.content);
+	// Result
+	var resultData = queryValuation.Execute(selectionParams);
+	foreach (var Survey in resultData)
+	{
+		this.SurveyCompletedUpdate = Survey.SystemAdministrativeData.LastChangeDateTime;
+		this.SurveyCompletedBy = Survey.LastChangeIdentity.FormattedName;
+	}
+
+	//Chekcing if Automatated Summary generation is possible or not
+
+
+	var FormTemplateLanguage = "E";
+	var FormTemplateCode : OutputRequestFormTemplateCode;
+	var ATTACHMENT_TYPE_DOCUMENT : DocumentTypeCode;
+	ATTACHMENT_TYPE_DOCUMENT.content = "ZAUTS";
+
+
+	var ConfigQry = CONFIG.QueryByElements;
+	var ConfigPrm = ConfigQry.CreateSelectionParams();
+	ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "AUT_MANDT_SURVEYID");
+	var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+	var QuestionnaireVersionID : QuestionnaireVersionID;
+	QuestionnaireVersionID.IDCommon = ConfigRst.GetFirst().VALUE;
+	ConfigRst.Clear();
+	ConfigPrm.Clear();
+	ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "AUT_MANDT_SURVEY_VERISON");
+	ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+	QuestionnaireVersionID.Version = ConfigRst.GetFirst().VALUE;
+	
+	ConfigRst.Clear();
+	ConfigPrm.Clear();
+	ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "AUT_SURVEY_FORM_TEMPLATE");
+	ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+	FormTemplateCode.content = ConfigRst.GetFirst().VALUE;;
+
+	if(FormTemplateCode.content.IsInitial()){
+		FormTemplateCode.content = "C0055";
+	}
+	
+	ConfigRst.Clear();
+	ConfigPrm.Clear();
+
+	var Quetest = Questionnaire.Retrieve(QuestionnaireVersionID);
+	var allVal = Quetest.ValuationCollection.Where(n => n.BusinessTransactionDocumentUUID.content == this.UUID.content);
+	foreach (var CurVal in allVal)
+	{
+		var attachedSurveystatus = CurVal.ValuationCollectionLifeCycleStatusCode;
+
+		if (CurVal.ToParent.Name.GetFirst().Name.content == "Lessons Learned")
+		{
+			if (attachedSurveystatus == "2")
+			{
+				CurVal.GernerateSurveySummary();
+				//
+				var toParent = CurVal.ToParent;
+				var toParentGetFirst = CurVal.ToParent.Name.GetFirst();
+				var docOutReq : elementsof DocumentOutputRequest;
+				docOutReq.ReferenceObjectNodeID.content = this.UUID.content.ToString(); // UUID of root node.
+				docOutReq.ReferenceObjectNodeTypeCode.content = "702"; //Object Node Type code of Quote root node
+				docOutReq.ReferenceObjectTypeCode.content = "72"; //Object type code of Quote BO
+				var docInst = DocumentOutputRequest.Create(docOutReq);
+							
+				var FTG : OutputRequestFormTemplateGroupCode;
+				FTG.content = "C05"; //Form Template Group Code for Quote
+							
+				docInst.RefreshDefaultOutputRequest(FTG); 
+							
+				var DocItem = docInst.Item;
+				var docItem = docInst.Item.GetFirst(); // Or get based on lang, template code.
+							
+				docItem.Preview(); // Execute preview action
+				var pdfDocument = docItem.ItemPreview.PreviewBinaryObject; // Get the binary object of PDF.
+				if (!pdfDocument.IsInitial())
+				{
+					var documentName : LANGUAGEINDEPENDENT_Name;
+					var documentAlternativeName : LANGUAGEINDEPENDENT_Name;
+					documentAlternativeName = "";
+					documentName = "OpportunitySurveySummary_" + Context.GetCurrentSystemDateTime().ToString() + ".pdf";
+					if (!pdfDocument.content.IsInitial())
+					{
+						Trace.Info("document successfully created");
+						if (!this.AttachmentFolder.IsSet())
+						{
+							Trace.Info("attachment folder not existent, thus create it");
+							this.AttachmentFolder.Create();
+						}
+						var description : Description;
+						description.content = "OpportunitySurveySummary_" + Context.GetCurrentSystemDateTime().ToString();
+						description.languageCode = LanguageCode.ParseFromString("EN");
+						this.AttachmentFolder.CreateFile(ATTACHMENT_TYPE_DOCUMENT, documentName, documentAlternativeName, description, pdfDocument);
+					}
+				}
+
+			}
+			else
+			{
+			}
+		}
+	}
+	//var FormTemplateLanguage = "E";
+	//var FormTemplateCode : OutputRequestFormTemplateCode;
+	//var ATTACHMENT_TYPE_DOCUMENT : DocumentTypeCode;
+	//ATTACHMENT_TYPE_DOCUMENT.content = "ZAUTS";
+	//FormTemplateCode.content = "C0055";
+
+	// Check if Survey Lessons learned is finished
+	//foreach (var SurveyBO in this.BusinessTransactionDocumentReference.Where(n => n.BusinessTransactionDocumentReference.TypeCode == "1876"))//Run through all Surveys
+	//{		
+	//foreach (var CurVal in allVal)
+	//{
+	//var attachedSurveystatus = CurVal.ValuationCollectionLifeCycleStatusCode;
+	//var toParent = CurVal.ToParent;
+	//var toParentGetFirst = CurVal.ToParent.Name.GetFirst();
+	//if (CurVal.ToParent.Name.GetFirst().Name.content == "Lessons Learned")
+	//{
+	//if (attachedSurveystatus == "2")
+	//{
+	////ifLessonsLearnedSurveyIsComplete = true;
+	//var docOutReq : elementsof DocumentOutputRequest;
+	//
+	//docOutReq.ReferenceObjectNodeID.content = this.UUID.content.ToString(); // UUID of root node.
+	//docOutReq.ReferenceObjectNodeTypeCode.content = "702"; //Object Node Type code of Quote root node
+	//docOutReq.ReferenceObjectTypeCode.content = "72"; //Object type code of Quote BO
+	//
+	//var docInst = DocumentOutputRequest.Create(docOutReq);
+	//
+	//var FTG : OutputRequestFormTemplateGroupCode;
+	//FTG.content = "C05"; //Form Template Group Code for Quote
+	//
+	//docInst.RefreshDefaultOutputRequest(FTG); 
+	//
+	//var DocItem = docInst.Item;
+	//var docItem = docInst.Item.GetFirst(); // Or get based on lang, template code.
+	//
+	//docItem.Preview(); // Execute preview action
+	//var pdfDocument = docItem.ItemPreview.PreviewBinaryObject; // Get the binary object of PDF.
+	//
+	//if (!pdfDocument.IsInitial())
+	//{
+	//var documentName : LANGUAGEINDEPENDENT_Name;
+	//var documentAlternativeName : LANGUAGEINDEPENDENT_Name;
+	//documentAlternativeName = "";
+	//documentName = "OpportunitySurveySummary_" + Context.GetCurrentSystemDateTime().ToString() + ".pdf";
+	//if (!pdfDocument.content.IsInitial())
+	//{
+	//Trace.Info("document successfully created");
+	//if (!this.AttachmentFolder.IsSet())
+	//{
+	//Trace.Info("attachment folder not existent, thus create it");
+	//this.AttachmentFolder.Create();
+	//}
+	//var description : Description;
+	//description.content = "OpportunitySurveySummary_" + Context.GetCurrentSystemDateTime().ToString();
+	//description.languageCode = LanguageCode.ParseFromString("EN");
+	//this.AttachmentFolder.CreateFile(ATTACHMENT_TYPE_DOCUMENT, documentName, documentAlternativeName, description, pdfDocument);
+	//}
+	//}
+	//}
+	//else
+	//{
+	////ifLessonsLearnedSurveyIsComplete = false;
+	////isOpportunityValid = false;
+	//}
+	//}
+	//}
+	//}
+}
+
+this.LessonsLearnedSurveyUUID_String.Clear();

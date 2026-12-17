@@ -1,0 +1,38 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: generatePreview 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+if(!this.textfragheaderid.IsInitial())
+{
+	this.textfragheaderid_oval = this.textfragheaderid;
+	var query = TextFragements.QueryByElements;
+	var resultData;
+	
+	// 2. Selection
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.ID2 , "I", "EQ",this.textfragheaderid);
+	
+	// Result
+	 resultData = query.ExecuteDataOnly(selectionParams);
+	 if(resultData.Count() > 0)
+	 {
+		var BO = TextFragements.Retrieve(resultData.GetFirst().ID);
+		if(BO.IsSet()){
+			this.textpreview = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+		}
+	 }
+}
+else{
+	this.textpreview.Clear();
+}

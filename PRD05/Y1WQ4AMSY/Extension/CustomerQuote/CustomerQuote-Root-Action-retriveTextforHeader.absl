@@ -1,0 +1,298 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: retriveTextforHeader 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+
+var TxtTmpl : elementsof CustomerQuote.TextCollection.Text;
+var TxtTmpl_test : elementsof CustomerQuote.TextCollection.Text.TextContent;
+var ConTmpl : elementsof CustomerQuote.TextCollection.Text.TextContent;
+var externalnote;
+
+var query = TextFragements.QueryByElements;
+var resultAllAutoFooterText;
+var resultAllAutoHeaderText;
+var selectionParams = query.CreateSelectionParams();
+
+if (this.GetFirst().AutoTextDeterminedHeader == false)
+{
+	// First lets check if there are any automatic text determination needed
+
+	selectionParams.Add(query.TextPosition, "I", "EQ", "RT");
+	selectionParams.Add(query.Langu, "I", "EQ", this.GetFirst().DocumentLanguageCode);
+	selectionParams.Add(query.SalesOrganisationID, "I", "EQ", this.GetFirst().SalesAndServiceBusinessArea.SalesOrganisationID);
+	var len = this.GetFirst().BUS_SEG_CDE.Length();
+	selectionParams.Add(query.BusinessSegment.content, "I", "EQ", this.GetFirst().BUS_SEG_CDE.Substring(0, len));
+	selectionParams.Add(query.autdetHead, "I", "EQ", true);
+	resultAllAutoHeaderText = query.ExecuteDataOnly(selectionParams);
+	if (resultAllAutoHeaderText.Count() > 0)
+	{
+		foreach (var Checktext in resultAllAutoHeaderText)
+		{
+			var BO = TextFragements.Retrieve(Checktext.ID);
+			if (BO.MultipleCustomers.Count() > 0)
+			{
+				var CustomerTF = BO.MultipleCustomers.Where(n => n.CustomerPartyID.content == this.GetFirst().BuyerParty.PartyKey.PartyID.content);
+				if (CustomerTF.GetFirst().IsSet())
+				{
+					this.GetFirst().textfragheaderid = BO.ID.content;
+				}
+			} 
+			else
+			{
+				//this.GetFirst().textpreview = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+				this.GetFirst().textfragheaderid = BO.ID.content;
+			}
+
+			if (!this.GetFirst().textfragheaderid.IsInitial()) // Check if Text ID is selected or not
+			{
+				if (this.GetFirst().TextCollection.IsSet())
+				{
+					if (this.GetFirst().TextCollection.Text.GetFirst().IsSet())
+					{ 
+						foreach (var Text1 in this.GetFirst().TextCollection.Text.Where(n => n.TypeCode.content == "10024"))
+						{
+							Text1.TextContent.FormattedText.content = Text1.TextContent.FormattedText.content + this.GetFirst().textpreview;
+							this.GetFirst().AutoTextDeterminedHeader = true;
+							externalnote = true;
+						}
+						if (externalnote != true)
+						{
+							var Col = this.GetFirst().TextCollection;
+							TxtTmpl.Clear();
+							TxtTmpl.TypeCode.content = "10024";
+							TxtTmpl.LanguageCode = this.GetFirst().DocumentLanguageCode;
+							var textCol = Col.Text.Create(TxtTmpl);
+							if (textCol.IsSet())
+							{
+								textCol.TextContent.Create(); 
+								textCol.TextContent.FormattedText.content = this.GetFirst().textpreview;
+								this.GetFirst().AutoTextDeterminedHeader = true;
+							}
+						}
+					}
+				}
+				else
+				{
+					var Col = this.GetFirst().TextCollection.Create();
+					if (Col.IsSet())
+					{
+						if (Col.Text.GetFirst().IsSet())
+						{
+							Col.Text.GetFirst().TextContent.FormattedText.content = this.GetFirst().textpreview;
+						}
+						else
+						{
+							TxtTmpl.Clear();
+							TxtTmpl.TypeCode.content = "10024";
+							TxtTmpl.LanguageCode = this.GetFirst().DocumentLanguageCode;
+							var textCol = Col.Text.Create(TxtTmpl);
+							if (textCol.IsSet())
+							{
+								textCol.TextContent.Create(); 
+								if (textCol.TextContent.IsSet())
+								{
+									textCol.TextContent.FormattedText.content = this.GetFirst().textpreview;
+									this.GetFirst().AutoTextDeterminedHeader = true;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		if (!this.GetFirst().textfragheaderid.IsInitial()) // Check if Text ID is selected or not
+		{
+			if (this.GetFirst().TextCollection.IsSet())
+			{ // If the instance of headewr Text collection is set
+		
+				if (this.GetFirst().TextCollection.Text.GetFirst().IsSet())
+				{ // Check if the Externalnotes instance is there 
+					foreach (var Text1 in this.GetFirst().TextCollection.Text.Where(n => n.TypeCode.content == "10024"))
+					{
+						Text1.TextContent.FormattedText.content = Text1.TextContent.FormattedText.content + this.GetFirst().textpreview;
+						this.GetFirst().AutoTextDeterminedHeader = true;
+						externalnote = true;
+					}
+					if (externalnote != true)
+					{
+						var Col = this.GetFirst().TextCollection;
+						TxtTmpl.Clear();
+						TxtTmpl.TypeCode.content = "10024";
+						TxtTmpl.LanguageCode = this.GetFirst().DocumentLanguageCode;
+						var textCol = Col.Text.Create(TxtTmpl);
+						if (textCol.IsSet())
+						{
+							textCol.TextContent.Create(); 
+							textCol.TextContent.FormattedText.content = this.GetFirst().textpreview;
+							this.GetFirst().AutoTextDeterminedHeader = true;
+						}
+					}
+				}
+				else
+				{
+					var col = this.GetFirst().TextCollection;
+					if (col.IsSet())
+					{
+						TxtTmpl.Clear();
+						TxtTmpl.TypeCode.content = "10024";
+						TxtTmpl.LanguageCode = this.GetFirst().DocumentLanguageCode;
+						var textCol = col.Text.Create(TxtTmpl);
+						if (textCol.IsSet())
+						{
+							textCol.TextContent.Create(); 
+							if (textCol.TextContent.IsSet())
+							{
+								textCol.TextContent.FormattedText.content = this.GetFirst().textpreview;
+								this.GetFirst().AutoTextDeterminedHeader = true;
+							}
+						}
+					}
+				}
+			}
+			else // Create the instance of TextCollection
+			{
+				var Col = this.GetFirst().TextCollection.Create();
+				if (Col.IsSet())
+				{
+					if (Col.Text.GetFirst().IsSet())
+					{ // Check if the Externalnotes instance is there 
+						Col.Text.GetFirst().TextContent.FormattedText.content = this.GetFirst().textpreview;
+						this.GetFirst().AutoTextDeterminedHeader = true;
+					}
+					else
+					{ // Create instance of Text
+						TxtTmpl.Clear();
+						TxtTmpl.TypeCode.content = "10024";
+						TxtTmpl.LanguageCode = this.GetFirst().DocumentLanguageCode;
+						var textCol = Col.Text.Create(TxtTmpl);
+						if (textCol.IsSet())
+						{
+							textCol.TextContent.Create(); 
+							if (textCol.TextContent.IsSet())
+							{
+								var tests = this.GetFirst().textpreview;
+								textCol.TextContent.FormattedText.content = this.GetFirst().textpreview;
+								var test2 = textCol.TextContent.FormattedText.content;
+								this.GetFirst().AutoTextDeterminedHeader = true;
+							}
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			this.GetFirst().textpreview.Clear();
+		}
+		this.GetFirst().textpreview.Clear();
+		this.GetFirst().textfragheaderid.Clear();
+	}
+	//May be we dont have the Data for Automatic Text determination
+
+}
+else
+{
+	if (!this.GetFirst().textfragheaderid.IsInitial()) // Check if Text ID is selected or not
+	{
+		if (this.GetFirst().TextCollection.IsSet())
+		{ // If the instance of headewr Text collection is set
+		
+			if (this.GetFirst().TextCollection.Text.GetFirst().IsSet())
+			{ // Check if the Externalnotes instance is there 
+				foreach (var Text1 in this.GetFirst().TextCollection.Text.Where(n => n.TypeCode.content == "10024"))
+				{
+					Text1.TextContent.FormattedText.content = Text1.TextContent.FormattedText.content + this.GetFirst().textpreview;
+					this.GetFirst().AutoTextDeterminedHeader = true;
+					externalnote = true;
+				}
+				if (externalnote != true)
+				{
+					var Col = this.GetFirst().TextCollection;
+					TxtTmpl.Clear();
+					TxtTmpl.TypeCode.content = "10024";
+					TxtTmpl.LanguageCode = this.GetFirst().DocumentLanguageCode;
+					var textCol = Col.Text.Create(TxtTmpl);
+					if (textCol.IsSet())
+					{
+						textCol.TextContent.Create(); 
+						textCol.TextContent.FormattedText.content = this.GetFirst().textpreview;
+						this.GetFirst().AutoTextDeterminedHeader = true;
+					}
+				}
+			}
+			else
+			{
+				var col = this.GetFirst().TextCollection;
+				if (col.IsSet())
+				{
+					TxtTmpl.Clear();
+					TxtTmpl.TypeCode.content = "10024";
+					TxtTmpl.LanguageCode = this.GetFirst().DocumentLanguageCode;
+					var textCol = col.Text.Create(TxtTmpl);
+					if (textCol.IsSet())
+					{
+						textCol.TextContent.Create(); 
+						if (textCol.TextContent.IsSet())
+						{
+							textCol.TextContent.FormattedText.content = this.GetFirst().textpreview;
+							this.GetFirst().AutoTextDeterminedHeader = true;
+						}
+					}
+				}
+			}
+		}
+		else // Create the instance of TextCollection
+		{
+			var Col = this.GetFirst().TextCollection.Create();
+			if (Col.IsSet())
+			{
+				if (Col.Text.GetFirst().IsSet())
+				{ // Check if the Externalnotes instance is there 
+					Col.Text.GetFirst().TextContent.FormattedText.content = this.GetFirst().textpreview;
+					this.GetFirst().AutoTextDeterminedHeader = true;
+				}
+				else
+				{ // Create instance of Text
+					TxtTmpl.Clear();
+					TxtTmpl.TypeCode.content = "10024";
+					TxtTmpl.LanguageCode = this.GetFirst().DocumentLanguageCode;
+					var textCol = Col.Text.Create(TxtTmpl);
+					if (textCol.IsSet())
+					{
+						textCol.TextContent.Create(); 
+						if (textCol.TextContent.IsSet())
+						{
+							var tests = this.GetFirst().textpreview;
+							textCol.TextContent.FormattedText.content = this.GetFirst().textpreview;
+							var test2 = textCol.TextContent.FormattedText.content;
+							this.GetFirst().AutoTextDeterminedHeader = true;
+						}
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		this.GetFirst().textpreview.Clear();
+	}
+	this.GetFirst().textpreview.Clear();
+	this.GetFirst().textfragheaderid.Clear();
+}
+this.GetFirst().textpreview.Clear();
+this.GetFirst().textfragheaderid.Clear();

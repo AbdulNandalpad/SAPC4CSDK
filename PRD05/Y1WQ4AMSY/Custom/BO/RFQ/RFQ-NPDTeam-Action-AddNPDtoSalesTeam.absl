@@ -1,0 +1,38 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: NPDTeam
+		Action: AddNPDtoSalesTeam 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+
+var Root = this.ToRoot;
+var NewSalesTeam		: elementsof RFQ.SalesTeam; 
+if(this.Count() > 0){
+	foreach(var THIS in this){
+		NewSalesTeam.Clear();
+		NewSalesTeam.DeleteAllowed = true;
+		NewSalesTeam.PartyKey.PartyID = THIS.PartyKey.PartyID;
+		NewSalesTeam.RoleCode = THIS.RoleCode;
+		NewSalesTeam.PartyUUID = THIS.PartyUUID;
+		NewSalesTeam.MainIndicator = THIS.MainIndicator;
+		var NewSalesTeamParty =	THIS.ToRoot.SalesTeam.Create(NewSalesTeam);
+		THIS.DeleteAllowed = true;
+		if(NewSalesTeamParty.IsSet()){
+			var testPArty = THIS.Party;
+			var testAddress = THIS.AddressSnapshot;
+			NewSalesTeamParty.PartyUUID = THIS.Party.UUID;
+			NewSalesTeamParty.Party = THIS.Party;
+			NewSalesTeamParty.AddressSnapshot = THIS.AddressSnapshot;
+		}
+	}
+}

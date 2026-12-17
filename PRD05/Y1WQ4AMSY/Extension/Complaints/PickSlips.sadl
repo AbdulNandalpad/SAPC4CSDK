@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20220719" time="142045" uuid="F9075065117542D8B9B38221FF31E0A4" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="SERVICE_REQUEST/ass:Y1WQ4AMSY_PBBF7827A2607A900" type="BusinessObjectNode" d2p1:mdrsBinding="ServiceRequest.PickSlipData" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="SERVICE_REQUEST" dataSource="DS" d3p1:mdrsName="ServiceRequest.PickSlipData" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="DELIVEIPDATA654A2DE996F45711" binding="DELIVEYNOTEC3EA9624B5D527DD" d3p1:mdrsName="deliveryNote" />
+      <sadl:attribute name="POSPICIPDATA9B96944D26788110" binding="POS337F6631C022BEBE" d3p1:mdrsName="pos" />
+      <sadl:attribute name="BATCHNIPDATA185A4CF6815B8593" binding="BATCHNOEC0C3F99A543784F" d3p1:mdrsName="batchNo" />
+      <sadl:attribute name="DELIVEIPDATA854F779253695091" binding="DELIVEYQUANEEE25F18321A3F82-UNIT_CODE" d3p1:mdrsName="deliveryQuan/unitCode" />
+      <sadl:attribute name="DELIVEIPDATA179F81A140052BA5" binding="DELIVEYQUANEEE25F18321A3F82-CONTENT" d3p1:mdrsName="deliveryQuan/content" />
+      <sadl:attribute name="DELIVEIPDATA573F318B1A4B6CA1" binding="DELIVEYDATE85F1CCF865AE58A9" d3p1:mdrsName="deliveryDate" />
+      <sadl:attribute name="CURRENIPDATA82DC88B184952392" binding="CURRENTDATE014F93929ED67EFB" d3p1:mdrsName="currentDate" />
+      <sadl:attribute name="CURRENIPDATAB95EDB9E261DB5A3" binding="CURRENTRING6C1A6A9B8FFBDD15" d3p1:mdrsName="currentDate_String" />
+      <sadl:attribute name="ORDERNIPDATA0668042754815FF1" binding="ORDERNO5DEB7A40CA400D4A" d3p1:mdrsName="orderNo" />
+      <sadl:attribute name="INVOICIPDATA751E3F915D40F4C6" binding="INVOICENO4166FA8B2F584567" d3p1:mdrsName="invoiceNo" />
+      <sadl:structure name="TOPAREIPDATAD1061E7A96B0FAEF" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="IDCONTIPDATA553B3B7D8ADF9242" binding="ID-CONTENT" d3p1:mdrsName="ID/content" />
+        <sadl:structure name="ACCESS_CONTROL_LIST" binding="ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+          <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

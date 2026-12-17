@@ -1,0 +1,90 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.FO.BusinessPartner.Global;
+
+[DeploymentUnit(Foundation)] businessobject OriginOfData {
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+		[AlternativeKey] [Label("Material ID")]			element MaterialID				: ProductInternalID;
+
+		action Delete;
+
+		node OriginOfData [0,n] raises MsgException {
+			[AlternativeKey] [Label("Origin of Data Key")]	element OriginOfData		: ID;
+			[Label("Origin of Data (Obsolete)")]		element OriginOfDataKey			: ID;
+			[Label("Origin of Data")]					element OriginOfDataID			: CommunicationSystemParticipatingBusinessSystemID;
+			[Label("Short Number")]						element ShortNumber				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Label("Work Order Item")]					element Wrk_Ord_Item			: Indicator;
+			[Label("Stocking Type")]					element Stock_Type				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Label("Obsolete Reason Code")]				element Ob_Reason_Code			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Label("Drawing Number")]					element DrawingNumber			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Label("Drawing Type")]						element DrawingType			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Label("Drawing Revision")]					element DrawingRevision			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Label("Commodity Code")]					element Com_Code				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Label("Unit of Measure")]					element BaseMeasureUnitCode		: MeasureUnitCode;
+			[Label("SPU (small)")]						element Spu_Qty					: DecimalValue;
+			[Label("SPU (large)")]						element Large_Spu_Qty			: DecimalValue;
+
+			[Transient] [Label("Retrieve Warehouse")]	element RetrieveWarehouse		: Indicator;
+
+			message MsgException text "&1" : LANGUAGEINDEPENDENT_EXTENDED_Text;
+			action GetWarehouse;
+
+			node Warehouse [0,n] raises MsgException {
+				[AlternativeKey] [Label("Warehouse Key")]	element Warehouse			: ID;
+				[Label("Warehouse (Obsolete)")]			element WarehouseKey			: ID;
+				[Label("Warehouse ID")]					element WarehouseID				: ID;
+				[Label("Preferred Warehouse")]			element PreferredWarehouse		: Indicator;
+				[Label("StockClass")]					element StockClass				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Quantity Available")]			element QuantityAvailable		: Quantity;
+				[Label("Quantity on Hand")]				element QuantityOnHand			: Quantity;
+				[Label("Lead Time (days)")]				element LeadTime				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Country of Origin")]			element Country_WH				: CountryCode;
+				[Label("Strategy Group Code")]			element Strategy_code			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Strategy Group Desc")]			element Strategy_desc			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			}
+
+			node Supplier [0,n] raises MsgException {
+				[AlternativeKey] [Label("Supplier Key")]	element Supplier			: ID;
+				[Label("Supplier (Obsolete)")]			element SupplierKey				: ID;
+				[Label("Global Supplier Code")]			element GlobalSupplierCode		: ID;
+				[Label("C4C Account Name")]				element SupplierName			: LANGUAGEINDEPENDENT_ENCRYPTED_LONG_Name;
+				[Label("C4C External Account ID")]		element ExternalID				: NOCONVERSION_ObjectID;
+				[Label("C4C Origin of Data (Account)")]	element OriginOfDataID			: CommunicationSystemParticipatingBusinessSystemID;
+				[Label("Lead Time")]					element Lead_Time				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Cavities")]						element Cavities				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Prio Production")]				element PrioProduction			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("MOQ")]							element MOQ						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("MOV (per line)")]				element MOV_Per_Line			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("MOV Blanket")]					element MOV_Blanket				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("MOV call off")]					element MOV_Call_Off			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Currency")]						element Currency				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Administration Fee")]			element Administration_Fee		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Setup Fee")]					element Setup_Fee				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Variable Fee per Unit")]		element Variable_Fee_Per_Unit	: Quantity;
+				[Label("Quantity per Unit")]			element Quantity_Per_Unit		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Link to Work Instruction")]		element Link_to_WorkInstruction	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Default Supplier")]				element DefaultSupplier			: Indicator;
+				[Transient] [Label("Get Supplier")]		element GetSupplier				: Indicator;
+
+				action GetSupplierInfo;
+			}
+
+			node CustomerItem [0,n] {
+				[AlternativeKey] [Label("Customer Item Key")]	element CustomerItem	: ID;
+				[Label("External ID (ERP)")]			element ExternalID				: NOCONVERSION_ObjectID;
+				[Label("Customer Part Number")]			element CustomerItemID			: ProductPartyID;
+				[Label("Customer Protected")]		    element CustomerProtected		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+
+				association Customer to Customer;
+			}
+		}
+}

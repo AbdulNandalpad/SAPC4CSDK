@@ -1,0 +1,268 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Root
+		Action: CreateRFQ 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/																																																																																																																																																																																		
+import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.ActivityManagement.Global; 
+import AP.PlatinumEngineering as Platinum;
+var test;
+//if (Context.IsProductionTenant()) return;
+var rfquuid;
+var rfqid;
+// Mandatory validation
+var locMsg				: elementsof BusinessObject::LocalizedMessage;
+var params				: collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area				= "OpportunityAndQuotationItems";
+var items				= this.Item;
+var isOpportunityValid	= true;
+var LangCode			= Context.GetCurrentUserLanguage();
+var Error				= SeverityCode.CO_E;
+var Warning				= SeverityCode.CO_W;
+var groupedItems				: collectionof Opportunity.Item;
+var processedParentItemUUIDs	: collectionof DataType::BusinessTransactionDocumentItemID;
+//Grouped Items need one RFQs
+
+ foreach (var item in items.Where(n=>n.RFQ && n.RFQ_ID.content.IsInitial())) {
+	params.Clear();
+	params.Add(item.ID.RemoveLeadingZeros());
+
+	if(!item.ParentItemID.IsInitial()){
+		
+		if(item.ParentItemID.content.RemoveLeadingZeros() == item.ID.RemoveLeadingZeros()){
+			isOpportunityValid = false;
+			raise Msg.Create("E", "Parent item ID " + item.ParentItemID.content.RemoveLeadingZeros() + " is not valid : Same Item can not be a self parent id." );
+		}
+
+		var numericParentitem = Numeric.ParseFromString(item.ParentItemID.content.RemoveLeadingZeros());
+		var numericItem	= Numeric.ParseFromString(item.ID.RemoveLeadingZeros());
+		if(numericParentitem.IsInitial()){
+			isOpportunityValid = false;
+			raise Msg.Create("E", "Parent item ID " + item.ParentItemID.content.RemoveLeadingZeros() + " is not valid" );
+		}
+
+		if(numericParentitem > numericItem){
+			isOpportunityValid = false;
+			raise Msg.Create("E", "Parent item ID " + item.ParentItemID.content.RemoveLeadingZeros() + " is not valid : Parent item must be smaller than the current item" );
+		}
+		var tmpID2 : BusinessTransactionDocumentItemID;
+		tmpID2 = item.ParentItemID.content.RemoveLeadingZeros();
+		tmpID2.AddLeadingZeros();
+		var a = tmpID2.Length();
+		if(a == 2){tmpID2 = "00000000" + tmpID2;}
+		if(a == 3){tmpID2 = "0000000" + tmpID2;}
+		var foundItem = this.Item.Where(el=>el.ID == tmpID2);
+		if(foundItem.Count() != 1){
+			raise Msg.Create("E", "Parent item ID " + item.ParentItemID.content.RemoveLeadingZeros() + " is not valid" );
+		}else{
+			var mainItemfromParentItemID = foundItem.GetFirst();
+			if(!mainItemfromParentItemID.ParentItemID.IsInitial()){
+				isOpportunityValid = false;
+				raise Msg.Create("E", "Parent item ID " + item.ParentItemID.content.RemoveLeadingZeros() + " is not valid : Parent id has another Parent id assigned" );
+			}else{
+				if(!mainItemfromParentItemID.Custom_RFQ_ID.IsInitial()){
+					isOpportunityValid = false;
+					raise Msg.Create("E", "Parent item ID " + item.ParentItemID.content.RemoveLeadingZeros() + " is not valid : Parent id has already an RFQ assigned" );
+				}
+			}
+		}
+	}
+	if (item.LotSize.content.IsInitial()) {
+		isOpportunityValid = false;
+		locMsg = LocalizedMessageUtils.getMessage(area, 2, LangCode, params, "Missing Lot Size for Item '&1'", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	}
+
+	if (item.ExpectedAnnualQuantity.content.IsInitial()) {
+		isOpportunityValid = false;
+		locMsg = LocalizedMessageUtils.getMessage(area, 3, LangCode, params, "Missing Expected Annual Quantity for Item '&1'", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	}
+
+	if(this.ProspectParty.IsSet()){
+			var ProsPty	= this.ProspectParty;
+			if(ProsPty.Customer.IsSet()){
+				if(ProsPty.Customer.SalesArrangement.Count() == 0){
+					isOpportunityValid = false;
+					locMsg = LocalizedMessageUtils.getMessage(area, 129, LangCode, params, " Customer has no Sales Area maintained, RFQ Creation not possible for Item '&1'", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);	
+				}
+			}
+		}
+	if (item.ItemProduct.ProductKey.ProductID.content == "CUSTOM_PROD") {
+		if (item.Mat_Code.IsInitial() && item.MaterialType.content.IsInitial()) {
+			isOpportunityValid = false;
+			locMsg = LocalizedMessageUtils.getMessage(area, 9, LangCode, params, "Missing Material Code or Material Type for Item '&1'", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		}
+		if (item.ProductCategoryInternalID.IsInitial()) {
+			isOpportunityValid = false;
+			locMsg = LocalizedMessageUtils.getMessage(area, 10, LangCode, params, "Missing Product Category for Item '&1'", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		}
+	}
+	var checkRoute;
+
+}
+
+if (isOpportunityValid) {
+    
+	var OppTmpl		: elementsof Opportunity;
+	var OppTmpl_New	: elementsof RFQ;
+	var DocRefTmpl	: elementsof Opportunity.BusinessTransactionDocumentReference;
+	var PartyTmpl	: elementsof Opportunity.Party;
+	var itemGroupCount				: IntegerValue = 0;
+	//var tmpID : BusinessTransactionDocumentID;
+		foreach (var item in this.Item.Where(n=>n.RFQ_SP && n.RFQ_ID_SP.content.IsInitial())) {
+			var tmpID : BusinessTransactionDocumentID;
+			var tmpID2 : BusinessTransactionDocumentItemID;
+			tmpID.content = item.ID.RemoveLeadingZeros();
+			tmpID2 = item.ParentItemID.content.RemoveLeadingZeros();
+			tmpID2.AddLeadingZeros();
+			var a = tmpID2.Length();
+			if(a == 2){tmpID2 = "00000000" + tmpID2;}
+			if(a == 3){tmpID2 = "0000000" + tmpID2;}
+			var wasItemGroupProcessed = processedParentItemUUIDs.Where(el=>(item.ParentItemID.IsInitial() && el == item.ID)
+																   || (!item.ParentItemID.IsInitial() && el == tmpID2)).Count() > 0;
+
+			if (wasItemGroupProcessed) continue;
+			if (item.ParentItemID.IsInitial()) processedParentItemUUIDs.Add(item.ID);
+			else processedParentItemUUIDs.Add(item.ID);
+
+			groupedItems = this.Item.Where(el=>(item.ParentItemID.IsInitial() && (el.ID == item.ID || el.ParentItemID.content == tmpID.content.AddLeadingZeros()))
+										|| (!item.ParentItemID.IsInitial() && (el.ID == item.ParentItemID.content || el.ParentItemID.content == item.ParentItemID.content)));
+			itemGroupCount = itemGroupCount + 1;
+			var ParentOpportunityItemIDs;
+			var itemIdwithcomma = "";
+			foreach (var itm in groupedItems.Where(el=>el.ParentItemID.IsInitial())) 
+			{
+					if(itm.ItemProduct.ProductKey.ProductID.content == "CUSTOM_PROD"){ 
+						if(!itm.PROD_DESC.IsInitial()){ OppTmpl.Name.content	 = "ServicePLUS RFQ  - " + itm.PROD_DESC + " - " + this.Name.content;}
+						else{  OppTmpl.Name.content	 = "ServicePLUS RFQ  - " + this.Name.content; }
+					}else{ OppTmpl.Name.content = "ServicePLUS RFQ  - "+ itm.ItemProduct.ProductKey.ProductID.content + " - " +  this.Name.content; }
+					var NewRFQID             = NumberRange.DrawNumber("RFQ"); 
+					OppTmpl_New.Name = OppTmpl.Name.content;
+					OppTmpl_New.RFQType.content = "SRFQ";
+					OppTmpl_New.ID.content = NewRFQID.RoundToString(0);
+					groupedItems.OrderBy(el=>el.ID);
+					
+					foreach(var gItems in groupedItems){
+					//	ParentOpportunityItemIDs = ParentOpportunityItemIDs + "," + gItems.ID ;
+						if(itemIdwithcomma.IsInitial()){
+							itemIdwithcomma = gItems.ID.Concatenate(",");
+						}else{
+							itemIdwithcomma = itemIdwithcomma + gItems.ID.Concatenate(",");
+						}
+					}
+					ParentOpportunityItemIDs = itemIdwithcomma;
+					if(!ParentOpportunityItemIDs.IsInitial()){
+						var ParentOpportunityItemIDsLength = ParentOpportunityItemIDs.Length();
+						ParentOpportunityItemIDsLength = ParentOpportunityItemIDsLength - 1;
+						ParentOpportunityItemIDs = ParentOpportunityItemIDs.Substring(0,ParentOpportunityItemIDsLength);
+						}
+					OppTmpl_New.ParentOpportunityID = this.ID;
+					OppTmpl_New.ParentOpportunityItemID = itm.ID;
+					OppTmpl_New.ParentOpportunityItemIDs = ParentOpportunityItemIDs;
+					//Sending ServicePLUS fields to RFQ HEader
+					OppTmpl_New.ServicePlusRelavance     = itm.ServicePlusRelavance;    
+					OppTmpl_New.ConsultationRequired 	 = itm.ConsultationRequired; 
+					OppTmpl_New.FlexcoatDerivate		 = itm.FlexcoatDerivate;	
+					OppTmpl_New.SealglideDerivate		 = itm.SealglideDerivate;	
+					OppTmpl_New.HandlingAid			 	 = itm.HandlingAid;			 
+					OppTmpl_New.AdditionalInfoSurface	 = itm.AdditionalInfoSurface;
+					OppTmpl_New.ProductMarking			 =  itm.ProductMarking;		
+					OppTmpl_New.ColorForMarking			 =  itm.ColorForMarking;		
+					OppTmpl_New.ContentForMarking		 =  itm.ContentForMarking;	
+					OppTmpl_New.PositionForMarking		 =  itm.PositionForMarking;	
+					OppTmpl_New.ReasonForMarking		 =  itm.ReasonForMarking;	
+					OppTmpl_New.AdditionalInfoSP		 =  itm.AdditionalInfoSP;	
+					OppTmpl_New.DeliverySolution     	 =  itm.DeliverySolution;     
+					OppTmpl_New.AddInfoSurface  	 	 =  itm.AddInfoSurface;  	 
+					OppTmpl_New.Packaging_Options	     = itm.Packaging_Options;	
+					OppTmpl_New.TypeofBag				 = itm.TypeofBag;			
+					OppTmpl_New.LabelType				 = itm.LabelType;			
+					OppTmpl_New.Custom_SP				 = itm.Custom_SP;			
+					OppTmpl_New.Account = this.ProspectParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+					OppTmpl_New.OOD_Routing.content = this.OOD_Routing;
+					if(!this.BUS_SEG_CDE.IsInitial()){
+						var length = this.BUS_SEG_CDE.Length();
+						var BusinessSeg = this.BUS_SEG_CDE.Substring(0,length);
+						OppTmpl_New.BusSeg.content = BusinessSeg;
+					}
+					if(!this.MKT_SEG_CODE.IsInitial()){
+						var length = this.MKT_SEG_CODE.Length();
+						var MarketSegment = this.MKT_SEG_CODE.Substring(0,length);
+						OppTmpl_New.MarketSeg.content	= MarketSegment;
+					}
+					if(!this.ApplicationCode.IsInitial()){
+						var length = this.ApplicationCode.Length();
+						var AppCode = this.ApplicationCode.Substring(0,length);
+						OppTmpl_New.AppCode.content = AppCode;
+					}
+					OppTmpl_New.RFQInquiryDate = Context.GetCurrentSystemDate();
+					OppTmpl_New.SOP = itm.ProductionStartDate;
+					OppTmpl_New.RequestedSupplierLevel =itm.RequestedSupplierLevel;
+					OppTmpl_New.GMPIndicator	= itm.GMPIndicator;
+					OppTmpl_New.ExternalUserStatusCode.content = "Z1"; //Open Status
+					OppTmpl_New.RFQStatus.content				= "Z1";
+					if(!this.ZLayoutOppt_KUT.IsInitial()){
+						OppTmpl_New.ZLayoutOppt_SDK  = this.ZLayoutOppt_KUT.Substring(0,3);
+						OppTmpl_New.ZLayoutOppt_SDK_Q  =  this.ZLayoutOppt_KUT.Substring(0,3);
+						if(this.ZLayoutOppt_KUT.Contains("HM")){
+							OppTmpl_New.ZLayoutOppt_SDK  = "HM";
+							OppTmpl_New.ZLayoutOppt_SDK_Q = "HM";
+						}
+					}
+					if (Context.GetSystemURL().Contains("my324496")) 
+					{
+						var RFQVar = RFQ.Create(OppTmpl_New);
+						foreach(var gItems in groupedItems){
+							//gItems.Custom_RFQ_ID = RFQVar.ID;
+							gItems.RFQ_ID_SP = RFQVar.ID.RemoveLeadingZeros();
+							gItems.ServiceRFQID = RFQVar.ID.content.RemoveLeadingZeros();
+							gItems.RFQ_Status_SP = RFQVar.RFQStatus.GetDescription();
+							gItems.ServiceRFQStatus = RFQVar.RFQStatus.GetDescription();
+						}
+						//if(itm.Fcast_Supl_ind == true)
+						//{
+							//if(itm.ItemProduct.ProductKey.ProductID.content != "CUSTOM_PROD"){
+								//RFQVar.Supplier = itm.Fcast_Supplier.content.RemoveLeadingZeros();
+							//}
+						//}
+						if(RFQVar.IsSet()){}//{Opp.CheckAssignment();}
+						raise Msg.Create("S", "Fresh and new ServicePLUS RFQ " + RFQVar.ID.content.RemoveLeadingZeros() + " Created");
+					}else{
+								var RFQVar = RFQ.Create(OppTmpl_New);
+								foreach(var gItems in groupedItems){
+									gItems.RFQ_ID_SP = RFQVar.ID.RemoveLeadingZeros();
+									gItems.ServiceRFQID = RFQVar.ID.content.RemoveLeadingZeros();
+									gItems.RFQ_Status_SP = RFQVar.RFQStatus.GetDescription();
+									gItems.ServiceRFQStatus = RFQVar.RFQStatus.GetDescription();
+								}
+								//if(itm.Fcast_Supl_ind == true)
+								//{
+										//if(itm.ItemProduct.ProductKey.ProductID.content != "CUSTOM_PROD"){
+											//RFQVar.Supplier = itm.Fcast_Supplier.content.RemoveLeadingZeros();
+										//}
+								//}
+								if(RFQVar.IsSet()){}//{Opp.CheckAssignment();}
+								raise Msg.Create("S", "Fresh and new ServicePLUS RFQ " + RFQVar.ID.content.RemoveLeadingZeros() + " Created");
+				}
+			}	
+		}
+//
+	if (items.Where(n=>n.RFQ).Count().IsInitial())	this.VisCreateRFQ	= false;
+}
+

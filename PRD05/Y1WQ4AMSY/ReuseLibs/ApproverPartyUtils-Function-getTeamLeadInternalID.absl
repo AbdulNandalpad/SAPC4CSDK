@@ -1,0 +1,34 @@
+﻿import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.MOM.Global;
+
+var teamLeadPartyID			: DataType::PartyID;
+var employee				= Employee.Retrieve(ownerPartyUUID);
+
+// Return intial ID in case none owner Employee is matched by provided UUID
+if (!employee.IsSet()) return teamLeadPartyID;
+// Get the Oranisational Unit Assignments of the employee 
+var employeeOrgUnitRefs	= employee.CurrentOrganisationalUnitAssignment;
+// Match the primary organisation unit assignment
+var primaryOrgUnitRefs	= employeeOrgUnitRefs.Where(e=>e.RoleCode == "219");
+var teamLeadEmployee;
+
+// Process the currently active Organisational Unit to get its manager
+if (primaryOrgUnitRefs.Count() == 1) {
+	var currOrgUnitRef	= primaryOrgUnitRefs.GetFirst();
+	var currOrgUnit		: OrganisationalUnit;
+	currOrgUnit = currOrgUnitRef.ToParent;
+	if (currOrgUnit.IsSet()) {
+		var mgrEmplAssignmentRefs			= currOrgUnit.ManagerRoleEmployeeAssignment;
+		var primaryMgrEmplAssignmentRefs	= mgrEmplAssignmentRefs.Where(e=>e.RoleCode == "218");
+		if (primaryMgrEmplAssignmentRefs.Count() == 1) {
+			var currMgrEmplAssignmentRef	= primaryMgrEmplAssignmentRefs.GetFirst();
+			teamLeadEmployee				= currMgrEmplAssignmentRef.Employee;
+		}
+	}				
+}
+
+if (teamLeadEmployee.IsSet()) teamLeadPartyID.content = teamLeadEmployee.IdentificationEmployeeID.EmployeeID.content;
+
+return teamLeadPartyID;

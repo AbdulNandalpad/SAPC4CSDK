@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20171012" time="235637" uuid="7E13570CAC97422992C2E2C37519A10F" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="QUERY" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_ORTA0FEFF9E9CC72675F/ass:ROOT4F903855210031B0" type="BusinessObjectNode" d2p1:mdrsBinding="OriginOfData.Root" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_ORTA0FEFF9E9CC72675F" dataSource="DS" d3p1:mdrsName="OriginOfData.Root" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="Y1WQ4AMSY_MAOT9CC755C6EB9A581C" binding="MATERIALIDAA0BD3506BE2C13C-CONTENT" d3p1:mdrsName="MaterialID/content" />
+    </sadl:structure>
+  </sadl:resultSet>
+  <sadl:query bo="Y1WQ4AMSY_ORTA0FEFF9E9CC72675F" name="QUERY_BY_ELEMENTS" node="CLEARALL237A478A171C910E" type="ESI_QUERY">
+    <sadl:inputStructure>
+      <sadl:inputParameter name="MATERIROOT38E442A72D0F087B-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_MAOT9CC755C6EB9A581C" />
+      </sadl:inputParameter>
+    </sadl:inputStructure>
+    <sadl:outputStructure>
+      <sadl:attribute name="MATERIROOT38E442A72D0F087B-CONTENT" binding="Y1WQ4AMSY_MAOT9CC755C6EB9A581C" />
+    </sadl:outputStructure>
+  </sadl:query>
+</sadl:definition>

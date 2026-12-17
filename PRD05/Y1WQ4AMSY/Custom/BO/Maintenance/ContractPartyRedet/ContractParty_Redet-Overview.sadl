@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20231120" time="112638" uuid="16C6F04851724F2E8961BBA686E674EE" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="QUERY" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_COET671E579D20249F8C/ass:ROOT4F903855210031B0" type="BusinessObjectNode" d2p1:mdrsBinding="ContractParty_Redet.Root" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_COET671E579D20249F8C" dataSource="DS" d3p1:mdrsName="ContractParty_Redet.Root" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="Y1WQ4AMSY_CNOT5A3560CE030CCBC6" binding="CNTRCTID9139A54FDCAA8564-CONTENT" d3p1:mdrsName="CntrctId/content" />
+      <sadl:attribute name="Y1WQ4AMSY_PROT3FEE89C657FCF9E1" binding="PRODUCTIVE22E2CE8ECE335F0F" d3p1:mdrsName="productive" />
+      <sadl:attribute name="Y1WQ4AMSY_IDOT7FA2C5EA0AF871EB" binding="IDFROMBA4F2C8C6371F467-CONTENT" d3p1:mdrsName="IDFrom/content" />
+      <sadl:attribute name="Y1WQ4AMSY_IDOT31887B654A5ACFAE" binding="IDTO058D3E5E1391A2ED-CONTENT" d3p1:mdrsName="IDTo/content" />
+    </sadl:structure>
+  </sadl:resultSet>
+  <sadl:query bo="Y1WQ4AMSY_COET671E579D20249F8C" name="QUERY_BY_ELEMENTS" node="OVERVIEW5B14AECB3494A624" type="ESI_QUERY">
+    <sadl:inputStructure>
+      <sadl:inputParameter name="CNTRCTROOTD9FD3D0A42334764-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_CNOT5A3560CE030CCBC6" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="PRODUCROOT1B8508975EAC861A">
+        <sadl:attribute binding="Y1WQ4AMSY_PROT3FEE89C657FCF9E1" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="IDFROMROOT483473351954FB53-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_IDOT7FA2C5EA0AF871EB" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="IDTOROOTCB4E80B5414E15E7-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_IDOT31887B654A5ACFAE" />
+      </sadl:inputParameter>
+    </sadl:inputStructure>
+    <sadl:outputStructure>
+      <sadl:attribute name="CNTRCTROOTD9FD3D0A42334764-CONTENT" binding="Y1WQ4AMSY_CNOT5A3560CE030CCBC6" />
+      <sadl:attribute name="PRODUCROOT1B8508975EAC861A" binding="Y1WQ4AMSY_PROT3FEE89C657FCF9E1" />
+      <sadl:attribute name="IDFROMROOT483473351954FB53-CONTENT" binding="Y1WQ4AMSY_IDOT7FA2C5EA0AF871EB" />
+      <sadl:attribute name="IDTOROOTCB4E80B5414E15E7-CONTENT" binding="Y1WQ4AMSY_IDOT31887B654A5ACFAE" />
+    </sadl:outputStructure>
+  </sadl:query>
+</sadl:definition>

@@ -1,0 +1,43 @@
+﻿import ABSL;
+import AP.Common.GDT as apCommonGDT;
+import AP.PC.ActivityManagement.Global;
+import AP.IS.DateAndTime.Global;
+import BASIS.Global;
+
+var workingDayCalendarCode		: WorkingDayCalendarCode;
+var timePoint					: TimePoint;
+var nextTimePoint				: TimePoint;
+var dateTime;
+var result						: elementsof BusinessObject::Activity;
+
+// Forward direction to identify next active time point
+var direction					= "+";
+// International with 5 working days (Mon - Fri)
+workingDayCalendarCode.content	= "11";
+// Reuse the basic fields' values
+result.ActivityStatusCode		= currentActivity.ActivityStatusCode;
+result.OppActivitySequence		= currentActivity.OppActivitySequence;
+// Determine the valid work date/time for Activity's START date/time
+timePoint.Date					= ActivityTaskUtils.getActivityTaskStartDate(startDate, currentActivity, sortedActivities);
+nextTimePoint					= DateTimeUtilities.GetNextActiveTimePoint(timePoint, direction, workingDayCalendarCode);
+dateTime						= ActivityTaskUtils.updateStartWorkTime(nextTimePoint.Date.ConvertToGlobalDateTime());
+result.ScheduledStartDateTime	= dateTime.ConvertToLocalNormalisedDateTime();
+// Determine the valid work date/time for Activity's END date/time
+nextTimePoint.Clear();
+nextTimePoint.Date				= result.ScheduledStartDateTime.ConvertToGlobalDateTime().GetDate();
+
+var days						= currentActivity.PlannedDuration.ConvertToDays();
+var oneDayDuration				= Library::Duration.ParseFromString("P1D");
+var counter						= 0;
+
+while (counter < days) {
+	timePoint.Clear();
+	timePoint.Date	= nextTimePoint.Date.AddDuration(oneDayDuration);
+	nextTimePoint	= DateTimeUtilities.GetNextActiveTimePoint(timePoint, direction, workingDayCalendarCode);
+	counter			= counter + 1;
+}
+
+dateTime					= ActivityTaskUtils.updateStartWorkTime(nextTimePoint.Date.ConvertToGlobalDateTime());
+result.ScheduledEndDateTime	= dateTime.ConvertToLocalNormalisedDateTime();
+
+return result;

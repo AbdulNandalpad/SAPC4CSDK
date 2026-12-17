@@ -1,0 +1,2524 @@
+/* =====================================================================
+   CustomerQuote - retrivePriceBI ACTION       SAFE VERSION 2026-09-24
+   Patched against RetrivePriceBINew1 (your deployed file).
+   ---------------------------------------------------------------------
+   WHAT IS IN HERE
+     1  SETS Root.ZMassProcessing  <-- the whole point; the guards already
+        deployed in the three event scripts have never fired without it
+     2  Material.Retrieve() -> the already-resolved association
+     3  unmatched lineId: "return;" -> "continue;" (was abandoning the run)
+     4  length guard on explainDesc.Substring(0, 100)
+     5  compare-before-assign on the write-back, incl. Quantity
+     6  clears the flag on exit
+     7  2026-10-30 STALE MARGIN FIX: the margin is only sent to BI
+        (c4cGPAmt) when the rep typed it - flag M this round, or the
+        persistent marker ZMarginChange_KUT from an earlier round - or on a
+        quantity change (CRM-5391). The margin Root.BeforeSave copies from
+        the pricing engine (Z02) is no longer sent. ZMarginChange_KUT is
+        no longer reset after a fetch; it is cleared on Reprice (R), on a
+        sample quote, or when the rep empties the margin (Item.AfterModify).
+     8  2026-11-03 STRATEGY CODE (SAP only): MTS / non-MTS of an SAP
+        OriginOfData node is now driven by Warehouse.Strategy_code
+        (replicated from the SAP strategy group) instead of StockClass:
+          Strategy_code = Z4               -> MTS
+          Strategy_code = any other value  -> non-MTS (MTO)
+          Strategy_code blank              -> previous StockClass logic,
+                                              unchanged
+        SAP warehouse row read: the warehouse sent (wareh) if it exists
+        under the SAP node, else 1020, else the preferred row, else the
+        first MTS/MTC/MTO row.
+        Applied in 3 places (search "STRATEGY CODE"):
+          8a  mts flag of the line's own node when that node is SAP
+              (feeds the CN/IN write-back to SAP/1020)
+          8b  SMA + L_LCE: "is SAP MTS" check before rerouting to SAP
+          8c  stockClassGroupCode sent to BI when the final OD is SAP
+              (direct SAP lines and every line rerouted to SAP)
+        JDE (CN/IN) and FourthShift (SMA) nodes have no strategy code and
+        keep using StockClass unchanged.
+   WHAT IS DELIBERATELY *NOT* IN HERE
+     The chunked JSON parse from the previous version has been REMOVED and
+     the response loop restored to your original per-line structure,
+     byte-for-byte. That rewrite used kP.Find("]") and kP.Substring() with
+     hand-computed offsets; if ABSL Find() is 1-based rather than 0-based,
+     every field name is sliced one character short, no comparison in the
+     dispatch chain matches, and every value falls through to its default
+     of "0.0" - price, cost and margin all land as zero. That is the most
+     likely cause of the failed test.
+     The parse was never the main cost anyway. The N-squared event storm
+     was, and patch 1 removes it.
+   ===================================================================== */
+import ABSL;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.PriceAndTax.Global;
+import AP.CRM.Global;
+import AP.Common.GDT;
+import AP.PDI.Utilities;
+import AP.FO.Product.Global;
+import CommunicationServicesManagement.Global;
+import DocumentServices.Global;
+import AP.FO.ProductDataMaintenance.Global;
+/* PATCH 1 - SET THE GUARD FLAG.  This was missing entirely: the guards in
+   Item.AfterModify, Item.BeforeSave and Root.AfterModify all read
+   Root.ZMassProcessing, but nothing ever set it, so every field written
+   below still triggered the full event chain on every item.
+   This single change is where essentially all of the speed-up comes from. */
+var qRootP = this.GetFirst();
+if (qRootP.IsSet() && qRootP.ZMassProcessing != true) { qRootP.ZMassProcessing = true; }
+/* Body MUST start initialised. It is only assigned when at least one
+   line is collected; previously it was left unset and the POST fired
+   anyway, sending an empty request that CPI could not parse. */
+var Body = "";
+var linesSentTotal = 0;
+/* Lines held back because price and margin were both changed. Declared here,
+   at script level, because the "nothing to price" check below is outside the
+   block where the lines are scanned. */
+var conflictCount = 0;
+var originOD;
+/* China sample quote (Quote Layout SSAMP and account Origin of Data CN): only the cost is kept, never price or margin. */
+var sampleQuote = false;
+var countryCode;
+var custcurrency;
+var salesunit;
+// Performance optimization: Cache for repeated queries
+var originOfDataCache : collectionof OriginOfData;
+var customerCache : collectionof Customer;
+var productCategoryCache : collectionof ProductCategoryHierarchy.ProductCategory;
+var commSystemUUID;
+var commSystemCached = false;
+var supplierMainGroupCode = "";
+foreach (var res in this)
+{
+	var item = res.Item; var BP = res.BuyerParty; var CustomerID; var CustomerPriceGroup;
+	var originOfData; var classCode; var SegmentCode; var MarSegmentgrpCode; var MarSegCode;
+	var requestorID; var currency; var Terr; var pt = res.PricingTerms;
+	var minimumOrderLineAmt; var countrycdeJson; var classcdeJson;
+	// NOTE: supp1 removed from here   it is now declared per-item inside the item loop (Fix: country bleed-over)
+	if (pt.IsSet()) { currency = pt.CurrencyCode; }
+	// Requestor id hard code
+	requestorID = "\"requestorId\":\"X_WSO2_READ\",";
+	//Start of changes for CCP
+	var userIdentifierJson = "";
+	var userNameJson = "";
+	var quoteIdJson = "";
+	var opportunityIdJson = "";
+	// Collect quote-level data from root
+	var userUUID = Context.GetCurrentIdentityUUID();
+	var user = Identity.Retrieve(userUUID);
+	if (user.IsSet())
+	{
+		userIdentifierJson = "\"userIdentifier\":\"" + user.ID.content + "\",";
+		/* JSON-escape: one double quote or backslash in the name would
+		   invalidate the entire payload. Replace() raises "Importing
+		   parameter Source is initial" on an empty string, so guard it. */
+		var userNameEsc = "";
+		if (!user.FormattedName.IsInitial())
+		{
+			userNameEsc = user.FormattedName.Replace("\\", "\\\\").Replace("\"", "\\\"");
+		}
+		userNameJson = "\"userName\":\"" + userNameEsc + "\",";
+	}
+	quoteIdJson = "\"quoteId\":\"" + res.ID.content.RemoveLeadingZeros() + "\",";
+	//End of changes for CCP
+	// ----------------------------
+	// Start of Collect Customer info
+	// ----------------------------
+	if (BP.IsSet() && BP.Customer.IsSet())
+	{
+		var cust = BP.Customer;
+		var doim = cust.DefaultObjectIdentifierMapping;
+		// CustomerID
+		if (doim.IsSet())
+		{
+			CustomerID = "\"customerId\":\"" + doim.RemoteObjectID.content + "\",";
+		}
+		else
+		{
+			CustomerID = "\"customerId\":\"" + cust.InternalID.RemoveLeadingZeros() + "\",";
+		}
+		// Customer Price Group
+		if (cust.SalesArrangement.Count() > 0)
+		{
+			var sa = cust.SalesArrangement.GetFirst();
+			if (sa.IsSet() && sa.PricingTerms.IsSet())
+			{
+				var priceGroup = sa.PricingTerms.PriceSpecificationCustomerGroupCode;
+				if (!priceGroup.IsInitial())
+				{
+					CustomerPriceGroup = "\"priceGroup\":\"" + priceGroup.content + "\",";
+				}
+			}
+		}
+		// DOIM -> originOD (once)
+		if (doim.IsSet())
+		{
+			originOD = doim.CommunicationSystemParticipatingBusinessSystem.ID.content;
+			if (!originOD.IsInitial())
+			{
+				originOfData = "\"originOfData\":\"" + originOD + "\",";
+			}
+		}
+		// SalesUnitParty (extract salesunit independently)
+		if (this.SalesUnitParty.Count() > 0)
+		{
+			var unit = this.SalesUnitParty.GetFirst();
+			if (unit.IsSet() && !unit.PartyKey.IsInitial())
+			{
+				salesunit = unit.PartyKey.PartyID.content;
+			}
+		}
+		// Fallback for originOD if still not resolved
+		if (originOD.IsInitial() && this.SalesUnitParty.Count() > 0)
+		{
+			var unit2 = this.SalesUnitParty.GetFirst();
+			if (unit2.IsSet())
+			{
+				// Business partner routing fallback
+				if (originOD.IsInitial() &&
+					unit2.BusinessPartner.IsSet() &&
+					!unit2.BusinessPartner.CurrentCommon.OOD_Routing.IsInitial())
+				{
+					originOD = unit2.BusinessPartner.CurrentCommon.OOD_Routing;
+					if (originOD == "SME") { originOD = "SAP"; }
+				}
+				if (!originOD.IsInitial())
+				{
+					originOfData = "\"originOfData\":\"" + originOD + "\",";
+				}
+			}
+		}
+		// Hungary override
+		if (salesunit == "TSSHUNGARY")
+		{
+			originOD = "SAP";
+			originOfData = "\"originOfData\":\"SAP\",";
+		}
+		// Origin of data USAM is sent to BI as SMA (any customer). Done once the origin is final,
+		// before the request is built, so the request and the checks below both see SMA.
+		if (originOD == "USAM")
+		{
+			originOD = "SMA";
+			originOfData = "\"originOfData\":\"SMA\",";
+		}
+		// China sample quote: Quote Layout SSAMP + Origin of Data CN (quote level, not rewritten by the line reroute)
+		if (res.ZQuoteLayout_KUT == "SSAMP" && originOD == "CN")
+		{
+			sampleQuote = true;
+		}
+		// Country code
+		var addr = cust.CurrentDefaultAddressInformation;
+		if (addr.IsSet() && addr.Address.DefaultPostalAddressRepresentation.IsSet())
+		{
+			countrycdeJson = "\"countryCode\":\"" + addr.Address.DefaultPostalAddressRepresentation.CountryCode + "\",";
+			countryCode = addr.Address.DefaultPostalAddressRepresentation.CountryCode;
+		}
+		// Business segment, territory, and currency
+		if (cust.CurrentCommon.IsSet())
+		{
+			var c = cust.CurrentCommon;
+			custcurrency = "\"custcurrency\":\"" + c.CURRENCY + "\",";
+			Terr = "\"salesTerritory\":\"" + c.SALESTERRITORYDETCODE + "\",";
+			SegmentCode = c.BUS_SEG_CDE;
+			MarSegmentgrpCode = c.MKT_SEG_GRP_CDE;
+			MarSegCode = c.MKT_SEG_CODE;
+		}
+		// ABC classification
+		var abc = cust.ABCClassifications;
+		if (abc.IsSet())
+		{
+			classCode = abc.CustomerABCClassificationCode.content;
+			classcdeJson = "\"classCode\":\"" + classCode + "\"";
+		}
+		else
+		{
+			classcdeJson = "\"classCode\":\" \"";
+			classCode = "";
+		}
+	}
+	// ----------------------------
+	// End of Collect Customer info
+	// ----------------------------
+	// ----------------------------
+	// Start of Collect Item info
+	// ----------------------------
+	var itemProcessing : collectionof LANGUAGEINDEPENDENT_EXTENDED_Text;
+	var itemData;
+	// ------------------------------------------------------------------
+	// PRICE CHANGE DETECTION (typed price in the Products tab raises no event)
+	// Item.AfterModify never sees a typed price, so it is caught here, for EVERY
+	// line - not only clean ones. A line that is already dirty (for example the
+	// rep typed a margin after the price) must still get its P flag, otherwise
+	// price + margin would look like margin alone and the typed price would be
+	// silently overwritten.
+	// A price counts as changed when it differs from the price BI returned last
+	// time (ZLastPrice_KUT, written in the write-back below). On a clean line it
+	// also counts when it differs from the saved value in the database; on a
+	// dirty line that DB comparison is skipped (the saved price may itself be a
+	// typed one), and an empty price is not a change (the rep may have cleared
+	// it so BI calculates it). It adds the P flag; how P combines with the other
+	// flags is decided per line below.
+	// Runs inside the ZMassProcessing guard, so it triggers no item events.
+	// ------------------------------------------------------------------
+	foreach (var pc in item)
+	{
+		if (pc.PriceDocumentPriceAndTaxCalculationItem.IsSet()
+			&& pc.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.IsSet())
+		{
+			var pcClean = pc.ZIsPriceFetch_KUT == true;
+			var pcMain = pc.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice;
+			var pcCur = pcMain.Rate.DecimalValue;
+			var pcChanged = false;
+			if (!pc.ZLastPrice_KUT.content.IsInitial())
+			{
+				var pcDiffSnap = pcCur - pc.ZLastPrice_KUT.content;
+				if (pcDiffSnap > 0.005 || pcDiffSnap < -0.005) { pcChanged = true; }
+			}
+			if (pcClean)
+			{
+				var pcMainDB = pcMain.GetFromDB();
+				if (!pcMainDB.IsInitial())
+				{
+					var pcDiffDB = pcCur - pcMainDB.Rate.DecimalValue;
+					if (pcDiffDB > 0.005 || pcDiffDB < -0.005) { pcChanged = true; }
+				}
+			}
+			else if (pcCur.IsInitial())
+			{
+				pcChanged = false;
+			}
+			if (pcChanged)
+			{
+				var pcFl = "";
+				if (!pc.ZPriceFlags_KUT.IsInitial()) { pcFl = pc.ZPriceFlags_KUT.Trim(); }
+				if (!pcFl.Contains("P")) { pc.ZPriceFlags_KUT = pcFl + "P"; }
+				if (pcClean) { pc.ZIsPriceFetch_KUT = false; }
+			}
+		}
+	}
+	// ------------------------------------------------------------------
+	// GROUPING BY LINE ID
+	// A KIT is priced as a whole. Grouping uses line IDs only, no item type:
+	// ZParentItem_KUT holds the parent's padded line ID. For every dirty line
+	// we walk up the parent chain to the top-most line (nested KITs included)
+	// and record that root. Any line whose own root is recorded goes out with
+	// the group. What BI does with each line is controlled by that line's own
+	// ZAddCost and ZPriceFlags_KUT.
+	// ------------------------------------------------------------------
+	var kitGroupIDs : collectionof LANGUAGEINDEPENDENT_EXTENDED_Text;
+	// Groups that are NOT repriced because a line in them has a conflict
+	// (price and margin both changed). A KIT is priced as a whole, so the
+	// whole group waits until the rep has fixed that line.
+	var skipGroupIDs : collectionof LANGUAGEINDEPENDENT_EXTENDED_Text;
+	foreach (var kitScan in item.Where(n => n.ZIsPriceFetch_KUT == false))
+	{
+		var rootID = kitScan.ID;
+		var parentID = kitScan.ZParentItem_KUT;
+		var hops = 0;
+		while (!parentID.IsInitial() && hops < 10)
+		{
+			rootID = parentID;
+			var parentLine = item.Where(n => n.ID == parentID).GetFirst();
+			if (parentLine.IsSet())
+			{
+				parentID = parentLine.ZParentItem_KUT;
+			}
+			else
+			{
+				parentID = "";
+			}
+			hops = hops + 1;
+		}
+		kitGroupIDs.Add(rootID);
+		var ksFl = "";
+		if (!kitScan.ZPriceFlags_KUT.IsInitial()) { ksFl = kitScan.ZPriceFlags_KUT.Trim(); }
+		else if (!kitScan.ZPriceDriver_KUT.IsInitial())
+		{
+			// line saved before the flags existed: carry the legacy driver over
+			if (kitScan.ZPriceDriver_KUT == "101")
+			{
+				if (kitScan.ZIsPriceFetch_KUT != true && kitScan.Cdesc.IsInitial() && kitScan.ZLastPrice_KUT.content.IsInitial()) { ksFl = "N"; }
+				else { ksFl = "Q"; }
+			}
+			else if (kitScan.ZPriceDriver_KUT == "111") { ksFl = "P"; }
+			else if (kitScan.ZPriceDriver_KUT == "121") { ksFl = "M"; }
+			else if (kitScan.ZPriceDriver_KUT == "131") { ksFl = "C"; }
+			else if (kitScan.ZPriceDriver_KUT == "141") { ksFl = "A"; }
+		}
+		var ksN = ksFl.Contains("N");
+		var ksQ = ksFl.Contains("Q");
+		var ksC = ksFl.Contains("C");
+		var ksP = ksFl.Contains("P");
+		var ksM = ksFl.Contains("M");
+		var ksA = ksFl.Contains("A") || kitScan.ZAddCost == "13" || kitScan.ZAddCost == "14";
+		var ksR = ksFl.Contains("R") || kitScan.ZAddCost == "5";
+		// Price AND margin typed: nothing is left for BI to calculate. Quantity
+		// (clears price) and Reprice (clears everything) take the line out of it.
+		var ksConf = !ksR && !ksQ && ksP && ksM;
+		// A field the rep emptied means "calculate this one": its flag no longer
+		// counts, even though it was added earlier. This is how a price+margin
+		// conflict is resolved - clear the one BI should calculate.
+		var ksPriceEmpty = true;
+		if (kitScan.PriceDocumentPriceAndTaxCalculationItem.IsSet() && kitScan.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.IsSet())
+		{
+			if (!kitScan.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue.IsInitial()) { ksPriceEmpty = false; }
+		}
+		if (ksPriceEmpty) { ksP = false; }
+		if (kitScan.ZMarginBI.IsInitial()) { ksM = false; }
+		if (kitScan.CostAmount.content.IsInitial()) { ksC = false; }
+		// A margin that equals the pricing engine's own figure while a price, cost
+		// or quantity edit is on the line is the margin the SYSTEM derived from that
+		// edit (typing a price moves the margin), not one the rep typed. The M flag
+		// from an earlier margin entry no longer counts then - the price the rep
+		// typed afterwards is what is fixed.
+		if (ksM && (ksP || ksC || ksQ) && !kitScan.ZMarginBI.IsInitial() && !kitScan.ZItemMarginPercent.IsInitial())
+		{
+			var ksMDiff = kitScan.ZMarginBI - kitScan.ZItemMarginPercent;
+			if (ksMDiff < 0.1 && ksMDiff > -0.1) { ksM = false; }
+		}
+		ksConf = !ksR && !ksQ && ksP && ksM;
+		if (ksConf)
+		{
+			skipGroupIDs.Add(rootID);
+			conflictCount = conflictCount + 1;
+			raise Msg.Create("W", "Line " + kitScan.ID.RemoveLeadingZeros() + ": you changed price and margin. Clear the one you want calculated and click Fetch Price again. This line (and its KIT, if any) was not repriced.");
+		}
+	}
+	foreach (var it in item)
+	{
+		var fFl = "";
+		//Added by Ravi
+		if (it.ZPriceFlags_KUT.IsInitial() && it.ZPriceDriver_KUT.IsInitial())
+		{
+			it.ZPriceFlags_KUT = "N";
+		}
+		//End Adding
+		if (!it.ZPriceFlags_KUT.IsInitial()) { fFl = it.ZPriceFlags_KUT.Trim(); }
+		else if (!it.ZPriceDriver_KUT.IsInitial())
+		{
+			// line saved before the flags existed: carry the legacy driver over
+			if (it.ZPriceDriver_KUT == "101")
+			{
+				if (it.ZIsPriceFetch_KUT != true && it.Cdesc.IsInitial() && it.ZLastPrice_KUT.content.IsInitial()) { fFl = "N"; }
+				else { fFl = "Q"; }
+			}
+			else if (it.ZPriceDriver_KUT == "111") { fFl = "P"; }
+			else if (it.ZPriceDriver_KUT == "121") { fFl = "M"; }
+			else if (it.ZPriceDriver_KUT == "131") { fFl = "C"; }
+			else if (it.ZPriceDriver_KUT == "141") { fFl = "A"; }
+		}
+		var fN = fFl.Contains("N");
+		var fQ = fFl.Contains("Q");
+		var fC = fFl.Contains("C");
+		var fP = fFl.Contains("P");
+		var fM = fFl.Contains("M");
+		var fA = fFl.Contains("A") || it.ZAddCost == "13" || it.ZAddCost == "14";
+		var fR = fFl.Contains("R") || it.ZAddCost == "5";
+		// Price AND margin typed: nothing is left for BI to calculate. Quantity
+		// (clears price) and Reprice (clears everything) take the line out of it.
+		var fConf = !fR && !fQ && fP && fM;
+		// A field the rep emptied means "calculate this one": its flag no longer
+		// counts, even though it was added earlier. This is how a price+margin
+		// conflict is resolved - clear the one BI should calculate.
+		var fPriceEmpty = true;
+		if (it.PriceDocumentPriceAndTaxCalculationItem.IsSet() && it.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.IsSet())
+		{
+			if (!it.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue.IsInitial()) { fPriceEmpty = false; }
+		}
+		if (fPriceEmpty) { fP = false; }
+		if (it.ZMarginBI.IsInitial()) { fM = false; }
+		if (it.CostAmount.content.IsInitial()) { fC = false; }
+		// A margin that equals the pricing engine's own figure while a price, cost
+		// or quantity edit is on the line is the margin the SYSTEM derived from that
+		// edit (typing a price moves the margin), not one the rep typed. The M flag
+		// from an earlier margin entry no longer counts then - the price the rep
+		// typed afterwards is what is fixed.
+		if (fM && (fP || fC || fQ) && !it.ZMarginBI.IsInitial() && !it.ZItemMarginPercent.IsInitial())
+		{
+			var fMDiff = it.ZMarginBI - it.ZItemMarginPercent;
+			if (fMDiff < 0.1 && fMDiff > -0.1) { fM = false; }
+		}
+		fConf = !fR && !fQ && fP && fM;
+		// Root of this line's KIT group, needed now (before anything is cleared)
+		// to know whether the line is held back by a conflict in its group.
+		var skRootID = it.ID;
+		var skParentID = it.ZParentItem_KUT;
+		var skHops = 0;
+		while (!skParentID.IsInitial() && skHops < 10)
+		{
+			skRootID = skParentID;
+			var skParentLine = item.Where(n => n.ID == skParentID).GetFirst();
+			if (skParentLine.IsSet()) { skParentID = skParentLine.ZParentItem_KUT; }
+			else { skParentID = ""; }
+			skHops = skHops + 1;
+		}
+		var skipLine = fConf;
+		foreach (var skid in skipGroupIDs)
+		{
+			if (skid == skRootID) { skipLine = true; }
+		}
+		var c4c_pick_cnt = it.ZNumberOfPicks;
+		/* c4cPickCount is the only unquoted value in the payload. An empty
+		   ZNumberOfPicks produced  "c4cPickCount":,  which invalidated the
+		   WHOLE request, not just this line. 0 is neutral to BI: no pick is
+		   added to the calculation. */
+		if (c4c_pick_cnt.IsInitial())
+		{
+			c4c_pick_cnt = 0;
+		}
+		var RFQSupp = it.Fcast_Supplier.content;
+		var pt1 = it.PriceDocumentPriceAndTaxCalculationItem;
+		var price = pt1.ItemMainPrice;
+		var Quan = it.FirstRequestedItemScheduleLine;
+		/* The DB values are still read, but no longer gated on
+		   ZIsPriceFetch_KUT. The price/cost-unit (MultiplyAmnt) rescale
+		   further down stays exactly as it was and must keep working for
+		   every line; under the new model a changed line carries the flag
+		   as FALSE, so the old gate would never have opened for it. */
+		var needsDBCheck = true;
+		var itDB = it.GetFromDB();
+		var priceDB;
+		if (pt1.IsSet() && pt1.ItemMainPrice.IsSet())
+		{
+			priceDB = pt1.ItemMainPrice.GetFromDB();
+		}
+		var QuanDB = Quan.GetFromDB();
+		var unitPrice = "";
+		var unitPricecurr = "";
+		var MultiplyAmnt = "";
+		var MultiplyAmntDB = "";
+		var unitCostCalc;
+		// Warehouse defaulting
+		var wareh = it.WarehouseID.RemoveLeadingZeros();
+		if (wareh == "1030")
+		{
+			wareh = "1020";
+		}
+		if (wareh.IsInitial())
+		{
+			if (countryCode != "CN" && countryCode != "IN")
+			{
+				wareh = "1020";
+			}
+			else if (countryCode == "CN")
+			{
+				wareh = "CNSHF1";
+			}
+			else if (countryCode == "IN")
+			{
+				wareh = "LCI";
+			}
+		}
+		// Price (use pt1 guard, since we use item-level price)
+		if (pt1.IsSet())
+		{
+			if (price.IsSet())
+			{
+				unitPrice = price.Rate.DecimalValue.ToString().Trim();
+				unitPricecurr = price.Rate.CurrencyCode;
+				MultiplyAmnt = price.Rate.BaseDecimalValue.ToString().Trim();
+			}
+			if (needsDBCheck && !priceDB.IsInitial())
+			{
+				MultiplyAmntDB = priceDB.Rate.BaseDecimalValue.ToString().Trim();
+				var Prod = it.ItemProduct.ProductKey.ProductID.content;
+				// Price/cost unit changed
+				if (!MultiplyAmntDB.IsInitial() && !MultiplyAmnt.IsInitial() &&
+					(MultiplyAmntDB != MultiplyAmnt) &&
+					(!QuanDB.IsInitial() && QuanDB.Quantity.content == Quan.Quantity.content) &&
+					(!priceDB.Rate.DecimalValue.IsInitial() && priceDB.Rate.DecimalValue == price.Rate.DecimalValue) &&
+					(itDB.CostAmount.content == it.CostAmount.content) &&
+					(it.ZMarginBI == itDB.ZMarginBI) &&
+					!it.CostAmount.content.IsInitial())
+				{
+					var mul = Numeric.ParseFromString(MultiplyAmnt);
+					var baseMul = Numeric.ParseFromString(MultiplyAmntDB);
+					if (baseMul != 0)
+					{
+						var tcos = it.CostAmount.content;
+						var bb = (tcos / baseMul) * mul;
+						it.CostAmount.content = Numeric.ParseFromString(bb.RoundToString(2));
+						var cc = price.Rate.DecimalValue / baseMul;
+						var dd = cc * mul;
+						price.Rate.DecimalValue = Numeric.ParseFromString(dd.RoundToString(2));
+						unitPrice = price.Rate.DecimalValue.ToString().Trim();
+						continue;
+					}
+				}
+			}
+			// ------------------------------------------------------------------
+			// CLEARING RULES - driven by the flags (ZPriceFlags_KUT)
+			//
+			// The flags are set in Item.AfterModify at the moment of the edit,
+			// add up across saves, and are cleared after a successful fetch.
+			// Cleared here, at Fetch Price, never at modify time:
+			//
+			//   R reprice   -> cost, price AND margin are cleared; the line is
+			//                  calculated fresh (option 1)
+			//   Q quantity  -> cost and price are stale (the cost can differ at
+			//                  another quantity break). Margin is kept (CRM-5391).
+			//                  Quantity wins over typed cost / price.
+			//   M margin    -> price is stale (also when cost was typed too)
+			//   C or P      -> margin is stale (cost + price are both sent)
+			//   N, A        -> nothing is cleared. A must not wipe the stored
+			//                  cost here: the payload decides below whether it
+			//                  goes out (it also left CostAmount without a
+			//                  currencyCode, which broke the conversion).
+			//
+			// A line with a conflict (P and M) is held back: nothing is cleared.
+			// ------------------------------------------------------------------
+			if (!skipLine)
+			{
+				if (fR)
+				{
+					if (it.ItemProduct.ProductKey.ProductID.content != "CUSTOM_PROD")
+					{
+						it.CostAmount.Clear();
+						price.Rate.DecimalValue.Clear();
+						unitPrice = "";
+						it.ZMarginBI.Clear();
+						// FIX 2026-10-30: Reprice = calculate from scratch, the
+						// rep's earlier margin no longer counts.
+						if (it.ZMarginChange_KUT != false) { it.ZMarginChange_KUT = false; }
+					}
+				}
+				else if (fQ)
+				{
+					// ZMarginBI is deliberately NOT cleared here - CRM-5391.
+					if (it.ItemProduct.ProductKey.ProductID.content != "CUSTOM_PROD")
+					{
+						it.CostAmount.Clear();
+						price.Rate.DecimalValue.Clear();
+						unitPrice = "";
+					}
+				}
+				else if (fM)
+				{
+					price.Rate.DecimalValue.Clear();
+					unitPrice = "";
+				}
+				else if (fC || fP)
+				{
+					if (originOD == "CN" && price.Rate.DecimalValue.IsInitial())
+					{
+						// Dont clear Margin
+					}
+					else
+					{
+						it.ZMarginBI.Clear();
+					}
+				}
+			}
+			if (it.ZRecommendMargin_KUT.IsInitial())
+			{
+				it.ZRecommendMargin_KUT = it.ZMarginBI;
+			}
+			if (it.ZRecommendPrice_KUT.content.IsInitial())
+			{
+				it.ZRecommendPrice_KUT.content = price.Rate.DecimalValue;
+				it.ZRecommendPrice_KUT.currencyCode = price.Rate.CurrencyCode;
+			}
+		}
+		// A clean line still goes out when its root line is in a group that
+		// has a dirty line somewhere in it.
+		var inKitGroup = false;
+		var itRootID = it.ID;
+		var itParentID = it.ZParentItem_KUT;
+		var itHops = 0;
+		while (!itParentID.IsInitial() && itHops < 10)
+		{
+			itRootID = itParentID;
+			var itParentLine = item.Where(n => n.ID == itParentID).GetFirst();
+			if (itParentLine.IsSet())
+			{
+				itParentID = itParentLine.ZParentItem_KUT;
+			}
+			else
+			{
+				itParentID = "";
+			}
+			itHops = itHops + 1;
+		}
+		foreach (var gid in kitGroupIDs)
+		{
+			if (gid == itRootID) { inKitGroup = true; }
+		}
+		if ((it.ZIsPriceFetch_KUT == false || inKitGroup) && !skipLine)
+		{
+			// -----------------------------------------------------------------------
+			// SUPPLIER BLOCK   all vars declared here, scoped per item
+			// FIX: supp1 was previously declared at outer foreach level which caused
+			//      supplier country from one item to bleed into all subsequent items.
+			//      All supplier vars are now local to this block.
+			// -----------------------------------------------------------------------
+			supplierMainGroupCode = "";
+			var supplierExternalID = "";
+			var suppliercurrcode;
+			var supplierCountry;
+			var supplierLoc = "";     // Manufacturing Location derived from the supplier country
+			var stockClassGroupCode;
+			var supp1 = "";           // FIX: moved from outer scope   was root cause of country duplication
+			var mts;
+			var whmts;
+			var prodID = it.ItemProduct.ProductKey.ProductID.content;
+			var odId = it.OriginOfDataID.RemoveLeadingZeros();
+			var originalOdId = odId;
+			var smaNoCostFetch = false;
+			var smaStockClass = "";
+			var sapStockClass = "";
+			var lineIsMts = false;         // 2026-11-03 STRATEGY CODE 8a: replaces mts.Count() > 0 in the CN/IN write-back
+			var smaOdNodeMissing = false;  // flag for SMA external ID fallback via BP mapping
+			// Check whether Product OOD is blank
+			if (odId.IsInitial())
+			{
+				odId = originOD;
+				originalOdId = odId;
+			}
+			// -----------------------------------------------------------------------
+			// OriginOfData lookup - Performance: Use cache
+			// -----------------------------------------------------------------------
+			var odResult = originOfDataCache.Where(n => n.MaterialID.content == prodID).GetFirst();
+			if (!odResult.IsSet())
+			{
+				var queryOD = OriginOfData.QueryByElements;
+				var selOD = queryOD.CreateSelectionParams();
+				selOD.Add(queryOD.MaterialID.content, "I", "EQ", prodID);
+				odResult = queryOD.Execute(selOD).GetFirst();
+				if (odResult.IsSet())
+				{
+					originOfDataCache.Add(odResult);
+				}
+			}
+			var odCNNotExist = false;
+			var odSAPNotExist = false;
+			if (odResult.IsSet())
+			{
+				// Detect early if SMA node is missing in OriginOfData (used later for external ID fallback)
+				// Only relevant when item OD is SMA   no impact on any other OD path
+				if (originalOdId == "SMA")
+				{
+					var smaCheck = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SMA").GetFirst();
+					smaOdNodeMissing = !smaCheck.IsSet();
+				}
+				var dataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == odId).GetFirst();
+				if (!dataIn.IsSet())
+				{
+					odCNNotExist = true;
+					odId = "SAP";
+					dataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == odId).GetFirst();
+					if (!dataIn.IsSet())
+					{
+						odSAPNotExist = true;
+					}
+				}
+				if (!dataIn.IsSet() && odSAPNotExist && odCNNotExist && originalOdId == "CN")
+				{
+					raise Msg.Create("W", "Line" + it.ID.RemoveLeadingZeros() + ": This item doesn't exist in JDE or SAP");
+					continue; // No need of fetching Cost details from CCD CRM-5483
+				}
+				if (dataIn.IsSet())
+				{
+					// Stock class from preferred warehouse or MTS fallback
+					whmts = dataIn.Warehouse.Where(n => n.PreferredWarehouse);
+					if (whmts.Count() == 0)
+					{
+						whmts = dataIn.Warehouse.Where(n => n.StockClass == "MTS");
+					}
+					mts = whmts.Where(n => n.StockClass == "MTS");
+					lineIsMts = (mts.Count() > 0);
+					// -----------------------------------------------------------------------
+					// 2026-11-03 STRATEGY CODE 8a
+					// When the line's own node is SAP (item OOD = SAP, or CN node missing
+					// and switched to SAP above), MTS / non-MTS comes from Strategy_code.
+					// Strategy_code blank -> lineIsMts stays as derived from StockClass.
+					// JDE / FourthShift nodes: unchanged.
+					// -----------------------------------------------------------------------
+					if (dataIn.OriginOfDataID.content == "SAP")
+					{
+						var sg8aRow = dataIn.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == wareh).GetFirst();
+						if (!sg8aRow.IsSet())
+						{
+							sg8aRow = dataIn.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == "1020").GetFirst();
+						}
+						if (!sg8aRow.IsSet())
+						{
+							var sg8aPref = dataIn.Warehouse.Where(w => w.PreferredWarehouse);
+							if (sg8aPref.Count() > 0)
+							{
+								sg8aRow = sg8aPref.GetFirst();
+							}
+							else
+							{
+								sg8aRow = dataIn.Warehouse.Where(n => n.StockClass == "MTS" || n.StockClass == "MTC" || n.StockClass == "MTO").GetFirst();
+							}
+						}
+						if (sg8aRow.IsSet())
+						{
+							var sg8aCode = sg8aRow.Strategy_code.Trim().ToUpperCase();
+							if (!sg8aCode.IsInitial())
+							{
+								if (sg8aCode == "Z4") { lineIsMts = true; }
+								else { lineIsMts = false; }
+							}
+						}
+					}
+					// -----------------------------------------------------------------------
+					// Supplier resolution   CN/IN and SMA rerouting logic (unchanged)
+					// -----------------------------------------------------------------------
+					var supp = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
+					// NEW: If SMA has no supplier or warehouse, fallback to SAP
+					if (originalOdId == "SMA" && (!supp.IsSet() || dataIn.Warehouse.Count() == 0))
+					{
+						var sapFallback = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+						if (sapFallback.IsSet())
+						{
+							// Switch to SAP OOD
+							odId = "SAP";
+							dataIn = sapFallback;
+							wareh = "1020";  // Set SAP default warehouse
+							// Get SAP supplier
+							supp = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
+						}
+						else
+						{
+							// No SAP either - skip cost fetch for this item
+							smaNoCostFetch = true;
+						}
+					}
+					if (supp.IsSet())
+					{
+						supplierMainGroupCode = supp.GlobalSupplierCode.RemoveLeadingZeros();
+						// CN / IN + L_LCE with no MTS stock -> reroute to SAP
+						if ((odId == "CN" || odId == "IN") && (supplierMainGroupCode == "L_LCE" && mts.Count() == 0))
+						{
+							odId = "SAP";
+							dataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == odId).GetFirst();
+							supp = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
+						}
+						// SMA + L_LCE rerouting   check SMA stock class then SAP fallback
+						if (originalOdId == "SMA" && supplierMainGroupCode == "L_LCE")
+						{
+							var smaDataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SMA").GetFirst();
+							if (smaDataIn.IsSet())
+							{
+								var smaWhColl = smaDataIn.Warehouse.Where(m => m.PreferredWarehouse);
+								var smaWh;
+								if (smaWhColl.Count() == 0)
+								{
+									smaWh = smaDataIn.Warehouse.Where(n => n.StockClass == "MTS" || n.StockClass == "MTC" || n.StockClass == "MTO").GetFirst();
+								}
+								else
+								{
+									smaWh = smaWhColl.GetFirst();
+								}
+								if (smaWh.IsSet()) { smaStockClass = smaWh.StockClass; }
+							}
+							if (smaStockClass == "MTS")
+							{
+								// SMA MTS: use SMA weighted avg cost even if supplier is LCE
+								odId = "SMA";
+								dataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SMA").GetFirst();
+								if (dataIn.IsSet())
+								{
+									supp = dataIn.Supplier.Where(n => n.OriginOfDataID.content == dataIn.OriginOfDataID.content).GetFirst();
+								}
+							}
+							else if (smaStockClass == "MTO" || smaStockClass == "MTC")
+							{
+								// SMA MTO/MTC: check SAP classification
+								var sapDataIn = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+								if (sapDataIn.IsSet())
+								{
+									var sapWhColl = sapDataIn.Warehouse.Where(m => m.PreferredWarehouse);
+									var sapWh;
+									if (sapWhColl.Count() == 0)
+									{
+										sapWh = sapDataIn.Warehouse.Where(n => n.StockClass == "MTS" || n.StockClass == "MTC" || n.StockClass == "MTO").GetFirst();
+									}
+									else
+									{
+										sapWh = sapWhColl.GetFirst();
+									}
+									if (sapWh.IsSet()) { sapStockClass = sapWh.StockClass; }
+									// -----------------------------------------------------------
+									// 2026-11-03 STRATEGY CODE 8b
+									// "Is SAP MTS?" now comes from Strategy_code of the SAP row.
+									// Flow unchanged: SAP MTS -> price from SAP/1020,
+									// SAP non-MTS -> smaNoCostFetch (skip and clear).
+									// wareh is still the SMA warehouse here, so in practice the
+									// 1020 row (else preferred) is read.
+									// Strategy_code blank -> sapStockClass from StockClass above.
+									// -----------------------------------------------------------
+									var sg8bRow = sapDataIn.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == wareh).GetFirst();
+									if (!sg8bRow.IsSet())
+									{
+										sg8bRow = sapDataIn.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == "1020").GetFirst();
+									}
+									if (!sg8bRow.IsSet())
+									{
+										sg8bRow = sapWh;
+									}
+									if (sg8bRow.IsSet())
+									{
+										var sg8bCode = sg8bRow.Strategy_code.Trim().ToUpperCase();
+										if (!sg8bCode.IsInitial())
+										{
+											if (sg8bCode == "Z4") { sapStockClass = "MTS"; }
+											else { sapStockClass = "MTO"; }
+										}
+									}
+									if (sapStockClass == "MTS")
+									{
+										odId = "SAP";
+										dataIn = sapDataIn;
+										supp = smaDataIn.Supplier.Where(n => n.OriginOfDataID.content == smaDataIn.OriginOfDataID.content).GetFirst();
+										wareh = "1020";
+									}
+									else
+									{
+										smaNoCostFetch = true;
+									}
+								}
+								else
+								{
+									smaNoCostFetch = true;
+								}
+								// Partial external ID set for MTO/MTC branch (kept as original)
+								supplierExternalID = supp.ExternalID.content;
+							}
+						}
+						// Final supplier field population   after all rerouting is resolved
+						if (supp.IsSet())
+						{
+							supplierMainGroupCode = supp.GlobalSupplierCode.RemoveLeadingZeros();
+							supplierExternalID = supp.ExternalID.content;
+							suppliercurrcode = supp.Currency;
+							supp1 = supplierMainGroupCode;
+						}
+					}
+					// -----------------------------------------------------------------------
+					// Stock class resolution
+					// -----------------------------------------------------------------------
+					var mtsOrMtcColl;
+					var mtsOrMtc;
+					mtsOrMtcColl = dataIn.Warehouse.Where(m => m.PreferredWarehouse);
+					if (mtsOrMtcColl.Count() == 0)
+					{
+						mtsOrMtc = dataIn.Warehouse.Where(n => n.StockClass == "MTS" || n.StockClass == "MTC" || n.StockClass == "MTO").GetFirst();
+					}
+					else
+					{
+						mtsOrMtc = mtsOrMtcColl.GetFirst();
+					}
+					// SAP OD always resolves to MTS or MTO; other ODs use warehouse stock class directly
+					if (odId == "SAP")
+					{
+						if (mtsOrMtc.IsSet() && mtsOrMtc.StockClass == "MTS")
+						{
+							stockClassGroupCode = "MTS";
+						}
+						else
+						{
+							stockClassGroupCode = "MTO";
+						}
+						// ---------------------------------------------------------------
+						// 2026-11-03 STRATEGY CODE 8c
+						// Final OD is SAP (direct, or SMA / CN / IN rerouted to SAP):
+						// Strategy_code overrides the stock class sent to BI.
+						// Z4 -> MTS, any other value -> MTO.
+						// Strategy_code blank -> value set above (StockClass), unchanged.
+						// ---------------------------------------------------------------
+						var sg8cRow = dataIn.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == wareh).GetFirst();
+						if (!sg8cRow.IsSet())
+						{
+							sg8cRow = dataIn.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == "1020").GetFirst();
+						}
+						if (!sg8cRow.IsSet())
+						{
+							sg8cRow = mtsOrMtc;
+						}
+						if (sg8cRow.IsSet())
+						{
+							var sg8cCode = sg8cRow.Strategy_code.Trim().ToUpperCase();
+							if (!sg8cCode.IsInitial())
+							{
+								if (sg8cCode == "Z4") { stockClassGroupCode = "MTS"; }
+								else { stockClassGroupCode = "MTO"; }
+							}
+						}
+					}
+					else
+					{
+						if (mtsOrMtc.IsSet())
+						{
+							stockClassGroupCode = mtsOrMtc.StockClass;
+						}
+					}
+				}
+			}
+			// For SMA MTO/MTC where SAP is not MTS   skip cost fetch for this item
+			if (smaNoCostFetch)
+			{
+				it.CostAmount.Clear();
+				it.ZMarginBI.Clear();
+				price.Rate.DecimalValue.Clear();
+				unitPrice = "";
+				continue;
+			}
+			// -----------------------------------------------------------------------
+			// RFQ fallback: if no supplier resolved from OD, use item-level RFQ supplier
+			// -----------------------------------------------------------------------
+			if (supp1.IsInitial() && !RFQSupp.IsInitial())
+			{
+				supp1 = RFQSupp;
+			}
+			// Truncate to 5 chars for BP lookup (supplier account IDs are max 5 chars)
+			var accountID = supp1;
+			if (accountID.Length() > 5)
+			{
+				accountID = supp1.Substring(0, 5);
+			}
+			// -----------------------------------------------------------------------
+			// Supplier BP lookup - Performance: Use cache
+			// -----------------------------------------------------------------------
+			if (!accountID.IsInitial() && accountID != "?")
+			{
+				var custSupp = customerCache.Where(n => n.InternalID.RemoveLeadingZeros() == accountID).GetFirst();
+				if (!custSupp.IsSet())
+				{
+					var custQ = Customer.QueryByIdentification;
+					var selC = custQ.CreateSelectionParams();
+					selC.Add(custQ.InternalID, "I", "EQ", accountID);
+					var custRs = custQ.Execute(selC);
+					if (custRs.Count() > 0)
+					{
+						custSupp = custRs.GetFirst();
+						customerCache.Add(custSupp);
+					}
+				}
+				if (custSupp.IsSet())
+				{
+					// -----------------------------------------------------------
+					// SMA External ID via BP ObjectIdentifierMapping (type 918)
+					// Performance: Cache CommunicationSystem query
+					// -----------------------------------------------------------
+					if (originalOdId == "SMA" && smaOdNodeMissing && custSupp.ObjectIdentifierMapping.Count() > 0)
+					{
+						if (!commSystemCached)
+						{
+							var CSQry = CommunicationSystem.ParticipatingBusinessSystem.QueryByElements;
+							var CSPrm = CSQry.CreateSelectionParams();
+							CSPrm.Add(CSQry.ID.content, "I", "EQ", "SMA");
+							var CSRst = CSQry.ExecuteDataOnly(CSPrm);
+							if (!CSRst.Count().IsInitial())
+							{
+								commSystemUUID = CSRst.GetFirst().UUID;
+								commSystemCached = true;
+							}
+						}
+						if (commSystemCached)
+						{
+							var OoDUUID = commSystemUUID;
+							var map918 = custSupp.ObjectIdentifierMapping
+								.Where(n => n.RemoteBusinessSystemUUID.content == OoDUUID.content
+										 && n.RemoteIdentifierDefiningSchemeCode == "918")
+								.GetFirst();
+							if (map918.IsSet())
+							{
+								supplierExternalID = map918.RemoteObjectID.content;
+							}
+							if (supplierExternalID.IsInitial())
+							{
+								var map9181 = custSupp.ObjectIdentifierMapping
+									.Where(n => n.RemoteBusinessSystemUUID.content == OoDUUID.content
+											 && n.RemoteIdentifierDefiningSchemeCode == "888")
+									.GetFirst();
+								if (map9181.IsSet())
+								{
+									supplierExternalID = map9181.RemoteObjectID.content;
+								}
+							}
+						}
+					}
+					// Supplier country   from BP default postal address (all OD paths)
+					if (custSupp.CurrentDefaultAddressInformation.IsSet())
+					{
+						var addrInfo = custSupp.CurrentDefaultAddressInformation;
+						if (addrInfo.Address.IsSet())
+						{
+							var addrSupp = addrInfo.Address;
+							if (addrSupp.DefaultPostalAddressRepresentation.IsSet())
+							{
+								var post = addrSupp.DefaultPostalAddressRepresentation;
+								if (!post.CountryCode.IsInitial())
+								{
+									supplierCountry = post.CountryCode;
+									supplierLoc = post.CountryCode + "-" + post.CountryCode.GetDescription();
+								}
+							}
+						}
+					}
+				}
+			}
+			// External ID last fallback   use item-stored SuppExtID if still empty
+			if (supplierExternalID.IsInitial() && !it.SuppExtID.IsInitial())
+			{
+				supplierExternalID = it.SuppExtID;
+			}
+			// -----------------------------------------------------------------------
+			// RFQ / CUSTOM_PROD override for supplier group code
+			// -----------------------------------------------------------------------
+			var originOfDataLine;
+			if ((prodID == "CUSTOM_PROD" && !RFQSupp.IsInitial()) || supplierMainGroupCode.IsInitial())
+			{
+				supplierMainGroupCode = RFQSupp;
+			}
+			// Combined condition (CN + OODSAP + MTO)   write OD and warehouse back to item
+			if (((countryCode == "CN" || countryCode == "IN") && (odId == "SAP" || supplierMainGroupCode == "L_LCE")
+				&& !lineIsMts) || (odCNNotExist && !odSAPNotExist))   // 2026-11-03 STRATEGY CODE 8a: was mts.Count() == 0
+			{
+				originOfDataLine = "SAP";
+				wareh = "1020";
+				if (!originOfDataLine.IsInitial())
+				{
+					it.OriginOfDataID = originOfDataLine;
+				}
+				it.WarehouseID = wareh;
+			}
+			// ------------------------------------------------------------------
+			// MANUFACTURING LOCATION - OOD > Warehouse > Country of Origin
+			// odId and wareh are the OD node and warehouse this line is priced
+			// with after every reroute above (SAP/SMA/CN/IN). If that warehouse
+			// row carries a Country of Origin (Country_WH) it wins - for the
+			// Manufacturing Location and for supplierCountryCode sent to BI;
+			// otherwise the supplier country (RFQ supplier for CUSTOM_PROD)
+			// A Country of Origin of "NA" / "N/A" (not applicable) is treated as empty: the supplier country is used.
+			// derived earlier is used.
+			// The field is only filled while it is EMPTY: a value the rep typed,
+			// or one filled by an earlier fetch, is never overwritten.
+			// ------------------------------------------------------------------
+			var newManufLoc = supplierLoc;
+			if (odResult.IsSet() && !wareh.IsInitial())
+			{
+				var cooNode = odResult.OriginOfData.Where(n => n.OriginOfDataID.content == odId).GetFirst();
+				if (cooNode.IsSet())
+				{
+					var cooWh = cooNode.Warehouse.Where(w => w.WarehouseID.RemoveLeadingZeros() == wareh).GetFirst();
+					if (cooWh.IsSet())
+					{
+						if (!cooWh.Country_WH.IsInitial() && cooWh.Country_WH.Trim().ToUpperCase() != "NA" && cooWh.Country_WH.Trim().ToUpperCase() != "N/A")
+						{
+							// BI receives the country of origin as well (supplierCountryCode)
+							supplierCountry = cooWh.Country_WH;
+							newManufLoc = cooWh.Country_WH + "-" + cooWh.Country_WH.GetDescription();
+						}
+					}
+				}
+			}
+			// China / Hong Kong: a KIT header line does not carry a manufacturing location.
+			// originalOdId is the value BEFORE this script may rewrite the line to SAP above.
+			var skipManufLoc = false;
+			if (it.ProcessingTypeCode == "ZKIT")
+			{
+				if (originalOdId == "CN" || salesunit == "TSSCHINA" || salesunit == "TSSHONGKONG") { skipManufLoc = true; }
+			}
+			if (skipManufLoc)
+			{
+				it.ZManufacturingLocation.Clear();
+			}
+			else if (!newManufLoc.IsInitial() && it.ZManufacturingLocation.IsInitial())
+			{
+				it.ZManufacturingLocation = newManufLoc;
+			}
+			// ------------------------------------------------------------------
+			// ADDITIONAL COST (ZAddCost) -> useCostPlusFlag
+			//
+			// The value is a command for ONE fetch. It is reset to 0 after the
+			// response is written back (see the write-back section), and the option
+			// that was used is recorded as "[AddCost n]" at the start of Cdesc.
+			//
+			//  Rep selects   BI receives   Meaning
+			//  -----------   -----------   -----------------------------------
+			//   0            0             Nothing to add
+			//   1            1             Landed cost & Markup
+			//   3            0, picks 0    No landed cost and no pick
+			//   4            4             Landed cost & Markup, no tariff
+			//  13            1             Recalculate with tariff
+			//  14            4             Recalculate without tariff
+			//   5            1             Recalculation (reprice) fresh: cost, price and margin are
+			//                              cleared above, then the line is calculated
+			//                              from scratch with option 1
+			//
+			// 13 and 14 are what the rep sees; BI only knows 1 and 4, so they are
+			// translated here. They differ from a plain 1 / 4 in one way only: the
+			// existing cost is NOT sent.
+			//
+			// The Cost column already contains the landed cost / tariff from the
+			// previous fetch. Sending it again would add them twice. So when the rep
+			// has just changed the option (flag A, or 13/14 unless the rep typed
+			// the cost), the cost goes out as 0 and BI rebuilds it from base, exactly
+			// as it does on a first fetch for a line without cost.
+			// If the rep typed the cost this round (flag C) it is sent as it is and
+			// the option is added on top of it.
+			//
+			// KIT lines use the same codes - BI derives the KIT from itemTypeDesc.
+			// ZSRV / ZTOL lines always send 0 and 0 picks.
+			// Selecting anything except 0 sets flag A (R for 5) in Item.AfterModify.
+			// ------------------------------------------------------------------
+			/* ZAddCost stays on the line after a fetch, so the rep can see what was
+			   selected. What goes to BI is decided by the flags, never by the
+			   field value alone - otherwise a plain re-fetch would send 1 again
+			   and BI would add landed cost and markup to a cost that already
+			   contains them:
+			     N  new line, never priced   -> the selected option goes out
+			     A  option changed (or 13/14) -> the selected option goes out once
+			     R  reprice                  -> option 1 (via 5), line from scratch
+			     anything else               -> 0; the stored cost goes as it is.
+			   The flags are cleared after the fetch, so the next one sends 0. */
+			var addCostCmd = "0";
+			if (fR) { addCostCmd = "5"; }
+			else if (fN || fA)
+			{
+				if (!it.ZAddCost.IsInitial()) { addCostCmd = it.ZAddCost; }
+			}
+			/* BI adds landed cost, markup and pick charge ONLY while it builds the cost.
+			   Whenever a line goes out without a cost (a quantity change clears it, or
+			   the rep emptied the cost), BI builds it from base - and with flag 0 it
+			   returns the bare base cost, without the additional cost the rep selected
+			   (seen: 27.81 became 6.50 after a quantity change). So the selected option
+			   must go out with that request. When a cost is handed over it stays 0, or
+			   BI would add it a second time. KIT headers are left alone: BI builds
+			   them from their components, which carry their own option. */
+			if (addCostCmd == "0" && it.CostAmount.content.IsInitial()
+				&& !it.ZAddCost.IsInitial() && it.ZAddCost != "0")
+			{
+				if (item.Where(n => n.ZParentItem_KUT == it.ID).Count() == 0)
+				{
+					addCostCmd = it.ZAddCost;
+				}
+			}
+			var useCostPlusFlag = addCostCmd;
+			var tariffRemoveCost = false;
+			if (addCostCmd == "13")
+			{
+				useCostPlusFlag = "1";
+				if (!fC) { tariffRemoveCost = true; }
+			}
+			else if (addCostCmd == "14")
+			{
+				useCostPlusFlag = "4";
+				if (!fC) { tariffRemoveCost = true; }
+			}
+			else if (addCostCmd == "5")
+			{
+				useCostPlusFlag = "1";
+			}
+			else if ((addCostCmd == "1" || addCostCmd == "4") && fA && !fC && !fN)
+			{
+				tariffRemoveCost = true;
+			}
+			else if (addCostCmd == "3" && fA && !fC && !fN)
+			{
+				// Option 3 (no landed cost, no pick) after a previous 1/4 run: the stored
+				// cost already contains landed cost + markup. Send 0 so BI re-derives the
+				// base system cost instead of echoing the old marked-up value.
+				tariffRemoveCost = true;
+			}
+			if (fA && fC && !fQ && !fR && !fN && (useCostPlusFlag == "1" || useCostPlusFlag == "4"))
+			{
+				// Both were changed and both are honoured: the typed cost is the
+				// BASE cost, the option is added on top of it.
+				raise Msg.Create("W", "Line " + it.ID.RemoveLeadingZeros() + ": the cost you entered is used as base cost, and the additional cost option " + addCostCmd + " is added on top of it.");
+			}
+			// Processing type tweaks
+			if (it.ProcessingTypeCode == "ZSRV" || it.ProcessingTypeCode == "ZTOL")
+			{
+				c4c_pick_cnt = 0;
+				useCostPlusFlag = "0";
+				tariffRemoveCost = false;
+			}
+			var CostUnitnew = it.ZCostUnit_KUT.content.ToString();
+			var CostUnitcodenew = it.ZCostUnit_KUT.unitCode;
+			var CalMargin = it.ZMarginBI;
+			/* ------------------------------------------------------------------
+			   FIX 2026-10-30 - STALE MARGIN SENT TO BI
+			   (China: cost -> Save -> Fetch; Oscar, quotes 322178 / 322409)
+			   Root.BeforeSave copies the pricing-engine margin (Z02 ->
+			   ZItemMarginPercent) into ZMarginBI on every save. That copy went
+			   to BI as c4cGPAmt and BI priced the line to it.
+			   On a changed line the margin now only goes to BI when the rep
+			   typed it:
+			     fM                 margin typed in this round
+			     ZMarginChange_KUT  margin typed in an earlier round (kept
+			                        across fetches, set in Item.AfterModify)
+			     fQ                 quantity change - margin kept (CRM-5391)
+			   Otherwise it goes out empty: BI calculates the margin, or the
+			   China / India default below applies.
+			   ------------------------------------------------------------------ */
+			if (it.ZIsPriceFetch_KUT == false && !fM && !fQ && it.ZMarginChange_KUT != true && !CalMargin.IsInitial())
+			{
+				CalMargin.Clear();
+				it.ZMarginBI.Clear();
+			}
+			var PrdCat = it.ItemProduct.ProductCategoryHierarchyProductCategoryIDKey.ProductCategoryInternalID.RemoveLeadingZeros();
+			var PrdCatDesc = ""; // ensure non-null before .Contains()
+			// Performance: Cache ProductCategory queries
+			if (!PrdCat.IsInitial())
+			{
+				var catResult = productCategoryCache.Where(n => n.InternalID == PrdCat).GetFirst();
+				if (!catResult.IsSet())
+				{
+					var catQuery = ProductCategoryHierarchy.ProductCategory.QueryByElements;
+					var catSelection = catQuery.CreateSelectionParams();
+					catSelection.Add(catQuery.InternalID, "I", "EQ", PrdCat);
+					catResult = catQuery.Execute(catSelection).GetFirst();
+					if (catResult.IsSet())
+					{
+						productCategoryCache.Add(catResult);
+					}
+				}
+				if (catResult.IsSet())
+				{
+					var desc = catResult.ProductCategoryDescription.GetFirst();
+					if (desc.IsSet())
+					{
+						PrdCatDesc = desc.Description.content;
+					}
+				}
+			}
+			// Default Margin for China and India
+			if (CalMargin.IsInitial())
+			{
+				// China
+				if (salesunit == "TSSCHINA")
+				{
+					if (SegmentCode == "AUT")
+					{
+						if (MarSegmentgrpCode == "DI_RT" || MarSegmentgrpCode == "INDU_AU") { CalMargin = 35; }
+						else { CalMargin = 35; }
+					}
+					else if (SegmentCode == "IND")
+					{
+						CalMargin = 65;
+					}
+				}
+				// India
+				if (salesunit == "TSSINDIA")
+				{
+					var productCategoryInternalID = it.ItemProduct.ProductCategoryHierarchyProductCategoryIDKey.ProductCategoryInternalID.RemoveLeadingZeros();
+					var supplierID = supplierMainGroupCode;
+					var currentMargin = it.ZMarginBI;
+					var marginFound = false;
+					/*------------------------------------------------------------
+					Do not overwrite existing margin
+					------------------------------------------------------------*/
+					if (currentMargin == 0.0 || currentMargin.IsInitial())
+					{
+						var isTSSB = false;
+						if (supplierID == "S_BNG")
+						{
+							isTSSB = true;
+						}
+						var cat = "|" + productCategoryInternalID + "|";
+						// TSSB 90%, Others/Imported 58%
+						var catTSSB90 = "|PG|PH|PS|PT|RG|RS|RT|TG|TJ|PR|RR|";
+						// TSSB 80%, Others/Imported 58%
+						var catTSSB80 = "|YV|YU|WA|WD|WK|WM|WN|WS|WX|WW|PD|" +
+										 "AP|AD|AR|AW|RH|PQ|RQ|PD|RD|WE|TV|TP|DV|" + "TB|RV|TE|PE|RE|TT|RN|PV|PU|RU|";
+						// TSSB 65%, Others/Imported 58%
+						var catTSSB65 = "|BA|BB|BC|BD|BG|BH|BM|BP|BU|BV|BX|GC|GL|GN|GP|GR|GT|PK|";
+						// TSSB 60%, Others/Imported 58%
+						var catTSSB60 = "|T|";
+						// Fixed 60%
+						var catFixed60 = "|OA|OB|OC|OD|OE|OF|OG|OH|OI|OJ|OK|OL|OM|ON|OP|OQ|OR|OS|OT|OU|OV|OW|OX|OY|OZ|";
+						// Fixed 55%
+						var catFixed55 = "|DC|DD|DF|DK|DP|DU|GB|MR|MX|PF|RF|TC|TM|XK|YC|YE|YF|YK|YR|YW|";
+						// Fixed 80%
+						var catFixed80 = "|YB|";
+						// Fixed 85%
+						//var catFixed85 = "|TW|";
+						/*------------------------------------------------------------
+						Margin Determination
+						------------------------------------------------------------*/
+						if (catTSSB90.Contains(cat))
+						{
+							if (isTSSB)
+							{
+								CalMargin = 90;
+							}
+							else
+							{
+								CalMargin = 58;
+							}
+							marginFound = true;
+						}
+						else if (catTSSB80.Contains(cat))
+						{
+							if (isTSSB)
+							{
+								CalMargin = 80;
+							}
+							else
+							{
+								CalMargin = 58;
+							}
+							marginFound = true;
+						}
+						else if (catTSSB65.Contains(cat))
+						{
+							if (isTSSB)
+							{
+								CalMargin = 65;
+							}
+							else
+							{
+								CalMargin = 58;
+							}
+							marginFound = true;
+						}
+						else if (catTSSB60.Contains(cat))
+						{
+							if (isTSSB)
+							{
+								CalMargin = 60;
+							}
+							else
+							{
+								CalMargin = 58;
+							}
+							marginFound = true;
+						}
+						else if (catFixed60.Contains(cat))
+						{
+							CalMargin = 60;
+							marginFound = true;
+						}
+						else if (catFixed55.Contains(cat))
+						{
+							CalMargin = 55;
+							marginFound = true;
+						}
+						else if (catFixed80.Contains(cat))
+						{
+							CalMargin = 80;
+							marginFound = true;
+						}
+						/*
+						else if (catFixed85.Contains(cat))
+						{
+							CalMargin = 85;
+							marginFound = true;
+						}
+						*/
+						else
+						{
+							/*Default margin for all other product categories*/
+							CalMargin = 58;
+							marginFound = true;
+						}
+						if (marginFound)
+						{
+							it.ZMarginBI = CalMargin;
+						}
+					}
+				}
+			}
+			var cstamt = it.CostAmount.content;
+			/* ParseFromString dumps ("Invalid importing parameter STRING") on an
+			   empty string, and MultiplyAmnt stays empty when the line has no
+			   main price node. Fall back to 1 so the cost is sent per piece. */
+			var mulStr = "1";
+			if (!MultiplyAmnt.IsInitial()) { mulStr = MultiplyAmnt; }
+			var mulamt = Numeric.ParseFromString(mulStr);
+			if (mulamt != 0) { unitCostCalc = cstamt / mulamt; }
+			if (tariffRemoveCost)
+			{
+				unitCostCalc = 0;
+			}
+			/* KIT header in a group being repriced. BI hands a header back 1:1
+			   when it arrives WITH a cost (seen in the response for quote 234875:
+			   header stayed at its old total while the components had changed).
+			   Send 0 so BI has to build it from the components. Applies to every
+			   line that is the parent of another line, so nested KITs rebuild
+			   bottom-up. Exception: the rep typed this header's cost (flag C). The
+			   stored cost in C4C is not touched - only what goes to BI. */
+			if (inKitGroup && !fC)
+			{
+				if (item.Where(n => n.ZParentItem_KUT == it.ID).Count() > 0)
+				{
+					unitCostCalc = 0;
+				}
+			}
+			var unitCostcurr = it.CostAmount.currencyCode;
+			var extid = it.ItemProduct.Material_V1.ObjectIdentifierMapping.GetFirst();
+			var getProdShort = "";
+			if (extid.IsSet())
+			{
+				getProdShort = extid.RemoteObjectID.content;
+			}
+			var getProdLong = it.ItemProduct.ProductKey.ProductID.content;
+			// Normalise unit price to price/piece (not price/cost unit)
+			if (!unitPrice.IsInitial())
+			{
+				var intunitprice = Numeric.ParseFromString(unitPrice);
+				var test = intunitprice.ToString();
+				if (test != "0E-14")
+				{
+					if (!mulamt.IsInitial() && mulamt != 0)
+					{
+						var tUnitprice = intunitprice / mulamt;
+						unitPrice = tUnitprice.RoundToString(8).Replace(",", ".");
+					}
+				}
+			}
+			var sq;
+			var UUID = Context.GetCurrentIdentityUUID();
+			sq = Numeric.ParseFromString(it.FirstRequestedItemScheduleLine.Quantity.content.RoundToString(0));
+			// Truncate supplierMainGroupCode to 5 chars before payload
+			var TruncSMG = supplierMainGroupCode;
+			if (!TruncSMG.IsInitial() && !TruncSMG.Contains("?"))
+			{
+				supplierMainGroupCode = TruncSMG.Substring(0, 5);
+			}
+			if (addCostCmd == "3")
+			{
+				useCostPlusFlag = "0";
+				c4c_pick_cnt = 0;
+				if (it.ProcessingTypeCode == "ZSRV" || it.ProcessingTypeCode == "ZTOL") { tariffRemoveCost = false; }
+			}
+			// Prepare new item payload fields (For CCP)
+			var outerDiameter = "";
+			var innerDiameter = "";
+			var width = "";
+			var length = "";
+			var thickness = "";
+			var materialCode = "";
+			var uom;
+			var prodMat;
+			var prdCategory = "";
+			if (it.ItemProduct.Material_V1.InternalID.content != "CUSTOM_PROD")
+				// PATCH 2 - Material_V1 is an association and is already resolved;
+				// Material.Retrieve() was one extra BO read per line.
+				prodMat = it.ItemProduct.Material_V1;
+			if (prodMat.IsSet())
+			{
+				var Cat = prodMat.CrossProcessCategory;
+				if (Cat.IsSet())
+				{
+					prdCategory = Cat.ProductCategoryIDKey.ProductCategoryInternalID.RemoveLeadingZeros();
+				}
+				var prdCmn = prodMat.Common;
+				uom = prdCmn.DimensionUOM;
+				materialCode = prdCmn.MAT_CODE;
+				if (!prdCmn.OUT_DIAM.IsInitial()) { outerDiameter = prdCmn.OUT_DIAM.ToString(); }
+				if (!prdCmn.IN_DIAM.IsInitial()) { innerDiameter = prdCmn.IN_DIAM.ToString(); }
+				if (!prdCmn.CustomerNS:Width.IsInitial()) { width = prdCmn.CustomerNS:Width.ToString(); }
+				if (!prdCmn.CustomerNS:Length.IsInitial()) { length = prdCmn.CustomerNS:Length.ToString(); }
+				if (!prdCmn.CustomerNS:Thickness.IsInitial()) { thickness = prdCmn.CustomerNS:Thickness.ToString(); }
+			}
+			else
+			{
+				prdCategory = it.ProductCategoryInternalID.RemoveLeadingZeros();
+				uom = it.ItemDimensionUnit;
+				if (!it.Mat_Code.IsInitial())
+				{
+					materialCode = it.Mat_Code;
+				}
+				if (!it.Out_Diam.IsInitial()) { outerDiameter = it.Out_Diam; }
+				if (!it.In_Diam.IsInitial()) { innerDiameter = it.In_Diam; }
+				if (!it.Width.IsInitial()) { width = it.Width.ToString(); }
+				if (!it.Length.IsInitial()) { length = it.Length.ToString(); }
+				if (!it.Thickness.IsInitial()) { thickness = it.Thickness.ToString(); }
+			}
+			if (!uom.IsInitial())
+			{
+				if (uom == "MM" || uom == "MMT")
+				{
+					uom = "mm";
+				}
+				else if (uom == "IN" || uom == "INH")
+				{
+					uom = "in";
+				}
+				else if (uom == "CM" || uom == "CMT")
+				{
+					uom = "cm";
+				}
+			}
+			/* JSON-escape the free-text values for the same reason, with
+			   the same empty-string guard - many lines carry no ItemID. */
+			var custItemNbrEsc = "";
+			if (!it.ItemID.IsInitial())
+			{
+				custItemNbrEsc = it.ItemID.Replace("\\", "\\\\").Replace("\"", "\\\"");
+			}
+			/* Numeric.ToString() gives scientific notation for a divided value
+			   (5000 / 100 -> "5E+1"). BI happened to parse it; do not rely on that.
+			   Zero keeps its previous text. */
+			var unitCostStr = unitCostCalc.ToString();
+			if (!unitCostCalc.IsInitial() && unitCostCalc != 0)
+			{
+				unitCostStr = unitCostCalc.RoundToString(8).Replace(",", ".");
+			}
+			// Fill the Item Details -> Ravi
+			if (it.WarehouseID.IsInitial())
+			{
+				it.WarehouseID = wareh;
+			}
+			if (it.OriginOfDataID.IsInitial())
+			{
+				it.OriginOfDataID = odId;
+			}
+			//End Fill
+			// Performance: Build JSON as collection item instead of string concatenation
+			var itemJson = "{" +
+		"\"warehouseCode\":\"" + wareh + "\"," +
+		"\"buNumber\":\"" + wareh + "\"," +
+		"\"lineId\":\"" + it.ID.RemoveLeadingZeros() + "\"," +
+		"\"itemLongNumber\":\"" + getProdLong + "\"," +
+		"\"salesQuantity\":\"" + sq.ToString() + "\"," +
+		"\"unitCode\":\"" + it.FirstRequestedItemScheduleLine.Quantity.unitCode + "\"," +
+		"\"itemTypeDesc\":\"" + it.ProcessingTypeCode + "\"," +
+		"\"itemShortNumber\":\"" + getProdShort + "\"," +
+		"\"c4cUnitPriceAmt\":\"" + unitPrice + "\"," +
+		"\"priceCurrencyCode\":\"" + unitPricecurr + "\"," +
+		"\"c4cUnitCostAmt\":\"" + unitCostStr + "\"," +
+		"\"costCurrencyCode\":\"" + unitCostcurr + "\"," +
+		"\"c4cGPAmt\":\"" + CalMargin.ToString() + "\"," +
+		"\"c4cPickCount\":" + c4c_pick_cnt.ToString() + "," +
+		"\"useCostPlusFlag\":\"" + useCostPlusFlag + "\"," +
+		"\"c4cMultiplyAmnt\":\"" + MultiplyAmnt + "\"," +
+		"\"custItemNbr\":\"" + custItemNbrEsc + "\"," +
+		"\"itemCategoryCode\":\"" + prdCategory + "\"," +
+		"\"uom\":\"" + uom + "\"," +
+		"\"outerDiameter\":\"" + outerDiameter + "\"," +
+		"\"innerDiameter\":\"" + innerDiameter + "\"," +
+		"\"width\":\"" + width + "\"," +
+		"\"length\":\"" + length + "\"," +
+		"\"thickness\":\"" + thickness + "\"," +
+		"\"materialCode\":\"" + materialCode + "\"," +
+		"\"stockClassGroupCode\":\"" + stockClassGroupCode + "\"," +
+		"\"supplierCurrencyCode\":\"" + suppliercurrcode + "\"," +
+		"\"supplierCountryCode\":\"" + supplierCountry + "\"," +
+		"\"supplierExternalID\":\"" + supplierExternalID + "\"," +
+		"\"supplierMainGroupCode\":\"" + supplierMainGroupCode + "\"" + "}";
+			itemProcessing.Add(itemJson);
+		}
+	}
+	// Performance: Build final JSON from collection
+	if (itemProcessing.Count() > 0)
+	{
+		var itemJsonStr = "";
+		var firstItem = true;
+		foreach (var itemStr in itemProcessing)
+		{
+			if (!firstItem)
+			{
+				itemJsonStr = itemJsonStr + ",";
+			}
+			itemJsonStr = itemJsonStr + itemStr;
+			firstItem = false;
+		}
+		itemData = "\"item\":[" + itemJsonStr + "]";
+		var custData = "\"customer\": {" + CustomerID + Terr + originOfData + userIdentifierJson + userNameJson + quoteIdJson +
+		countrycdeJson + custcurrency + CustomerPriceGroup + classcdeJson + "},";
+		var payload = "{" + requestorID + custData + itemData + "}";
+		Body = payload;
+		linesSentTotal = itemProcessing.Count();
+	}
+}
+var http;
+var url = Context.GetSystemURL();
+if (url.Contains("my332854"))
+{
+	http = "http/PROD/priceRest/V1/getCustomerPriceList";
+}
+else if (url.Contains("my324496") || url.Contains("my331182") || url.Contains("my352500"))
+{
+	http = "http/QUA/priceRest/V1/getCustomerPriceList";
+}
+var ScenarioName = "ZBI_Price_EWI_CS";
+var ServiceName = "ZBI_Price_EWI";
+var HttpMethod = "POST";
+var HttpResource = http;
+var ContentType = "";
+var HeaderParameter : collectionof NameAndValue;
+var headpar : NameAndValue;
+var URLParameter : collectionof NameAndValue;
+// ------------------------------------------------------------------
+// NOTHING TO PRICE
+// Body is only assigned when at least one line was collected. Without
+// this guard an empty POST went out, CPI could not parse it, and the
+// rep was told the interface was down - when in fact nothing needed
+// repricing. Release the guard flag before leaving.
+// ------------------------------------------------------------------
+if (Body.IsInitial())
+{
+	if (qRootP.IsSet() && qRootP.ZMassProcessing != false)
+	{
+		qRootP.ZMassProcessing = false;
+	}
+	if (conflictCount == 0)
+	{
+		raise Msg.Create("I", "No lines need repricing - nothing has changed since the last Fetch Price.");
+	}
+	return;
+}
+// Execute webservice call
+var ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+var errMsg = "";
+var my_item = this.GetFirst().Item;
+/* BI can answer PARTIAL_SUCCESS with a fault message and no price list, for example
+   "Price List is not yet implemented for USAM.". The word SUCCESS in that status sends the
+   response down the success branch below, which finds no lines and says nothing. Read the
+   fault messages here and show them to the user as a warning. */
+var biFault = "";
+if (ws_result.Content.Contains("faultCode"))
+{
+	var fkeys : collectionof LANGUAGEINDEPENDENT_Text;
+	var fkey;
+	fkey = "status.faultMessage[1].faultMessage"; fkeys.Add(fkey);
+	fkey = "status.faultMessage[2].faultMessage"; fkeys.Add(fkey);
+	fkey = "status.faultMessage[3].faultMessage"; fkeys.Add(fkey);
+	var fres : JsonResult=Json.ParseKeyValues(fkeys, ws_result.Content);
+	foreach (var fkv in fres.KeyValue)
+	{
+		var fval = fkv.Value;
+		if (!fval.IsInitial() && fval != "null")
+		{
+			if (biFault.IsInitial()) { biFault = fval; }
+			else { biFault = biFault + " | " + fval; }
+		}
+	}
+	if (!biFault.IsInitial())
+	{
+		raise Msg.Create("W", "Price service: " + biFault);
+	}
+}
+if (ws_result.Code.Contains("200") && ws_result.Content.Contains("SUCCESS"))
+{
+	var Result : JsonArrayLength;
+	var keys : collectionof LANGUAGEINDEPENDENT_Text;
+	var key;
+	key = "calculatedPriceList";
+	keys.Add(key);
+	Result = Json.GetArrayLength(keys, ws_result.Content);
+	keys.Clear();
+	key.Clear();
+	var i = Result.Arraylength.GetFirst().Length;
+	var arr_len = 1;
+	while (arr_len <= i)
+	{
+		key = "calculatedPriceList[" + arr_len.ToString() + "].lineId"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].itemLongNbr"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].costPlusUnitAmt"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].c4cUnitPriceAmt"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].explainDesc"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].explainCostDesc"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].explainPriceDesc"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].explainGPDesc"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].isAgreedPriceExist"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].gpamt"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].salesQuantity"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].c4cPriceMultipliedAmt"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].c4cCostMultipliedAmt"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].fromQty"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].costAvailableFromQty"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].costCurrencyCode"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].priceCurrencyCode"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].costFechedFrom"; keys.Add(key);
+		//key = "calculatedPriceList[" + arr_len.ToString() + "].referenceMarginAmt"; keys.Add(key);
+		//key = "calculatedPriceList[" + arr_len.ToString() + "].referenceMarginDesc"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].messageCode"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].transportationDays"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].processingDays"; keys.Add(key);
+		key = "calculatedPriceList[" + arr_len.ToString() + "].ccpMsg"; keys.Add(key); // Added for CCP
+		var Result1 : JsonResult=Json.ParseKeyValues(keys, ws_result.Content);
+		var itemLongNbr; var costPlusAmt; var tempcostplus; var c4cPriceMultipliedAmt; var c4cCostMultipliedAmt; var unitCostAmt; var discountPct;
+		var explainDesc; var costdesc; var pricedesc; var margindesc; var priceUnitAmt; var c4cItemLineId;
+		var isAgreedPriceExist; var margin; var fromQty; var referenceMarginAmt; var costcurrbi; var messageCode; var pricecurrbi;
+		var refmargdesc; var sourcedesc; var salesQuantity; var costAvailableFromQty; var ccpMsg;
+		var transportationDays; var processingDays;
+		/* A key that is missing from the response (or comes back as "") would
+		   leave these empty and break ParseFromString further down with
+		   "Invalid importing parameter STRING". Start from zero; the handlers
+		   below overwrite them when BI sends a value. */
+		c4cPriceMultipliedAmt = "0.0"; c4cCostMultipliedAmt = "0.0"; tempcostplus = "0.0"; priceUnitAmt = "0.0";
+		margin = "0.0"; fromQty = "0"; costAvailableFromQty = "0";
+		transportationDays = "0"; processingDays = "0";
+		var prefix = "calculatedPriceList[" + arr_len.ToString() + "].";
+		foreach (var res in Result1.KeyValue)
+		{
+			key = res.Key;
+			var val = res.Value;
+			/* The JSON parser returns the literal text "null" for a JSON
+			   null. Every field below is filtered for it, so that "null"
+			   never reaches a quote field or a numeric parse. A null lineId
+			   would otherwise match no item and drop the line silently. */
+			if (key == prefix + "lineId")
+			{
+				if (val != "null") { c4cItemLineId = val; }
+				else { c4cItemLineId = ""; }
+			}
+			else if (key == prefix + "itemLongNbr")
+			{
+				if (val != "null") { itemLongNbr = val; }
+				else { itemLongNbr = ""; }
+			}
+			else if (key == prefix + "c4cPriceMultipliedAmt")
+			{
+				if (val != "null" && !val.IsInitial())
+				{
+					c4cPriceMultipliedAmt = Numeric.ParseFromString(val).RoundToString(2);
+				}
+				else
+				{
+					c4cPriceMultipliedAmt = "0.0";
+				}
+			}
+			else if (key == prefix + "c4cCostMultipliedAmt")
+			{
+				/* Cost for the whole price/cost unit, handled exactly like the
+				   price (c4cPriceMultipliedAmt): parsed and rounded to 2 decimals
+				   once, here. */
+				if (val != "null" && !val.IsInitial())
+				{
+					c4cCostMultipliedAmt = Numeric.ParseFromString(val).RoundToString(2);
+				}
+				else
+				{
+					c4cCostMultipliedAmt = "0.0";
+				}
+			}
+			else if (key == prefix + "costPlusUnitAmt")
+			{
+				if (val != "null" && !val.IsInitial())
+				{
+					tempcostplus = Numeric.ParseFromString(val).RoundToString(5);
+				}
+				else
+				{
+					tempcostplus = "0.0";
+				}
+			}
+			else if (key == prefix + "c4cUnitPriceAmt")
+			{
+				if (val != "null" && !val.IsInitial())
+				{
+					priceUnitAmt = Numeric.ParseFromString(val).RoundToString(2);
+				}
+				else
+				{
+					priceUnitAmt = "0.0";
+				}
+			}
+			/* Every other field here filters the literal string "null" that
+			   the JSON parser hands back for a JSON null. These two did not,
+			   so a null currency arrived as the four-character text "null"
+			   and was written straight onto the line - displayed as "NUL"
+			   in a three-character currency field. Treat it as empty. */
+			else if (key == prefix + "costCurrencyCode")
+			{
+				if (val != "null") { costcurrbi = val; }
+				else { costcurrbi = ""; }
+			}
+			/* Unfiltered, "null" is not initial, so it passed the guard below
+			   and ParseFromString turned it into 0 - silently setting the
+			   line quantity to zero. */
+			else if (key == prefix + "salesQuantity")
+			{
+				if (val != "null") { salesQuantity = val; }
+				else { salesQuantity = ""; }
+			}
+			else if (key == prefix + "priceCurrencyCode")
+			{
+				if (val != "null") { pricecurrbi = val; }
+				else { pricecurrbi = ""; }
+			}
+			else if (key == prefix + "messageCode")
+			{
+				if (val != "null") { messageCode = val; }
+				else { messageCode = ""; }
+			}
+			else if (key == prefix + "explainDesc")
+			{
+				// PATCH 4 - Substring(0,100) dumps when the value is shorter
+				if (val == "null") { explainDesc = ""; }
+				else if (val.Length() > 100) { explainDesc = val.Substring(0, 100); }
+				else { explainDesc = val; }
+			}
+			else if (key == prefix + "explainCostDesc")
+			{
+				if (val != "null") { costdesc = val; }
+				else { costdesc = ""; }
+			}
+			else if (key == prefix + "explainPriceDesc")
+			{
+				if (val != "null") { pricedesc = val; }
+				else { pricedesc = ""; }
+			}
+			else if (key == prefix + "explainGPDesc")
+			{
+				if (val != "null") { margindesc = val; }
+				else { margindesc = ""; }
+			}
+			else if (key == prefix + "costFechedFrom")
+			{
+				if (val != "null") { sourcedesc = val; }
+				else { sourcedesc = ""; }
+			}
+			//else if (key == prefix + "referenceMarginDesc") { refmargdesc = val; }
+			else if (key == prefix + "ccpMsg")
+			{
+				if (val != "null") { ccpMsg = val; }
+				else { ccpMsg = ""; }
+			}
+			else if (key == prefix + "fromQty")
+			{
+				if (val != "null" && !val.IsInitial())
+				{
+					fromQty = val;
+				}
+				else
+				{
+					fromQty = "0";
+				}
+			}
+			else if (key == prefix + "costAvailableFromQty")
+			{
+				if (val != "null" && !val.IsInitial())
+				{
+					costAvailableFromQty = val;
+				}
+				else
+				{
+					costAvailableFromQty = "0";
+				}
+			}
+			else if (key == prefix + "gpamt")
+			{
+				if (val != "null" && !val.IsInitial())
+				{
+					margin = val;
+				}
+				else
+				{
+					margin = "0.0";
+				}
+			}
+			else if (key == prefix + "referenceMarginAmt")
+			{
+				if (val != "null" && !val.IsInitial())
+				{
+					referenceMarginAmt = val;
+				}
+				else
+				{
+					referenceMarginAmt = "0.0";
+				}
+			}
+			else if (key == prefix + "isAgreedPriceExist")
+			{
+				if (val == "null")
+				{
+					isAgreedPriceExist = false;
+				}
+				else
+				{
+					isAgreedPriceExist = true;
+				}
+			}
+			else if (key == prefix + "transportationDays")
+			{
+				if (val != "null" && !val.IsInitial()) { transportationDays = val; }
+				else { transportationDays = "0"; }
+			}
+			else if (key == prefix + "processingDays")
+			{
+				if (val != "null" && !val.IsInitial()) { processingDays = val; }
+				else { processingDays = "0"; }
+			}
+		}
+		var item_pro = this.Item.Where(n => n.ID.RemoveLeadingZeros() == c4cItemLineId).GetFirst();
+		/* PATCH 3 - was "return;", which abandoned the ENTIRE run on one
+		   unmatched lineId and silently discarded every later line.       */
+		if (!item_pro.IsSet())
+		{
+			arr_len = arr_len + 1;
+			keys.Clear();
+			key.Clear();
+			continue;
+		}
+		var Item = item_pro;
+		var Quan = item_pro.FirstRequestedItemScheduleLine;
+		var QuanDB = Quan.GetFromDB();
+		var srccurr = Item.CostAmount.currencyCode;
+		if (salesunit == "TSSSEGCHETRAOPER")
+		{
+			srccurr = "USD";
+		}
+		/* Driver 101 (qty change / copy) clears CostAmount including its
+		   currency, so srccurr is empty here and the cost below used to be
+		   written in BI's currency (EUR) - on a CNY or INR quote that is the
+		   wrong currency, and the cost component then takes the EUR number as
+		   if it were in the quote currency. Item.AfterModify used to convert
+		   it after the fetch; it no longer runs there (ZMassProcessing), so
+		   the quote currency is the target here. */
+		var wbDocCurr = "";
+		if (this.GetFirst().PricingTerms.IsSet())
+		{
+			wbDocCurr = this.GetFirst().PricingTerms.CurrencyCode;
+		}
+		if (srccurr.IsInitial() && !wbDocCurr.IsInitial())
+		{
+			srccurr = wbDocCurr;
+		}
+		var tempprsrccurr = Item.PriceDocumentPriceAndTaxCalculationItem;
+		var prsrccurr = "";
+		var targetPrice;
+		if (tempprsrccurr.IsSet())
+		{
+			prsrccurr = tempprsrccurr.ItemMainPrice.Rate.CurrencyCode;
+		}
+		var CdecFirst = Item.Cdesc;
+		var wbFl = "";
+		if (!Item.ZPriceFlags_KUT.IsInitial()) { wbFl = Item.ZPriceFlags_KUT.Trim(); }
+		else if (!Item.ZPriceDriver_KUT.IsInitial())
+		{
+			// line saved before the flags existed: carry the legacy driver over
+			if (Item.ZPriceDriver_KUT == "101")
+			{
+				if (Item.ZIsPriceFetch_KUT != true && Item.Cdesc.IsInitial() && Item.ZLastPrice_KUT.content.IsInitial()) { wbFl = "N"; }
+				else { wbFl = "Q"; }
+			}
+			else if (Item.ZPriceDriver_KUT == "111") { wbFl = "P"; }
+			else if (Item.ZPriceDriver_KUT == "121") { wbFl = "M"; }
+			else if (Item.ZPriceDriver_KUT == "131") { wbFl = "C"; }
+			else if (Item.ZPriceDriver_KUT == "141") { wbFl = "A"; }
+		}
+		var wbN = wbFl.Contains("N");
+		var wbQ = wbFl.Contains("Q");
+		var wbC = wbFl.Contains("C");
+		var wbP = wbFl.Contains("P");
+		var wbM = wbFl.Contains("M");
+		var wbA = wbFl.Contains("A") || Item.ZAddCost == "13" || Item.ZAddCost == "14";
+		var wbR = wbFl.Contains("R") || Item.ZAddCost == "5";
+		// Price AND margin typed: nothing is left for BI to calculate. Quantity
+		// (clears price) and Reprice (clears everything) take the line out of it.
+		var wbConf = !wbR && !wbQ && wbP && wbM;
+		/* Only an option that was really applied this fetch is recorded in Cdesc
+		   (same test as in the payload section). Must run before the flags are
+		   cleared below. */
+		var addCostUsed = "0";
+		/* The cost is still empty here if it was sent empty (quantity change, cleared
+		   cost): the same condition that made the payload carry the option. */
+		var wbCostSentEmpty = Item.CostAmount.content.IsInitial()
+							  && this.Item.Where(n => n.ZParentItem_KUT == Item.ID).Count() == 0;
+		if (wbR || wbN || wbA || wbCostSentEmpty)
+		{
+			addCostUsed = Item.ZAddCost;
+		}
+		/* PATCH 5 - compare before assign: each unconditional write marks the
+		   item dirty and re-triggers the item events.                      */
+		if (Item.ZIsPriceFetch_KUT != true) { Item.ZIsPriceFetch_KUT = true; }
+		/* The line is priced again, so the flags have served their purpose.
+		   Item.AfterModify adds fresh ones on the next edit. */
+		if (!Item.ZPriceFlags_KUT.IsInitial()) { Item.ZPriceFlags_KUT.Clear(); }
+		if (!Item.ZPriceDriver_KUT.IsInitial()) { Item.ZPriceDriver_KUT.Clear(); }
+		if (Item.Zpricechange_KUT != false) { Item.Zpricechange_KUT = false; }
+		/* The selection stays on the line so the rep can see what was chosen.
+		   Keeping it is safe: it only reaches BI as a one-shot command (fresh
+		   line, or just changed = flag A), never on a plain re-fetch.
+		   Only the one-time actions 13/14/5 are reset, otherwise choosing them
+		   again would not register. */
+		if (Item.ZAddCost == "13" || Item.ZAddCost == "14" || Item.ZAddCost == "5")
+		{
+			Item.ZAddCost = "0";
+		}
+		if (Item.ZPCalled_KUT != true) { Item.ZPCalled_KUT = true; }
+		/* FIX 2026-10-30: ZMarginChange_KUT is NOT reset here any more. It is
+		   the persistent "rep typed this margin" marker and must survive the
+		   fetch, so a later add-cost-only change still sends the rep's margin
+		   to BI. It is cleared on Reprice (R), on a sample quote, or when the
+		   rep empties the margin (Item.AfterModify).
+		   Old line: if (Item.ZMarginChange_KUT != false) { Item.ZMarginChange_KUT = false; } */
+		if (Item.ZPriceChange_KUT != false) { Item.ZPriceChange_KUT = false; }
+		if (Item.ZCostChange_KUT != false) { Item.ZCostChange_KUT = false; }
+		if (Item.PriceDetails != explainDesc) { Item.PriceDetails = explainDesc; }
+		//Item.AgreedPrice = isAgreedPriceExist;
+		Item.ZMarginBI = Numeric.ParseFromString(margin) * 100;
+		if (sampleQuote) { Item.ZMarginBI.Clear(); } // sample quote: no margin
+		/* referenceMarginAmt is only ever set by the "referenceMarginAmt"
+		   handler, and that key's keys.Add() line is commented out - so it
+		   is never requested from BI and the variable is never assigned.
+		   Writing it unconditionally blanked ZAvgCustomerMargin_KUT on
+		   every fetch. Only write when there is something to write. */
+		if (!referenceMarginAmt.IsInitial())
+		{
+			Item.ZAvgCustomerMargin_KUT = referenceMarginAmt;
+		}
+		Item.ccpMsg = ccpMsg;
+		// ZLeadTime: set from BI response for TSSSEGCHETRAOPER (SMA/OOD) only
+		// transportationDays + processingDays (days)     converted to weeks and stored in ZLeadTime
+		if (salesunit == "TSSSEGCHETRAOPER" || salesunit == "TSSCANADA")
+		{
+			var test1 = "0" + Item.ZLeadTime.Trim();
+			var mfgLT = Numeric.ParseFromString(test1); // ZLeadTime is String field
+			var mfgDays = Numeric.ParseFromString((mfgLT * 7).RoundToString(0)); // weeks     days(nope not done, lets rewind)
+			// We again have to go to the Warehouse of the item
+			var ItemProduct = Item.ItemProduct;
+			var or : OriginOfData;
+			if (ItemProduct.IsSet())
+			{
+				or = OriginOfData.Retrieve(ItemProduct.ProductInternalID);
+				if (or.IsSet())
+				{
+					if (!Item.OriginOfDataID.IsInitial())
+					{
+						foreach (var ood in or.OriginOfData.Where(n => n.OriginOfDataID.content == Item.OriginOfDataID))
+						{
+							if (Item.WarehouseID.IsInitial())
+							{
+								foreach (var wh in ood.Warehouse.Where(n => n.WarehouseID == Item.WarehouseID))
+								{
+									if (!wh.LeadTime.Trim().IsInitial()) { mfgDays = Numeric.ParseFromString(wh.LeadTime.Trim()); }
+								}
+							}
+						}
+					}
+				}
+			}
+			var logisticsDays = Numeric.ParseFromString(transportationDays)
+							  + Numeric.ParseFromString(processingDays);
+			var totalDays;
+			if (Item.ItemProduct.ProductKey.ProductID.content == "CUSTOM_PROD")
+			{
+				// For RfQ Custom prod lets not again do the * 7 here
+				if (!Item.RFQ_ID.content.IsInitial())
+				{
+					var RfQBO = RFQ.Retrieve(Item.RFQ_ID);
+					if (RfQBO.IsSet())
+					{
+						//Fetch the MAin prod atm
+						var RFQMainProd = RfQBO.Item.Where(n => n.MainItemRouting == true).GetFirst();
+						if (RFQMainProd.IsSet())
+						{
+							mfgDays = RFQMainProd.SupplierLeadTime;
+						}
+					}
+				}
+				Item.ZCompUsage = "Transportation Days :" + transportationDays + "Processing Days :" + processingDays;
+				totalDays = mfgDays + logisticsDays;
+			}
+			else
+			{
+				totalDays = mfgDays;
+			}
+			if (totalDays > 0)
+			{
+				var totalWeeksStr = CalculationLib.calcToWeekText(totalDays.RoundToString(0));
+				if (Item.QT_LEAD_TIME.IsInitial())
+				{
+					Item.QT_LEAD_TIME = totalWeeksStr; // assign String directly, no ParseFromString
+				}
+			}
+		}
+		if (!Item.ZMarginBI.IsInitial() && Item.ZMarginBI <= 30)
+		{
+			raise Msg.Create("W", "Line" + Item.ID.RemoveLeadingZeros() + ": Attention Proposed Margin needs to be validated Manually");
+		}
+		if (Item.ZRecommendMargin_KUT.IsInitial())
+		{
+			Item.ZRecommendMargin_KUT = margin;
+		}
+		if (Item.PriceAndTaxCalculationItem.IsSet() && Item.PriceAndTaxCalculationItem.ItemMainPrice.IsSet())
+		{
+			var mainPrice = Item.PriceAndTaxCalculationItem.ItemMainPrice;
+			var basePrice = mainPrice.Rate.BaseDecimalValue;
+			/* A blank source currency means there is nothing to convert
+			   INTO - ConvertCurrency then fails with "TARGET_CURRENCY_CODE
+			   is initial" and rolls the save back. Take the BI value as it
+			   stands instead. */
+			if (!prsrccurr.IsInitial() && prsrccurr != pricecurrbi)
+			{
+				var prAmt : Amount;
+				prAmt.content = Numeric.ParseFromString(c4cPriceMultipliedAmt);
+				prAmt.currencyCode = pricecurrbi;
+				targetPrice = CurrencyConversion.ConvertCurrency(prAmt, prsrccurr);
+				mainPrice.Rate.DecimalValue = targetPrice.content;
+			}
+			else
+			{
+				mainPrice.Rate.DecimalValue = Numeric.ParseFromString(c4cPriceMultipliedAmt);
+				/* Nothing was converted, so the value is in BI's currency.
+				   Stamp it when the line has none, otherwise the save fails
+				   with "Enter the currency for the specified amount". */
+				if (mainPrice.Rate.CurrencyCode.IsInitial() && !pricecurrbi.IsInitial())
+				{
+					mainPrice.Rate.CurrencyCode = pricecurrbi;
+				}
+			}
+			/* Remember the price BI just returned. The next Fetch compares the
+			   line's price with it to spot a price typed in by the rep. */
+			Item.ZLastPrice_KUT.content = mainPrice.Rate.DecimalValue;
+			/* The field is an Amount: without a currency the save fails. */
+			if (!mainPrice.Rate.CurrencyCode.IsInitial()) { Item.ZLastPrice_KUT.currencyCode = mainPrice.Rate.CurrencyCode; }
+			var recommended = mainPrice.Rate.DecimalValue / basePrice;
+			if (!Item.ZRecommendPrice_KUT.content.IsInitial() && (Quan.Quantity.content != QuanDB.Quantity.content))
+			{
+				Item.ZRecommendPrice_KUT.content = Numeric.ParseFromString(recommended.RoundToString(2));
+				Item.ZRecommendMargin_KUT = margin;
+			}
+			if (Item.ZRecommendPrice_KUT.content.IsInitial())
+			{
+				Item.ZRecommendPrice_KUT.content = Numeric.ParseFromString(recommended.RoundToString(2));
+				Item.ZRecommendPrice_KUT.currencyCode = mainPrice.Rate.CurrencyCode;
+			}
+			/* COST AMOUNT - mapped like the price. BI returns the cost for the whole
+			   price/cost unit (c4cCostMultipliedAmt) in the cost currency
+			   (costCurrencyCode) whenever it returns a cost. It is handled like
+			   the price above: rounded once to 2 decimals when parsed, written as
+			   it is, no multiplication with the price unit. The old calculation
+			   below (costPlusUnitAmt, per piece)
+			   is only a backup for a response without the new field; it is never
+			   reached when c4cCostMultipliedAmt is filled. Remove it once BI has
+			   been live with the new field for a while. */
+			var costMulNum = Numeric.ParseFromString(c4cCostMultipliedAmt);
+			var costPcNum = Numeric.ParseFromString(tempcostplus);
+			if (costMulNum != 0 || costPcNum != 0)
+			{
+				if (costMulNum != 0)
+				{
+					/* Like the price: a conversion only when BI names a currency
+					   that differs from the line's. BI sends the cost in the cost
+					   currency, so normally both are equal and nothing is
+					   converted; the currency is stamped below when the line has
+					   none. */
+					if (!srccurr.IsInitial() && !costcurrbi.IsInitial() && srccurr != costcurrbi)
+					{
+						var cmAmt : Amount;
+						cmAmt.content = costMulNum;
+						cmAmt.currencyCode = costcurrbi;
+						var cmTarget = CurrencyConversion.ConvertCurrency(cmAmt, srccurr);
+						Item.CostAmount.content = cmTarget.content;
+					}
+					else
+					{
+						Item.CostAmount.content = costMulNum;
+					}
+				}
+				else
+				{
+					/* BACKUP - old logic, unchanged. */
+					var price_Value = mainPrice.Rate.BaseDecimalValue;
+					var calcCost;
+					/* Same guard as above: no source currency, nothing to
+					   convert into. */
+					if (!srccurr.IsInitial() && !costcurrbi.IsInitial() && srccurr != costcurrbi)
+					{
+						var myAmnt : Amount;
+						myAmnt.content = (Numeric.ParseFromString(tempcostplus)) * price_Value;
+						myAmnt.currencyCode = costcurrbi;
+						var targetcurr = CurrencyConversion.ConvertCurrency(myAmnt, srccurr);
+						calcCost = targetcurr.content;
+					}
+					else
+					{
+						calcCost = Numeric.ParseFromString(tempcostplus) * price_Value;
+					}
+					Item.CostAmount.content = Numeric.ParseFromString(calcCost.RoundToString(2));
+				}
+				/* Same as above: an amount written without a currency fails
+				   the save. When no conversion happened, BI's currency is
+				   the right one. */
+				if (Item.CostAmount.currencyCode.IsInitial())
+				{
+					/* After a conversion the amount is in srccurr; without one
+					   srccurr equals BI's currency (or is empty, then BI's). */
+					if (!srccurr.IsInitial() && (costcurrbi.IsInitial() || srccurr == costcurrbi || srccurr == wbDocCurr))
+					{
+						Item.CostAmount.currencyCode = srccurr;
+					}
+					else if (!costcurrbi.IsInitial())
+					{
+						Item.CostAmount.currencyCode = costcurrbi;
+					}
+				}
+				if (salesunit == "TSSSEGCHETRAOPER")
+				{
+					Item.CostAmount.currencyCode = "USD";
+				}
+				// Added by Ravi for China Margin Refresh Issue on 01/11/2026
+				if (!Item.CostAmount.content.IsInitial())
+				{
+					if (Item.PriceDocumentPriceAndTaxCalculationItem.IsSet())
+					{
+						foreach (var operationalItemPriceComponentItem in Item.PriceDocumentPriceAndTaxCalculationItem.OperationalItemPriceComponent)
+						{
+							if (!operationalItemPriceComponentItem.TypeCode.IsInitial() && operationalItemPriceComponentItem.TypeCode.content == "0009")
+							{
+								if (!operationalItemPriceComponentItem.Rate.IsInitial())
+								{
+									operationalItemPriceComponentItem.Rate.DecimalValue = Item.CostAmount.content;
+									//if (Item.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.IsSet())
+									//{
+										//operationalItemPriceComponentItem.Rate.CurrencyCode = Item.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.Rate.CurrencyCode;
+										//operationalItemPriceComponentItem.Rate.BaseDecimalValue = Item.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.Rate.BaseDecimalValue;
+										//operationalItemPriceComponentItem.Rate.BaseMeasureUnitCode = Item.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.Rate.BaseMeasureUnitCode;
+									//}
+								}
+							}
+						}
+					}
+				}
+				//End
+			}
+			else
+			{
+				if (Numeric.ParseFromString(costAvailableFromQty) != 0)
+				{
+					raise Msg.Create("W", "Cost not available for line item " + Item.ID.RemoveLeadingZeros() + "----->  Cost available from quantity " + costAvailableFromQty);
+					Item.ZAddCost = "1";
+				}
+				else
+				{
+					raise Msg.Create("W", "Cost not available for line item " + Item.ID.RemoveLeadingZeros());
+					Item.QuoteRFQ = true;
+					// Check the Mandatory fields for the Custom Prod to fetch price from CCP
+					if (Item.ItemProduct.ProductKey.ProductID.content == "CUSTOM_PROD" && Item.ProcessingTypeCode != "ZKIT"
+																					   && !ccpMsg.IsInitial())
+					{
+						if (supplierMainGroupCode.IsInitial() || !ccpMsg.Contains(supplierMainGroupCode))
+						{
+							var ccpMsg1 = Item.ID.RemoveLeadingZeros() + " : CCP Message - " + ccpMsg;
+							raise Msg.Create("W", "Line " + ccpMsg1);
+						}
+						/*
+						 if (Item.Mat_Code.IsInitial() && Item.ProductCategoryInternalID.IsInitial() && Item.ItemDimensionUnit.IsInitial() &&
+							 Item.In_Diam.IsInitial() && Item.Out_Diam.IsInitial() && Item.Thickness.IsInitial() && Item.Width.IsInitial() && Item.Length.IsInitial())
+						 {
+							 raise Msg.Create("W", "Line" + Item.ID.RemoveLeadingZeros() + ": Please maintain Material Code, Category, Dimensions to fetch the price from CCP");
+						 }
+						 else if (Item.Mat_Code.IsInitial() && Item.ProductCategoryInternalID.IsInitial())
+						 {
+							 raise Msg.Create("W", "Line" + Item.ID.RemoveLeadingZeros() + ": Please maintain Material Code and Category to fetch the price from CCP");
+						 }
+						 else if (Item.Mat_Code.IsInitial())
+						 {
+							 raise Msg.Create("W", "Line" + Item.ID.RemoveLeadingZeros() + ": Please maintain Material Code to fetch the price from CCP");
+						 }
+						 else if (Item.ProductCategoryInternalID.IsInitial())
+						 {
+							 raise Msg.Create("W", "Line" + Item.ID.RemoveLeadingZeros() + ": Please maintain Producty Category to fetch the price from CCP");
+						 }
+						 else if (Item.In_Diam.IsInitial() && Item.Out_Diam.IsInitial() && Item.Thickness.IsInitial() && Item.Width.IsInitial() && Item.Length.IsInitial())
+						 {
+							 raise Msg.Create("W", "Line" + Item.ID.RemoveLeadingZeros() + ": Please maintain required dimensions to fetch the price from CCP");
+						 }
+						 */
+					}
+				}
+			}
+			if (messageCode == "M1")
+			{
+				raise Msg.Create("W", "Line" + Item.ID.RemoveLeadingZeros() + ": Cost retrived from CCD (supplier cost)");
+			}
+			if (!sampleQuote && Numeric.ParseFromString(c4cPriceMultipliedAmt) == 0 && Numeric.ParseFromString(fromQty) != 0)
+			{
+				raise Msg.Create("W", "Price not available for line item " + Item.ID.RemoveLeadingZeros() + "----->  Price available from quantity " + fromQty);
+			}
+		}
+		if (c4cItemLineId == Item.ID.RemoveLeadingZeros())
+		{
+			/* Prefix, not suffix: Cdesc is truncated further down, so a
+			   marker at the end would be the first thing lost. */
+			/* BI explains the cost only when it looked it up. When the cost was
+			   handed over, costdesc is empty - keep the existing text then,
+			   instead of blanking it. */
+			if (!costdesc.IsInitial())
+			{
+				if (!addCostUsed.IsInitial() && addCostUsed != "0")
+				{
+					Item.Cdesc = "[AddCost " + addCostUsed + "] " + costdesc;
+				}
+				else
+				{
+					Item.Cdesc = costdesc;
+				}
+			}
+			Item.Pdesc = pricedesc;
+			Item.Mdesc = margindesc;
+			//Item.sDesc = sourcedesc;
+			if (costdesc.Contains("CCP"))
+			{
+				Item.sDesc = "Cost retrieved from CCP(Cost Calculator Platform)";
+			}
+			else
+			{
+				/* SOURCE DESCRIPTION - keep the real origin of a cost that was only handed back.
+				   When C4C sends the stored cost, BI cannot know where it came from and answers
+				   "Cost was provided from C4C". That is only true when the user typed the cost
+				   (flag C). Otherwise the cost is the one already on the line (from S4, JDE, BI,
+				   the opportunity ...), so the text already there is kept. A fresh calculation
+				   (new line, quantity, Reprice, option change) never answers "from C4C", so BI's
+				   text is written as before. If BI's wording ever changes, this simply stops
+				   keeping and the old behaviour returns. */
+				var keepSrc = false;
+				if (!wbC && !Item.sDesc.IsInitial() && !sourcedesc.IsInitial())
+				{
+					if (sourcedesc.Contains("provided from C4C")) { keepSrc = true; }
+				}
+				if (!keepSrc)
+				{
+					Item.sDesc = sourcedesc;
+				}
+			}
+			//Item.Rdesc = refmargdesc;
+			/* PATCH 5 - writing Quantity re-triggers the STANDARD pricing
+			   engine, not just our scripts. Only write it when it differs. */
+			if (!salesQuantity.IsInitial())
+			{
+				var newQtyN = Numeric.ParseFromString(salesQuantity);
+				if (Item.FirstRequestedItemScheduleLine.Quantity.content != newQtyN)
+				{
+					Item.FirstRequestedItemScheduleLine.Quantity.content = newQtyN;
+				}
+			}
+			if (!explainDesc.IsInitial())
+			{
+				Item.Overview = explainDesc;
+			}
+			if ((CdecFirst.IsInitial() || CdecFirst == "Cost was neither handed over nor found in price list.") && !costdesc.IsInitial())
+			{
+				Item.Intcost = costdesc;
+			}
+			/* ------------------------------------------------------------
+			   SAFETY NET - currency on every amount.
+			   An Amount carrying a value but no currencyCode fails the save
+			   with "Enter the currency for the specified amount", and it can
+			   be reached by more than one path above: BI may return no
+			   costCurrencyCode, or the branch that wrote the value may not
+			   have passed through a conversion at all. Rather than patch
+			   each branch, fill any gap here, preferring BI's currency and
+			   falling back to the quote's own.
+			   ------------------------------------------------------------ */
+			var docCurr = "";
+			if (this.GetFirst().PricingTerms.IsSet())
+			{
+				docCurr = this.GetFirst().PricingTerms.CurrencyCode;
+			}
+			if (!Item.CostAmount.content.IsInitial() && Item.CostAmount.currencyCode.IsInitial())
+			{
+				if (!costcurrbi.IsInitial())
+				{
+					Item.CostAmount.currencyCode = costcurrbi;
+				}
+				else if (!docCurr.IsInitial())
+				{
+					Item.CostAmount.currencyCode = docCurr;
+				}
+			}
+			if (Item.PriceAndTaxCalculationItem.IsSet())
+			{
+				if (Item.PriceAndTaxCalculationItem.ItemMainPrice.IsSet())
+				{
+					var mp = Item.PriceAndTaxCalculationItem.ItemMainPrice;
+					if (!mp.Rate.DecimalValue.IsInitial() && mp.Rate.CurrencyCode.IsInitial())
+					{
+						if (!pricecurrbi.IsInitial())
+						{
+							mp.Rate.CurrencyCode = pricecurrbi;
+						}
+						else if (!docCurr.IsInitial())
+						{
+							mp.Rate.CurrencyCode = docCurr;
+						}
+					}
+				}
+			}
+		}
+		/* SAMPLE QUOTE (Quote Layout SSAMP, Origin of Data CN): only the cost is relevant.
+		   Price and margin are never kept - not the ones BI just returned and not any
+		   that were already on the line. The price unit (BaseDecimalValue) stays, the
+		   approval total needs it for cost x quantity / price unit. */
+		if (sampleQuote)
+		{
+			if (Item.PriceAndTaxCalculationItem.IsSet())
+			{
+				if (Item.PriceAndTaxCalculationItem.ItemMainPrice.IsSet())
+				{
+					if (!Item.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue.IsInitial())
+					{
+						Item.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue.Clear();
+					}
+				}
+			}
+			if (!Item.ZMarginBI.IsInitial()) { Item.ZMarginBI.Clear(); }
+			// FIX 2026-10-30: no margin on a sample quote, so no manual-margin marker either
+			if (Item.ZMarginChange_KUT != false) { Item.ZMarginChange_KUT = false; }
+			if (!Item.ZLastPrice_KUT.content.IsInitial()) { Item.ZLastPrice_KUT.Clear(); }
+			if (!Item.ZRecommendPrice_KUT.content.IsInitial()) { Item.ZRecommendPrice_KUT.Clear(); }
+			if (!Item.ZRecommendMargin_KUT.IsInitial()) { Item.ZRecommendMargin_KUT.Clear(); }
+		}
+		arr_len = arr_len + 1;
+		keys.Clear();
+		key.Clear();
+	}
+}
+/* Each branch now records the message instead of raising on the spot.
+   "raise" with severity E stops the script, so the guard release at the
+   bottom was never reached on any error path. The release now always
+   happens, and the message is raised once, afterwards. */
+else if (ws_result.Content.Contains("timeout"))
+{
+	errMsg = "Service Interface is down, contact C4C team";
+}
+else if (ws_result.Content.Contains("FAILED"))
+{
+	errMsg = "Interface error, contact C4C team";
+}
+else if (ws_result.Content.Contains("Article not found") || ws_result.Content.Contains("Invalid Article"))
+{
+	errMsg = "Check the article if it doesnt exist in ERP use Custom PROD";
+}
+else if (ws_result.Code.Contains("401") || ws_result.Code.Contains("400"))
+{
+	errMsg = "Service Interface Authentication Error, contact C4C team";
+}
+else if (ws_result.Content.Contains("Service Exception while processing the CustomerRelation request"))
+{
+	errMsg = "Service Interface is down, contact C4C team";
+}
+else
+{
+	errMsg = "Service Interface is down, contact C4C team";
+}
+/* A KIT component with no cost silently understates the rollup on the KIT
+   header, which overstates the margin on the quote. Say so. */
+if (errMsg.IsInitial())
+{
+	var kitNoCost = 0;
+	foreach (var chkItm in this.GetFirst().Item)
+	{
+		if (chkItm.ProcessingTypeCode == "ZCOM" && chkItm.CostAmount.content.IsInitial())
+		{
+			kitNoCost = kitNoCost + 1;
+		}
+	}
+	if (kitNoCost > 0)
+	{
+		raise Msg.Create("W", kitNoCost.ToString() + " KIT component(s) came back with no cost - the KIT header total is understated.");
+	}
+	if (biFault.IsInitial())
+	{
+		raise Msg.Create("I", linesSentTotal.ToString() + " line(s) sent for repricing.");
+	}
+}
+/* PATCH 6 - release the guard. Root.BeforeSave also resets it, so a dump
+   inside this action cannot leave the item events permanently disabled.
+   This now runs on the error paths too, because they no longer raise
+   before reaching it. */
+if (qRootP.IsSet() && qRootP.ZMassProcessing != false) { qRootP.ZMassProcessing = false; }
+if (!errMsg.IsInitial())
+{
+	raise Msg.Create("E", errMsg);
+}

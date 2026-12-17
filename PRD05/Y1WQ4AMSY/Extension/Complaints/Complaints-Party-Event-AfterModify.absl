@@ -1,0 +1,68 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ServiceRequest
+		Node: Party
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.CRM.Global;
+import AP.Common.GDT;
+
+var apple = 10;
+//var Email;
+//if (this.Party.GetFirst().IsSet())
+//{
+	//var Supplier1 = this.Where(n => n.RoleCode.Matches("29"));
+	//if (Supplier1.Count() != 0)
+	//{
+		//var supplierID = Supplier1.GetFirst();
+		//var supid = supplierID.Party.BusinessPartnerInternalID;
+		//if (!supid.IsInitial())
+		//{
+			//var query = Customer.QueryByBusinessObjectCustomer;
+			//var resultData;
+			//// 2. Selection
+			//var selectionParams = query.CreateSelectionParams();
+			//selectionParams.Add(query.InternalID, "I", "EQ", supplierID.PartyKey.PartyID.content.RemoveLeadingZeros());
+			//// Result
+			//resultData = query.Execute(selectionParams).GetFirst();
+			//if (resultData.IsSet())
+			//{
+				//var add = resultData.CurrentDefaultAddressInformation;
+				//if (add.IsSet())
+				//{
+					//var emailexist = add.Address.DefaultEMail;
+					//if (emailexist.IsSet())
+					//{
+						//Email = emailexist.URI.content;
+						//var a = 10;
+						//
+						//
+					//}
+				//}
+//
+			//}
+		//}
+	//}
+//}
+//
+//foreach (var that in this)
+//{
+	//if (!Email.IsInitial())
+	//{
+		//that.ToRoot.ZSupEmail_KUT = Email;
+	//}
+//}

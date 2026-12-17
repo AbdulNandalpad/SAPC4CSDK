@@ -1,0 +1,9 @@
+﻿import ABSL;
+
+// Composite PK will have the following template {MsgNbr}-{AppArea}-{LangCode}
+var keyPartDelimiter = "-";
+var pKey = this.MsgNbr.ToString().Concatenate(keyPartDelimiter)
+								 .Concatenate(this.AppArea).Concatenate(keyPartDelimiter)
+								 .Concatenate(this.LangCode.ToString());
+// Set composite PK
+this.ID = pKey;

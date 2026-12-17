@@ -1,0 +1,51 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Party
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global;
+
+var Root = this.ToParent;
+var BusPar				: BusinessPartner;
+var MainRFQSupplier		= Root.MainRFQSupplier;
+
+//if(this.RoleCode == "31"){
+//	this.DeleteAllowed = false;
+//}
+var TempBusPart : BusinessPartnerInternalIDNoAlphaConversion;
+
+//Refresh for All parties! 
+if(!this.PartyKey.PartyID.IsInitial()){
+	TempBusPart = this.PartyKey.PartyID.content.RemoveLeadingZeros();
+	if(this.RoleCode == "29")
+	{
+		this.RoleCategoryCode = "29";
+	}
+	// We should have only one main party per role, So first check if there are other parties with same role with main indicator true.
+	var ifMainExist = this.ToParent.Party.Where(n=>n.RoleCode == this.RoleCode && n.MainIndicator == true);
+	if(ifMainExist.Count() == 0 ){
+		this.MainIndicator = true;
+	}
+	BusPar	= BusinessPartner.Retrieve(TempBusPart);
+	if (BusPar.IsSet()) {
+		this.PartyUUID = BusPar.UUID;
+	}
+	var PartyRefresh = Party.Retrieve(this.PartyUUID);
+	if(PartyRefresh.IsSet()){
+		this.Party = PartyRefresh;
+		this.AddressSnapshot = PartyRefresh.Customer.AddressSnapshot;
+	}
+}

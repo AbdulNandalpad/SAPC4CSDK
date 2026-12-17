@@ -1,0 +1,14 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.CRM.Global;
+businessobject ZOpp_Promotion raises MSG_Global{
+message MSG_Global text "&1":LANGUAGEINDEPENDENT_EXTENDED_Text;
+[AlternativeKey] [Label("Opportunity ID")] element ZOppID:BusinessTransactionDocumentID;
+											element ZOppProBUSSEG	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+node zpromotions[0,n] raises MSG_Global{
+ [Label("Promotion ID")] element ZPromotionID:BusinessTransactionDocumentID;
+ [Label("Promotion Name")] element ZPromotionName:SHORT_Description;
+ [Label("Business Segment")] element ZBusSeg:SHORT_Description;
+ association toPromotion to Promotion;
+ association toOpportunity to Opportunity;
+}
+}

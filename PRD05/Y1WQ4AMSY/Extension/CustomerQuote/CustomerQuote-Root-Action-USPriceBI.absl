@@ -1,0 +1,143 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: USPriceBI 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.PriceAndTax.Global;
+import AP.CRM.Global;
+import AP.Common.GDT;
+import AP.PDI.Utilities;
+
+var itm = this.Item;
+
+foreach (var it in itm)
+{
+	var getProd = it.ItemProduct.ProductKey.ProductID.content;
+	var Source = it.ZSourceNBA_KUT;
+	var query = ZUSpricing.QueryByElements;
+	var resultData;
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.ZPrdid, "I", "EQ", getProd);
+	selectionParams.Add(query.ZNBAsource, "I", "EQ", Source);
+	resultData = query.Execute(selectionParams).GetFirst();
+	if (resultData.IsSet() && Source == "ASIA")
+	{
+		var price = it.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice;
+		var Qty = it.FirstRequestedItemScheduleLine.Quantity.content;
+		var Punit = price.Rate.BaseDecimalValue.ToString().Trim();
+		var linevalue = Qty * resultData.ZNPR.content;
+
+		if (linevalue < 500)
+		{
+			var lineprice = it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue;
+			var minprice = resultData.ZNPR.content;
+			var minpricecode = resultData.ZNPR.currencyCode;
+			it.Zus_max.content = resultData.ZDSpl.content;
+			it.Zus_max.currencyCode = resultData.ZDSpl.currencyCode;
+			it.Zus_min.content = minprice;
+			it.Zus_min.currencyCode = minpricecode;
+			var prc1 = minprice * Numeric.ParseFromString(Punit);
+			it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue = Numeric.ParseFromString(prc1.RoundToString(2));
+		}
+		else
+		{
+			var lprice = it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue;
+			it.Zus_max.content = resultData.ZDSpl.content;
+			it.Zus_max.currencyCode = resultData.ZDSpl.currencyCode;
+			var calc = (resultData.ZNPR.content * 10) / 100;
+			it.Zus_min.content = resultData.ZNPR.content - calc;
+			it.Zus_min.currencyCode = resultData.ZNPR.currencyCode;
+			var prc = resultData.ZNPR.content * Numeric.ParseFromString(Punit);
+			it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue = Numeric.ParseFromString(prc.RoundToString(2));
+			var Floor = it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue;
+			var disc = (10 * Floor) / 100;
+			it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue = it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue - Numeric.ParseFromString(disc.RoundToString(2));
+		}
+	}
+
+	if (resultData.IsSet() && Source == "USAE")
+	{
+
+		var price = it.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice;
+		var Qty = it.FirstRequestedItemScheduleLine.Quantity.content;
+		var Punit = price.Rate.BaseDecimalValue.ToString().Trim();
+		var linevalue = Qty * resultData.ZNPR.content;
+
+		if (linevalue < 500)
+		{
+			var lineprice = it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue;
+			var minprice = resultData.ZNPR.content;
+			var minpricecode = resultData.ZNPR.currencyCode;
+			it.Zus_max.content = resultData.ZECpl.content;
+			it.Zus_max.currencyCode = resultData.ZECpl.currencyCode;
+			it.Zus_min.content = minprice;
+			it.Zus_min.currencyCode = minpricecode;
+			var prc1 = minprice * Numeric.ParseFromString(Punit);
+			it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue = Numeric.ParseFromString(prc1.RoundToString(2));
+		}
+		else
+		{
+			var lprice = it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue;
+			it.Zus_max.content = resultData.ZECpl.content;
+			it.Zus_max.currencyCode = resultData.ZECpl.currencyCode;
+			var calc = (resultData.ZNPR.content * 10) / 100;
+			it.Zus_min.content = resultData.ZNPR.content - calc;
+			it.Zus_min.currencyCode = resultData.ZNPR.currencyCode;
+			var prc = resultData.ZNPR.content * Numeric.ParseFromString(Punit);
+			it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue = Numeric.ParseFromString(prc.RoundToString(2));
+			var Floor = it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue;
+			var disc = (10 * Floor) / 100;
+			it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue = it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue - Numeric.ParseFromString(disc.RoundToString(2));
+		}
+
+	}
+
+	if (resultData.IsSet() && Source == "USAL")
+	{
+		var price = it.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice;
+		var Qty = it.FirstRequestedItemScheduleLine.Quantity.content;
+		var Punit = price.Rate.BaseDecimalValue.ToString().Trim();
+		var linevalue = Qty * resultData.ZNPR.content;
+
+		if (linevalue < 500)
+		{
+			var lineprice = it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue;
+			var minprice = resultData.ZNPR.content;
+			var minpricecode = resultData.ZNPR.currencyCode;
+			it.Zus_max.content = resultData.ZDSpl.content;
+			it.Zus_max.currencyCode = resultData.ZDSpl.currencyCode;
+			it.Zus_min.content = minprice;
+			it.Zus_min.currencyCode = minpricecode;
+			var prc1 = minprice * Numeric.ParseFromString(Punit);
+			it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue = Numeric.ParseFromString(prc1.RoundToString(2));
+		}
+		else
+		{
+			var lprice = it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue;
+			it.Zus_max.content = resultData.ZDSpl.content;
+			it.Zus_max.currencyCode = resultData.ZDSpl.currencyCode;
+			var calc = (resultData.ZNPR.content * 10) / 100;
+			it.Zus_min.content = resultData.ZNPR.content - calc;
+			it.Zus_min.currencyCode = resultData.ZNPR.currencyCode;
+			var prc = resultData.ZNPR.content * Numeric.ParseFromString(Punit);
+			it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue = Numeric.ParseFromString(prc.RoundToString(2));
+			var Floor = it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue;
+			var disc = (10 * Floor) / 100;
+			it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue = it.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue - Numeric.ParseFromString(disc.RoundToString(2));
+		}
+	}
+}
+

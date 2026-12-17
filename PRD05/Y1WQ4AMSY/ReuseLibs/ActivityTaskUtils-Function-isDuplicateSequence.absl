@@ -1,0 +1,42 @@
+﻿import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+import AP.PC.ActivityManagement.Global;
+
+if (oppUUID.IsInitial())	return false;
+
+var opp = Opportunity.Retrieve(oppUUID);
+// If none Opp exists, then none duplicate occurs
+if (!opp.IsSet())			return false;
+
+var activityTasks	: collectionof Activity;
+var activityTask	: Activity;
+
+// Filter the activities of type TASK asigned to the current Opportunity
+foreach (var btdrEl in opp.BusinessTransactionDocumentReference.Where(n=>n.BusinessTransactionDocumentReference.TypeCode == "542")) {
+	activityTask = btdrEl.ActivityTask_V1;
+	if (activityTask.IsSet()) activityTasks.Add(btdrEl.ActivityTask_V1);
+}
+/*
+//Sort the tasks in Descending Order to check if the task added is a new one
+var descTasks		= activityTasks.OrderByDescending(el => el.OppActivitySequence);
+var NewTask			= descTasks.GetFirst().SystemAdministrativeData.CreationDateTime;
+*/
+var sameSeqActivities = activityTasks.Where(act => act.OppActivitySequence == sequence);
+
+var NewTask = activityTasks.Where(n => n.SystemAdministrativeData.CreationDateTime.IsInitial());
+if(((NewTask.Count() > 0) && (sameSeqActivities.Count() >= 1)) || (sameSeqActivities.Count() > 1))
+{
+return true;
+}
+else
+{
+return false;
+}
+
+
+/*
+if (sameSeqActivities.Count() > 1) return true;
+
+return false;
+*/

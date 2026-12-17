@@ -1,0 +1,39 @@
+﻿import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+var country;
+var vat;
+var result : DataType::Amount;
+if(Parameter::CountryCode.IsInitial()){
+	var quote	= CustomerQuote.Retrieve(quoteUUID);
+	if(quote.SalesUnitParty.IsSet()){
+	if(quote.SalesUnitParty.BusinessPartner.AddressSnapshot.PostalAddress.GetFirst().IsSet()){
+		var address = quote.SalesUnitParty.BusinessPartner.AddressSnapshot.PostalAddress.GetFirst();
+		 country = address.CountryCode;
+	 }
+	}	
+}
+else{
+	country = Parameter::CountryCode;
+}
+
+	if(!country.IsInitial()){
+		var VATQuery = VATPERCENT.QueryByElements;
+		var VATPrm = VATQuery.CreateSelectionParams();
+		VATPrm.Add(VATQuery.COUNTRY,"I","EQ",country); 
+		var VATRst = VATQuery.ExecuteDataOnly(VATPrm);
+		if(!VATRst.Count().IsInitial()) { vat = VATRst.GetFirst().VAT; }
+		if(!vat.IsInitial()){
+		 if(country == "CH"){ var swissvatamount = TotalValue.content * 8.1;
+		 swissvatamount =  swissvatamount / 100;
+			result.content = TotalValue.content + swissvatamount;
+		 }else{
+			var vatamount = TotalValue.content * vat;
+			vatamount = vatamount / 100;
+			result.content = TotalValue.content + vatamount;
+			}
+		}		 
+	}
+
+result.currencyCode = TotalValue.currencyCode;
+return result;

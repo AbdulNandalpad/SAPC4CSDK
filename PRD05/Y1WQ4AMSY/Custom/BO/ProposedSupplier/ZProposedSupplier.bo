@@ -1,0 +1,73 @@
+﻿import AP.Common.GDT as apCommonGDT;
+
+businessobject ZProposedSupplier {
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+
+
+	
+
+		[AlternativeKey]			[Label("ID")]						element ZID:ID;	
+									[Label("Document Type")]			element ZDoctype:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									[Label("Route Supplier")]			element ZRsupplier:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									[Label("Route Purchaser")]			element ZRpurchaser:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									[Label("Product Category")]			element ZPategory:ProductCategoryID;
+									[Label("Product SubCategory")]		element ZSubCategory:ProductCategoryID;
+									[Label("Inside Diameter")]			element ZZInd:DecimalValue;
+									[Label("Outside Diameter")]			element ZZOutd:DecimalValue;
+									[Label("Thikness")]					element ZZThikness:DecimalValue;
+									[Label("Width")]					element ZZWidth:DecimalValue;
+									[Label("Length")]					element ZZLength:DecimalValue;
+									[Label("Material Code")]			element ZMatcode:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									[Label("Expected Annual Quantity")]	element ZEaq1:Quantity;
+									[Label("Quality Characterist")]		element ZQchar1:QUALCHCode;
+									[Label("Party NAME")]				element ZPartyid:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									[Label("Party ID")]					element ZZPartyid:PartyID;
+									[Label("Party Role")]				element ZZPartyrole:PartyRoleCode;
+									[Label("Material Type")]			element ZZMattype:MATERIALTYPECode;
+									[Label("Operator EAQ")]				element Zopeaq:CompareOperatorCode;
+									[Label("Operator Ind")]				element Zopind:CompareOperatorCode;
+									[Label("Operator Outd")]			element Zopotd:CompareOperatorCode;
+									[Label("OOD Routing")]				element ZOODRoute:LANGUAGEINDEPENDENT_EXTENDED_Text;									
+
+									[Label("Material Type(obsolete)")]				element ZMattype:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									[Label("Expected Annual Quantity(Obselete)")]	element ZEaq:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									[Label("Party Role (obsolete)")]				element ZPartyrole:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									[Label("Quality Characterist (Obsolete)")]		element ZQchar:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									[Label("Inside Diameter (obsolete) ")]			element ZInd:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									[Label("Outside Diameter (obsolete)")]			element ZOutd:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									[Label("Thikness (obsolete)")]					element ZThikness:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									[Label("Width (obsolete)")]						element ZWidth:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									[Label("Length (obsolete)")]					element ZLength:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									
+//
+				
+
+				//[Label("Document Type")]			element ZDoctype:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									//[Label("Route Supplier")]			element ZRsupplier:EmployeeID;
+									//[Label("Route Purchaser")]			element ZRpurchaser:EmployeeID;
+									//[Label("Product Category")]			element ZPategory:ProductCategoryID;
+									//[Label("Inside Diameter")]			element ZInd:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									//[Label("Outside Diameter")]			element ZOutd:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									//[Label("Thikness")]					element ZThikness:DecimalValue;
+									//[Label("Width")]					element ZWidth:DecimalValue;
+									//[Label("Length")]					element ZLength:DecimalValue;
+									//[Label("Material Code")]			element ZMatcode:LANGUAGEINDEPENDENT_EXTENDED_Text;
+									//[Label("Material Type")]			element ZMattype:MATERIALTYPECode;
+									//[Label("Expected Annual Quantity")]	element ZEaq:Quantity;
+									//[Label("Quality Characterist")]		element ZQchar:QUALCHCode;
+									//[Label("Party ID")]					element ZPartyid:PartyID;
+									//[Label("Party Role")]				element ZPartyrole:PartyRoleCode;
+
+
+
+}

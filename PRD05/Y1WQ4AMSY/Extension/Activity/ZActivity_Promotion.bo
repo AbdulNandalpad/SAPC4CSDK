@@ -1,0 +1,23 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.CRM.Global;
+import AP.PC.ActivityManagement.Global;
+
+businessobject ZActivity_Promotion raises MSG_Global{
+message MSG_Global text "&1":LANGUAGEINDEPENDENT_EXTENDED_Text;
+ 
+[AlternativeKey] element ZUUID:UUID;
+
+element ZActivityType : BusinessTransactionDocumentTypeCode;
+element ZGroupCode : LANGUAGEINDEPENDENT_EXTENDED_Text;
+
+element ZTASKID:BusinessTransactionDocumentID;
+
+
+node zpromotions[0,n] raises MSG_Global{
+ [Label("Promotion ID")] element ZPromotionID:BusinessTransactionDocumentID;
+ [Label("Promotion Name")] element ZPromotionName:SHORT_Description;
+ association toPromotion to Promotion;
+ association toActivity to Activity;
+
+ }
+}

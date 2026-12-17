@@ -1,0 +1,25 @@
+﻿import ABSL;
+import AP.FO.BusinessPartner.Global;
+
+//var orbisSearchCriteria : elementsof Orbis.SearchCriteria;
+//
+//// Prefil the Orbis search criteria
+//if (!this.AccountID.IsInitial())		orbisSearchCriteria = OrbisWebServiceUtils.getOrbisSearchCriteriaByAccount(this.AccountID);
+//else if (!this.LeanLeadID.IsInitial())	orbisSearchCriteria = OrbisWebServiceUtils.getOrbisSearchCriteriaByLead(this.LeanLeadID);
+//
+//if (orbisSearchCriteria.IsInitial()) return;
+//
+//var orbisSearchCriteriaRef = this.SearchCriteria;
+//// Create a new Orbis SearchCriteria in case there is not any
+//if (!orbisSearchCriteriaRef.IsSet()) {
+	//this.SearchCriteria.Create(orbisSearchCriteria);
+	//return;
+//}
+//
+//// Update the existing Orbis Search Criteria
+//orbisSearchCriteriaRef.AccountName	= orbisSearchCriteria.AccountName;
+//orbisSearchCriteriaRef.Address		= orbisSearchCriteria.Address;
+//orbisSearchCriteriaRef.City			= orbisSearchCriteria.City;
+//orbisSearchCriteriaRef.Country		= orbisSearchCriteria.Country;
+//orbisSearchCriteriaRef.PostCode		= orbisSearchCriteria.PostCode;
+//orbisSearchCriteriaRef.VAT			= orbisSearchCriteria.VAT;

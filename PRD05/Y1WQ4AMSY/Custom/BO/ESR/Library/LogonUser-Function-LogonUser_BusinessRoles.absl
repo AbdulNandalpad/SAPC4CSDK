@@ -1,0 +1,17 @@
+﻿import ABSL;
+import AP.PDI.bo;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.Party.Global;
+var result : DataType::String;
+var resultRole = Context.GetAssignedBusinessRoles();
+foreach(var role in resultRole.BusinessRoles)
+{
+	if(role.content == "ZCHINA_USER"){
+		result = role.content;
+	 }
+}
+
+
+
+return result;

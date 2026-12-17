@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20200928" time="223506" uuid="186A3A6467BB44A6AD02F6051A6F232D" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="OPPORTUNITY/ass:Y1WQ4AMSY_C5C032699C120E15F" type="BusinessObjectNode" d2p1:mdrsBinding="Opportunity.custAttach" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="OPPORTUNITY" dataSource="DS" d3p1:mdrsName="Opportunity.custAttach" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="ZATTACATTACH58096377E0B5ECEA" binding="ZATTACHCNT0595C577B88DF84C" d3p1:mdrsName="ZAttachCnt" />
+      <sadl:attribute name="ZATTACATTACH3988804C923F8DB3" binding="ZATTACHTYPEEC2B40E6F43DFD05" d3p1:mdrsName="ZAttachType" />
+      <sadl:attribute name="ZATTACATTACHC785B6E3282BF25B" binding="ZATTACHFILE6217BC4DABDDE176" d3p1:mdrsName="ZAttachFile" />
+      <sadl:structure name="TOPAREATTACH363B8D0E1F3AF2F7" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="IDCONTATTACHF697F9C91877E507" binding="ID-CONTENT" d3p1:mdrsName="ID/content" />
+        <sadl:structure name="ACCESS_CONTROL_LIST" binding="ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+          <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

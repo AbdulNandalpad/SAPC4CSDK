@@ -1,0 +1,34 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: BusinessPartnerSolutionExtensions
+		Node: Root
+		Action: UpdateConglomaratetoOpptys 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.CRM.Global;
+
+var AcntDB;
+
+AcntDB = this.BusinessPartner.CurrentCommon.GetFromDB();
+if (this.BusinessPartner.CurrentCommon.CONGLOCODE != AcntDB.CONGLOCODE)
+{
+	var AcntID = this.BusinessPartner.InternalID;
+	var query = Opportunity.QueryByElements;
+	// 2. Selection
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.PartyProspectPartyKey.PartyID.content, "I", "EQ", AcntID);
+	// Result
+	var Opportunites = query.ExecuteDataOnly(selectionParams);
+	foreach (var Oppty in Opportunites)
+	{
+		//Oppty.CONGLOCODE = this.BusinessPartner.CurrentCommon.CONGLOCODE;
+	}
+}
+

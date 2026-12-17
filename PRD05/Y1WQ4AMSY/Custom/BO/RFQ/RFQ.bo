@@ -1,0 +1,778 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.Common.Global;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global as party;
+import AP.FO.Address.Global;
+import AP.PC.ActivityManagement.Global;
+import AP.PDI.bo;
+
+[WithAdministrativeData(IncludeSubnodes)] [ChangeHistory]  businessobject RFQ raises Msg{
+		message Msg text "&1" : LANGUAGEINDEPENDENT_Text; 
+		// Elements of Root Node.
+		[AlternativeKey]
+		[Label("RFQ ID")]								element ID								: BusinessTransactionDocumentID;
+														element NPDRFQ							: Indicator;
+														element RFQType							: RFQTYPECode;
+		[Label("RfQ Routed by")]						element RfQRouted						: RFQRoutedByCode;
+		[Label("RfQ Over Due Indicator")]				element RfQOverDue						: Indicator;
+		[Label("RfQ Remaining number of Days")]			element RfQRemainingDueDays				: DecimalValue;
+		[Label("Supplier Type")]					element SupplierType					: SUPPLIER_TYPE_DESCCode;
+		[Label("Obselete")]					element ProcessDirectorURL				: RFQRoutedByCode;
+		[Label("PD URL")]					element ProcessDirectorURLRoot				: String;
+		[Label("Old/Existing RFQIDs")]					element oldRFQID						: BusinessTransactionDocumentID;
+		[Label("RFQ_UUID")]								element UUID							: UUID;
+		[Label("RFQ Name")]								element Name							: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Account")]								element Account							: BusinessPartnerInternalID;		//<-> ProsPart Party
+		[Label("Account Name")]							element AccountName						: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Start of Production")]					element SOP								: Date;
+		[Label("Estimated Peak Turnover")]				element EstimatedPeakTurnOver			: Amount;
+		[Label("RFQ Inquiry Date")]						element RFQInquiryDate					: Date;
+		[Label("RFQ Due Date")]							element RFQDueDate						: Date;
+		[Label("RFQ Offer sent")]						element RFQSentManual					: DateTime;
+		[Label("RFQ Offer sent Local")]					element RFQSentManual_Local				: LOCAL_DateTime;
+		[Label("RFQ Offer sent Local")]					element RFQSentManual_UTC				: LOCAL_DateTime;
+		[Label("RFQ Offer recieved Manual")]			element RFQRecievedManual				: DateTime;
+		[Label("RFQ Offer recieved Manual Local ")]		element RFQRecievedManual_Local			: LOCAL_DateTime;
+		[Label("RFQ Offer recieved UTC")]				element RFQRecievedManual_UTC			: LOCAL_DateTime;
+		[Label("RFQ Reopened")]							element RFQReopened						: Indicator;
+		[Label("RFQ Reminded Counter")]					element RFQReminded						: DecimalValue;
+		[Label("RFQ Reminded on")]						element RFQReminded_Date				: Date;
+		[Label("Customer Inquiry Date")]				element CustomerInquiryDate				: Date;
+		[Label("Business Segment")]						element BusSeg							: BUSINESSSEGMENTCode; 
+		[Label("Market Segment")]						element MarketSeg						: MARKSEGCode; 
+		[Label("Good Manufacturing Practice(GMP)")]		element GMPIndicator					: Indicator;
+		[Label("Consistent For Auth check")]			element Consistent						: ConsistencyStatusCode;
+		[Label("TBD OBSELETE")]							element Unassigner						: Indicator; // Obselete
+		[Label("Unassigned")]							element Unassigned						: Indicator;
+		[Label("Unassigned History")]					element UnassignedHistory				: Indicator;
+		[Label("Route to Supplier")]					element RouteSupplier					: Indicator;
+		[Label("Route to Purchaser")]					element RoutePurchaser					: Indicator;
+		[Label("Main Supplier is GS")]					element isaGS							: Indicator;
+		[Label("Opportunity ID")]						element ParentOpportunityID				: BusinessTransactionDocumentID;
+		[Label("Opportunity Item ID")]					element ParentOpportunityItemID			: BusinessTransactionDocumentItemID;
+		[Label("Opportunity Item IDs")]					element ParentOpportunityItemIDs		: String;
+		[Label("New Notes")][Transient]	 				element NewNote							: String;
+		[Label("System Status")]						element	SystemStatus					: Common.DataTypes : SystemStatusCode;
+		[Label("User Status")]							element RFQStatus						: RFQUSERSTATUSCode;
+		[Label("User Status Description")]				element RFQStatus_Desc					: LANGUAGEINDEPENDENT_MEDIUM_Description;
+		[Label("Status")]								element ExternalUserStatusCode			: Common.DataTypes :ExternalUserStatusCode;
+		[Label("Init Supplier")]						element InitSupplier					: BusinessPartnerInternalID;  //<-> MainRFQSupplier Party
+		[Label("Init CP")]								element InitCP							: BusinessPartnerInternalID; 
+		[Label("Supplier")]								element Supplier						: BusinessPartnerInternalID;  //<-> MainRFQSupplier Party
+		[Label("Supplier Name")]						element SupplierName					: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Supplier UUID")]						element SupplierUUID					: UUID;
+		[Label("Category Purchaser")]					element CategoryPurchaser				: BusinessPartnerInternalID;
+		[Label("Category Purchaser UUID")]				element CategoryPurchaserUUID			: UUID;
+		[Label("Category Purchaser Name")]				element CategoryPurchaserName			: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Category Purchaser Tel.")]				element CategoryPurchaserTel			: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Category Purchaser Email")]				element CategoryPurchaserEmail			: EmailURI;
+		[Label("Last Changed By")]						element LastChangedByName				: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Created By")]							element CreatedBy						: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Evaluation")]							element Evaluation						: EvaluationCode;
+		[Label("Item Category")]						element	ItemCategory					: ItemCategoryCode;
+		[Label("Confidential")]							element Confidential					: Indicator ;
+		[Label("Application Code")]						element AppCode							: FEAPLICATIONCode;
+		[Label("Supplier Lead Time(Weeks)")]			element SupplierLeadTime				: DecimalValue;
+		[Label("No. Of Attachments")]					element NoOfAttachments					: DecimalValue;
+		[Label("No. Of Products")]						element NoOfProducts					: DecimalValue;
+		[Label("No. Of Equote")]						element NoOfEqote						: DecimalValue;
+		[Label("No. Of Notes")]							element NoOfNotes						: DecimalValue;
+		[Label("No. Of Sales Team")]					element NoOfPeople						: DecimalValue;
+		[Label("No. Involved Party")]					element NoOfIP							: DecimalValue;
+
+		[Label("From Opportunity")]						element FromOpportunity					: Indicator;
+		[Label("From Quote")]							element FromQuote						: Indicator;
+		[Label("Owner")]								element Owner							: BusinessPartnerInternalID; //<-> MainEmployeeResponsible Sales Team
+		[Label("Owner Name")]							element OwnerName						: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("OwnnerUUID")]							element OwnerUUID						: UUID;
+		[Label("Requestor Name")]						element RequestorName					: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Requestor")]							element Requestor						: BusinessPartnerInternalID; // <->RFQRequestor Sales Team
+		[Label("RequestorUUID")]						element ReqtUUID						: UUID;
+		[Label("Current User")][Transient]				element CurrentUSERUUID					: UUID;
+		[Label("Main Pricing Spl.")]					element MainPricingSpl					: BusinessPartnerInternalID;
+
+		[Label("Main Pricing Spl.UUID")]				element MainPricingSplUUID				: UUID;
+		[Label("Pricing Spl.UUID 1")]					element PricingSplUUID1					: UUID;
+		[Label("Pricing Spl.UUID 2")]					element PricingSplUUID2					: UUID;
+		[Label("Pricing Spl.UUID 3")]					element PricingSplUUID3					: UUID;
+		[Label("Pricing Spl.UUID 4")]					element PricingSplUUID4					: UUID;
+		[Label("Pricing Spl.UUID 5")]					element PricingSplUUID5					: UUID;
+		
+		[Label("New Pricing Spl.UUID 1")]					element NewPricingSplUUID1			: UUID;
+		[Label("New Pricing Spl.UUID 2")]					element NewPricingSplUUID2			: UUID;
+		[Label("New Pricing Spl.UUID 3")]					element NewPricingSplUUID3			: UUID;
+		[Label("New Pricing Spl.UUID 4")]					element NewPricingSplUUID4			: UUID;
+		[Label("New Pricing Spl.UUID 5")]					element NewPricingSplUUID5			: UUID;
+
+		[Label("Main ServicePLUS")]						element MainServicePLUSUUID				: UUID;
+		[Label("ServicePLUS.UUID 1")]					element ServicePLUSUUID1				: UUID;
+		[Label("ServicePLUS.UUID 2")]					element ServicePLUSUUID2				: UUID;
+		[Label("ServicePLUS.UUID 3")]					element ServicePLUSUUID3				: UUID;
+		[Label("ServicePLUS.UUID 4")]					element ServicePLUSUUID4				: UUID;
+		[Label("ServicePLUS.UUID 5")]					element ServicePLUSUUID5				: UUID;
+		
+		[Label("New ServicePLUS.UUID 1")]					element NewServicePLUSUUID1			: UUID;
+		[Label("New ServicePLUS.UUID 2")]					element NewServicePLUSUUID2			: UUID;
+		[Label("New ServicePLUS.UUID 3")]					element NewServicePLUSUUID3			: UUID;
+		[Label("New ServicePLUS.UUID 4")]					element NewServicePLUSUUID4			: UUID;
+		[Label("New ServicePLUS.UUID 5")]					element NewServicePLUSUUID5			: UUID;
+
+		[Label("Inside Engineer")]					element	ZINSSUUID							: UUID;
+		[Label("Outside Engineer")]					element	ZOUTSUUID							: UUID;	
+		[Label("Application Engineer")]				element	ZAPPIUUID							: UUID;		
+		[Label("Customer Manager")]					element	ZADDSUUID							: UUID;								
+														element newPSassigned					: Indicator;
+														element newSPassigned					: Indicator;
+		[Label("Dummy UUID")]							element DummyUUID						: UUID;
+		[Label("Requested Supplier Level")]				element RequestedSupplierLevel			: REQUESTEDSUPPLIERLEVELCode;
+		[Label("Requested Supplier Level")]				element TMSRequestedSupplierLevel		: HMRequesteSupplierLevelCode;
+		[Transient]										element DeleteParty						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Supplier Text")]						element SupplierTextFormatted			: String;
+		[Transient]										element sendMailToSupplier				: Indicator;
+		[Label("Page layout")]							element ZLayoutOppt_SDK					: String;
+		[Label("Page layout Query")]					element ZLayoutOppt_SDK_Q				: LANGUAGEINDEPENDENT_MEDIUM_Name;
+		[Label("Created on Date")]						element CreatedOn_date					: Date;
+		[Label("Changed on Date")]						element ChangedOn_date					: Date;	
+		[Label("Closed Date")]							element RFQConfirmedOn_ClosedDate		: Date;	
+		[Label("Org Name")]								element OrgName							: LANGUAGEINDEPENDENT_MEDIUM_Name;
+		[Label("Org ID")]								element OrgID							: OrganisationalCentreID;
+		[Label("Territory ID")]							element TerrID							: SalesTerritoryID;
+		[Label("Territory Name")]						element TerrName						: LANGUAGEINDEPENDENT_MEDIUM_Name;	
+		[Label("First Responders' Team")]				element FRSFlag							: Indicator;
+		[Label("Industrial Routing Flag")]				element IndustrialRouting				: Indicator;	
+		[Label("Industrial Routing Flag")]				element RFQHeaderNotes					: String;
+		[Label("Supplier Product Number")]				element RFQSupplierMATNR				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		// Elements for Email RFQ
+		[Label("Email Data : RFQ Product")]				element RFQMaterial_text				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Email Data : RFQ Product External ID")]	element RFQExtMaterial_text				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Email Data : RFQ Material Type")]		element RFQMatType_text					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Email Data : RFQ Material Code")]		element RFQMaterialcode_text            : LANGUAGEINDEPENDENT_EXTENDED_Text;       
+		[Label("Email Data : RFQ Quantity")]			element RFQMaterialQuan_text            : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Email Data : RFQ Market Segment")]		element RFQMktSegment_text              : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Email Data : RFQ Requestor")]			element RFQRequestor_text               : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Email Data : RFQ Cust Class")]			element RFQCustClassifiction_text       : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Email Data : RFQ Diameter")]			element RFQMaterialInsideDia_text       : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Email Data : RFQ Width")]				element RFQMaterialWidth_text           : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Email Data : RFQ Thicness")]			element RFQMaterialThickness_text       : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Email Data : RFQ Length")]				element RFQMaterialLength_text          : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Email Data : RFQ Category")]			element RFQProductCateg                 : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Email Data : RFQ Shore")]				element RFQProductShore                 : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Email Data : RFQ LotSize")]				element RFQLotSize						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Email Data : RFQ Text")]				element RFQtextpreview					: String;
+		[Label("Email Data : RFQ Text all")]				element RFQAlltextpreview				: String;
+														element PackgingRequirementCustom		: Indicator;
+														element CustomPackagingInformation		: String;
+														element isSupplierChanged				: Indicator;
+														element TBS00051_item                   : Indicator;
+		// End of Elements for Email RFQ
+		[Label("Upload Equote Indicator")]				element uploadEquote					: Indicator = true;										
+		//Header Level Routing related fields
+		[Label("OOD Routing")]							element OOD_Routing						: SHORT_Description;
+		[Label("Rapid Development")]					element RDC_Indicator					: Indicator;
+		[Label("Integrated Solution")]					element IS_Indicator					: Indicator;
+		[Label("RFQ was routed with")]					element rfQRouted						: SHORT_Description;
+		[Label("RFQ sent with Email")]					element rfQsentChannel					: SHORT_Description;
+		//Dependent and Related objects
+		//Service pls Fields for main Product
+		[Label("ServicePLUS")]				element ServicePlusRelavance		: Indicator;				
+		[Label("Consultation required")]	element ConsultationRequired		: YesNoCode;	
+		[Label("Flexcoat Derivate")]		element FlexcoatDerivate				: FlexcoatDerivatesCode;
+		[Label("Seal-Glide Derivates")]		element SealglideDerivate				: SealglideDerivatesCode;
+		[Label("Handling Aid")]				element HandlingAid						: HandlingAidCode;
+		[Label("Subcomponent Assembly / Enhanced value chain / delivery solutions /Installation Tool / Additonal Information")]	
+											element AdditionalInfoSurface			: String;
+		[Label("Product Marking")]			element ProductMarking					: ProductMarkingCode;
+		[Label("Product Marking Color")]	element ColorForMarking					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Product Marking Content")]	element ContentForMarking					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Product Marking Position")]	element PositionForMarking				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Surface Tech. Color")]	    element ReasonForMarking				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Subcomponent Assembly / Enhanced value chain / delivery solutions /Installation Tool / Additonal Information")]	
+											element AdditionalInfoSP 					: String;
+																		element AdditionalInfoPkgLbl 					: String;
+		[Label("Delivery Solution")]		element DeliverySolution				: DeliverySolutionCode;
+		[Label("Subcomponent Assembly")]	element AddInfoSurface        : String;		
+		[Label("Packaging Options")]		element Packaging_Options : PackagingOptionsCode;
+		[Label("Type of Bag")]				element TypeofBag : TypeofBagCode;
+		[Label("Label Type")]				element LabelType : LabelTypeCode;
+		[Label("Custom")]					element Custom_SP : String;
+		[Label("Bulk")]						element Bulk : BulkCode;
+		[Label("Standard Pack")]			element Standard_Pack : StandardPackCode;
+		[Label("Individual Bagging")]		element Individual_Bagging : IndividualBaggingCode;
+		[Label("ExternalEmails")]			element ExternalEmail		  : EmailURI;
+		[Label("Is an onboarded Supplier")]	element isAnOnboardedSupplier : Indicator;
+        [Label("Design Request ID")]			        element EARID				  : BusinessTransactionDocumentID;
+		[Transient][Label("QT RFQ Edit on Attachment")] element attachmentsClickedonQTon : LOCAL_DateTime;
+		element	LastChangeDateTime_New  : SystemAdministrativeData;
+		[Label("ConfirmedRFQPIRnotEqual")] element ConfirmedRFQPIRnotEqual : Indicator;
+				[Label("GPMNo")]								element GPMNO : BusinessTransactionDocumentID;
+				[Label("InsideSalesName")]						element ZINSSNAME : LANGUAGEINDEPENDENT_ENCRYPTED_LONG_Name;
+				[Label("OutsideSalesNAme")]						element ZOUTNAME : LANGUAGEINDEPENDENT_ENCRYPTED_LONG_Name;
+				[Label("ContactJobtitile")]						element ContactJobtitile : LANGUAGEINDEPENDENT_ENCRYPTED_LONG_Name;
+				[Label("Year1Quan")]							element Year1Quan : Quantity;
+				[Label("Year2Quan")]							element Year2Quan : Quantity;
+				[Label("Year3Quan")]							element Year3uan : Quantity;
+				[Label("Year4Quan")]							element Year4Quan : Quantity;
+				[Label("Year4Quan")]							element Year5Quan : Quantity;
+				[Label("Data sent to GPM File System")]			element ZDateTimetoSFTP : DateTime;
+
+	
+		// Enabling RFQ from Quote		
+				[Label("Quote ID")]								element ParentQuoteIDRoot			: BusinessTransactionDocumentID;
+				[Label("Quote Item ID")]						element ParentQuoteIDItemIDRoot		: BusinessTransactionDocumentItemID;
+				[Label("Quote Item IDs")]						element ParentQuoteIDItemIDsRoot	: String;
+				[Label("Platform")]                             element Platform                    : LANGUAGEINDEPENDENT_EXTENDED_Text;
+
+
+		[ChangeHistory] node MainItem[0,1]{
+				[Label("Item ID")]					element ItemID			: BusinessTransactionDocumentItemID;
+				[Label("Opportunity Item ID")]		element ParentOpportunityItemID : BusinessTransactionDocumentItemID;
+				[Label("Main Indicator : Routing")]	element MainItemRouting			: Indicator;
+				[Label("Product ID")]				element	ProductID		: ProductInternalID;
+				[Label("TSS Custom Item ID")]		element ItemIDCustom : MEDIUM_Name;
+				[Label("ERP Material Number")]		element ProductExternalID : NOCONVERSION_ObjectID;
+				[Label("Supplier Product Number")]	element SupplierMATNR				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Product Description")]		element ProductDescription : Text;
+				[Label("Customer Part Number")]		element ZProductBuyerID	: ProductPartyID;
+				[Label("Quantity")]					element Quantity : Quantity;
+				[Label("Item Cost")]				element ItemCost						: Amount;
+				[Label("Cost Amount")]				element CostAmount : Amount;
+				[Label("Unit Amount")]				element CostUnit : Quantity;
+				[Label("Lead Time")]				element Lead_Time				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+								// Product Details
+				[Label("Product Category")]						element ProductCategoryInternalID		: ProductCategoryInternalID;
+				[Label("Product Category Desc.")]				element ProductCategoryDescription		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Product Sub Category (Opp) SDK")]			 element ProductSubCategoryInternalID	: ProductCategoryInternalID;
+				[Label("Product Sub Category Description (Opp) SDK")]element ProductSubCategoryDescription	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Material Code")]						element Mat_Code						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Material Type")]						element MaterialType					: MATERIALTYPECode;
+				[Label("Material Type Text")]					element MaterialTypeDesc				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Shore")]								element Shore							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Quality Characteristic Code")]			element QualCh			: QUALCHCode;
+				[Label("Military Use")]							element Military						: Indicator;
+				[Label("NATO Use")]								element NATO							: Indicator;
+				[Label("Customer Approval")]					element CustomerApproval				: Indicator;
+				[Label("Institutional Approval")]				element InstitutionalApproval			: Indicator;
+				[Label("Safety Relevant")]						element SafetyRelevant					: Indicator;
+				[Label("Requested Supplier Level")]				element RequestedSupplierLevel			: REQUESTEDSUPPLIERLEVELCode;
+				[Label("Good Manufacturing Practice(GMP)")]		element GMPIndicator					: Indicator;
+				[Label("Dimension UOM")]						element ItemDimensionUnit				: MeasureUnitCode;
+				[Label("Inside Diameter (Opp)")]				element In_Diam							: DecimalValue;
+				[Label("Outside Diameter (Opp)")]				element Out_Diam						: DecimalValue;
+				[Label("Thickness (Opp)")]						element Thickness						: DecimalValue;
+				[Label("Width (Opp)")]							element Width							: DecimalValue;
+				[Label("Length (Opp)")]							element Length								: DecimalValue;
+				// Inquiry Details
+				[Label("Lot Size")]								element LotSize							: Quantity;
+				[Label("Expected Annual Quantity")]				element ExpectedAnnualQuantity			: Quantity;
+				[Label("Initial Sampling")]						element InitialSampling					: INITSAMPCode;
+				[Label("Sample Quantity")]						element SampleQuantity					: Quantity;
+				[Label("Annual Re-Qualification")]				element AnnualRequalification			: Indicator;
+				[Label("Cleanliness")]							element Cleanliness						: CLEANNESSCode;
+				[Label("Start of Production")]					element ProductionStartDate				: Date;
+				[Label("Cleanroom Needed")]						element CleanroomNeeded					: Indicator;
+				[Label("Lifetime of Product")]					element ProductLifetime					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Lifetime of Product")]					element ProductLifetimeCode				: ProductLifetimeCode;
+																element RDCQ : YesNoCode;
+																element BioPQ : YesNoCode; 
+																element APIRelatedQ : YesNoCode;
+																element FinishedMedicalDeviceQ : YesNoCode;
+																element MachineComponentsQ : YesNoCode;
+																element ProcessHM : PROCESSHMCode;
+																element AnnulaVolumHMQ : ANNUALVOLUMEHMCode; 
+																element MaterialHM : MATERIALHMCode;
+																element CapabilitiesHM : CAPABILITIESHMCode;
+																element QuoteTypeHM : QUOTERFQTYPECode;
+																element FDAClassification : FDAClassificationCode;
+																element FDADeviceClass : FDADeviceclassCode;
+																element FinalSterilizationRequired : Indicator;
+																element ImplemantableDevice : ImplantableDeviceCode;
+																element PackagingRequirment : PackagingRequirmentCode;
+																element DesignLocked : Indicator;
+																element CleanroomManufacturing : CleanroomManufacturingCode;
+																
+																element ToolingRequired : Indicator;
+																element ToolingDesc : LANGUAGEINDEPENDENT_EXTENDED_Text;
+																element CleanlinessDesc : LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Compliance")]							element Compliance		: String;
+																element RFQRequiredByDueDate			: Date;
+																element ProdLifeCycleAdddesc			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+																element ProdLifeCycle					: ProductLifecycleCode;
+																element CleanroomClassification			: CleanroomClassificationCode;
+																element	CleanroomManufacturingind		: Indicator;
+																element ApplicationHM					: ApplicationHMCode;
+																element	ProductHM						: ProductTypeHMCode;
+																element DescHM							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		// Fields for GPM
+				[Label("GPMNo")]								element GPMNO : BusinessTransactionDocumentID;
+				[Label("InsideSalesName")]						element ZINSSNAME : LANGUAGEINDEPENDENT_ENCRYPTED_LONG_Name;
+				[Label("OutsideSalesNAme")]						element ZOUTNAME : LANGUAGEINDEPENDENT_ENCRYPTED_LONG_Name;
+				[Label("ContactJobtitile")]						element ContactJobtitile : LANGUAGEINDEPENDENT_ENCRYPTED_LONG_Name;
+				[Label("Year1Quan")]							element Year1Quan : Quantity;
+				[Label("Year2Quan")]							element Year2Quan : Quantity;
+				[Label("Year3Quan")]							element Year3uan : Quantity;
+				[Label("Year4Quan")]							element Year4Quan : Quantity;
+				[Label("Year4Quan")]							element Year5Quan : Quantity;
+				[Label("Data sent to GPM File System")]			element ZDateTimetoSFTP : DateTime;
+
+				[Label("Quote ID")]								element ParentQuoteID				: BusinessTransactionDocumentID;
+				[Label("Quote Item ID")]						element ParentQuoteIDItemID			: BusinessTransactionDocumentItemID;
+				[Label("Quote Item IDs")]						element ParentQuoteIDItemIDs		: String;
+
+		}
+		//[RelevantForAccessControl]
+        [RelevantForAccessControl] association ToOpportunitty	to Opportunity;
+		association ToQuote	to CustomerQuote;
+	    association ToCustomer	to Customer;
+		association ToRiskAssessment to ProdRiskAsses;
+	    association ToCustomer_new	to Customer;
+	
+
+		[DependentObject(TextCollection)] node SupplierTextCollection;
+		[DependentObject(AttachmentFolder)] node    Attachments;
+		[ChangeHistory] node ListofAttachments[0,n]{
+			element UUID : UUID;
+			element	sendAttachment		: Indicator;
+			element fileName	: LANGUAGEINDEPENDENT_Name;
+			element fileType: DocumentTypeCode;
+			element mimeType : MIMECode;
+		}
+
+		[SeparatelyLockable]  node ListofRelatedTransactions[0,n]{
+			element ParentOpportunityID : BusinessTransactionDocumentID;
+			element QuoteID : BusinessTransactionDocumentID;
+			element ParentOpportunityInquiryDate : Date;
+			element QuoteSentDate : Date;
+			element QuoteInquiryDate : Date;
+			element OpportunityCreationDate : Date;
+			element RfQConfirmedDate : Date;
+			element isMainRelatedQuote : Indicator;
+			element isMainRelatedOpportunity : Indicator;
+			element TotalDays : DecimalValue;
+			action gettheRelatedTransactions_List;
+		}
+
+		[ChangeHistory] [SeparatelyLockable] node EquoteData[0,n]{
+					[Label("Equote item no.")]				element SrID						: BusinessTransactionDocumentItemID;
+					[Label("Product Id")]					element	Product								: ProductInternalID;
+					[Label("Item Class Def. Description")]	element ProductCategoryDescription			: MEDIUM_Description;
+					[Label("Item Class Def.")]				element ProductCategoryID					: ProductCategoryInternalID; 
+					[Label("Quantity")]						element BaseQuantity						: Quantity;
+					[Label("Cost")]							element Cost								: Amount;
+					[Label("Catalogue Year")]				element	Years								: Year;
+					[Label("Catalogue")]					element Catalogue							: LANGUAGEINDEPENDENT_EXTENDED_Name;
+					[Label("Supplier")]						element Supplier							: BusinessPartnerInternalID;  //<-> MainRFQSupplier Party
+					[Label("Supplier Name")]				element SupplierName						: LANGUAGEINDEPENDENT_EXTENDED_Name;
+															element ValidityPeriod						: TimePointPeriod;
+					[Label("Create End Range")]				element EndRange							: MEDIUM_Description;
+					[Label("Quote reference")]				element QuoteReference						: MEDIUM_Description;
+					[Label("Quote Date")]					element QuoteDate							: Date;
+					[Label("Quote Valid until")]			element QuoteValidTill						: Date;
+					[Label("Supplier Lead Time(Days)")]		element SupplierLeadTime					: DecimalValue;
+					[Label("Price Unit")]					element PriceUnit							: Quantity;
+					[Label("TSS Order Information")]		element tssOrderInformation					: Description;
+					[Label("Item ID")]						element ItemID								: BusinessTransactionDocumentItemID;
+					[Label("Opportunity Item ID")]			element ParentOpportunityItemID				: BusinessTransactionDocumentItemID;
+					[Label("Supplier ERP ID")]				element SupplierERPID						: BusinessPartnerInternalID;  //<-> MainRFQSupplier Party
+					[Label("Country of Origin")]			element Coo									: MEDIUM_Description;
+		}
+		[ChangeHistory] [SeparatelyLockable] node SAPEquoteData[0,n]{
+					[Label("Equote item no.")]				element SrID						: BusinessTransactionDocumentItemID;
+					[Label("Vendor Id")]					element	Vendor						: ID;
+					[Label("Material")]						element Material					: NOCONVERSION_ObjectID;
+					[Label("Pursch.Org")]					element PurschOrg					: NOCONVERSION_ObjectID;
+					[Label("InfoCate")]						element InfoCate					: DecimalValue;
+					[Label("Supplier Material")]			element Suppmat						: NOCONVERSION_ObjectID;
+					[Label("PDT")]							element PDT							: NOCONVERSION_ObjectID;
+					[Label("Purcgrp")]						element Purcgrp						: NOCONVERSION_ObjectID;
+					[Label("AutoSource")]					element AutoSource					: NOCONVERSION_ObjectID;
+					[Label("Quotation")]					element Quotation					: NOCONVERSION_ObjectID;
+					[Label("QtnFrom")]						element QtnFrom						: NOCONVERSION_ObjectID;
+					[Label("PIRNote1")]						element PIRNote1					: String;
+					[Label("PIRNote2")]						element PIRNote2					: String;
+					[Label("POText1")]						element POText1						: String;
+					[Label("POText2")]						element POText2						: String;
+					[Label("MinCalVa")]						element MinCalVa					: String;
+					[Label("MinTotVa")]						element MinTotVa					: String;
+					[Label("StartDate")]					element StartDate					: Date;
+					[Label("EndDate")]						element EndDate						: Date;
+					[Label("Currency")]						element Currency					: CurrencyCode;
+					[Label("Cond.Type Obselete")]			element CondType					: CurrencyCode;
+					[Label("Cond.Type")]					element CondType_SAP				: String;
+					[Label("Cost Amount")]					element Cost						: Amount;
+					[Label("Cond. Unit")]					element PriceUnit					: Quantity;
+					[Label("Scale Quan")]					element ScaleQuan					: Quantity;
+					[Label("Scale.Amt")]					element ScaleAmt					: Amount;
+					[Label("PIR")]							element PIR							: NOCONVERSION_ObjectID;
+					[Label("TSS Order Information")]		element tssOrderInformation			: Description;
+					[Label("Item ID")]						element ItemID						: BusinessTransactionDocumentItemID;
+					[Label("Opportunity Item ID")]			element ParentOpportunityItemID		: BusinessTransactionDocumentItemID;
+					[Label("Supplier ERP ID")]				element SupplierERPID						: BusinessPartnerInternalID;  //<-> MainRFQSupplier Party
+					[Label("Country of Origin")]			element Coo									: MEDIUM_Description;
+		}
+
+				[ChangeHistory] [SeparatelyLockable] node GloabalEquoteData[0,n]{
+						[Label("Equote item no.")]				element SrID						: BusinessTransactionDocumentItemID;
+						[Label("QuoteDate")]					element	QuoteDate					: Date;
+						[Label("Supplier Quote Ref")]			element SupplierQuoteRef			: LANGUAGEINDEPENDENT_LONG_Description;
+						[Label("Product ID")]					element ProductID					: LANGUAGEINDEPENDENT_LONG_Description;
+						[Label("Supplier Item no.")]			element Suppmat						: LANGUAGEINDEPENDENT_LONG_Description;
+						[Label("Unit Price")]					element UnitPrice					: Amount;
+						[Label("Quantity")]						element Quantity					: Quantity;
+						[Label("PriceUnit")]					element PriceUnit					: Quantity;
+						[Label("LeadTimeDays")]					element LeadTimeDays				: DecimalValue;
+						[Label("InfoCategory")]					element InfoCategory				: DecimalValue;
+						[Label("Min Call of Value")]			element MinCalVa					: LANGUAGEINDEPENDENT_LONG_Description;
+						[Label("Min Total Value for Call-off")]	element MinTotVa					: LANGUAGEINDEPENDENT_LONG_Description;
+						[Label("StartDate")]					element StartDate					: Date;
+						[Label("EndDate")]						element EndDate						: Date;
+						[Label("Additional Notes")]				element AdditionalNotes				: Description;
+						[Label("Minumum order Value")]			element ZMOV						: Amount;
+						[Label("Item ID")]						element ItemID						: BusinessTransactionDocumentItemID;	
+						[Label("Supplier ERP ID")]				element SupplierERPID				: BusinessPartnerInternalID;  //<-> MainRFQSupplier Party
+						[Label("Country of Origin")]			element Coo							: MEDIUM_Description;
+			}
+
+		[ChangeHistory] node dynamicPDF[0,1]{
+				element ProductDetails : Indicator = true;
+				element MaterialDetails : Indicator = true;
+				element QualityDetails : Indicator = true;
+				element InquiryDetails : Indicator = true;
+				element RFQHeaderNotes : Indicator = true;
+				element RFQFooterNotes : Indicator = true;
+				element RFQAttachmentAppendix : Indicator = true;
+				element ForecastDetails : Indicator = true;
+				element AttachmentAppendix : Indicator = true;
+				element Productdimensions : Indicator = true;
+				element UsageInformation : Indicator = true;
+				element PackageInformation : Indicator = true;
+				element RiskassesmentTMS :  Indicator = true;
+				element TBS00051 : Indicator = true;
+				element TMSData : Indicator = true;
+		}
+
+		//All Root level actions 
+		action sendBackRequestor;
+		action rfqConfirmed;
+		action rfqForward;
+		action rfqRejected;
+		action rfqReOpen;
+		action checkAssignment;
+		action uploadEquoteRFQ;
+		action uploadEquoteRFQImproved;
+		action sendEmailtoRemind;
+		action rfqRouting;
+		action rfqRouting_HM;
+		action rfqSupplieronVacation;
+		action loadOldRFQData;
+		action rfqCancelfromSales;
+		action rfqWaiting;
+		action sendPDFEmail;
+		action rfqofferRecieved;
+		action getCurrentTimeZone;
+		action getCurrentTimeZone_SentOn;
+		action rfqRejected_HM;
+		action rfqSendtoAccolade;
+		action readFromEAR;      
+		action onAttachmentsClick; // Added for CRM-4554
+		action fillAccountAssociation; //Added for CRM-4671
+		action readFromQuote;      //Added for CRM-4671
+		action generateSAPJDEeQuotefromGlobalEquote;
+		action generateItemCreationGlobalEquote;
+		action rfqRunProcessMDR;
+		action sendProductDetailstoPD;
+		action gettheRelatedTransactions;
+		action updateSPTeam;
+		//Root level Notes
+		[WithAdministrativeData][ChangeHistory] node notes[0,n]{
+		[Label("Note ID")]					element Noteid			: ID;
+		[Label("Notes2")]					element HistryNote		: String;
+		[Label("Changed By Name")]			element ChangedByName	: ENCRYPTED_LONG_Name;	
+		[Label("Changed By")]				element ChangedBy		: UUID;	
+		[Label("Changed By")]				element ChangedOn		: DateTime;	
+		[Label("Changed By")]				element ChangedOn2		: LOCAL_DateTime;	
+		[Label("Changed On")]				element ChangedOn_real		: DateTime;	
+		[Label("Changed On")]				element ChangedOn2_real		: LOCAL_DateTime;	
+		[Transient]							element visible			: Indicator ;
+		[Transient]							element NoteDisp    	: Indicator ;
+		action CheckAuth;
+		}
+		//Checking if this works for Sending list of users the Notifications
+		node PricingSpecialitsUUIDs[0,n]{
+			element PartyUUID				: UUID;
+		}
+		// Dynamic PDF
+		//node PDFIndicator_
+		// Party nodes of type Account, Partners.
+		[ChangeHistory]	node Party [0,n] {
+				element MainIndicator			: Indicator;
+				element PartyKey				: PartyKey;
+				element PartyUUID				: UUID;
+				element RoleCategoryCode		: PartyRoleCategoryCode;
+				element RoleCode				: PartyRoleCode;
+				element DeleteAllowed			: Indicator = true;
+				association AddressSnapshot [0,1]		to AddressSnapshot	using UUID;
+				association Party [0,1]					to party:Party		using UUID;
+				action DeleteParty;
+			}
+			association RFQRequestorParty			 [0,1] to Party;					// Obselete
+			association RFQSupplierParty			 [0,1] to Party;					// Obselete
+			association MainEmployeeResponsibleParty [0,1] to Party;					// Obselete
+			association ProsPart [0,1]  to Party valuation (RoleCategoryCode == "31");
+			association ProspectParty [0,1] to Party;									// Obselete
+			association MainEmployee [0,1] to Party valuation (RoleCategoryCode == "39"); //Obselete
+			association MainRFQSupplier[0,1] to Party valuation(RoleCategoryCode == "29"&& RoleCode == "29" &&  MainIndicator == true);
+		
+			// Sales Team node for Employees working on the RFQs
+			[ChangeHistory]node SalesTeam[0,n]{
+				element MainIndicator			: Indicator;
+				element PartyKey				: PartyKey;
+				element PartyUUID				: UUID;
+				element RoleCategoryCode		: PartyRoleCategoryCode;
+				element RoleCode				: PartyRoleCode;
+				element DeleteAllowed			: Indicator = true;
+				association AddressSnapshot [0,1]		to AddressSnapshot	using UUID;
+				association Party [0,1]					to party:Party		using UUID;
+				action DeleteSalesTeamParty;
+			}
+			[ChangeHistory]node NPDTeam[0,n]{
+				element MainIndicator			: Indicator;
+				element PartyKey				: PartyKey;
+				element PartyUUID				: UUID;
+				element RoleCategoryCode		: PartyRoleCategoryCode;
+				element RoleCode				: PartyRoleCode;
+				element DeleteAllowed			: Indicator; // This field i will treat as "Assigned"
+				association AddressSnapshot [0,1]		to AddressSnapshot	using UUID;
+				association Party [0,1]					to party:Party		using UUID;
+				action DeleteNPDTeamParty;
+				action AddNPDtoSalesTeam;
+			}
+			[ChangeHistory]node SPTeam[0,n]{
+				element MainIndicator			: Indicator;
+				element PartyKey				: PartyKey;
+				element PartyUUID				: UUID;
+				element RoleCategoryCode		: PartyRoleCategoryCode;
+				element RoleCode				: PartyRoleCode;
+				element DeleteAllowed			: Indicator; // This field i will treat as "Assigned"
+				association AddressSnapshot [0,1]		to AddressSnapshot	using UUID;
+				association Party [0,1]					to party:Party		using UUID;
+				action DeleteNPDTeamParty;
+				action AddNPDtoSalesTeam;
+			}
+			association MainEmployeeResponsible [0,1] to SalesTeam valuation (RoleCategoryCode == "39");												   // Owner
+			association RFQRequestor [0,1] to SalesTeam valuation (RoleCode == "ZRFQR");																   // RFQ Requestor
+			association MainCategoryPurchaser[0,1] to SalesTeam valuation (RoleCode == "ZCATPURCH" && MainIndicator == true && RoleCategoryCode == "46");  // Main Category Prucher
+			association MainPricingSpecialists[0,1] to SalesTeam valuation (RoleCode == "ZPRFQ" && MainIndicator == true && RoleCategoryCode == "46");
+			// Status Tracking 
+			node StatusChangesTracking[0,n]{
+				element oldStatus		: Common.DataTypes :ExternalUserStatusCode;
+				element newStaus		: Common.DataTypes :ExternalUserStatusCode;
+				element SupplierAssignedOLD :  BusinessPartnerInternalID;
+				element SupplierAssignedNEW	: BusinessPartnerInternalID;
+				element ChangedBy		: UUID;	 
+				element ChangedByName	: ENCRYPTED_LONG_Name;	
+				element ChangedOn		: LOCAL_DateTime;
+				element ChangedOn_date		: Date;
+				element oldstatusDesc : LANGUAGEINDEPENDENT_MEDIUM_Description;
+				element newStatusDesc : LANGUAGEINDEPENDENT_MEDIUM_Description;
+				element ChangedOnUTC	: LOCAL_DateTime;
+				element isAnOnboardedSupplierNEW : Indicator;
+				element numberofDaysinstatus : DecimalValue;
+			} 
+			// Version Management or Related RFQs
+			node Version [0,n] {
+				[Label("Version")]		element RFQVersion   :  ID;
+				[Label("EAR ID")]		element RFQID	     :  BusinessTransactionDocumentID;
+				[Label("EAR Desc")]		element RFQDesc	     :  LANGUAGEINDEPENDENT_EXTENDED_Name;
+				[Label("Group ID")]		element GroupID      :  ID;
+				[Label("User Status")]							element RFQStatus						: RFQUSERSTATUSCode;
+				[Label("User Status Description")]				element RFQStatus_Desc					: LANGUAGEINDEPENDENT_MEDIUM_Description;							
+				[Label("Start Date")]	element CreateDate      :  Date;
+			   association toParentRFQ [0,1] to RFQ;
+			 }
+
+
+			// Product Node 
+			[ChangeHistory] node Item[0,n]raises Msg_Item{
+		         message Msg_Item text "&1" : LANGUAGEINDEPENDENT_Text; 
+				//Table first line
+				[Label("Item ID")]					element ItemID			: BusinessTransactionDocumentItemID;
+				[Label("Opportunity Item ID")]		element ParentOpportunityItemID : BusinessTransactionDocumentItemID;
+				[Label("Main Indicator : Routing")]	element MainItemRouting			: Indicator;
+				[Label("Product ID")]				element	ProductID		: ProductInternalID;
+				[Label("TSS Custom Item ID")]		element ItemIDCustom : MEDIUM_Name;
+				[Label("ERP Material Number")]		element ProductExternalID : NOCONVERSION_ObjectID;
+				[Label("Supplier Product Number")]	element SupplierMATNR				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Product Description")]		element ProductDescription : Text;
+				[Label("Customer Part Number")]		element ZProductBuyerID	: ProductPartyID;
+				[Label("Quantity")]					element Quantity : Quantity;
+				[Label("Item Cost")]				element ItemCost						: Amount;
+				[Label("Cost Amount")]				element CostAmount : Amount;
+				[Label("Unit Amount")]				element CostUnit : Quantity;
+				[Label("Lead Time in weeks")]				element Lead_Time				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Supplier Lead Time(Days)")]		element SupplierLeadTime					: DecimalValue;
+				[DependentObject(TextCollection)] node TextCollection;
+				// Product Details
+				[Label("Product Category")]						element ProductCategoryInternalID		: ProductCategoryInternalID;
+				[Label("Product Category Desc.")]				element ProductCategoryDescription		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Product Sub Category (Opp) SDK")]			 element ProductSubCategoryInternalID	: ProductCategoryInternalID;
+				[Label("Product Sub Category Description (Opp) SDK")]element ProductSubCategoryDescription	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Material Code")]						element Mat_Code						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Material Type")]						element MaterialType					: MATERIALTYPECode;
+				[Label("Material Type Text")]					element MaterialTypeDesc				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Shore")]								element Shore							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Quality Characteristic Code")]			element QualCh			: QUALCHCode;
+				[Label("Military Use")]							element Military						: Indicator;
+				[Label("NATO Use")]								element NATO							: Indicator;
+				[Label("Customer Approval")]					element CustomerApproval				: Indicator;
+				[Label("Institutional Approval")]				element InstitutionalApproval			: Indicator;
+				[Label("Safety Relevant")]						element SafetyRelevant					: Indicator;
+				[Label("Requested Supplier Level")]				element RequestedSupplierLevel			: REQUESTEDSUPPLIERLEVELCode;
+				[Label("Good Manufacturing Practice(GMP)")]		element GMPIndicator					: Indicator;
+				[Label("Dimension UOM")]						element ItemDimensionUnit				: MeasureUnitCode;
+				[Label("Inside Diameter (Opp)")]				element In_Diam							: DecimalValue;
+				[Label("Outside Diameter (Opp)")]				element Out_Diam						: DecimalValue;
+				[Label("Thickness (Opp)")]						element Thickness						: DecimalValue;
+				[Label("Width (Opp)")]							element Width							: DecimalValue;
+				[Label("Length (Opp)")]							element Length								: DecimalValue;
+				// Inquiry Details
+				[Label("Lot Size")]								element LotSize							: Quantity;
+				[Label("Expected Annual Quantity")]				element ExpectedAnnualQuantity			: Quantity;
+				[Label("Expected Max. Annual Quantity")]		element ExpectedMaxAnnualQuantity		: Quantity;
+				[Label("Initial Sampling")]						element InitialSampling					: INITSAMPCode;
+				[Label("Sample Quantity")]						element SampleQuantity					: Quantity;
+				[Label("Annual Re-Qualification")]				element AnnualRequalification			: Indicator;
+				[Label("Cleanliness")]							element Cleanliness						: CLEANNESSCode;
+				[Label("Start of Production")]					element ProductionStartDate				: Date;
+				[Label("Cleanroom Needed")]						element CleanroomNeeded					: Indicator;
+				[Label("Lifetime of Product")]					element ProductLifetime					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Lifetime of Product")]					element ProductLifetimeCode				: ProductLifetimeCode;
+				[Label("Supplier External ID")]					element SuppExtID						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("PD URL Item")]								element ProcessDirectorURLItem				: String;
+																element RDCQ : YesNoCode;
+																element BioPQ : YesNoCode; 
+																element APIRelatedQ : YesNoCode;
+																element FinishedMedicalDeviceQ : YesNoCode;
+																element MachineComponentsQ : YesNoCode;
+																element ProcessHM : PROCESSHMCode;
+																element AnnulaVolumHMQ : ANNUALVOLUMEHMCode; 
+																element MaterialHM : MATERIALHMCode;
+																element CapabilitiesHM : CAPABILITIESHMCode;
+																element QuoteTypeHM : QUOTERFQTYPECode;
+																element FDAClassification : FDAClassificationCode;
+																element FDADeviceClass : FDADeviceclassCode;
+																element FinalSterilizationRequired : Indicator;
+																element ImplemantableDevice : ImplantableDeviceCode;
+																element PackagingRequirment : PackagingRequirmentCode;
+																element DesignLocked : Indicator;
+																element CleanroomManufacturing : CleanroomManufacturingCode;
+																element ToolingRequired : Indicator;
+																element ToolingDesc : LANGUAGEINDEPENDENT_EXTENDED_Text;
+																element CleanlinessDesc : LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Compliance")]							element Compliance		: String;
+																element RFQRequiredByDueDate			: Date;
+																element ProdLifeCycleAdddesc			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+																element ProdLifeCycle					: ProductLifecycleCode;
+																element CleanroomClassification			: CleanroomClassificationCode;
+																element	CleanroomManufacturingind		: Indicator;
+				[Label("Additional Information (Initial Sampling)")]	element AdditinalInfoSampling		: String;
+				[Label("Additional Information (Serial Quality)")]		element AdditinalInfoSerialQuantity	: String;	
+				[Label("Prototype Quantity")]					element PrototypeQuantity				: Quantity;
+				[Label("Target Date Prototypes")]				element PrototypeDate					: Date;
+				[Label("ESR ID")]								element ESR_ID							: BusinessTransactionDocumentID;
+				[Label("Identified Supplier from Routing")]		element Fcast_Supl_ind		: Indicator;
+				[Label(" Supplier from Oppi item")]				element Fcast_Supplier		: EmployeeID;
+				
+				[Label("New Notes")] 						element ItemNote							: String;
+																element ApplicationHM					: ApplicationHMCode;
+																element	ProductHM						: ProductTypeHMCode;
+																element DescHM							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				// Service Plus Fields
+				[Label("ServicePLUS")]				element ServicePlusRelavance		: Indicator;				
+				[Label("Consultation required")]	element ConsultationRequired		: YesNoCode;	
+				[Label("Flexcoat Derivate")]		element FlexcoatDerivate				: FlexcoatDerivatesCode;
+				[Label("Seal-Glide Derivates")]		element SealglideDerivate				: SealglideDerivatesCode;
+				[Label("Handling Aid")]				element HandlingAid						: HandlingAidCode;
+				[Label("Subcomponent Assembly / Enhanced value chain / delivery solutions /Installation Tool / Additonal Information")]	
+													element AdditionalInfoSurface			: String;
+				[Label("Product Marking")]			element ProductMarking					: ProductMarkingCode;
+				[Label("Product Marking Color")]	element ColorForMarking					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Product Marking Content")]	element ContentForMarking					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Product Marking Position")]	element PositionForMarking				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Surface Tech. Color")]	    element ReasonForMarking				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Subcomponent Assembly / Enhanced value chain / delivery solutions /Installation Tool / Additonal Information")]	
+													element AdditionalInfoSP 					: String;
+																			element AdditionalInfoPkgLbl 					: String;
+						
+				[Label("Packaging Options")]		element Packaging_Options : PackagingOptionsCode;
+				[Label("Type of Bag")]				element TypeofBag : TypeofBagCode;
+				[Label("Label Type")]				element LabelType : LabelTypeCode;
+				[Label("Custom")]					element Custom_SP : String;
+				[Label("Bulk")]						element Bulk : BulkCode;
+				[Label("Standard Pack")]			element Standard_Pack : StandardPackCode;
+				[Label("Individual Bagging")]		element Individual_Bagging : IndividualBaggingCode;
+
+				[Label("Delivery Solution")]		element DeliverySolution				: DeliverySolutionCode;
+				[Label("Subcomponent Assembly")]	element AddInfoSurface        : String;		
+				
+				[Label("Opporty Item UUID")]        element OptyItmUUID						: UUID;	
+				[Label("Quote Item ID")]		    element ParentQuoteItemID : BusinessTransactionDocumentItemID;	
+				[Label("Supplier ERP ID")]				element SupplierERPID				: BusinessPartnerInternalID;  //<-> MainRFQSupplier Party
+				[Label("Country of Origin")]			element Coo							: MEDIUM_Description;
+				[ChangeHistory] node ESRItems[0,n]
+				{
+					[Label("ESR ID")]			element ESR_ID							: BusinessTransactionDocumentID;
+					[Label("ESR New Version")]	element ESR_version						: BusinessTransactionDocumentID;
+					[Label("Service Type")]		element Service_TYPE					: SERVICETYPECode;
+					[Label("ESR Name")]			element ESR_Name						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+					[Label("ESRStatus")]		element ESRStatus						: ESRSTATUSCode;
+				
+				}
+				[ChangeHistory] node EARItems[0,n]
+				{
+					[Label("EAR ID")]			element EARID							: BusinessTransactionDocumentID;
+					[Label("EAR Parent")]	    element EAR_Ver							: BusinessTransactionDocumentID;
+					[Label("Service Type")]		element EARSer							: EARCATEGORYCode;
+					[Label("EAR Name")]			element EAR_Name						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+					[Label("EARStatus")]		element EARStatus						: ESRSTATUSCode;
+				
+				}
+				[ChangeHistory] node Forecast[0,n] {
+					[Label("Forecasted Quantity")]	element Fcast_Quantity	    : Quantity;
+					[Label("Forecasted Price")]		element Fcast_Cost		    : Amount;
+					[Label("Years")]				element Fcast_Date		    : IntegerValue;
+					[Label("Forecasted Years")]		element Fcast_Yeart		    : Year;
+				}
+				[ChangeHistory]node Costpoints[0,n]{
+					element Itemnum  : LANGUAGEINDEPENDENT_EXTENDED_Text;
+					element costp		: Amount;
+					element Qunatityp	: Quantity;	
+					element Supp       : LANGUAGEINDEPENDENT_EXTENDED_Text;	
+					}
+				[ChangeHistory] node QuantityBreaks[0,n]{
+					[Label("Equote item no.")]				element SrID						: BusinessTransactionDocumentItemID;
+					[Label("Product Id")]				element	Product						: ProductInternalID;
+					[Label("Item Class Def. Description")]	element ProductCategoryDescription	: MEDIUM_Description;
+					[Label("Item Class Def.")]	element ProductCategoryID			: ProductCategoryInternalID; 
+					[Label("Quantity")]			element BaseQuantity						: Quantity;
+					[Label("Cost")]				element Cost								: Amount;
+					[Label("Catalogue Year")]	element	Years								: Year;
+					[Label("Catalogue")]		element Catalogue							: LANGUAGEINDEPENDENT_EXTENDED_Name;
+					[Label("Supplier")]			element Supplier							: BusinessPartnerInternalID;  //<-> MainRFQSupplier Party
+					[Label("Supplier Name")]	element SupplierName						: LANGUAGEINDEPENDENT_EXTENDED_Name;
+												element ValidityPeriod						: TimePointPeriod;
+					[Label("Supplier Lead Time(Days)")]	element SupplierLeadTime		: DecimalValue;
+					[Label("Price Unit")]					element PriceUnit							: Quantity;
+					[Label("TSS Order Information")]		element tssOrderInformation : Description;
+					[Label("Supplier ERP ID")]				element SupplierERPID				: BusinessPartnerInternalID;  //<-> MainRFQSupplier Party
+					[Label("Country of Origin")]			element Coo							: MEDIUM_Description;
+					
+				}
+				action getCostPoint;
+				action updateFromOpportunityProduct;
+				action checkRiskAssesmentavailibility;
+				action updateFromQuoteProduct;
+				action sendProductDetailstoPD_item;
+
+			}
+}

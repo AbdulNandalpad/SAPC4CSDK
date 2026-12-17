@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20251010" time="180128" uuid="55C222631CAB4210B991F06C65540463" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_RFQ9DAF747611AED9D0/ass:GLOABAEDATAAB3124B0BF29E086" type="BusinessObjectNode" d2p1:mdrsBinding="RFQ.GloabalEquoteData" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_RFQ9DAF747611AED9D0" dataSource="DS" d3p1:mdrsName="RFQ.GloabalEquoteData" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="SRIDGLTEDATA17B8CE96893002C8" binding="SRIDF2FBD00F3D976EDD" d3p1:mdrsName="SrID" />
+      <sadl:attribute name="QUOTEDTEDATABB1125080DB5C4FE" binding="QUOTEDATE2AF16B803599438F" d3p1:mdrsName="QuoteDate" />
+      <sadl:attribute name="SUPPLITEDATA7129FFE70E4F1378" binding="SUPPLITEREF52E8C2A11733C4D5" d3p1:mdrsName="SupplierQuoteRef" />
+      <sadl:attribute name="PRODUCTEDATACA833CDA89A13738" binding="PRODUCTID1293FB8185B2CE78" d3p1:mdrsName="ProductID" />
+      <sadl:attribute name="SUPPMATEDATA22B3689FB7EBD478" binding="SUPPMATF6F1572EAF44E793" d3p1:mdrsName="Suppmat" />
+      <sadl:attribute name="UNITPRTEDATAB6FA95AA1C4846D7" binding="UNITPRICEC6BB083C2CB5659F-CURRENCY_CODE" d3p1:mdrsName="UnitPrice/currencyCode" />
+      <sadl:attribute name="UNITPRTEDATA390A1D1DE69C28D8" binding="UNITPRICEC6BB083C2CB5659F-CONTENT" d3p1:mdrsName="UnitPrice/content" />
+      <sadl:attribute name="QUANTITEDATADB8A9BD9C6891915" binding="QUANTITYE7AA05A2EA787B8A-UNIT_CODE" d3p1:mdrsName="Quantity/unitCode" />
+      <sadl:attribute name="QUANTITEDATA93979201F62E0DD7" binding="QUANTITYE7AA05A2EA787B8A-CONTENT" d3p1:mdrsName="Quantity/content" />
+      <sadl:attribute name="PRICEUTEDATAF73F61C9724A2D17" binding="PRICEUNIT75D0666087A0D827-UNIT_CODE" d3p1:mdrsName="PriceUnit/unitCode" />
+      <sadl:attribute name="PRICEUTEDATA985F6C18F4E81DDF" binding="PRICEUNIT75D0666087A0D827-CONTENT" d3p1:mdrsName="PriceUnit/content" />
+      <sadl:attribute name="LEADTITEDATA2779181C158212C5" binding="LEADTIEDAYS6D074B1507474690" d3p1:mdrsName="LeadTimeDays" />
+      <sadl:attribute name="INFOCATEDATA4699711C46D4A484" binding="INFOCAEGORY6BC87C3BE1E514DC" d3p1:mdrsName="InfoCategory" />
+      <sadl:attribute name="MINCALTEDATA59C3A5B71D04BB4A" binding="MINCALVAEB5BE4464F8474E0" d3p1:mdrsName="MinCalVa" />
+      <sadl:attribute name="MINTOTTEDATAE331985F97FC7810" binding="MINTOTVA91F38D451C5FBE0A" d3p1:mdrsName="MinTotVa" />
+      <sadl:attribute name="STARTDTEDATA4AD8AB8392DCE476" binding="STARTDATEDF215720919915B3" d3p1:mdrsName="StartDate" />
+      <sadl:attribute name="ENDDATTEDATA4997396AA45D91B1" binding="ENDDATEE759613219F8D987" d3p1:mdrsName="EndDate" />
+      <sadl:attribute name="ADDITITEDATA777AEEFAF6871F27" binding="ADDITINOTES40BBD86771E9E5BF-CONTENT" d3p1:mdrsName="AdditionalNotes/content" />
+      <sadl:attribute name="ZMOVCUTEDATAD58F945AC32FF21C" binding="ZMOV443D55BC97DB00A0-CURRENCY_CODE" d3p1:mdrsName="ZMOV/currencyCode" />
+      <sadl:attribute name="ZMOVCOTEDATA587273E6E5965F7A" binding="ZMOV443D55BC97DB00A0-CONTENT" d3p1:mdrsName="ZMOV/content" />
+      <sadl:attribute name="ITEMIDTEDATA624964049CD33C5E" binding="ITEMID3449A81A42C9D0DC" d3p1:mdrsName="ItemID" />
+      <sadl:structure name="TOPARETEDATA50A1FBAC03AF7CC3" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="IDCONTTEDATA9185E79035EFC546" binding="ID5B6AA03D69E6EFEB-CONTENT" d3p1:mdrsName="ID/content" />
+        <sadl:attribute name="UUIDCOTEDATA1B39F52F801A3B97" binding="UUID9D5856A83EA6999B-CONTENT" d3p1:mdrsName="UUID/content" />
+        <sadl:structure name="TOOPPONITTY5820729C2B62B694" binding="ass:TOOPPONITTY5820729C2B62B694/ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+          <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

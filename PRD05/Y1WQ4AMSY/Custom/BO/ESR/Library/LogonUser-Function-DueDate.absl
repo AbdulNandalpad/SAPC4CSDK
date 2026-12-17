@@ -1,0 +1,38 @@
+﻿import ABSL as Code;
+import AP.Common.GDT;
+
+var result : DataType::Date;
+
+if((!StartDate.IsInitial()) && (!EndDate.IsInitial()))
+{
+	var Start = StartDate.ToString();
+	var End   = EndDate.ToString();
+	
+	var SD = Code:Date.ParseFromString(Start);
+	var ED   = Code:Date.ParseFromString(End);
+	//Add duration - One Day
+	SD = SD.AddDuration(Code:Duration.ParseFromString("P1D"));
+
+	while (SD <= ED)
+	{
+	var tmp_date = Code:Date.ParseFromString(SD.ToString());
+	var tmp_result = tmp_date.GetWeekday();
+
+		switch (tmp_result)
+		{
+			//WeekDay			
+			case 1,2,3,4,5
+			{
+			}
+			//weekend
+			case 6,7
+			{
+			ED = ED.AddDuration(Code:Duration.ParseFromString("P1D"));
+			}
+		}
+	SD = SD.AddDuration(Code:Duration.ParseFromString("P1D"));
+	}
+	result = ED;
+}
+
+return result;

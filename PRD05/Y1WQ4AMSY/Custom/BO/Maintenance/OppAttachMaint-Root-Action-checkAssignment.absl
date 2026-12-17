@@ -1,0 +1,104 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: OppAttachMaint
+		Node: Root
+		Action: checkAssignment 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+import AP.Common.Global;
+import AP.CRM.Global;
+import AP.PlatinumEngineering;
+
+//var query = OppAttachMaint.RFQRelevant.QueryByElements;
+//// 2. Selection
+//var selectionParams = query.CreateSelectionParams();
+//selectionParams.Add(query.executedAssignment, "I", "EQ", false);
+//// Result
+//var resultData = query.ExecuteDataOnly(selectionParams);
+//
+//foreach (var opport in resultData) {
+	//var OpportBO = Opportunity.Retrieve(opport.OpportId.AddLeadingZeros());
+//
+	//if (OpportBO.ProcessingTypeCode == "ZRFQ") {
+		////if (Context.IsProductionTenant()) return;
+//
+		//// Check Purchaser Unassigned
+		//var ConfigQry = CONFIG.QueryByElements;
+		//var ConfigPrm = ConfigQry.CreateSelectionParams();
+		//ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "DUMMY_SUPPLIER_ID");
+		//var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+//
+		//if (OpportBO.RoutePurchaser && !ConfigRst.Count().IsInitial()) {
+			//var Pur = OpportBO.Party.Where(n => n.RoleCode == "ZCATPURCH");
+			//if (Pur.Count() == 1) {
+				//if (Pur.GetFirst().PartyKey.PartyID.content.RemoveLeadingZeros() == ConfigRst.GetFirst().VALUE) {
+					//OpportBO.Unassigned = true;
+					//Pur.GetFirst().Delete();
+				//}
+				//else OpportBO.Unassigned = false;
+			//}
+			//else if (Pur.Count() > 1) {
+				//foreach (var pty in Pur) {
+					//if (pty.PartyKey.PartyID.content.RemoveLeadingZeros() == ConfigRst.GetFirst().VALUE) {
+						//pty.Delete();
+					//}
+					//else OpportBO.Unassigned = false;
+				//}
+			//}
+		//}
+//
+		//var Itm = OpportBO.Item.GetFirst();
+		//if (Itm.IsSet()) {
+			//var ItmProd = Itm.ItemProduct;
+			//if (ItmProd.IsSet()) {
+				//if (ItmProd.ProductKey.ProductID.content == "CUSTOM_PROD") {
+					//if (!ConfigRst.Count().IsInitial()) {
+						//var Sup = OpportBO.Party.Where(n => n.RoleCode == "ZSUPP");
+						//if (Sup.Count() == 1) {
+							//if (Sup.GetFirst().PartyKey.PartyID.content.RemoveLeadingZeros() == ConfigRst.GetFirst().VALUE) {
+								//OpportBO.RoutePurchaser = true;
+								//Sup.GetFirst().Delete();
+							//}
+							//else OpportBO.Unassigned = false;
+						//}
+						//else if (Sup.Count() > 1) {
+							//foreach (var pty in Sup) {
+								//if (pty.PartyKey.PartyID.content.RemoveLeadingZeros() == ConfigRst.GetFirst().VALUE) {
+									//OpportBO.EmailSupplier = true;
+									//pty.Delete();
+								//}
+								//else OpportBO.Unassigned = false;
+							//}
+						//}
+					//}
+				//}
+			//}
+		//}
+	//}
+//
+	//// Change in logic for unassigned
+	//var Itm = OpportBO.Item.GetFirst();
+	//if (Itm.IsSet()) {
+		//var ItmProd = Itm.ItemProduct;
+		//if (ItmProd.IsSet()) {
+			//if (ItmProd.ProductKey.ProductID.content == "CUSTOM_PROD") {
+				//var Sup = OpportBO.Party.Where(n => n.RoleCode == "ZSUPP");
+				//var Pur = OpportBO.Party.Where(n => n.RoleCode == "ZCATPURCH");
+				//if (Sup.Count().IsInitial() && Pur.Count().IsInitial()) OpportBO.Unassigned = true;
+				//else													OpportBO.Unassigned = false;
+			//}
+		//}
+	//}
+//
+	//var Oppotcus = OppAttachMaint.Retrieve(opport.OpportId);
+	//Oppotcus.executedAssignment = true;
+//}

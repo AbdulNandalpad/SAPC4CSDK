@@ -1,0 +1,101 @@
+﻿/*
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|GENERAL INFORMATION
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|------------------------------|---------------------------------------
+*|Customer:						| Trelleborg
+*|Solution Name:				| TREL_SOLUTION
+*|SAP Business Object:			| Opportunity
+*|Node:							| Root
+*|Action:						| Reschedule
+*|----------------------------------------------------------------------
+*|Short description:
+*|	Perform custom logic that process the Open tasks assigned to the Opportunity 
+*|  and calculate their start/end date times.
+*|----------------------------------------------------------------------
+*|Where used:
+*|	This custom action is triggered by clicking on the [Schedule Project] button.
+*|	
+*|----------------------------------------------------------------------
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*| CHANGE HISTORY
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|----------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User       | Name  - Company
+*|           Short description
+*|----------------------------------------------------------------------
+*| 1.00    | 2017-01-02    | dev_berezov	| A. Berezovski - IQuest
+*|           Initial version
+*|----------------------------------------------------------------------
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PC.ActivityManagement.Global;
+
+var openActivityTasks	: collectionof Activity;
+var allActivityTasks	: collectionof elementsof Activity;
+var activityTaskEl		: elementsof BusinessObject::Activity;
+var activityTask		: Activity;
+var locMsg				: elementsof BusinessObject::LocalizedMessage;
+var params				: collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var param : LANGUAGEINDEPENDENT_LONG_Description;
+// Filter the activities of type TASK asigned to the current Opportunity
+foreach (var btdrEl in this.BusinessTransactionDocumentReference.Where(n=>n.BusinessTransactionDocumentReference.TypeCode == "542")) {
+	activityTask = btdrEl.ActivityTask_V1;
+	if (activityTask.IsSet()) {
+		// Process only open activity tasks
+		if (activityTask.LifeCycleStatusCode == "1" || activityTask.LifeCycleStatusCode == "2") {
+			// Raise a message in case at least one open tasks does not have defined planned duration
+			if (activityTask.PlannedDuration.IsInitial()) {
+				params.Clear();
+				param = activityTask.OppActivitySequenceText.TrimLeft();
+				params.Add(param);
+				locMsg = LocalizedMessageUtils.getMessage("OpportunityProjectScheduling", 1, Context.GetCurrentUserLanguage(), params, "", SeverityCode.CO_W);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				return;
+			}
+			// Reset the Scheduled Start/End DateTime(s) for open tasks, which will be updated after rescheduling complete
+			activityTask.ScheduledStartDateTime.Clear();
+			activityTask.ScheduledEndDateTime.Clear();
+			// Build Open activity tasks collection
+			openActivityTasks.Add(btdrEl.ActivityTask_V1);
+		}
+		activityTaskEl.OppActivitySequence		= activityTask.OppActivitySequence;
+		activityTaskEl.ScheduledStartDateTime	= activityTask.ScheduledStartDateTime;
+
+		// Build collection of all activities elements
+		activityTaskEl.ActivityStatusCode		= activityTask.LifeCycleStatusCode;
+		activityTaskEl.ScheduledEndDateTime		= activityTask.ScheduledEndDateTime;
+		allActivityTasks.Add(activityTaskEl);
+	}
+}
+
+// Stop in case none Open Activity Task is asigned to the current Opportunity
+if (openActivityTasks.Count() == 0) return;
+
+// Get the Effective Opportunity Start Date
+var effectiveOppStartDate = this.SalesForecast.ExpectedProcessingDatePeriod.StartDate;
+//if (effectiveOppStartDate.LessThan(Context.GetCurrentSystemDate())) effectiveOppStartDate = Context.GetCurrentSystemDate();
+
+var sortedOpenActivityTasks = openActivityTasks.OrderBy(el => el.OppActivitySequence);
+var currentActivityTaskEl	: elementsof BusinessObject::Activity;
+
+foreach (var task in sortedOpenActivityTasks) {
+	currentActivityTaskEl.Clear();
+	currentActivityTaskEl.ActivityStatusCode		= task.LifeCycleStatusCode;
+	currentActivityTaskEl.OppActivitySequence		= task.OppActivitySequence;
+	currentActivityTaskEl.ScheduledStartDateTime	= task.ScheduledStartDateTime;
+	currentActivityTaskEl.ScheduledEndDateTime		= task.ScheduledEndDateTime;
+	currentActivityTaskEl.PlannedDuration			= task.PlannedDuration;
+
+	activityTaskEl				= ActivityTaskUtils.calculateActivityTaskDatetimes(effectiveOppStartDate, currentActivityTaskEl, allActivityTasks);
+	// Update the current Activity element from the collection of all activities elements
+	allActivityTasks			= ActivityTaskUtils.getUpdatedActivitiesCollection(allActivityTasks, activityTaskEl);
+	// Update Opportunity Open Tasks' scheduled start and end date/times
+	task.ScheduledStartDateTime	= activityTaskEl.ScheduledStartDateTime;
+	task.ScheduledEndDateTime	= activityTaskEl.ScheduledEndDateTime;
+}
+
+
+

@@ -1,0 +1,61 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: ZMilFlag 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+/*
+if(this.MilFlag == true){
+this.MilFlag = true;}
+else
+{
+	this.MilFlag = false;
+}*/
+
+if((!this.ZMaterFam.content.IsInitial()) && (!this.MaterialType.content.IsInitial()) && (!this.Enquiry.content.IsInitial()))
+							{
+								if((this.EnqFlg1 == true) && (this.ProductCategoryInternalID.IsInitial()) && (!this.RDSer.content.Matches("ZVA")))
+								{
+									this.EARConsistent = false;
+									this.ZPlantDisp = false;//Hide the Design location
+									this.ZConPlant = false; // Make the field Design location as Mandatory
+									raise Msg.Create("E", "Please select Article Group Code (3.Request Allocation) as this is Mandatory, for the Enquiry Type Modified Standard Solution");
+									//raise Msg.Create("E", "Please select Article Group Code (3.Request Allocation) ");
+								}
+								
+								else if((this.ZPlantID.IsInitial()) && (!this.RDSer.content.Matches("ZVA")))
+								{	
+									this.ZConPlant = true;
+									this.ZPlantDisp = true;
+									
+									//this.EARConsistent = false;
+									//raise Msg.Create("E", "Please Maintain Design Location (3.Request Allocation) ");
+								}
+								else if(this.RDSer.content.Matches("ZVA"))
+								{
+									if(this.Owner.IsInitial())
+									{
+										//this.EARConsistent = false;
+										//raise Msg.Create("E","Please assign EAR form to a Designer Specialist/Owner (3.Request Allocation)");
+									}
+								}
+								else if(!this.ZPlantID.IsInitial())
+								{
+									this.ZConPlant = false;
+									this.ZOwnerFlg  = true;
+								}
+							}
+							else
+							{
+								if(!this.RDSer.content.Matches("ZVA")){//Shweta New Changes 2205--Addition of This VA Validation
+								this.ZConPlant = false;}//Shweta New Changes 2205
+							}

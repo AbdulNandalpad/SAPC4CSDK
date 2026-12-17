@@ -1,0 +1,276 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Contract
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*|--------------------------------------------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User       | Short description
+*|--------------------------------------------------------------------------------------------------------
+*| 1.00    | 2019-06-03    | Shweta.Kulkarni	| Set the Opportunity follow up Contract as confidential
+*|--------------------------------------------------------------------------------------------------------
+*|-----------------------------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User				| Short description
+*|-----------------------------------------------------------------------------------------
+*| 1.00    | 2019-06-17    | Shweta.Kulkarni	| Default the Territory in case not mapped
+*|-----------------------------------------------------------------------------------------
+*/
+
+import ABSL;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.IdentityManagement.Global;
+
+
+// Start Of Insert for CRM-4191
+// Having Errors in MDR due to cross object update, so bypass complete before Save
+var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+if ((Ident.Person.IsSet() && Ident.ID.content.Trim() == "RAVITEJA.GUPTHA"))
+{
+	return;
+}
+// End Of Insert for CRM-4191
+
+
+
+//Below logic is for confidential opportunities
+//Check if the parent document opportunity has confidential flag ticked,if so mark the follow up Contract also as Confidential
+if (this.BusinessTransactionDocumentReference.Count() > 0)
+{
+	var ref = this.BusinessTransactionDocumentReference;
+	//Fetch the opportunity ID based on the document type code 72
+	var opportunity = ref.Where(n => n.BusinessTransactionDocumentReference.TypeCode.Contains("72"));
+	if (opportunity.GetFirst().IsSet())
+	{
+		var oppid = opportunity.GetFirst().BusinessTransactionDocumentReference.ID;
+		var query = Opportunity.QueryByElements;
+		// Query the data based on the Opportunity ID
+		var selectionParams = query.CreateSelectionParams();
+		selectionParams.Add(query.ID.content, "I", "EQ", oppid);
+		// Result
+		var resultData = query.Execute(selectionParams);
+		if (resultData.GetFirst().IsSet())
+		{
+			if (resultData.GetFirst().ZConfidential == true)
+			{
+				//Mark the Contract as Confidential ,in case the Predecessor is Confidential
+				this.ZConfdntial = true;
+				//Map the territory by copying the territory of an opportunity
+				if (resultData.GetFirst().SalesAndServiceBusinessArea.IsSet())
+				{
+					var area = resultData.GetFirst().SalesAndServiceBusinessArea;
+					if (!area.SalesTerritoryID.content.IsInitial())
+					{
+						if (this.SalesAndServiceBusinessArea.IsSet())
+						{
+							if (!this.SalesAndServiceBusinessArea.SalesTerritoryID.content.IsInitial())
+							{
+								this.SalesAndServiceBusinessArea.SalesTerritoryID.content = area.SalesTerritoryID.content;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+//Map the Territory ID : Based on the tenant URL
+/*var role  = Context.GetAssignedBusinessRoles();
+var rolee = role.BusinessRoles.Where(n => n.content.Contains("NDA_GENERIC"));
+
+if(rolee.Count() > 0) 
+{*/
+if (Context.GetSystemURL().Contains("my324496")) 
+{
+	if (this.SalesAndServiceBusinessArea.IsSet())
+	{
+		var area = this.SalesAndServiceBusinessArea;
+		if (area.SalesTerritoryID.content.IsInitial())
+		{
+			area.SalesTerritoryID.content = "33";
+		}
+	}
+	else
+	{
+		var salesarea : elementsof this.SalesAndServiceBusinessArea;
+		salesarea.SalesTerritoryID.content = "33";
+		this.SalesAndServiceBusinessArea.Create(salesarea);
+	}
+}
+else if (Context.GetSystemURL().Contains("my331182"))
+{
+	if (this.SalesAndServiceBusinessArea.IsSet())
+	{
+		var area = this.SalesAndServiceBusinessArea;
+			
+		if (area.SalesTerritoryID.content.IsInitial())
+		{
+			area.SalesTerritoryID.content = "761";
+		}
+	}
+	else
+	{
+		var salesarea : elementsof this.SalesAndServiceBusinessArea;
+		salesarea.SalesTerritoryID.content = "761";
+		this.SalesAndServiceBusinessArea.Create(salesarea);
+	}
+}
+else if (Context.GetSystemURL().Contains("my332854"))
+{
+	if (this.SalesAndServiceBusinessArea.IsSet())
+	{
+		var area = this.SalesAndServiceBusinessArea;
+		if (area.SalesTerritoryID.content.IsInitial())
+		{
+			area.SalesTerritoryID.content = "761";
+		}
+	}
+	else
+	{
+		var salesarea : elementsof this.SalesAndServiceBusinessArea;
+		salesarea.SalesTerritoryID.content = "761";
+		this.SalesAndServiceBusinessArea.Create(salesarea);
+	}
+}
+
+//Map the Conglomerate as account team member 
+if (this.Party.GetFirst().IsSet())
+{
+	var RegD = this.Party.Where(n => n.RoleCode.Contains("ZCON"));
+	if (!RegD.GetFirst().IsSet())
+	{
+		var ProsParty = this.BuyerParty;
+		if (ProsParty.IsSet())
+		{
+			var party = ProsParty.Party;
+			if (party.IsSet())
+			{
+				if (party.Customer.IsSet())
+				{
+					var customer = party.Customer;
+					var Id = customer.InternalID;
+
+					var BPHierQry = BusinessPartnerHierarchy.Group.QueryByElements;
+					var BPHierPrm = BPHierQry.CreateSelectionParams();
+					BPHierPrm.Add(BPHierQry.BusinessPartnerInternalID, "I", "EQ", Id);
+					var BPHierRst = BPHierQry.Execute(BPHierPrm);
+
+					if (!BPHierRst.Count().IsInitial())
+					{
+						var BPHierPar = BPHierRst.GetFirst().ParentGroup;
+						if (!BPHierPar.Count().IsInitial())
+						{
+							var ParBP = BPHierPar.GetFirst().BusinessPartner;
+							if (!ParBP.Count().IsInitial())
+							{
+								var ParBPnode = ParBP.GetFirst().BusinessPartner;	
+								var Cgl_Act = ParBPnode.InternalIDNoAlphaConversion;							
+								//Check if the account team has Conglomerate Account
+								if (!Cgl_Act.IsInitial())
+								{	
+									var lv_cong : elementsof this.Party;
+									//Create a party with "Conglomerate" as role code	
+									lv_cong.RoleCode = "ZCON";
+									lv_cong.PartyKey.PartyID.content = Cgl_Act;
+									this.Party.Create(lv_cong);
+								}
+							}
+						}	
+					}
+				}
+			}
+		}
+	}
+}
+
+//Set the "Contract Agreement in Place" in account is set to "Yes" when contract is of type "Frame Contract"
+/*
+if((this.CategoryContract.Matches("ZFRCO")) && (this.ContractLifeCycleStatusCode == "02"))
+{
+   if(this.BuyerParty.IsSet())
+   {
+	   var Party    = this.BuyerParty.PartyUUID;
+	   var CustData = Customer.Retrieve(Party);
+	   if(CustData.IsSet())
+	   {
+		   if(CustData.SalesArrangement.GetFirst().IsSet())
+		   {
+			 CustData.SalesArrangement.GetFirst().ContractAgreement = true;
+		   }
+	   }
+
+   }
+}
+*/
+//Set the "Contract Agreement in Place" in account sales data as True for the Frame active contracts
+/* if((this.ContractLifeCycleStatusCode.Matches("2")) && (this.Category1.Contains("ZFRCO")))
+ {
+		var ProsParty = this.BuyerParty;
+		if (ProsParty.IsSet())
+		{
+			var party = ProsParty.Party;
+			if (party.IsSet())
+			{
+				if (party.Customer.IsSet())
+				{
+				    var customer	= party.Customer;
+					var Id          = customer.InternalID;
+					var BpData      = Customer.Retrieve(Id);
+					if(BpData.IsSet())
+					{
+						if(BpData.SalesArrangement.GetFirst().IsSet())
+						{
+							BpData.SalesArrangement.GetFirst().ContractAgreement = true;
+						}
+					}
+				}
+			}
+		}
+ }
+ */
+var CurAtt = this.AttachmentFolder;
+if (CurAtt.IsSet())
+{
+	var buffDoc = CurAtt.Document.Where(n => n.TypeCode.content == "ZFAGR").GetFirst();
+	var role = Context.GetAssignedBusinessRoles().BusinessRoles.Where(n=>n.content == "ZCONTRACT_ADMIN").GetFirst();
+	if (this.ZHasFinalAgr_KUT == true && !buffDoc.IsSet() && !role.IsInitial())
+	{
+		this.ZHasFinalAgr_KUT = false;
+	}
+}
+foreach (var att in CurAtt.Document)
+{
+	var DocTmplAlternativeName = att.AlternativeName;
+	var DocTmplCategoryCode = att.CategoryCode;
+	var DocTmplDescription = att.Description;
+	var DocTmplExternalLinkWebURI = att.ExternalLinkWebURI;
+	var DocTmplMIMECode = att.MIMECode;
+	var DocTmplName = att.Name;
+	var DocTmplOutputRelevanceIndicator = att.OutputRelevanceIndicator;
+	var DocTmplTypeCode = att.TypeCode;
+	var DocTmplVisibleIndicator = att.VisibleIndicator;
+
+	
+	if (DocTmplTypeCode.content == "ZFAGR")
+	{
+		this.ZHasFinalAgr_KUT = true;
+	}
+	
+}
+if(this.Category1.Contains("ZNDA")){
+	var CustomerBO = Customer.Retrieve(this.BuyerParty.Customer.InternalID);
+	if(CustomerBO.IsSet()){
+		CustomerBO.CurrentCommon.NDAContract = true;
+	}
+}
+
+		
+
+

@@ -1,0 +1,1327 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Customer
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*|--------------------------------------------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User       | Short description
+*|--------------------------------------------------------------------------------------------------------
+*| 1.00    | 2019-06-03    | Shweta.Kulkarni	| Set the Opportunity follow up Quotes as confidential
+*|--------------------------------------------------------------------------------------------------------
+*/
+
+import ABSL;
+import AP.Common.GDT as APC;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.PDI.bo;
+var logid = Context.GetCurrentIdentityUUID().content;
+var query_iden = Identity.QueryByElements;
+var resultData_iden;
+// 2. Selection
+var selectionParams_iden = query_iden.CreateSelectionParams();
+selectionParams_iden.Add(query_iden.UUID.content, "I", "EQ", logid.ToString());
+// Result
+resultData_iden = query_iden.ExecuteDataOnly(selectionParams_iden).GetFirst();
+if (resultData_iden.ID.content == "_C4C_DEV_ODA")
+{
+	return;
+}
+var items = this.Item;
+// Clear;
+if (this.SystemAdministrativeData.CreationDateTime == this.SystemAdministrativeData.LastChangeDateTime)
+{
+	//We need to make sure to link with RfQs and make it main quote with closest closed RfQs
+	//First check if has the Parent opportunty, Direct RfQs are taken care of in RfQ Before Save
+	if (this.BusinessTransactionDocumentReference.Count() > 0)
+	{
+		var ref = this.BusinessTransactionDocumentReference;
+		//Fetch the opportunity ID based on the document type code 72
+		var opportunity = ref.Where(n => n.BusinessTransactionDocumentReference.TypeCode.Contains("72"));
+	}
+	this.SendQuoteTimestamp.Clear();
+	this.EnableSendQuote = false;
+	foreach (var item in items)
+	{
+		item.PBQuantity.Clear();
+		item.PBUnitPrice.Clear();
+		item.PBBase.Clear();
+		item.PBTotal.Clear();
+	}
+	if (this.DeliveryTerms.Incoterms.ClassificationCode.IsInitial())
+	{
+		// check what is Incoterm of the customer
+		if (this.BuyerParty.IsSet())
+		{
+			if (this.BuyerParty.Customer.IsSet())
+			{
+				if (this.BuyerParty.Customer.SalesArrangement.Count() > 0)
+				{
+					if (this.BuyerParty.Customer.SalesArrangement.GetFirst().IsSet())
+					{
+						var CustomerSA = this.BuyerParty.Customer.SalesArrangement.GetFirst();
+						this.DeliveryTerms.Incoterms.ClassificationCode = CustomerSA.DeliveryTerms.Incoterms.ClassificationCode;
+						this.DeliveryTerms.Incoterms.TransferLocationName = CustomerSA.DeliveryTerms.Incoterms.TransferLocationName;
+					}
+				}
+			}
+		}
+	}
+}
+
+// Sales Org Name
+var SalesArea = this.SalesAndServiceBusinessArea;
+if (SalesArea.IsSet())
+{
+	var SalesOrg = SalesArea.SalesOrganisation_V1;
+	var SalesUnitNmae;
+	if (SalesOrg.IsSet()) SalesUnitNmae = SalesOrg.CurrentNameAndAddress;
+	if (SalesUnitNmae.IsSet()) this.ZSalesOrganisationName = SalesUnitNmae.Name;
+}
+
+var InvPtyRoles : collectionof PartyRoleCode;
+var InvPty = this.Party;
+foreach (var party in InvPty)
+{
+	InvPtyRoles.Add(party.RoleCode);
+	if (party.RoleCode == "ZAPPI")
+	{
+		if (party.AddressSnapshot.IsSet())
+		{
+			var add = party.AddressSnapshot;
+			if (add.DefaultEMail.IsSet())
+			{
+				var email = add.DefaultEMail.URI.content;
+				this.ApplicationEngineerEmail.content = email; 
+			}
+			if (add.DisplayName.GetFirst().IsSet())
+			{
+				var Nam = add.DisplayName.GetFirst();
+				this.ApplicationEngineerName = Nam.FormattedName.content; 
+			}
+			if (add.DefaultConventionalPhone.IsSet())
+			{
+				var convphone = party.AddressSnapshot.DefaultConventionalPhone;
+				this.ApplicationEngineerPhone = convphone.FormattedNumberDescription;
+			}
+			else
+			{
+				if (add.DefaultMobilePhone.IsSet())
+				{
+					var mobilep = add.DefaultMobilePhone;
+					this.ApplicationEngineerPhone = mobilep.FormattedNumberDescription;
+				}
+			}
+		}
+	}
+	if (party.RoleCode == "ZINSS")
+	{
+		if (party.AddressSnapshot.IsSet())
+		{
+			var add = party.AddressSnapshot;
+			if (add.DefaultEMail.IsSet())
+			{
+				var email = add.DefaultEMail.URI.content;
+				this.CustomerServiceEmail.content = email; 
+			}
+			if (add.DisplayName.GetFirst().IsSet())
+			{
+				var Nam = add.DisplayName.GetFirst();
+				this.CustomerServiceName = Nam.FormattedName.content; 
+			}
+			if (add.DefaultConventionalPhone.IsSet())
+			{
+				var convphone = party.AddressSnapshot.DefaultConventionalPhone;
+				this.CustomerServicePhone = convphone.FormattedNumberDescription;
+			}
+			else
+			{
+				if (add.DefaultMobilePhone.IsSet())
+				{
+					var mobilep = add.DefaultMobilePhone;
+					this.CustomerServicePhone = mobilep.FormattedNumberDescription;
+				}
+			}
+		}
+	}
+	if (party.RoleCode == "ZOUTS")
+	{
+		if (party.AddressSnapshot.IsSet())
+		{
+			var add = party.AddressSnapshot;
+			if (add.DefaultEMail.IsSet())
+			{
+				var email = add.DefaultEMail.URI.content;
+				this.SalesEngrEmail.content = email; 
+			}
+			if (add.DisplayName.GetFirst().IsSet())
+			{
+				var Nam = add.DisplayName.GetFirst();
+				this.SalesEngrName = Nam.FormattedName.content; 
+			}
+			if (add.DefaultConventionalPhone.IsSet())
+			{
+				var convphone = party.AddressSnapshot.DefaultConventionalPhone;
+				this.SalesEngrPhone = convphone.FormattedNumberDescription;
+			}
+			else
+			{
+				if (add.DefaultMobilePhone.IsSet())
+				{
+					var mobilep = add.DefaultMobilePhone;
+					this.SalesEngrPhone = mobilep.FormattedNumberDescription;
+				}
+			}
+		}
+	}
+} // Involved Parties Roles Collection
+
+var CusApprUUID : UUID;
+var CusApprQry = SALESORGCUSAPPR.QueryByElements;
+var CusApprPrm = CusApprQry.CreateSelectionParams();
+if (SalesArea.IsSet())
+{
+	CusApprPrm.Add(CusApprQry.SALESORGCUSAPPRCode.content, "I", "EQ", SalesArea.SalesOrganisationID);
+	var CusApprRst = CusApprQry.ExecuteDataOnly(CusApprPrm);
+	if (!CusApprRst.Count().IsInitial()) { foreach (var pty in this.Party.Where(n => n.RoleCode == "ZOUTS")) { CusApprUUID = pty.PartyUUID; break; } }
+}
+// Team Lead Approver Party
+if (PartyUtils.isNotPartyRolePresent(InvPtyRoles, "71"))
+{
+	var EmpResp = this.EmployeeResponsibleParty;
+	var TeamLeadEmpID;
+	if (CusApprUUID.IsInitial())
+	{
+		if (EmpResp.IsSet()) TeamLeadEmpID = ApproverPartyUtils.getTeamLeadInternalID(EmpResp.PartyUUID);
+	}
+	else 
+	{
+		// If the ZOUTS is same as Employee Responsible, then ZOUTS will be the 1st level Approver
+		if (CusApprUUID.content == EmpResp.PartyUUID.content && this.ZQuoteLayout_KUT == "STD")
+		{
+			TeamLeadEmpID = this.EmployeeResponsibleParty.Employee.IdentificationEmployeeID.EmployeeID;
+		}
+		else
+		{
+			TeamLeadEmpID = ApproverPartyUtils.getTeamLeadInternalID(CusApprUUID);
+		}
+	}
+	if (!TeamLeadEmpID.content.IsInitial())
+	{
+		var PtyTmpl : elementsof CustomerQuote.Party;
+		PtyTmpl.PartyKey.PartyID.content = TeamLeadEmpID.content.RemoveLeadingZeros();
+		PtyTmpl.RoleCode = "71";
+		var TeamLeadParty = this.Party.Create(PtyTmpl);
+		if (TeamLeadParty.IsSet()) InvPty.Add(TeamLeadParty);
+	}
+}
+
+// General Manager (Sales Manager) Approver Party
+if (PartyUtils.isNotPartyRolePresent(InvPtyRoles, "ZGM"))
+{
+	var GenMgrPartyID;
+	var EmpResp = this.EmployeeResponsibleParty;
+	if (CusApprUUID.IsInitial())
+	{
+		if (EmpResp.IsSet()) GenMgrPartyID = ApproverPartyUtils.getTopSalesManagerID(EmpResp.PartyUUID);
+	}
+	else GenMgrPartyID = ApproverPartyUtils.getTopSalesManagerID(CusApprUUID);
+
+	if (!GenMgrPartyID.content.IsInitial())
+	{
+		var PtyTmpl : elementsof CustomerQuote.Party;
+		PtyTmpl.PartyKey.PartyID.content = GenMgrPartyID.content.RemoveLeadingZeros();
+		PtyTmpl.RoleCode = "ZGM";
+		var gmParty = this.Party.Create(PtyTmpl);
+		if (gmParty.IsSet()) InvPty.Add(gmParty);
+	}
+}
+// Determine OWNER Country and Region for HM
+var Owner = this.EmployeeResponsibleParty;
+if (Owner.IsSet())
+{
+	if (Owner.AddressSnapshot.IsSet())
+	{
+		if (Owner.AddressSnapshot.PostalAddress.GetFirst().IsSet())
+		{
+			this.OwnerCountry = Owner.AddressSnapshot.PostalAddress.GetFirst().CountryCode;
+			if (this.SalesUnitParty.IsSet())
+			{
+				this.OwnerRegionSMASMEAPAC = this.SalesUnitParty.BusinessPartner.CurrentCommon.OOD_Routing;
+			}
+		}
+	} 
+}
+
+// Root Price Component
+var MARGIN_VALUE_PREFIX = "Z01";
+var MARGIN_PERCENT_PREFIX = "Z02";
+var Price = this.PriceDocumentPriceAndTaxCalculation;
+if (Price.IsSet())
+{
+	var PriceComp = Price.OperationalPriceComponent;
+	foreach (var itm in PriceComp)
+	{
+		if (itm.Description.content.StartsWith(MARGIN_VALUE_PREFIX)) this.ZMargin = itm.CalculatedAmount;		// Total Margin Amount
+		else if (itm.Description.content.StartsWith(MARGIN_PERCENT_PREFIX)) this.ZMarginPercent = itm.Rate.DecimalValue;	// Total Margin Percent
+	}
+}
+
+
+// Item Price Components
+var Quan : NumberValue;
+foreach (var item in items)
+{ 
+	var ItemPrice = item.PriceDocumentPriceAndTaxCalculationItem;
+
+
+	if (!item.CostAmount.content.IsInitial())
+	{
+		if (item.PriceDocumentPriceAndTaxCalculationItem.IsSet())
+		{	
+			foreach (var operationalItemPriceComponentItem in item.PriceDocumentPriceAndTaxCalculationItem.OperationalItemPriceComponent)
+			{
+				if (!operationalItemPriceComponentItem.TypeCode.IsInitial() && operationalItemPriceComponentItem.TypeCode.content == "0009")
+				{
+					if (!operationalItemPriceComponentItem.Rate.IsInitial())
+					{
+						operationalItemPriceComponentItem.Rate.DecimalValue = item.CostAmount.content;
+						if (item.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.IsSet())
+						{
+							operationalItemPriceComponentItem.Rate.CurrencyCode = item.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.Rate.CurrencyCode;
+							operationalItemPriceComponentItem.Rate.BaseDecimalValue = item.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.Rate.BaseDecimalValue; 
+							operationalItemPriceComponentItem.Rate.BaseMeasureUnitCode = item.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.Rate.BaseMeasureUnitCode;
+						}
+					}
+				}
+			}
+		}
+	}
+	if (ItemPrice.IsSet())
+	{
+		var ItemPriceComp = ItemPrice.OperationalItemPriceComponent;
+		foreach (var itm in ItemPriceComp)
+		{
+			if (itm.TypeCode.content == "0009") item.ZItemCost = itm.CalculatedAmount;		// Item Cost Amount
+			else if (itm.Description.content.StartsWith(MARGIN_VALUE_PREFIX)) item.ZItemMargin = itm.CalculatedAmount;		// Item Margin Amount
+			else if (itm.Description.content.StartsWith(MARGIN_PERCENT_PREFIX)) 
+			{
+				item.ZItemMarginPercent = itm.Rate.DecimalValue;	// Item Margin Percent
+				
+				// Skip ZMarginBI update for TSSSEGCHETRAOPER
+				if (this.SalesAndServiceBusinessArea.SalesOrganisationID != "TSSSEGCHETRAOPER")
+				{
+					/* The margin component is recalculated from the price and cost, which
+					   are stored rounded to 2 decimals, so it drifts slightly from the
+					   margin BI returned (a typed 10 came back as 10.007). Copy it rounded
+					   to 1 decimal so the value stays as entered. */
+					/* Right after Fetch Price the margin component is still based on the
+					   old cost (the pricing engine has not refreshed it yet), so it can
+					   read 100 although the line has a cost. A line with a cost cannot
+					   have a 100% margin, so keep the margin BI returned in that case;
+					   the next save recalculates it from the refreshed component. */
+					var keepBiMargin = false;
+					if (item.ZItemMarginPercent >= 100 && !item.CostAmount.content.IsInitial() && item.CostAmount.content > 0)
+					{
+						keepBiMargin = true;
+					}
+					/* A margin the rep typed is flagged M on the line (Item.AfterModify). The Fetch
+					   Price button saves first, and this copy would replace the typed margin with
+					   the engine's own figure before retrivePriceBI ever sees it - a price+margin
+					   conflict could then never be detected. While M is pending the typed margin
+					   stays; retrivePriceBI clears the flags after the fetch and the normal copy
+					   resumes with the next save. */
+					if (!item.ZPriceFlags_KUT.IsInitial() && item.ZPriceFlags_KUT.Contains("M"))
+					{
+						keepBiMargin = true;
+					}
+					if (!keepBiMargin)
+					{
+						item.ZMarginBI = Numeric.ParseFromString(item.ZItemMarginPercent.RoundToString(1));
+					}
+				}
+			}
+		}
+	}
+
+	if (!item.PriceBreak.Count().IsInitial())
+	{
+		item.PBQuantity.Clear();
+		item.PBUnitPrice.Clear();
+		item.PBBase.Clear();
+		item.PBTotal.Clear();
+		item.PBYear.Clear();
+		foreach (var pb in item.PriceBreak)
+		{
+			Quan.Clear();
+			Quan = pb.BaseQuantity.content;
+			//	item.PBQuantity		= item.PBQuantity.Concatenate(Quan.ToString().Trim()  + " " + pb.BaseQuantity.unitCode.Trim() + "|"); //No need to concanicate
+			item.PBQuantity = item.PBQuantity.Concatenate(Quan.ToString().Trim() + "|");
+			if (!pb.DiscountPercent.IsInitial())
+			{
+				var amt = pb.Amount.content;
+				var res = amt - (amt * pb.DiscountPercent / 100);
+				item.PBUnitPrice = item.PBUnitPrice.Concatenate(res.RoundToString(2, false) + "|");
+			}
+			else
+			{
+				var pb_currcode = pb.Amount.currencyCode;
+				//if(!pb_currcode.IsInitial()) { pb.Amount.ConvertCurrency("USD"); }
+				item.PBUnitPrice = item.PBUnitPrice.Concatenate(pb.Amount.content.RoundToString(2, false) + "|");
+			}
+			item.PBBase = item.PBBase.Concatenate(pb.PriceUnit.content.RoundToString(0, false) + "|");
+			item.PBTotal = item.PBTotal.Concatenate(pb.LineValue.content.RoundToString(2, false) + "|");
+			item.PBYear = item.PBYear.Concatenate(pb.Years + "|");
+		}
+
+		item.PBQuantity = item.PBQuantity.TrimRight("|");
+		item.PBUnitPrice = item.PBUnitPrice.TrimRight("|");
+		item.PBBase = item.PBBase.TrimRight("|");
+		item.PBTotal = item.PBTotal.TrimRight("|");
+		item.PBYear = item.PBYear.TrimRight("|");
+	}
+}
+
+//foreach (var item in this.Item.Where(n=>n.ProcessingTypeCode == "AGN")) {
+foreach (var item in this.Item)
+{
+	if (item.ExternalPriceDocumentItem.IsSet())
+	{
+		foreach (var PriceComponent in item.ExternalPriceDocumentItem.OperationalItemPriceComponent.Where(n => n.MajorLevelOrdinalNumberValue == 950))
+		{
+			var code_string = "";
+			var code_apc : APC:CurrencyCode;
+
+			item.ZItemMargin.content = PriceComponent.Rate.DecimalValue;
+			code_string = PriceComponent.Rate.CurrencyCode;
+			code_apc = code_string;
+			item.ZItemMargin.currencyCode = code_string;
+		}
+		foreach (var PriceComponent in item.ExternalPriceDocumentItem.OperationalItemPriceComponent.Where(n => n.MajorLevelOrdinalNumberValue == 951))
+		{
+			item.ZItemMarginPercent = PriceComponent.Rate.DecimalValue;
+		}
+	}
+}
+// Approval Total and Approval Margin % Calculation
+this.ApprovalTotal = CustomerQuoteUtils.calculateApprovalTotal(this.UUID);			// Set Calculated Approval Total value to the right quote's field
+this.ApprovalMarginPercent = CustomerQuoteUtils.calculateApprovalMarginPercent(this.UUID);	// Set Calculated Approval Margin % value to the right quote's field
+this.OtherApprovalMarginPercent = CustomerQuoteUtils.calculateOtherApprovalMarginPercent(this.UUID);
+/* The library returns the margin unrounded (for example 64.99). The line margin is
+   copied rounded to 1 decimal (see ZMarginBI above), so a line shows 65 while the header
+   kept 64.99 and the quote needed approval. Round the header the same way. */
+if (!this.ApprovalMarginPercent.IsInitial())
+{
+	this.ApprovalMarginPercent = Numeric.ParseFromString(this.ApprovalMarginPercent.RoundToString(1));
+}
+this.TotalNonLostItems = CustomerQuoteUtils.calculateNonLostTotalQuote(this.UUID);
+//this.CalculateTotals( );
+this.TotalNonLostItemswithtax = CustomerQuoteUtils.calculateVAT(this.TotalNonLostItems, "", this.UUID);
+
+//Start of Allow submit of Service and Tool Items 
+var Price1 = this.PriceDocumentPriceAndTaxCalculation;
+var curcode;
+if (Price1.IsSet())
+{
+	curcode = Price1.CurrencyCode;
+}
+
+if (this.ApprovalTotal.IsInitial())
+{
+	this.ApprovalTotal.content = 0;
+	this.ApprovalTotal.currencyCode = curcode;
+}
+if (this.ApprovalMarginPercent.IsInitial())
+{
+	this.ApprovalMarginPercent = 100;
+}
+
+if (this.Item.Count() == 0)
+{
+	this.ApprovalTotal.content.Clear();
+	this.ApprovalTotal.currencyCode.Clear();
+	this.ApprovalMarginPercent.Clear();
+}
+
+//End of Allow submit of Service and Tool Items
+
+// Email Subject - Customer Reference
+this.PDI_CusRef = this.Inquiry;
+
+// Banner
+var Buyer = this.BuyerParty;
+if (Buyer.IsSet())
+{
+	var Party = Buyer.Party;
+	if (Party.IsSet())
+	{
+		var Cust = Party.Customer;
+		if (Cust.IsSet())
+		{
+			var BannerQry = BANNERDETER.QueryByElements;
+			var BannerPrm = BannerQry.CreateSelectionParams();
+			BannerPrm.Add(BannerQry.BANNERDETERCode.content, "I", "EQ", Cust.CurrentCommon.MKT_SEG_CODE);
+			var BannerRst = BannerQry.ExecuteDataOnly(BannerPrm);
+			if (!BannerRst.Count().IsInitial()) this.PDI_Banner = BannerRst.GetFirst().BANNER;
+		}
+	}
+}
+
+var Seller = this.SellerParty;
+if (Seller.IsSet())
+{
+	var TnCQry = TNCDETER.QueryByElements;
+	var TnCPrm = TnCQry.CreateSelectionParams();
+	//TnCPrm.Add(TnCQry.TNCDETERCode.content, "I", "EQ", Seller.PartyKey.PartyID.content + "_" + Context.GetCurrentUserLanguage().ToString());
+	TnCPrm.Add(TnCQry.TNCDETERCode.content, "I", "EQ", Seller.PartyKey.PartyID.content + "_" + this.DocumentLanguageCode.ToString().Trim());
+	var TnCRst = TnCQry.ExecuteDataOnly(TnCPrm);
+	if (!TnCRst.Count().IsInitial()) this.PDI_TnCURL = TnCRst.GetFirst().URL;
+
+	var pty = Seller.Party;
+	if (pty.IsSet())
+	{
+		var Sel = pty.Customer;
+		if (Sel.IsSet())
+		{
+			var Com = Sel.CurrentCommon;
+			this.SellerName = Com.Organisation.Name.FirstLineName + " " + Com.Organisation.Name.SecondLineName;
+			this.ZSellerName_PDI = this.SellerName;
+			this.SellerVAT = Com.VAT_Number;
+			this.IBAN = Com.IBAN;
+			this.BankAccountCode = Com.BankAccountCode;
+			this.BankAccountName = Com.BankAccountName;
+			this.BankAccountNumber = Com.BankAccountNumber;
+			this.BIC = Com.BIC;
+		}
+	}
+}
+
+// Send Quote
+if (this.Status.CustomerQuoteResultStatusCode == "3")
+{
+	if (!this.SendQuoteTimestamp.IsInitial())
+	{
+		this.EnableSendQuote = false;
+	}
+	else
+	{
+		var BuyerUUID : UUID=this.BuyerParty.PartyUUID;
+		var Cust : Customer=Customer.Retrieve(BuyerUUID);
+		if (Cust.IsSet())
+		{
+			foreach (var extSysID in Cust.ObjectIdentifierMapping.Where(n => n.RemoteIdentifierDefiningSchemeCode == "918"))
+			{
+				var CommQry = CommunicationSystem.ParticipatingBusinessSystem.QueryByElements;
+				var CommRst = CommQry.Execute();
+
+				foreach (var cs in CommRst.Where(n => n.UUID.content == extSysID.RemoteBusinessSystemUUID.content))
+				{
+					if (cs.ID.content == "SME" || cs.ID.content == "SMA") this.EnableSendQuote = true;
+					break;
+				}
+			}
+		}
+	}
+}
+
+// Currency Name
+var PrcTrm = this.PricingTerms;
+if (PrcTrm.IsSet()) this.CurrencyName = PrcTrm.CurrencyCode.GetDescriptionInOtherLanguage(Context.GetCurrentUserLanguage());
+//Below is the logic for confidential opportunities 
+//Check if the parent document opportunity has confidential flag ticked,if so mark the follow up Contract also as Confidential
+if (this.BusinessTransactionDocumentReference.Count() > 0)
+{
+	var ref = this.BusinessTransactionDocumentReference;
+	//Fetch the opportunity ID based on the document type code 72
+	var opportunity = ref.Where(n => n.BusinessTransactionDocumentReference.TypeCode.Contains("72"));
+	if (opportunity.GetFirst().IsSet())
+	{
+		var oppid = opportunity.GetFirst().BusinessTransactionDocumentReference.ID.content;
+		var query = Opportunity.QueryByElements;
+		// Query the data based on the Opportunity ID
+		var selectionParams = query.CreateSelectionParams();
+		selectionParams.Add(query.ID.content, "I", "EQ", oppid);
+		// Result
+		var resultData = query.Execute(selectionParams);
+		if (resultData.Count() > 0)
+		{
+			if (resultData.GetFirst().ZConfidential == true)
+			{
+				//Mark the Contract as Confidential ,in case the Predecessor is Confidential
+				this.ZConfidntial = true;
+				//Map the territory by copying the territory of an opportunity
+				if (resultData.GetFirst().SalesAndServiceBusinessArea.IsSet())
+				{
+					var area = resultData.GetFirst().SalesAndServiceBusinessArea;
+					if (!area.SalesTerritoryID.content.IsInitial())
+					{
+						if (this.SalesAndServiceBusinessArea.IsSet())
+						{
+							if (!this.SalesAndServiceBusinessArea.SalesTerritoryID.content.IsInitial())
+							{
+								this.SalesAndServiceBusinessArea.SalesTerritoryID.content = area.SalesTerritoryID.content;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+// Sending itemproposal data to item from QC
+var itemprop1 = this.ItemProposal;
+foreach (var itemprop in this.ItemProposal)
+{
+	if (itemprop.IsSet())
+	{
+		var itm1 = this.Item;
+		foreach (var itm in this.Item)
+		{
+			if (itm.IsSet())
+			{
+			}
+		}
+	}
+}
+
+
+if (!this.BUS_SEG_CDE.IsInitial())
+{
+	var Len = this.BUS_SEG_CDE.Length();
+	var bus_seg;
+	if (Len < 3)
+	{
+		bus_seg = this.BUS_SEG_CDE.Substring(0, Len);
+	}
+	else
+	{
+		bus_seg = this.BUS_SEG_CDE.Substring(0, 3);
+	}
+	if (!bus_seg.IsInitial()) { this.BusinessSegment.content = bus_seg; }
+}
+this.textfragheaderid.Clear();
+
+//Map the Conglomerate as account team member 
+if (this.Party.GetFirst().IsSet())
+{
+	var RegD = this.Party.Where(n => n.RoleCode.Contains("ZCON"));
+	if (!RegD.GetFirst().IsSet())
+	{
+		var ProsParty = this.BuyerParty;
+		if (ProsParty.IsSet())
+		{
+			var party = ProsParty.Party;
+			if (party.IsSet())
+			{
+				if (party.Customer.IsSet())
+				{
+					var customer = party.Customer;
+					var Id = customer.InternalID;
+
+					var BPHierQry = BusinessPartnerHierarchy.Group.QueryByElements;
+					var BPHierPrm = BPHierQry.CreateSelectionParams();
+					BPHierPrm.Add(BPHierQry.BusinessPartnerInternalID, "I", "EQ", Id);
+					var BPHierRst = BPHierQry.Execute(BPHierPrm);
+
+					if (!BPHierRst.Count().IsInitial())
+					{
+						var BPHierPar = BPHierRst.GetFirst().ParentGroup;
+						if (!BPHierPar.Count().IsInitial())
+						{
+							var ParBP = BPHierPar.GetFirst().BusinessPartner;
+							if (!ParBP.Count().IsInitial())
+							{
+								var ParBPnode = ParBP.GetFirst().BusinessPartner;	
+								var Cgl_Act = ParBPnode.InternalIDNoAlphaConversion;							
+								//Check if the account team has Conglomerate Account
+								if (!Cgl_Act.IsInitial())
+								{	
+									var lv_cong : elementsof this.Party;
+									//Create a party with "Conglomerate" as role code	
+									lv_cong.RoleCode = "ZCON";
+									lv_cong.PartyKey.PartyID.content = Cgl_Act;
+									this.Party.Create(lv_cong);
+								}
+							}
+						}	
+					}
+				}
+			}
+		}
+	}
+}
+// Before Save just check the Price unit and refresh the price unit on Cost on each item
+ 
+if (this.Item.Count() > 0)
+{
+	foreach (var itm in this.Item)
+	{
+		//if (!itm.CostAmount.content.IsInitial())
+		//{
+		//if (itm.PriceDocumentPriceAndTaxCalculationItem.IsSet())
+		//{	
+		//foreach (var operationalItemPriceComponentItem in itm.PriceDocumentPriceAndTaxCalculationItem.OperationalItemPriceComponent)
+		//{
+		//if (!operationalItemPriceComponentItem.TypeCode.IsInitial() && operationalItemPriceComponentItem.TypeCode.content == "0009")
+		//{
+		//if (!operationalItemPriceComponentItem.Rate.IsInitial())
+		//{
+		//operationalItemPriceComponentItem.Rate.DecimalValue = itm.CostAmount.content;
+		//if (itm.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.IsSet())
+		//{
+		//operationalItemPriceComponentItem.Rate.CurrencyCode = itm.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.Rate.CurrencyCode;
+		//operationalItemPriceComponentItem.Rate.BaseDecimalValue = itm.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.Rate.BaseDecimalValue; 
+		//operationalItemPriceComponentItem.Rate.BaseMeasureUnitCode = itm.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.Rate.BaseMeasureUnitCode;
+		//}
+		//}
+		//}
+		//}
+		//}
+		//}
+		var ItemPrice = itm.PriceDocumentPriceAndTaxCalculationItem;
+		if (ItemPrice.IsSet())
+		{
+			var ItemPriceComp = ItemPrice.OperationalItemPriceComponent;
+			foreach (var itmPC in ItemPriceComp)
+			{
+				var ItmPCDesc;
+				var desc = itmPC.Description.content;
+				if (!desc.IsInitial() && desc.Length() >= 3)
+				{
+					ItmPCDesc = desc.Substring(0, 3);
+				}
+				else
+				{
+					ItmPCDesc = desc; // or skip logic when too short
+				}
+				if (itmPC.TypeCode.content == "0009") itm.ZItemCost = itmPC.CalculatedAmount;
+				else if (ItmPCDesc == MARGIN_VALUE_PREFIX) itm.ZItemMargin = itmPC.CalculatedAmount;		// Item Margin Amount
+				else if (ItmPCDesc == MARGIN_PERCENT_PREFIX) itm.ZItemMarginPercent = itmPC.Rate.DecimalValue;	// Item Margin Percent	
+				ItmPCDesc.Clear();
+			}	
+		}
+	}
+}
+// Update the Quote with Correct Close date
+// Update Item Grouping For Automotive Quote only
+if (this.ItemGroupWinLoss.Count() > 0)
+{
+	this.ItemGroupWinLoss.Delete();
+}
+var lstSeries = "";
+if (this.Item.Count() > 0)
+{
+	lstSeries = this.Item.OrderBy(n => n.Series).GetFirst().Series;
+	foreach (var item in this.Item.OrderBy(n => n.Series))
+	{
+		if (lstSeries.IsInitial())
+		{
+			continue;
+		}
+		if (lstSeries == item.Series)
+		{
+			var IGWL_C = this.ItemGroupWinLoss.Where(n => n.Series_Main == item.Series);
+			if (IGWL_C.Count() == 0)
+			{
+				var IGWL = this.ItemGroupWinLoss.Create();
+				IGWL.Series_Main = item.Series;
+				IGWL.ItemID1 = item.ID.RemoveLeadingZeros();
+
+			}
+			else
+			{
+				var IGWL = IGWL_C.GetFirst();
+				IGWL.ItemID1 = IGWL.ItemID1 + "," + item.ID.RemoveLeadingZeros();
+			}
+		}
+		else
+		{
+			var IGWL = this.ItemGroupWinLoss.Create();
+			IGWL.Series_Main = item.Series;
+			IGWL.ItemID1 = item.ID.RemoveLeadingZeros();
+		}
+		lstSeries = item.Series; // sending the old series.
+	}
+	var count : NumberValue;
+	var Difference : Indicator;
+	var LastStatus;
+	foreach (var IGWL in this.ItemGroupWinLoss)
+	{
+		count = 0;
+		LastStatus = "";
+		var Count_Series = this.Item.Where(n => n.Series == IGWL.Series_Main);
+		if (Count_Series.Count() == 1)
+		{
+			if (Count_Series.GetFirst().ItemSalesTerms.IsSet())
+			{
+				IGWL.LossReasonGroup.content = Count_Series.GetFirst().ItemSalesTerms.CancellationReasonCode.content;
+			}
+			else
+			{
+				IGWL.LossReasonGroup.content.Clear();
+			}
+		}
+		else
+		{
+	
+			foreach (var CountSeries in Count_Series)
+			{
+				count = count + 1;
+				//LastStatus.Clear();
+				if (count == 1)
+				{
+					if (CountSeries.ItemSalesTerms.IsSet())
+					{
+						LastStatus = CountSeries.ItemSalesTerms.CancellationReasonCode.content;
+					}
+				}
+				else
+				{
+					if (CountSeries.ItemSalesTerms.IsSet())
+					{
+						if (LastStatus == CountSeries.ItemSalesTerms.CancellationReasonCode.content)
+						{
+							continue;
+						}
+						else
+						{
+							IGWL.IndividualReasonSelected = true;
+							Difference = true;
+							break;
+						}
+					}
+				}
+			}
+			if (Difference == false)
+			{
+				if (Count_Series.GetFirst().IsSet())
+				{
+					if (Count_Series.GetFirst().ItemSalesTerms.IsSet())
+					{
+						IGWL.LossReasonGroup.content = Count_Series.GetFirst().ItemSalesTerms.CancellationReasonCode.content;
+					}
+				}
+			}
+		}
+	}
+}
+
+////Start of Logic for creating pricebreak as custom BO AbNa
+//var ele_root : elementsof ZPricebreak_BO;
+//var ele_item : elementsof ZPricebreak_BO.ZProduct;
+//var ele_item_pricebreak : elementsof ZPricebreak_BO.ZProduct.PriceBreak;
+//var col_item : collectionof elementsof ZPricebreak_BO.ZProduct;
+//var col_item_pricebreak : collectionof elementsof ZPricebreak_BO.ZProduct.PriceBreak; 
+//
+//
+//var get_rec = ZPricebreak_BO.Retrieve(this.ID);
+//if (get_rec.IsSet())
+//{
+//if (get_rec.ZProduct.Count() > 0)
+//{
+//get_rec.ZProduct.PriceBreak.Delete();
+//get_rec.ZProduct.Delete();
+//}
+//
+//foreach (var res_item in this.Item)
+//{
+//ele_item.ZLineItemID = res_item.ID.RemoveLeadingZeros();
+//ele_item.ZProductID.content = res_item.ItemProduct.ProductKey.ProductID.content;
+//ele_item.ZTSSCustomID = res_item.ItemID;
+//var get_item_pb = get_rec.ZProduct.Create(ele_item);
+//foreach (var res_item_pb in res_item.PriceBreak)
+//{
+//ele_item_pricebreak.ZUUID.content = Library::UUID.Generate().ToString();
+//ele_item_pricebreak.Amount = res_item_pb.Amount.content;
+//ele_item_pricebreak.BaseQuantity = res_item_pb.BaseQuantity.content;
+//ele_item_pricebreak.Cost = res_item_pb.Cost.content;
+//ele_item_pricebreak.DiscountPercent = res_item_pb.DiscountPercent;
+//ele_item_pricebreak.LineValue = res_item_pb.LineValue.content;
+//ele_item_pricebreak.Margin = res_item_pb.Margin.content;
+//ele_item_pricebreak.MarginPercent = res_item_pb.MarginPercent;
+//ele_item_pricebreak.NumberOfPicks = res_item_pb.NumberOfPicks;
+//ele_item_pricebreak.PriceUnit.content = res_item_pb.PriceUnit.content;
+//ele_item_pricebreak.PriceUnit.unitCode = res_item_pb.PriceUnit.unitCode;
+//ele_item_pricebreak.Years = res_item_pb.Years;
+//get_item_pb.PriceBreak.Create(ele_item_pricebreak);
+//}	
+//}
+//}
+//else
+//{
+//ele_root.ZQuoteID.content = this.ID.content;
+//var rootIns = ZPricebreak_BO.Create(ele_root);
+//if (rootIns.IsSet())
+//{
+//
+//foreach (var res_item in this.Item)
+//{
+//ele_item.ZLineItemID = res_item.ID.RemoveLeadingZeros();
+//ele_item.ZProductID.content = res_item.ItemProduct.ProductKey.ProductID.content;
+//ele_item.ZTSSCustomID = res_item.ItemID;
+//var get_item_pb = rootIns.ZProduct.Create(ele_item);
+//
+//foreach (var res_item_pb in res_item.PriceBreak)
+//{
+//
+////ele_item_pricebreak.ZUUID.content = Library::UUID.Generate().ToString();
+////ele_item_pricebreak.Amount = res_item_pb.Amount.content;
+////ele_item_pricebreak.BaseQuantity = res_item_pb.BaseQuantity.content;
+////ele_item_pricebreak.Cost = res_item_pb.Cost.content;
+////ele_item_pricebreak.DiscountPercent = res_item_pb.DiscountPercent;
+////ele_item_pricebreak.LineValue = res_item_pb.LineValue.content;
+////ele_item_pricebreak.Margin = res_item_pb.Margin.content;
+////ele_item_pricebreak.MarginPercent = res_item_pb.MarginPercent;
+////ele_item_pricebreak.NumberOfPicks = res_item_pb.NumberOfPicks;
+////ele_item_pricebreak.PriceUnit.content = res_item_pb.PriceUnit.content;
+////ele_item_pricebreak.PriceUnit.unitCode = res_item_pb.PriceUnit.unitCode;
+////ele_item_pricebreak.Years = res_item_pb.Years;
+////get_item_pb.PriceBreak.Create(ele_item_pricebreak);
+//}	
+//}
+//
+//
+//}
+//}
+//
+////End of logic for creating pricebreak as Custom BO
+
+// Check if there are any text to be derived on header or footer
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+if (this.AutoTextDeterminedFooter == false)
+{
+	var query = TextFragements.QueryByElements;
+	var resultAllAutoFooterText;
+	var resultAllAutoHeaderText;
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.TextPosition, "I", "EQ", "RT");
+	selectionParams.Add(query.Langu, "I", "EQ", this.DocumentLanguageCode);
+	selectionParams.Add(query.SalesOrganisationID, "I", "EQ", this.SalesAndServiceBusinessArea.SalesOrganisationID);
+	var len = this.BUS_SEG_CDE.Length();
+	//	selectionParams.Add(query.BusinessSegment.content, "I", "EQ", this.BUS_SEG_CDE.Substring(0, len));
+	if (this.AutoTextDeterminedFooter == false)
+	{
+		selectionParams.Add(query.autdetFoot, "I", "EQ", true);
+		resultAllAutoFooterText = query.ExecuteDataOnly(selectionParams);
+	}
+	selectionParams.Clear();
+	selectionParams.Add(query.TextPosition, "I", "EQ", "RT");
+	selectionParams.Add(query.Langu, "I", "EQ", this.DocumentLanguageCode);
+	selectionParams.Add(query.SalesOrganisationID, "I", "EQ", this.SalesAndServiceBusinessArea.SalesOrganisationID);
+	len = this.BUS_SEG_CDE.Length();
+	selectionParams.Add(query.BusinessSegment.content, "I", "EQ", this.BUS_SEG_CDE.Substring(0, len));
+	if (this.AutoTextDeterminedHeader == false)
+	{
+		selectionParams.Add(query.autdetHead, "I", "EQ", true);
+		resultAllAutoHeaderText = query.ExecuteDataOnly(selectionParams);
+	}
+	if (resultAllAutoFooterText.Count() > 0)
+	{
+		foreach (var Checktext in resultAllAutoFooterText)
+		{
+			var BO = TextFragements.Retrieve(Checktext.ID);
+			if (BO.MultipleCustomers.Count() > 0)
+			{ // Text fragements have customers we have to check if the Quote has same customer
+				var CustomerTF = BO.MultipleCustomers.Where(n => n.CustomerPartyID.content == this.BuyerParty.PartyKey.PartyID.content);
+				if (CustomerTF.GetFirst().IsSet())
+				{
+					this.textpreview = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+					this.textfragheaderid = BO.ID.content;
+					this.retriveTextforFooter();
+					this.textpreview.Clear();
+					this.textfragheaderid.Clear();
+					this.AutoTextDeterminedFooter = true;
+					params.Clear();
+					var p : LANGUAGEINDEPENDENT_LONG_Description;
+					p = this.ID.content.RemoveLeadingZeros();
+					params.Add(p);
+					var msg = "Quote '&1' has automatic Text " + BO.ID.content + " derived on Footer level based on Selected Customer(Account), Please check preview of Sales Quote";
+					locMsg = LocalizedMessageUtils.getMessage("OpportunityAndQuotationItems", 90, Context.GetCurrentUserLanguage(), params, msg, SeverityCode.CO_S);
+					raise AutoTextFooterMessage.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+					continue;
+				}
+			}
+			else
+			{// if Customer is not maintained we assume that this text needs to be auto derived all the time
+				this.textpreview = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+				this.textfragheaderid = BO.ID.content;
+				this.retriveTextforFooter();
+				this.textpreview.Clear();
+				this.textfragheaderid.Clear();
+				this.AutoTextDeterminedFooter = true;
+				params.Clear();
+				params.Add(this.ID.content.RemoveLeadingZeros());
+				var msg = "Quote '&1' has automatic Text " + BO.ID.content + " derived on Footer level based on  based on assigned Sales Org., Please check preview of Sales Quote";
+				locMsg = LocalizedMessageUtils.getMessage("OpportunityAndQuotationItems", 90, Context.GetCurrentUserLanguage(), params, msg, SeverityCode.CO_S);
+				raise AutoTextFooterMessage.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				continue;
+					
+			}
+		}		
+	}
+}
+if (this.AutoTextDeterminedHeader == false)
+{
+	var query = TextFragements.QueryByElements;
+	var resultAllAutoFooterText;
+	var resultAllAutoHeaderText;
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.TextPosition, "I", "EQ", "RT");
+	selectionParams.Add(query.Langu, "I", "EQ", this.DocumentLanguageCode);
+	selectionParams.Add(query.SalesOrganisationID, "I", "EQ", this.SalesAndServiceBusinessArea.SalesOrganisationID);
+	var len = this.BUS_SEG_CDE.Length();
+	//	selectionParams.Add(query.BusinessSegment.content, "I", "EQ", this.BUS_SEG_CDE.Substring(0, len));
+	if (this.AutoTextDeterminedHeader == false)
+	{
+		selectionParams.Add(query.autdetHead, "I", "EQ", true);
+		resultAllAutoHeaderText = query.ExecuteDataOnly(selectionParams);
+	}
+	if (resultAllAutoHeaderText.Count() > 0)
+	{
+		foreach (var Checktext in resultAllAutoHeaderText)
+		{
+			var BO = TextFragements.Retrieve(Checktext.ID);
+			if (BO.MultipleCustomers.Count() > 0)
+			{ // Text fragements have customers we have to check if the Quote has same customer
+				var CustomerTF = BO.MultipleCustomers.Where(n => n.CustomerPartyID.content == this.BuyerParty.PartyKey.PartyID.content);
+				if (CustomerTF.GetFirst().IsSet())
+				{
+					this.textpreview = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+					this.textfragheaderid = BO.ID.content;
+					this.retriveTextforHeader();
+					this.textpreview.Clear();
+					this.textfragheaderid.Clear();
+					this.AutoTextDeterminedHeader = true;
+					params.Clear();
+					params.Add(this.ID.content.RemoveLeadingZeros());
+					var msg = "Quote '&1' has automatic Text " + BO.ID.content + " derived on Header level based on Selected Customer(Account), Please check preview of Sales Quote";						
+					locMsg = LocalizedMessageUtils.getMessage("OpportunityAndQuotationItems", 92, Context.GetCurrentUserLanguage(), params, msg, SeverityCode.CO_S);
+					raise AutoTextFooterMessage.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+					continue;
+				}
+			}
+			else
+			{ // if Customer is not maintained we assume that this text needs to be auto derived all the time
+				this.textpreview = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+				this.textfragheaderid = BO.ID.content;
+				this.retriveTextforHeader();
+				this.textpreview.Clear();
+				this.textfragheaderid.Clear();
+				this.AutoTextDeterminedHeader = true;
+				params.Clear();
+				params.Add(this.ID.content.RemoveLeadingZeros());
+				var msg = "Quote '&1' has automatic Text " + BO.ID.content + " derived on Header level based on assigned Sales Org., Please check preview of Sales Quote";						
+				locMsg = LocalizedMessageUtils.getMessage("OpportunityAndQuotationItems", 92, Context.GetCurrentUserLanguage(), params, msg, SeverityCode.CO_S);
+				raise AutoTextFooterMessage.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				continue;
+			}
+		}		
+	}
+}
+
+////Logic to stop users with Pricing addon role save before fetching Fetch Price.
+//if (this.ZPriceValidation == "PRICE_CALLED")
+//{
+//this.ZPriceValidation = "LEFT_ITEM_PRICE_CALLED";
+//}
+////End of logic
+//
+// Set header as won 
+
+// Make Won Reason Readonly on header
+if (this.Status.ItemListCustomerQuoteLifeCycleStatusCode == "3")
+{
+	this.ZWinReasoReadonly = true;
+}
+
+
+
+//Start of Logic to read Quote Excel upload file and add Product line items
+var Body;
+var Binary : String;
+var Obj;
+var BO;
+var system;
+var getLastChange = this.SystemAdministrativeData.LastChangeDateTime;
+var getBTE = this.AttachmentFolder.DocumentList.OrderByDescending(n => n.SystemAdministrativeData.LastChangeDateTime).Where(n => n.TypeCode.content == "ZQIT").GetFirst();
+if (getBTE.IsSet() && getLastChange == getBTE.SystemAdministrativeData.LastChangeDateTime)
+{
+	
+	var http;
+	var SYS;
+	if (Context.GetSystemURL().Contains("my324496"))
+	{
+		http = "http/Itemcreation";
+		SYS = "Dev";
+	}
+
+	if (Context.GetSystemURL().Contains("my352500"))
+	{
+		http = "http/Itemcreation";
+		SYS = "Qua";
+	}
+	if (Context.GetSystemURL().Contains("my332854"))
+	{
+		http = "http/Itemcreation";
+		SYS = "Prd";
+	}
+
+	system = SYS;
+	BO = "Quote";
+	Obj = this.NodeID;
+	var Bdata = Library::Binary.ToBase64String(getBTE.FileContent.BinaryObject.content);
+	Body = "<record>" + "<system>" + system + "</system>" + "<BO>" + BO + "</BO>" + "<ObjID>" + Obj + "</ObjID>" + "<Binary>" + Bdata + "</Binary>" + "</record>";
+	var ScenarioName = "ZBI_Price_EWI_CS";
+	var ServiceName = "ZBI_Price_EWI";
+	var HttpMethod = "GET";
+	var HttpResource = http;
+	var ContentType = "";
+	var HeaderParameter : collectionof NameAndValue;
+	var URLParameter : collectionof NameAndValue;
+	var URLParameterEntry : NameAndValue;
+	var HeaderParameterEntry : NameAndValue;
+	var ws_result = WebServiceUtilities.ExecuteRESTServiceWithoutEncoding(ScenarioName, ServiceName, HttpMethod, HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+	if (!ws_result.Code.Contains("200"))
+	{
+		raise Msg.Create("E", "File Upload encountered an error, please contact admin");
+	}
+	else
+	{
+		raise Msg.Create("W", "Upload of items is in progress");
+	}
+}
+this.OpptValidation();
+
+
+var AllCount = this.Item.Where(n => (!n.WON.IsInitial())).Count();
+if (AllCount > 0)
+{
+	var Reason = this.Item.Where(n => (!n.WON.IsInitial())).GetFirst().WON;
+
+	var i = 0;
+	foreach (var item in this.Item.Where(el => (!el.WON.IsInitial())))
+	{
+		if (Reason == item.WON)
+		{
+			i = i + 1;
+			continue;
+		}
+	}
+	if (i == AllCount && !Reason.IsInitial())
+	{
+		this.ZWinReasoReadonly = false;
+		if (this.OrderReasonCode.IsInitial())
+		{
+			this.OrderReasonCode = "Z" + Reason.Substring(0, 2);
+		}
+	}
+}
+else
+{
+	this.ZWinReasoReadonly = false;
+}
+foreach (var itm in this.Item.Where(n => (!n.ZLossReason.IsInitial())))
+{
+	itm.ItemSalesTerms.CancellationReasonCode.content = itm.ZLossReason;
+	itm.ZLossReason = "";
+	itm.ZLossReason.Clear();
+}
+foreach (var itm in this.Item.Where(n => (!n.ZLossReason.IsInitial())))
+{
+	itm.ZLossReason = "";
+	itm.ZLossReason.Clear();
+}
+
+// ==================================================================
+// Open Total / Lost Total / Pending  (reporting fields)
+// One pass over the items already in memory: no Retrieve, no library
+// call. Placed after the loss-reason copy above so a line that was just
+// marked lost is already lost here. Existing totals are not touched.
+// Same line set as the Non-Lost total: non-alternative lines, no ZCOM.
+//   lost = ItemSalesTerms.CancellationReasonCode set
+//   won  = WON set          open = neither
+// A lost line whose price-break alternatives are still open adds the
+// best open alternative to Open. Pending = an open item exists and the
+// quote is not closed (result status 3 won / 4 lost).
+// NOTE: variables are function-scoped, so each is reset per line.
+// ==================================================================
+var otOpen : Amount;
+var otLost : Amount;
+var otPending : Indicator=false;
+var otNet : DecimalValue;
+var otBest : DecimalValue;
+var otCurr;
+if (this.TotalValues.IsSet())
+{
+	otCurr = this.TotalValues.NetAmount.currencyCode;
+}
+
+foreach (var otItem in this.Item)
+{
+	if (!otItem.AlternativeToItemUUID.IsInitial() || otItem.ProcessingTypeCode == "ZCOM")
+	{
+		continue;
+	}
+	var otIsLost = false;
+	if (otItem.ItemSalesTerms.IsSet())
+	{
+		if (!otItem.ItemSalesTerms.CancellationReasonCode.IsInitial())
+		{
+			otIsLost = true;
+		}
+	}
+	otNet.Clear();
+	if (otItem.ItemTotalValues.IsSet())
+	{
+		otNet = otItem.ItemTotalValues.NetAmount.content;
+	}
+
+	if (otIsLost)
+	{
+		otLost.content = otLost.content + otNet;
+		// Only lost lines need the price-break lookup
+		var otParentID = otItem.ID;
+		otBest.Clear();
+		foreach (var otPB in this.Item.Where(x => x.AlternativeToItemID == otParentID && x.PriceBreakIndicator == true))
+		{
+			var otPBLost = false;
+			if (otPB.ItemSalesTerms.IsSet())
+			{
+				if (!otPB.ItemSalesTerms.CancellationReasonCode.IsInitial())
+				{
+					otPBLost = true;
+				}
+			}
+			if (!otPBLost && otPB.WON.IsInitial())
+			{
+				otPending = true;
+				if (otPB.ItemTotalValues.IsSet())
+				{
+					if (otPB.ItemTotalValues.NetAmount.content > otBest)
+					{
+						otBest = otPB.ItemTotalValues.NetAmount.content;
+					}
+				}
+			}
+		}
+		otOpen.content = otOpen.content + otBest;
+	}
+	else
+	{
+		if (otItem.WON.IsInitial())
+		{
+			otOpen.content = otOpen.content + otNet;
+			otPending = true;
+		}
+	}
+}
+
+if (this.Status.CustomerQuoteResultStatusCode == "3" || this.Status.CustomerQuoteResultStatusCode == "4")
+{
+	otPending = false;
+}
+otOpen.currencyCode = otCurr;
+otLost.currencyCode = otCurr;
+
+// Compare before assigning - an unconditional write dirties the quote
+if (this.ZOpenTotal_SDK.content != otOpen.content || this.ZOpenTotal_SDK.currencyCode != otOpen.currencyCode)
+{
+	this.ZOpenTotal_SDK = otOpen;
+}
+if (this.ZLostTotal_SDK.content != otLost.content || this.ZLostTotal_SDK.currencyCode != otLost.currencyCode)
+{
+	this.ZLostTotal_SDK = otLost;
+}
+if (this.ZPendingInd_SDK != otPending)
+{
+	this.ZPendingInd_SDK = otPending;
+}
+
+// ==================================================================
+// Base currency total (EUR): the quote Total Non-Lost converted to EUR
+// (same idea as ZBaseCurrency_KUT on the Opportunity). Uses the value
+// already set from the library call earlier in this script - no extra
+// Retrieve or library call.
+// ==================================================================
+var bcConv : Amount;
+if (!this.TotalNonLostItems.content.IsInitial() && !this.TotalNonLostItems.currencyCode.IsInitial())
+{
+	if (this.TotalNonLostItems.currencyCode == "EUR")
+	{
+		bcConv.content = this.TotalNonLostItems.content;
+		bcConv.currencyCode = "EUR";
+	}
+	else
+	{
+		bcConv = this.TotalNonLostItems.ConvertCurrency("EUR");
+	}
+}
+// Compare before assigning - an unconditional write dirties the quote
+if (this.ZTotalBase_KUT.content != bcConv.content || this.ZTotalBase_KUT.currencyCode != bcConv.currencyCode)
+{
+	this.ZTotalBase_KUT = bcConv;
+}
+
+// Start Of Insert for CRM-4458
+var Opptys = this.OpportunityReference;
+if (Opptys.Count() > 0)
+{
+	var TotAprvl : DecimalValue;
+	var Oppty = Opptys.GetFirst().Opportunity;
+	var OpptySFDB = Oppty.SalesForecast.GetFromDB();
+	if (Oppty.OpportunityLevel != "101" && !OpptySFDB.IsInitial())
+	{
+		var LnkdQts = Oppty.BusinessTransactionDocumentReference.Where
+					   (b => b.BusinessTransactionDocumentReference.TypeCode.Contains("30") &&
+						b.BusinessTransactionDocumentRelationshipRoleCode == "2");  //Consider Successor Quotes
+		foreach (var LnkdQut in LnkdQts)
+		{
+			// Consider Approval Total of Non-lost Quotes
+			var Qut = LnkdQut.CustomerQuote;
+			if (Qut.Status.CustomerQuoteResultStatusCode != "4")
+				TotAprvl = TotAprvl + Qut.ApprovalTotal.content;
+		}
+		if (OpptySFDB.ExpectedRevenueAmount.content < TotAprvl)
+		{
+			this.IsOptyEPTLess = true;
+		}
+		else
+		{
+			this.IsOptyEPTLess = false;
+		}
+	}
+}
+
+if (this.ZOutDate.IsInitial())
+{
+	if (this.DocumentOutputRequest.IsSet())
+	{
+		if (this.DocumentOutputRequest.Item.Count() > 0)
+		{
+			// Fetch First successful Date
+			var FirstSuccessfull = this.DocumentOutputRequest.Item.Where(n => n.Status.OutputStatusCode == "2").OrderBy(n => n.SystemAdministrativeData.CreationDateTime).GetFirst();
+			if (FirstSuccessfull.IsSet())
+			{
+				this.ZOutDate = FirstSuccessfull.SystemAdministrativeData.CreationDateTime.ConvertToDate();
+			}
+		}
+	}
+}
+// End Of Insert for CRM-4458
+
+//Force fetchprice
+
+
+
+
+//end of force fetch price

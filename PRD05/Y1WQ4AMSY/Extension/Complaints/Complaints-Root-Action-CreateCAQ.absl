@@ -1,0 +1,479 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ServiceRequest
+		Node: Root
+		Action: CreateCAQ 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PlatinumEngineering;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.PDI.Utilities;
+import AP.PDI.bo;
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area = "ServiceRequestCAQ";
+var LangCode = Context.GetCurrentUserLanguage();
+var Error = SeverityCode.CO_E;
+var info = SeverityCode.CO_S;
+var ServiceTerms = this.ServiceTerms;
+var ERP;
+//Start Of Change CRM-4562
+if (this.Z8dreq_list.IsInitial())
+{
+	locMsg = LocalizedMessageUtils.getMessage(area, 11, LangCode, params, "It is mandatory to choose '8D Requested' Yes/No to create CAQ", Error);
+	raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	return;
+}
+else
+{
+	// If User missed Save after filling the screen field
+	if (this.Z8dreq_list == "00")
+	{
+		this.Requested8D = false;
+	}
+	else
+	{
+		this.Requested8D = true;
+	}
+}
+// End Of Change CRM-4562
+if (!this.AssociatedERPSystem.IsInitial())
+{
+	if (this.AssociatedERPSystem == "3")
+	{
+		ERP = "SME";
+	}
+	else if (this.AssociatedERPSystem == "2")
+	{
+		ERP = "SAP";
+	}
+
+}
+else
+{
+	if (ServiceTerms.IsSet())
+	{
+		if (this.ServiceTerms.ServicePriorityCode == "3")
+		{
+			ERP = "SME";
+		}
+		else if (this.ServiceTerms.ServicePriorityCode == "2")
+		{
+			ERP = "SAP";
+		}
+	}
+} 
+if (this.CAQNo != "")
+{
+	params.Add(this.CAQNo);
+	locMsg = LocalizedMessageUtils.getMessage(area, 4, LangCode, params, "CAQ &1 already exist for this complaint", Error);
+	raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	return;
+}
+// Intializing the Request
+var Req : CAQ.createComplanit.Request; 
+// Poppulating the paramters
+
+
+
+/* Sales Org */
+//if(this.SalesAndServiceBusinessArea.IsSet()){Req.parameters.Complaint.SalesOrganisationID = this.SalesAndServiceBusinessArea.SalesOrganisationID;}
+var UnitPtyOOD = this.SalesUnitParty;
+var OODChangeSAP;
+if (UnitPtyOOD.IsSet())
+{
+	if (UnitPtyOOD.Party.BusinessPartner.IsSet())
+	{
+		if (!UnitPtyOOD.Party.BusinessPartner.CurrentCommon.OOD_Routing.IsInitial())
+		{
+			if (UnitPtyOOD.Party.BusinessPartner.CurrentCommon.OOD_Routing == "SME") // Europe
+			{
+				if (ERP == "SME")
+				{
+					Req.parameters.Complaint.SalesOrganisationID = "1";
+				}
+				else if (ERP == "SAP")
+				{
+					Req.parameters.Complaint.SalesOrganisationID = "3";
+					OODChangeSAP = "SAP";
+				}
+				else
+				{
+					//if( ERP.IsInitial()){
+					//locMsg = LocalizedMessageUtils.getMessage(area, 11, LangCode, params, "Associated ERP field is mandatory for JDE Replacement to SAP sites", Error);
+					//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+					//return;
+					Req.parameters.Complaint.SalesOrganisationID = "3";
+					OODChangeSAP = "SAP";
+				}
+			}
+			if (UnitPtyOOD.Party.BusinessPartner.CurrentCommon.OOD_Routing == "SMA")
+			{
+				Req.parameters.Complaint.SalesOrganisationID = "2";
+			}
+
+		}
+	}
+}
+//Start Of Insert for CRM-4336/CRM-4668 - APAC CAQ Integrtaion
+var Sorg = this.SalesAndServiceBusinessArea.SalesOrganisationID;
+if (Sorg == "TSSAEROHUBAPACCHINA" || Sorg == "TSSCHINA" || Sorg == "TSSHONGKONG" || Sorg == "TSSAEROHUBAPACHK")
+{
+	Req.parameters.Complaint.SalesOrganisationID = "300";
+}
+else if (Sorg == "TSSAEROHUBAPACIN" || Sorg == "TSSINDIA")
+{
+	Req.parameters.Complaint.SalesOrganisationID = "400";
+}
+else if (Sorg == "TSSAEROHUBAPACJAPAN" || Sorg == "TSSJAPAN")
+{
+	Req.parameters.Complaint.SalesOrganisationID = "500";
+}
+
+//Raise error if Routing is blank
+if (Req.parameters.Complaint.SalesOrganisationID.IsInitial())
+{
+	locMsg = LocalizedMessageUtils.getMessage(area, 11, LangCode, params, "Unable to find the corresponding CAQ system, Please raise OTRS ticket", Error);
+	raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	return;
+}
+//End Of Insert for CRM-4336/CRM-4668  - APAC CAQ Integrtaion
+if (OODChangeSAP != "SAP")
+{
+	OODChangeSAP = UnitPtyOOD.Party.BusinessPartner.CurrentCommon.OOD_Routing;// For in, cn etc.
+}
+
+
+/* Account */
+if (this.BuyerParty.IsSet())
+{
+	// Fetch External ID
+	if (this.BuyerParty.Party.Customer.IsSet())
+	{	
+		if (this.BuyerParty.Party.Customer.ObjectIdentifierMapping.Count() > 0)
+		{
+			if (ERP == "SME")
+			{
+				Req.parameters.Complaint.BusinessPartnerInternalID = this.BuyerParty.Party.Customer.CurrentCommon.oldERPId;
+			}
+			else
+			{
+				Req.parameters.Complaint.BusinessPartnerInternalID = this.BuyerParty.Party.Customer.ObjectIdentifierMapping.Where(n => n.RemoteIdentifierDefiningSchemeCode == "888").GetFirst().RemoteObjectID.content;
+				if (Req.parameters.Complaint.BusinessPartnerInternalID.IsInitial())
+				{
+					Req.parameters.Complaint.BusinessPartnerInternalID = this.BuyerParty.Party.Customer.ObjectIdentifierMapping.GetFirst().RemoteObjectID.content;
+				}
+			}
+			//	var ID : ID = Req.parameters.Complaint.BusinessPartnerInternalID;
+			//	Req.parameters.Complaint.BusinessPartnerInternalID = ID.RemoveLeadingZeros();
+			// Req.parameters.Complaint.BusinessPartnerInternalID = this.BuyerParty.Party.BusinessPartner.CurrentCommon.oldERPId;
+		}
+	}
+}
+if (Req.parameters.Complaint.BusinessPartnerInternalID.IsInitial()) { Req.parameters.Complaint.BusinessPartnerInternalID = this.BuyerParty.Party.Customer.InternalID.RemoveLeadingZeros(); }
+
+// Start Of Insert for CRM-4347
+// Map the Dummy Customer when the Sales Org's Account data is not in S/4 system
+if (ERP == "SAP")
+{
+	var SrgsAcntQry = CAQ_SALESORG_ACNT.QueryByElements;
+	var SrgsMpdAcnts = SrgsAcntQry.ExecuteDataOnly();
+	if (this.SalesUnitParty.IsSet())
+	{
+		var SorgID = this.SalesUnitParty.PartyKey.PartyID.content;
+		var SrgsMpdAcnt;
+		foreach (var SrgsMpd in SrgsMpdAcnts)
+		{
+			if (SrgsMpd.SALES_ORG.content == SorgID)
+			{
+				SrgsMpdAcnt = SrgsMpd;
+				Req.parameters.Complaint.BusinessPartnerInternalID = SrgsMpdAcnt.MAPD_ACNT;
+				break;
+			}
+		}
+	}
+}
+// End Of Insert for CRM-4347
+
+/* String Fields */
+Req.parameters.Complaint.Compaint_RMANo1 = this.Compaint_RMANo1;
+Req.parameters.Complaint.CustomerClaimNo = this.CustomerClaimNo;
+Req.parameters.Complaint.CustomerItemNo = this.CustomerItemNo;
+Req.parameters.Complaint.EndCustomerNo = this.EndCustomerNo;
+Req.parameters.Complaint.ID = this.ID.content.RemoveLeadingZeros();
+Req.parameters.Complaint.QuantityComplained = this.QuantityComplained.content.RoundToString(0);
+//Req.parameters.Complaint.ReturnedQuantityToMC = this.ReturnedQuantityToMC.content.RoundToString(0);
+Req.parameters.Complaint.SALESTERRITORYDETCODE = this.SALESTERRITORYDETCODE;
+if (this.MainServiceReferenceObject.IsSet())
+{
+	var ProductInternal : ProductInternalID;
+	ProductInternal.content = this.MainServiceReferenceObject.MaterialKey.ProductID.content;
+	var OoDobj : OriginOfData=OriginOfData.Retrieve(ProductInternal);
+	if (OoDobj.IsSet())
+	{
+		if (UnitPtyOOD.IsSet())
+		{
+			if (UnitPtyOOD.Party.IsSet())
+			{
+				if (UnitPtyOOD.Party.BusinessPartner.IsSet())
+				{
+					foreach (var OoD in OoDobj.OriginOfData.Where(n => n.OriginOfDataID.content == OODChangeSAP))
+					{
+						if (!OoD.ShortNumber.IsInitial())
+						{
+							var isNumeric = Numeric.IsNumeric(OoD.ShortNumber);
+							if (isNumeric == true)
+							{
+								var ID : ID=OoD.ShortNumber;
+								Req.parameters.Complaint.ProductID = ID.RemoveLeadingZeros();
+								//Req.parameters.Complaint.ProductID = OoD.ShortNumber;
+							}
+							else
+							{
+								Req.parameters.Complaint.ProductID = OoD.ShortNumber;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	//Start of Insert for S/4 Hana
+	if (Req.parameters.Complaint.ProductID.IsInitial() && ERP == "SME")
+	{
+		Req.parameters.Complaint.ProductID = this.MainServiceReferenceObject.Material_V1.Common.INST_APP;
+
+		if (Req.parameters.Complaint.ProductID.IsInitial() && ERP == "SME")
+		{
+			Req.parameters.Complaint.ProductID = this.MainServiceReferenceObject.Material_V1.Common.JDEMaterialNo;
+		}
+	}
+	//End of Insert for S/4 Hana
+	if (Req.parameters.Complaint.ProductID.IsInitial())
+	{
+		Req.parameters.Complaint.ProductID = this.MainServiceReferenceObject.MaterialKey.ProductID.content; 
+	}
+}
+
+
+/* Code List but as String */
+Req.parameters.Complaint.Causer = this.Causer.GetDescription();
+//Req.parameters.Complaint.KindofDefect				= this.KindofDefect.GetDescription();
+Req.parameters.Complaint.KindofDefect = this.KindofComplaint.GetDescription(); //Mapping Cross bet KoD and KoC
+Req.parameters.Complaint.LocationOfDefectDetection = this.LocationofDefectDetectionCAQ.GetDescription();
+Req.parameters.Complaint.ReasonCode = this.ReasonForSeriousComplaint.GetDescription();
+Req.parameters.Complaint.TypeofComplaint = this.TypeofComplaint.GetDescription();
+
+/* Code List */
+if (this.TypeofComplaint != "4") // Added for CRM-5453 => Dont transfer for Logistical
+{
+	Req.parameters.Complaint.TypeofDefect1 = this.TypeofDefect1;
+	Req.parameters.Complaint.KindofComplaint = this.KindofDefect; 
+}
+
+
+/* Boolean */
+if (this.SeriousComplaint1 == true) { Req.parameters.Complaint.SeriousComplaint1 = "1"; }
+else { Req.parameters.Complaint.SeriousComplaint1 = "2"; } 
+if (this.GoodwillAcceptance == true) { Req.parameters.Complaint.WarrantyGoodwillCode = "1"; }
+else { Req.parameters.Complaint.WarrantyGoodwillCode = "2"; }
+if (this.RecurringComplaint1 == true) { Req.parameters.Complaint.RecurringComplaint1 = true; }
+else { Req.parameters.Complaint.RecurringComplaint1 = false; }
+if (this.Requested8D == true) { Req.parameters.Complaint.Requested8D = true; }
+else { Req.parameters.Complaint.Requested8D = false; }
+
+
+/* Date */
+var ReqC4CDateTime = this.RequestInitialReceiptTimePoint.TimePoint.DateTime.ConvertToGlobalDateTime();
+if (!ReqC4CDateTime.IsInitial())
+{
+	var DD = ReqC4CDateTime.GetDay();
+	var MM = ReqC4CDateTime.GetMonth();
+	var YY = ReqC4CDateTime.GetYear();
+	var ddmmyyy = DD + "." + MM + "." + YY;
+	Req.parameters.Complaint.RequestInitialReceiptTimePoint = ReqC4CDateTime;
+}
+/* Formatted Text */
+if (!this.CustomerDefectDescription.IsInitial())
+{
+	var stringnotag = StringFunctions.ZHTMLTEXT_TRANSFORM(this.CustomerDefectDescription);
+	// Start Of Insert for CRM-4617 // Add Sample Returned Date in Customer Defect Description
+	if (!this.SamplereturnedDate.IsInitial())
+	{
+		stringnotag = stringnotag + "\nSample Returned Date:" + this.SamplereturnedDate.ToString() + "\n";
+	}
+	// End Of Insert for CRM-4617
+
+	// Start Of Insert - Add Customer Target Date, Created By and Priority in Customer Defect Description
+	if (!this.ZCustomerTargetDate.IsInitial())
+	{
+		stringnotag = stringnotag + "\nCustomer Target Date: " + this.ZCustomerTargetDate.ToString();
+	}
+	var CreatorIdentity : Identity=Identity.Retrieve(this.SystemAdministrativeData.CreationIdentityUUID);
+	if (CreatorIdentity.IsSet())
+	{
+		stringnotag = stringnotag + "\nCreated By: " + CreatorIdentity.FormattedName;
+	}
+	if (!this.Priority.IsInitial())
+	{
+		stringnotag = stringnotag + "\nPriority: " + this.Priority.GetDescription();
+	}
+	// End Of Insert
+	if (this.Z8dreq_list == "01")
+	{
+		var z8dData = "\n8D Requested : Yes ";
+		stringnotag = stringnotag + z8dData;
+	}
+	else
+	{
+		var z8dData = "\n8D Requested : No ";
+		stringnotag = stringnotag + z8dData;
+	}
+	
+	//Pickslip infromation notes
+	var pickSlipinformation : String;
+	this.numberofPickupLine = this.PickSlipData.Count();
+	this.PrbatchNo.Clear();
+	this.prCustomerBatch.Clear();
+	this.prcurrentDate.Clear();
+	this.prdeliveryDate.Clear();
+	this.PrdeliveryNote.Clear();
+	this.PrdeliveryQuan.Clear();
+	this.prdeliveryQuan_UOM.Clear();
+	this.prinvoiceNo.Clear();
+	this.prorderNo.Clear();
+	this.Prpos.Clear();
+	foreach (var pickslip in this.PickSlipData)
+	{
+		this.PrbatchNo = this.PrbatchNo.Concatenate(pickslip.batchNo.RemoveLeadingZeros() + "|");
+		this.prcurrentDate = this.prcurrentDate.Concatenate(pickslip.currentDate_String + "|");
+		this.prdeliveryDate = this.prdeliveryDate.Concatenate(pickslip.deliveryDate.ToString() + "|");
+		this.PrdeliveryNote = this.PrdeliveryNote.Concatenate(pickslip.deliveryNote.RemoveLeadingZeros() + "|");
+		if (pickslip.deliveryQuan.unitCode == "ZPC" || pickslip.deliveryQuan.unitCode == "EA")
+		{
+			this.PrdeliveryQuan = this.PrdeliveryQuan.Concatenate(pickslip.deliveryQuan.content.RoundToString(0) + "|");
+		}
+		else
+		{
+			this.PrdeliveryQuan = this.PrdeliveryQuan.Concatenate(pickslip.deliveryQuan.content.RoundToString(2) + "|");
+		}
+		this.prdeliveryQuan_UOM = this.prdeliveryQuan_UOM.Concatenate(pickslip.deliveryQuan.unitCode + "|");
+		this.prinvoiceNo = this.prinvoiceNo.Concatenate(pickslip.invoiceNo.RemoveLeadingZeros() + "|");
+		this.prorderNo = this.prorderNo.Concatenate(pickslip.orderNo.RemoveLeadingZeros() + "|");
+		this.Prpos = this.Prpos.Concatenate(pickslip.pos.RemoveLeadingZeros() + "|");
+		this.prCustomerBatch = this.prCustomerBatch.Concatenate(pickslip.custBatch.RemoveLeadingZeros() + "|");
+	}
+	this.PrbatchNo = this.PrbatchNo.TrimRight("|");
+	this.prcurrentDate = this.prcurrentDate.TrimRight("|");
+	this.prdeliveryDate = this.prdeliveryDate.TrimRight("|");
+	this.PrdeliveryNote = this.PrdeliveryNote.TrimRight("|");
+	this.PrdeliveryQuan = this.PrdeliveryQuan.TrimRight("|");
+	this.prdeliveryQuan_UOM = this.prdeliveryQuan_UOM.TrimRight("|");
+	this.prinvoiceNo = this.prinvoiceNo.TrimRight("|");
+	this.prorderNo = this.prorderNo.TrimRight("|");
+	this.Prpos = this.Prpos.TrimRight("|");
+	this.prCustomerBatch = this.prCustomerBatch.TrimRight("|");
+	if (this.numberofPickupLine > 0)
+	{
+		pickSlipinformation = "\nPickslip Information:" + "\nDelivery Note: " + this.PrdeliveryNote + "\nPos: " + this.Prpos + "\nVendor Batch No.: " + this.PrbatchNo +
+		"\nCustomer Batch No.: " + this.prCustomerBatch +
+		"\nDelivery Date: " + this.prdeliveryDate + "\nOrder No: " + this.prorderNo + "\nDelivery Quantity: " + this.PrdeliveryQuan + "\nInvoice No.: " + this.prinvoiceNo;
+		stringnotag = stringnotag + pickSlipinformation;
+		if (!stringnotag.IsInitial()) { Req.parameters.Complaint.CustomerDefectDescription = stringnotag; } 
+	}
+	else
+	{
+		if (!stringnotag.IsInitial()) { Req.parameters.Complaint.CustomerDefectDescription = stringnotag; } 
+	}
+	if (!stringnotag.IsInitial()) { Req.parameters.Complaint.CustomerDefectDescription = stringnotag; } 
+}
+// Add pickslip information in Customer Defect Description
+
+if (!this.TSSDefectDesciption.IsInitial())
+{
+	var stringnotag = StringFunctions.ZHTMLTEXT_TRANSFORM(this.TSSDefectDesciption);
+	if (!stringnotag.IsInitial()) { Req.parameters.Complaint.TSSDefectDesciption = stringnotag; }
+}
+/* fetch CAQ Complaint Created By */
+var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+if (Ident.IsSet())
+{
+	//Req.parameters.Complaint.CreatedBy = Ident.ID.content + "@trelleborg.com";
+	//var ReturnUser = StringFunctions.ZSTRING_QU(Ident.ID.content,".");
+	//var name1 = ReturnUser.GetFirst();
+	//var name2 = ReturnUser.GetLast();
+	//var usernameCAQ = name1.Substring(0,2) + name2.Substring(0,2);
+	// Call Odata to fetch Kurz user of CAQ
+	
+	var HttpMethod = "GET";
+	var HttpResource = "";
+	var ContentType = "";
+	var URLParameter : collectionof NameAndValue;
+	var URLParameterEntry : NameAndValue;
+	var Body = "";
+	var HeaderParameter : collectionof NameAndValue;
+	URLParameterEntry.Name = "$filter";
+	URLParameterEntry.Value = "LOGIN_USER eq " + "'" + Ident.ID.content + "'";
+	URLParameter.Add(URLParameterEntry);
+	var ws_result = WebServiceUtilities.ExecuteRESTService("CAQDB", "CAQUser", HttpMethod, HttpResource, URLParameter, HeaderParameter,
+					ContentType, Body);
+	var a = ws_result.RequestURL;
+	var b = ws_result.Content;
+	if (!ws_result.IsInitial() && !b.IsInitial())
+	{
+		var keys : collectionof LANGUAGEINDEPENDENT_Text;
+		var key;
+		key = "value[1].KURZ";
+		keys.Add(key);
+		var JSONResult : JsonResult;
+		JSONResult = Json.ParseKeyValues(keys, b);
+		if (!JSONResult.KeyValue.GetFirst().Value.IsInitial())
+		{
+			Req.parameters.Complaint.CreatedBy = JSONResult.KeyValue.GetFirst().Value;
+		}
+		else
+		{
+			Req.parameters.Complaint.CreatedBy = Ident.ID.content;//usernameCAQ;
+		}
+	}
+	else
+	{
+		Req.parameters.Complaint.CreatedBy = Ident.ID.content;//usernameCAQ;
+	}
+	
+}	
+
+// Req.parameters.Complaint.WarrantyGoodwillCode = this.Warra
+params.Clear();
+var Res = CAQ.createComplanit(Req, "", "CAQ_Creation");
+if (Res.CommunicationFault.MaximumLogItemSeverityCode == "3")
+{
+	locMsg = LocalizedMessageUtils.getMessage(area, 2, LangCode, params, "Error connecting CAQ System, Please retry after sometime or check with System Administrators.", Error);
+	raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+}
+else
+{
+	var CAQNo = Res.parameters.CAQNo;
+	params.Add(CAQNo);
+	if (!CAQNo.IsInitial())
+	{
+		locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "CAQ ID '&1' is created, Please check CAQ System for further process.", info);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		this.CAQNo = CAQNo;
+		this.CAQPosition = 1;
+	}
+	else
+	{
+		locMsg = LocalizedMessageUtils.getMessage(area, 2, LangCode, params, "Error generating CAQ ID, Please retry after sometime or check with System Administrators.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	}
+}		

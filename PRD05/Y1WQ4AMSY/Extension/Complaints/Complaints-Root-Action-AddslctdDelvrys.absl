@@ -1,0 +1,42 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ServiceRequest
+		Node: Root
+		Action: AddslctdDelvrys 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+var pickslip : elementsof this.PickSlipData;
+var pickslips : collectionof elementsof this.PickSlipData;
+ 
+foreach (var Dlvry in this.TrnsDeliveries.Where(d => d.selected == true))
+{
+	pickslip.deliveryNote = Dlvry.deliveryNumber;
+	pickslip.pos = Dlvry.itemPosition;
+	pickslip.batchNo = Dlvry.vendorBatchNumber;
+	pickslip.deliveryDate = Dlvry.deliveryDate;
+	pickslip.orderNo = Dlvry.salesOrderNumber;
+	pickslip.deliveryQuan.content = Dlvry.deliveredQuantity;
+	pickslip.deliveryQuan.unitCode = Dlvry.unitOfMeasure;
+	pickslip.invoiceNo = Dlvry.invoiceNumber;
+	pickslip.currentDate_String = Dlvry.manufacturingDate;
+	pickslip.custBatch = Dlvry.customerBatchNumber;
+	pickslip.Plant  = Dlvry.plant;
+
+	pickslips.Add(pickslip);
+
+}
+if (pickslips.Count() > 0)
+{
+	this.PickSlipData.CreateMass(pickslips);
+}
+if (this.TrnsDeliveries.Count() > 0)
+{
+	this.TrnsDeliveries.Delete();
+}

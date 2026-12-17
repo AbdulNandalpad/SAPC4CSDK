@@ -1,0 +1,49 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Validation: Action 
+
+		Script file signature
+		----------------------------
+		Returns: Boolean
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	  - This validation script can have a return value of either true or false, which determines whether the action implemented by SAP is executed or not.
+		All fields in this business object are read-only and cannot be changed.
+*/
+
+import ABSL;
+import AP.Common.GDT as CGDT;
+
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var items = this.Item;
+
+//Pricing logic to allow uses to fetch price even after saving the line item.
+//foreach (var res in items)
+//{
+	//if (res.ZPriceChange_KUT == true || res.ZMarginChange_KUT == true || res.ZCostChange_KUT == true )
+	//{
+		//raise SalesQuoteNeedsToBeSaved.Create("W", "There is a change in line Item: -> " + res.ID.RemoveLeadingZeros() + " Please fetch price before submitting the quote" );
+		//return false;
+		//break;		
+	//}
+//}
+var isQuoteValid = true;
+isQuoteValid = true;
+// No need to check this for S4 Quote
+if (this.GetFirst().ProcessingTypeCode == "AG")
+{
+	if (this.GetFirst().ZMargin.content.IsInitial())	
+	{
+		isQuoteValid = false;
+		raise SalesQuoteNeedsToBeSaved.Create("E", "Please Save before the Submit to calculate Data");		
+	}
+}
+return isQuoteValid;

@@ -1,0 +1,285 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Lead
+		Node: Root
+		Action: DetermineOrg 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+var COMB_PC_MC_ALL;
+var COMB_LEAD_ALL;
+var VAL_LEAD_ALL;
+var COUNTRY;
+var STATE;
+var SALESORGID;
+var LeadNames;
+var LeadName;
+var Name;
+var SMCLeadName;
+var LeadText;
+var BusSeg;
+
+var LeadID = this.ID;
+var Lean = LeanLead.Retrieve(LeadID);
+if (Lean.ProspectParty.IsSet())
+{
+	this.ExtAccount = true;
+}
+else
+{
+	this.ExtAccount = false;
+}
+
+if (!this.ExtAccount)
+{
+	var LeadUUID = this.UUID;
+	var Continent = this.Continent;
+	if (this.BUS_SEG_CDE.IsInitial())
+	{
+		BusSeg = this.LeadSeg.content;
+	}
+	else
+	{
+		BusSeg = this.BUS_SEG_CDE;
+	}
+	var LeadDetails = LeanLead.Retrieve(LeadUUID);
+	var Mkt = this.MarketingUnitParty;
+
+	
+	
+
+	if (LeadDetails.IsSet())
+	{
+		if (!LeadDetails.Address.IsInitial())
+		{
+			var Lead = LeadDetails.Association::Lead;
+			COUNTRY = LeadDetails.Address.PostalAddressElements.CountryCode; 
+			STATE = LeadDetails.Address.PostalAddressElements.RegionCode.content;
+			LeadText = Lead.Name.content.ToUpperCase();
+		}
+	}
+
+
+	if (this.Continent.IsInitial())
+	{
+		var Cont = MUNIT_CONTIENT.QueryByElements;
+		var ContParam = Cont.CreateSelectionParams();
+		ContParam.Add(Cont.COUNTRY, "I", "EQ", COUNTRY);
+		var ContResult = Cont.Execute(ContParam);
+		if (ContResult.GetFirst().IsSet())
+		{
+			var lv_continent = ContResult.TEXT.GetFirst().CONTINENT.content;
+			this.Continent = lv_continent;
+		
+			var unit = ContResult.GetFirst().Element::MCOMP.content;
+			this.MarkCompany.content = unit;
+		}
+	}
+		
+	
+	var ConfigQry = CONFIG.QueryByElements;
+	var ConfigPrm = ConfigQry.CreateSelectionParams();
+	ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "SMC_LEAD_ORG");
+	var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+	if (!ConfigRst.Count().IsInitial())
+	{
+		LeadNames = ConfigRst.GetFirst().VALUE;
+		if (!LeadNames.IsInitial())
+		{
+			var Names = StringFunctions.ZSTRING_URL(LeadNames, ";");
+			foreach (Name in Names)
+			{
+				LeadName = Name;
+				//LeadName = LeadNames;
+				var StrResult = LeadText.Contains(LeadName);
+				if (StrResult == true) 
+				{
+					SMCLeadName = LeadName;
+				}
+			}
+		}
+	}
+
+	
+	var LeadQry = LeadRecipients.QueryByElements;
+	var LeadQryPrm = LeadQry.CreateSelectionParams();
+	LeadQryPrm.Add(LeadQry.RouteIdent.content, "I", "EQ", "02");//Sales Org Identification
+	var LeadQryRst = LeadQry.Execute(LeadQryPrm);
+	if (LeadQryRst.Count() > 0)
+	{
+		if (!SMCLeadName.IsInitial())
+		{
+			COMB_PC_MC_ALL = LeadQryRst.Where(n => n.LeadName.content.Contains(SMCLeadName) && n.ContText.content == this.Continent);
+			if (COMB_PC_MC_ALL.Count() > 0)
+			{
+				SALESORGID = COMB_PC_MC_ALL.GetFirst().ZOrgId;
+			}
+		}
+		else
+		{
+			COMB_PC_MC_ALL = LeadQryRst.Where(n => n.ContText.content == this.Continent && n.Country == COUNTRY); 
+			if (COMB_PC_MC_ALL.Count() > 0)
+			{
+				COMB_LEAD_ALL = COMB_PC_MC_ALL;
+				if ((this.Continent.Matches("North America")) && (!STATE.IsInitial()))
+				{
+					COMB_LEAD_ALL = COMB_PC_MC_ALL.Where(n => n.ZState.content.Matches(STATE));
+				}
+				if (COMB_LEAD_ALL.Count() == 0)
+				{
+					COMB_LEAD_ALL = COMB_PC_MC_ALL;
+				}
+
+							
+			}
+		}
+		/*else
+		{
+				COMB_PC_MC_ALL = LeadQryRst.Where(n=>n.ContText.content == this.Continent);
+				if(COMB_PC_MC_ALL.Count() > 0)
+				{
+					COMB_LEAD_ALL = COMB_PC_MC_ALL;
+				}
+		}*/
+
+		if (COMB_LEAD_ALL.Count() > 0)
+		{
+			if (!BusSeg.IsInitial())
+			{
+				foreach (VAL_LEAD_ALL in COMB_LEAD_ALL)
+				{
+					if (VAL_LEAD_ALL.Segments.Count() > 0)
+					{
+						var Segments = VAL_LEAD_ALL.Segments;
+						var Segment = Segments.Where(n => n.BuSeg.content.Matches(BusSeg));
+						if (Segment.GetFirst().IsSet())
+						{
+							SALESORGID = VAL_LEAD_ALL.ZOrgId;
+						}
+					}
+				}
+			}
+			else
+			{
+				foreach (VAL_LEAD_ALL in COMB_LEAD_ALL)
+				{
+					var Segments = VAL_LEAD_ALL.Segments;
+					var Segment = Segments.Where(n => n.BuSeg.content.IsInitial());
+					if (Segment.GetFirst().IsSet())
+					{
+						SALESORGID = VAL_LEAD_ALL.ZOrgId;
+					}
+				}
+			}
+		}
+							
+
+	}
+
+	if (!SALESORGID.IsInitial())
+	{
+		if (this.SalesAndServiceBusinessArea.IsSet())
+		{
+			//if (this.SalesAndServiceBusinessArea.SalesOrganisationID.IsInitial())
+			//{
+			this.SalesAndServiceBusinessArea.SalesOrganisationID = SALESORGID;
+			this.SalesAndServiceBusinessArea.DistributionChannelCode.content = "01"; 
+			//}
+		}
+		else
+		{
+			var LeadSales : elementsof this.SalesAndServiceBusinessArea;
+			LeadSales.SalesOrganisationID = SALESORGID;
+			LeadSales.DistributionChannelCode.content = "01";
+			this.SalesAndServiceBusinessArea.Create(LeadSales);
+		}
+	}
+
+	else//if sales org not determined then,feth the leads based on the CONTINENT
+	{
+		COMB_PC_MC_ALL = LeadQryRst.Where(n => n.ContText.content == this.Continent);
+		if (COMB_PC_MC_ALL.Count() > 0)
+		{
+						
+			COMB_LEAD_ALL = COMB_PC_MC_ALL.Where(n => n.Country.IsInitial());
+			if (COMB_LEAD_ALL.Count() == 0)
+			{
+				COMB_LEAD_ALL = COMB_PC_MC_ALL;
+			}
+		}
+
+		if (COMB_LEAD_ALL.Count() > 0)
+		{
+			if (!BusSeg.IsInitial())
+			{
+				foreach (VAL_LEAD_ALL in COMB_LEAD_ALL)
+				{
+					if (VAL_LEAD_ALL.Segments.Count() > 0)
+					{
+						var Segments = VAL_LEAD_ALL.Segments;
+						var Segment = Segments.Where(n => n.BuSeg.content.Matches(BusSeg));
+						if (Segment.GetFirst().IsSet())
+						{
+							SALESORGID = VAL_LEAD_ALL.ZOrgId;
+						}
+					}
+				}
+			}
+			else
+			{
+				foreach (VAL_LEAD_ALL in COMB_LEAD_ALL)
+				{
+					var Segments = VAL_LEAD_ALL.Segments;
+					var Segment = Segments.Where(n => n.BuSeg.content.IsInitial());
+					if (Segment.GetFirst().IsSet())
+					{
+						SALESORGID = VAL_LEAD_ALL.ZOrgId;
+					}
+				}
+			}
+		}
+						
+		if (!SALESORGID.IsInitial())
+		{
+			if (this.SalesAndServiceBusinessArea.IsSet())
+			{
+				//if (this.SalesAndServiceBusinessArea.SalesOrganisationID.IsInitial())
+				//{
+				this.SalesAndServiceBusinessArea.SalesOrganisationID = SALESORGID;
+				this.SalesAndServiceBusinessArea.DistributionChannelCode.content = "01"; 
+				//}
+			}
+			else
+			{
+				var LeadSales : elementsof this.SalesAndServiceBusinessArea;
+				LeadSales.SalesOrganisationID = SALESORGID;
+				LeadSales.DistributionChannelCode.content = "01";
+				this.SalesAndServiceBusinessArea.Create(LeadSales);
+			}
+		}
+
+	
+	}
+}
+if (this.ExtAccount)
+{
+	var cust = this.ProspectParty.Customer;
+	if (cust.IsSet())
+	{
+		var custSareas = cust.SalesArrangement;
+		if (custSareas.Count() > 0 && custSareas.GetFirst().SalesOrganisation_V1.IsSet())
+		{
+			var SOrg = custSareas.GetFirst().SalesOrganisation_V1.ID;
+			this.SalesAndServiceBusinessArea.SalesOrganisationID = SOrg;
+
+		}
+	}
+}
+

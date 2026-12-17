@@ -1,0 +1,55 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: EARDelete 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+import AP.CRM.Global;
+
+
+if(!this.ID.content.IsInitial())
+{
+	var RefDoc = this.ReferenceDocument;
+	if(RefDoc.IsSet())
+	{
+		if(RefDoc.Opportunity.IsSet())
+		{	
+			var RefOppt = RefDoc.Opportunity;
+			var EARID   = this.ID.content;
+			if(!EARID.IsInitial())
+			{
+				if(RefOppt.IsSet())
+				{
+					var Item = RefOppt.Item.Where(it=>it.ID == this.ItemID);
+					if(Item.GetFirst().IsSet())
+					{
+						foreach(var Itm in RefOppt.Item)
+						{
+
+							var EARItems = Itm.EARItems;
+					
+							var RefItm = EARItems.Where(n => n.EARID.content == EARID);
+							if(RefItm.Count() > 0)
+							{
+								RefItm.Delete();
+								this.Function::Delete();
+							}
+
+						}
+  
+					
+					}
+			}
+			}
+		}
+	}
+}this.Function::Delete();

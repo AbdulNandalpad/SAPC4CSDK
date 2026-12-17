@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20260909" time="120425" uuid="179F5EC46A3B4AB1A90E6BC9F064E654" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_ZAONCED3B7945CE4AE32/ass:ZPROMOTIONS04106D23BD88DA79" type="BusinessObjectNode" d2p1:mdrsBinding="ZActivity_Promotion.zpromotions" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_ZAONCED3B7945CE4AE32" dataSource="DS" d3p1:mdrsName="ZActivity_Promotion.zpromotions" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="ZPROMOOTIONS70C540E7DE451305" binding="ZPROMOIONID0DA37137300F9CAC-CONTENT" d3p1:mdrsName="ZPromotionID/content" />
+      <sadl:attribute name="ZPROMOOTIONS78F728F8B8105E31" binding="ZPROMONNAME60E1DBE9AA6392DC-CONTENT" d3p1:mdrsName="ZPromotionName/content" />
+      <sadl:structure name="TOPAREOTIONS1423040014281742" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="ZUUIDCOTIONS10419DC7CD80595B" binding="ZUUIDB6AD8E91D309282F-CONTENT" d3p1:mdrsName="ZUUID/content" />
+        <sadl:attribute name="ZACTIVOTIONS83C171B97F2D5C4F" binding="ZACTIVYTYPEBFAF232ADC44EB2B" d3p1:mdrsName="ZActivityType" />
+        <sadl:attribute name="ZGROUPOTIONS908246CB50DACF1D" binding="ZGROUPCODE0D1F957162D90772" d3p1:mdrsName="ZGroupCode" />
+        <sadl:attribute name="ZTASKIOTIONS29E4CA338FDBEEF8" binding="ZTASKID7131530FA360158C-CONTENT" d3p1:mdrsName="ZTASKID/content" />
+      </sadl:structure>
+      <sadl:structure name="TOPROMOTIONS5B95A3BE693EFCFA" binding="ass:TOPROMOTION5DFB023ED37F7AB9" d3p1:mdrsName="toPromotion">
+        <sadl:attribute name="IDTOPROTIONS2AC17E5BCC9E1FAA" binding="ID" d3p1:mdrsName="ID" />
+        <sadl:attribute name="TYPECOOTIONS36F4FF0D87D4ADEC" binding="TYPE_CODE" d3p1:mdrsName="TypeCode" />
+        <sadl:attribute name="NAMECOOTIONS2BF58E40D0443889" binding="NAME-CONTENT" d3p1:mdrsName="Name/content" />
+        <sadl:attribute name="ACCOUNOTIONSAFB0EEE3336166C3" binding="ACCOUNT_TYPE" d3p1:mdrsName="AccountType" />
+        <sadl:attribute name="PROMOTOTIONSEDF4CF9C24B839E2" binding="PROMOTION_TYPE" d3p1:mdrsName="PromotionType" />
+        <sadl:attribute name="STATUSOTIONS3C7432B5F141230D" binding="STATUS-LIFE_CYCLE_STATUS_CODE" d3p1:mdrsName="Status/LifeCycleStatusCode" />
+        <sadl:attribute name="STATUSOTIONSBEE591A15A686A45" binding="STATUS-CANCELLATION_STATUS_CODE" d3p1:mdrsName="Status/CancellationStatusCode" />
+        <sadl:attribute name="STATUSOTIONS90F20E8F48B96EB0" binding="STATUS-EXTERNAL_STATUS_CODE" d3p1:mdrsName="Status/ExternalStatusCode" />
+        <sadl:attribute name="STATUSOTIONS40F3D4B4903412A4" binding="STATUS-INFO_LC_STATUS_CODE" d3p1:mdrsName="Status/InformationLifeCycleStatusCode" />
+        <sadl:attribute name="STATUSOTIONSB5BD7EF9D9BF720C" binding="STATUS-CONSISTENCY_STATUS_CODE" d3p1:mdrsName="Status/ConsistencyStatusCode" />
+        <sadl:attribute name="TARGETOTIONSBF223D58ABE9BA87" binding="TARGET_GROUP_ID-CONTENT" d3p1:mdrsName="TargetGroupId/content" />
+        <sadl:attribute name="TARGETOTIONS3EB1B4B29123D42C" binding="TARGET_GROUP_DESCRIPTION-CONTENT" d3p1:mdrsName="TargetGroupDescription/content" />
+      </sadl:structure>
+      <sadl:structure name="TOACTIOTIONS4D6AD3FFB8165491" binding="ass:TOACTIVITY7FED5658CDA15E63" d3p1:mdrsName="toActivity">
+        <sadl:attribute name="PROCESOTIONS2F23D090518620F1" binding="PROCESSING_TYPE_CODE" d3p1:mdrsName="ProcessingTypeCode" />
+        <sadl:attribute name="UUIDTOOTIONSA347B75DA8D4CCB8" binding="UUID" d3p1:mdrsName="UUID" />
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

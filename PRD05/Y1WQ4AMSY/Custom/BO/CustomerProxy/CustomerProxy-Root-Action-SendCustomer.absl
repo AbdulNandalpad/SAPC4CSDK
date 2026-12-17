@@ -1,0 +1,298 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerProxy
+		Node: Root
+		Action: SendCustomer 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+Development request :
+JIRA 2402 :Modifying data which gets sent to Process Director.	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import CommunicationServicesManagement.Global;
+
+var CPQry = CustomerProxy.QueryByElements;
+var CPPrm = CPQry.CreateSelectionParams();
+CPPrm.Add(CPQry.AccountUUID.content, "I", "EQ", this.AccountUUID.content);
+var CPRst = CPQry.Execute(CPPrm);
+var validationThrough = true;
+foreach (var obj in CPRst.Where(n => n.GetObjectNodeReference().UUID.content != this.GetObjectNodeReference().UUID.content)) { obj.Delete(); }
+
+var Cust : Customer=Customer.Retrieve(this.AccountUUID);
+if (Cust.IsSet())
+{
+	// Validations on Customers : Bus Seg, Mkt Seg and Terr
+	var mktseg = Cust.CurrentCommon.MKT_SEG_CODE.GetDescription();
+	if (Cust.CurrentCommon.MKT_SEG_CODE != "" && mktseg == "")
+	{
+		raise MsgException.Create("E", "Please Correct Market Segment Code before sending data to Process Director");
+		validationThrough = false;
+	}
+	var mktseggrp = Cust.CurrentCommon.MKT_SEG_GRP_CDE.GetDescription();
+	if (Cust.CurrentCommon.MKT_SEG_GRP_CDE != "" && mktseggrp == "")
+	{
+		raise MsgException.Create("E", "Please Correct Market Segment Group Code before sending data to Process Director");
+		validationThrough = false;
+	}
+	if (validationThrough == true)
+	{
+		if (Cust.SalesArrangement.Count().IsInitial()) raise MsgException.Create("E", "Please maintain a Sales Organization and trigger the request again");
+		else
+		{
+		
+			var Req : Library::StartWFRequest.StartWorkflowRequestAllParams.Request;
+			var ReqParam = Req.requestParameters;
+			var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+			var Emp : Employee;
+			var Blank = " ";
+			var CurDefAddInfo;
+			var Email;
+
+			if (Ident.IsSet()) Emp = Employee.Retrieve(Ident.BusinessPartnerUUID);
+
+			ReqParam.accountId = Cust.InternalID.RemoveLeadingZeros();
+
+			var CurBusChar = Cust.CurrentBusinessCharacters;
+			if (CurBusChar.IsSet())
+			{
+				if (CurBusChar.ProspectIndicator) ReqParam.requestType = "1";
+				else ReqParam.requestType = "2";
+			}
+
+			var CurRole = Cust.CustomerRole;
+			if (CurRole.IsSet()) ReqParam.roleCode = CurRole.RoleCode.content;
+
+			if (Emp.IsSet())
+			{
+				CurDefAddInfo = Emp.CurrentDefaultEmployeeWorkplaceAddressInformation;
+				if (CurDefAddInfo.IsSet())
+				{
+					Email = CurDefAddInfo.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail;
+					if (Email.IsSet()) ReqParam.requesterEmail = Email.URI.content;
+				}
+			}
+
+			if (ReqParam.requesterEmail.IsInitial()) ReqParam.requesterEmail = "No email exist";
+
+			// Derived
+			if (Cust.ABCClassifications.IsSet()) ReqParam.classCde = Cust.ABCClassifications.CustomerABCClassificationCode.content;
+			if (ReqParam.classCde.IsInitial()) ReqParam.classCde = Blank;
+			ReqParam.mailName = Cust.CurrentCommon.BusinessPartnerFormattedName;
+
+			var Name = Cust.CurrentCommon.Organisation.Name;
+			ReqParam.addrName = Name.FirstLineName;
+			//ReqParam.addrLine1Desc			= Name.SecondLineName;
+
+			if (ReqParam.addrLine1Desc.IsInitial()) ReqParam.addrLine1Desc = Blank;
+
+			if (Cust.CurrentDefaultAddressInformation.IsSet())
+			{
+				var add = Cust.CurrentDefaultAddressInformation.Address;
+				var addDeter = Cust.CurrentDefaultAddressInformation.AddressCurrentAddressDeterminationProcesses;
+				var addComm = add.CommunicationPreference;
+				var addPost = add.DefaultPostalAddressRepresentation;
+
+				if (addComm.IsSet())
+				{
+					ReqParam.addrLocName = addComm.CorrespondenceLanguageCode.ToString();
+					ReqParam.languageCde = addComm.CorrespondenceLanguageCode.ToString();
+				}
+
+				if (addPost.IsSet())
+				{
+					ReqParam.addrLine1Desc = addPost.AdditionalStreetPrefixName;
+					ReqParam.addrLine2Desc = addPost.StreetName;
+					ReqParam.addrLine3Desc = addPost.StreetPrefixName;
+					ReqParam.cityName = addPost.CityName;
+					ReqParam.cityZipCde = addPost.StreetPostalCode;
+					ReqParam.countryCde = addPost.CountryCode;
+					ReqParam.state = addPost.RegionCode.GetDescription();
+					//	ReqParam.addrLine2Desc	= addPost.
+				
+				}
+
+				if (addDeter.IsSet())
+				{
+					if (addDeter.BillToAddressDeterminationProcessRelevanceCode != "1" && addDeter.DeliveryAddressDeterminationProcessRelevanceCode != "1") ReqParam.addrFlg = "X";
+					else if (addDeter.BillToAddressDeterminationProcessRelevanceCode != "1") ReqParam.addrFlg = "B";
+					else if (addDeter.DeliveryAddressDeterminationProcessRelevanceCode != "1") ReqParam.addrFlg = "S";
+				}
+			}
+
+			if (ReqParam.addrLocName.IsInitial()) ReqParam.addrLocName = Blank;
+			if (ReqParam.languageCde.IsInitial()) ReqParam.languageCde = Blank;
+			if (ReqParam.addrLine2Desc.IsInitial()) ReqParam.addrLine2Desc = Blank;
+			if (ReqParam.addrLine3Desc.IsInitial()) ReqParam.addrLine3Desc = Blank;
+			if (ReqParam.cityName.IsInitial()) ReqParam.cityName = Blank;
+			if (ReqParam.cityZipCde.IsInitial()) ReqParam.cityZipCde = Blank;
+
+			if (!Cust.ObjectIdentifierMapping.Count().IsInitial())
+			{
+				var OIM = Cust.ObjectIdentifierMapping.Where(n => n.RemoteIdentifierDefiningSchemeCode == "918").GetFirst();
+				if (OIM.IsSet())
+				{
+					ReqParam.addrNbr = OIM.RemoteObjectID.content;
+					if (ReqParam.addrNbr.IsInitial())
+					{
+						OIM = Cust.ObjectIdentifierMapping.GetFirst();
+						ReqParam.addrNbr = OIM.RemoteObjectID.content;
+					}
+				}
+			}
+
+			if (ReqParam.addrNbr.IsInitial()) ReqParam.addrNbr = Blank;
+
+			var SalesArrangement = Cust.SalesArrangement.GetFirst();
+			var SalesPaymentTerms = SalesArrangement.Element::PaymentTerms;
+			var SalesOrg = SalesArrangement.SalesOrganisation_V1;
+		
+			var DelTerms = SalesArrangement.DeliveryTerms;
+			// **** Dev : Dhruvin.Mehta , JIRA : 2402 ****//
+			//if (SalesPaymentTerms.IsSet())					ReqParam.payTermsCde = SalesPaymentTerms.CashDiscountTermsCode.content;
+			if (!SalesPaymentTerms.IsInitial()) ReqParam.payTermsCde = SalesPaymentTerms;
+			// **** Dev : Dhruvin.Mehta , JIRA : 2402 ****//
+			ReqParam.creditLimitAmt = SalesArrangement.CreditLimit.content.ToString();
+			ReqParam.minimumOrderValue = SalesArrangement.MOV_MC;
+			ReqParam.carrier = SalesArrangement.Carrier;
+
+			if (SalesArrangement.PartialShip) ReqParam.partialShipment = "Y";
+			else ReqParam.partialShipment = "N";
+
+			if (SalesOrg.IsSet())
+			{
+				ReqParam.companyExternalId = SalesOrg.ID;
+				if (SalesOrg.ID == "TSSGERMANY" || SalesOrg.ID == "TSSTURKEY" || SalesOrg.ID == "TSSHUNGARY" || SalesOrg.ID == "TSSBULGARIA")
+				{
+					raise MsgException.Create("E", "Process Director is not supported for SAP sites, please create a Change request from toolbar button on Top right");
+					return;
+				}
+			}
+
+			if (DelTerms.IsSet()) ReqParam.incotermsCde = DelTerms.Incoterms.ClassificationCode;
+			if (ReqParam.payTermsCde.IsInitial()) ReqParam.payTermsCde = Blank;
+			if (ReqParam.creditLimitAmt.IsInitial()) ReqParam.creditLimitAmt = Blank;
+			if (ReqParam.minimumOrderValue.IsInitial()) ReqParam.minimumOrderValue = Blank;
+			if (ReqParam.carrier.IsInitial()) ReqParam.carrier = Blank;
+			if (ReqParam.incotermsCde.IsInitial()) ReqParam.incotermsCde = Blank;
+
+			foreach (var party in Cust.CurrentEmployeeResponsible)
+			{
+				switch (party.PartyRoleCode)
+				{
+					case "ZADDS"
+					{
+						Emp = party.Employee;
+						if (Emp.IsSet())
+						{
+							CurDefAddInfo = Emp.CurrentDefaultEmployeeWorkplaceAddressInformation;
+							if (CurDefAddInfo.IsSet())
+							{
+								Email = CurDefAddInfo.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail;
+								if (Email.IsSet()) ReqParam.addContactCde = Email.URI.content;
+							}
+						}
+					}
+					case "ZAPPI"
+					{
+						Emp = party.Employee;
+						if (Emp.IsSet())
+						{
+							CurDefAddInfo = Emp.CurrentDefaultEmployeeWorkplaceAddressInformation;
+							if (CurDefAddInfo.IsSet())
+							{
+								Email = CurDefAddInfo.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail;
+								if (Email.IsSet()) ReqParam.techSppCde = Email.URI.content;
+							}
+						}
+					}
+					case "ZINSS"
+					{
+						Emp = party.Employee;
+						if (Emp.IsSet())
+						{
+							CurDefAddInfo = Emp.CurrentDefaultEmployeeWorkplaceAddressInformation;
+							if (CurDefAddInfo.IsSet())
+							{
+								Email = CurDefAddInfo.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail;
+								if (Email.IsSet()) ReqParam.insSalesCde = Email.URI.content;
+							}
+						}
+					}
+					case "ZOUTS"
+					{
+						Emp = party.Employee;
+						if (Emp.IsSet())
+						{
+							CurDefAddInfo = Emp.CurrentDefaultEmployeeWorkplaceAddressInformation;
+							if (CurDefAddInfo.IsSet())
+							{
+								Email = CurDefAddInfo.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail;
+								if (Email.IsSet()) ReqParam.outSalesCde = Email.URI.content;
+							}
+						}
+					}
+				}
+			}
+		 
+
+			if (ReqParam.addContactCde.IsInitial()) ReqParam.addContactCde = Blank;
+			if (ReqParam.techSppCde.IsInitial()) ReqParam.techSppCde = Blank;
+			if (ReqParam.insSalesCde.IsInitial()) ReqParam.insSalesCde = Blank;
+			if (ReqParam.outSalesCde.IsInitial()) ReqParam.outSalesCde = Blank;
+
+			// Custom
+			ReqParam.taxCde = Cust.CurrentCommon.VAT_Number;
+		
+			if (Cust.CurrentCommon.NewAcquisition) ReqParam.newAcquisition = "Y";
+			else ReqParam.newAcquisition = "N";
+
+			ReqParam.addrNameLatin = Cust.CurrentCommon.NameLatin;
+			ReqParam.applicCde = Cust.CurrentCommon.ApplicationCode;
+			ReqParam.businessSegmentCode = Cust.CurrentCommon.BUS_SEG_CDE;
+			ReqParam.congloDetCde = Cust.CurrentCommon.CONGLOCODE;
+			ReqParam.salesTerrDetCde = Cust.CurrentCommon.SALESTERRITORYDETCODE;
+			ReqParam.locCurrencyCde = Cust.CurrentCommon.CURRENCY;
+			ReqParam.mktSegCde = Cust.CurrentCommon.MKT_SEG_CODE;
+			ReqParam.accountTypeUI = Cust.CurrentCommon.AccountTypeUI;
+
+			if (ReqParam.addrNameLatin.IsInitial()) ReqParam.addrNameLatin = Blank;
+			if (ReqParam.taxCde.IsInitial()) ReqParam.taxCde = Blank;
+			if (ReqParam.newAcquisition.IsInitial()) ReqParam.newAcquisition = Blank;
+			if (ReqParam.applicCde.IsInitial()) ReqParam.applicCde = Blank;
+			if (ReqParam.businessSegmentCode.IsInitial()) ReqParam.businessSegmentCode = Blank;
+			if (ReqParam.congloDetCde.IsInitial()) ReqParam.congloDetCde = Blank;
+			if (ReqParam.salesTerrDetCde.IsInitial()) ReqParam.salesTerrDetCde = Blank;
+			if (ReqParam.locCurrencyCde.IsInitial()) ReqParam.locCurrencyCde = Blank;
+			if (ReqParam.mktSegCde.IsInitial()) ReqParam.mktSegCde = Blank;
+			if (ReqParam.accountTypeUI.IsInitial()) ReqParam.accountTypeUI = Blank;
+
+			Req.requestParameters = ReqParam;
+			var Res = Library::StartWFRequest.StartWorkflowRequestAllParams(Req, "", "PDStartWFRequest");
+
+			if (!Res.StartWorkflowRequestAllParamsResult.IsInitial())
+			{
+				this.Result = Res.StartWorkflowRequestAllParamsResult;
+				Cust.CurrentCommon.ProcessDirectorWF = Res.StartWorkflowRequestAllParamsResult;
+				this.ValidStatus = true;
+				if (ReqParam.requestType == "1") raise MsgException.Create("S", "Your creation request has been successfully transferred to Process Director");
+				else raise MsgException.Create("S", "Your change request has been successfully transferred to Process Director");
+			}
+			else
+			{
+				var msg = Res.CommunicationFault.Item.GetFirst().Note;
+				var end = msg.Find(Blank);
+				this.Result = msg.Substring(0, end);
+				this.ValidStatus = false;
+				if (ReqParam.requestType == "1") raise MsgException.Create("E", "Your creation request could not be transferred successfully to Process Director");
+				else raise MsgException.Create("E", "Your change request could not be transferred successfully to Process Director");
+			}
+		}
+	}
+}

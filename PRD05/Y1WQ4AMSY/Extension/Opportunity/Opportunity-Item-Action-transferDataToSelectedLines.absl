@@ -1,0 +1,269 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Item
+		Action: transferDataToSelectedLines 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+
+var thisFirst = this.OrderBy(n => n.ID).GetFirst();
+foreach (var THIS in this.OrderBy(n => n.ID))
+{
+	if (thisFirst.ID == THIS.ID)
+	{
+		continue;
+	}
+	if (THIS.ItemProduct.ProductKey.ProductID.content == "CUSTOM_PROD")
+	{
+		if (THIS.AdditinalInfoSampling.IsInitial()) { THIS.AdditinalInfoSampling = thisFirst.AdditinalInfoSampling; }
+		if (THIS.AdditinalInfoSerialQuantity.IsInitial()) { THIS.AdditinalInfoSerialQuantity = thisFirst.AdditinalInfoSerialQuantity; }
+		if (THIS.AnnualRequalification == false) { THIS.AnnualRequalification = thisFirst.AnnualRequalification; }
+		if (THIS.AnnualVolumeQ.IsInitial()) { THIS.AnnualVolumeQ = thisFirst.AnnualVolumeQ; }
+		if (THIS.AnnulaVolumHMQ.content.IsInitial()) { THIS.AnnulaVolumHMQ = thisFirst.AnnulaVolumHMQ; }
+		if (THIS.APIRelatedQ.IsInitial()) { THIS.APIRelatedQ = thisFirst.APIRelatedQ; }
+		if (THIS.BioPQ.IsInitial()) { THIS.BioPQ = thisFirst.BioPQ; }
+		if (THIS.CapabilitiesHM.IsInitial()) { THIS.CapabilitiesHM = thisFirst.CapabilitiesHM; }
+		if (THIS.Cleanliness.IsInitial()) { THIS.Cleanliness = thisFirst.Cleanliness; }
+		if (THIS.CleanlinessDesc.IsInitial()) { THIS.CleanlinessDesc = thisFirst.CleanlinessDesc; }
+		if (THIS.CleanroomManufacturing.IsInitial()) { THIS.CleanroomManufacturing = thisFirst.CleanroomManufacturing; }
+		if (THIS.CleanroomNeeded == false) { THIS.CleanroomNeeded = thisFirst.CleanroomNeeded; }
+		if (THIS.Compliance.IsInitial()) { THIS.Compliance = thisFirst.Compliance; }
+		if (THIS.CustomerApproval == false) { THIS.CustomerApproval = thisFirst.CustomerApproval; }
+		if (THIS.DesignLocked == false) { THIS.DesignLocked = thisFirst.DesignLocked; }
+		if (THIS.DesignLockedYesNo.IsInitial()) { THIS.DesignLockedYesNo = thisFirst.DesignLockedYesNo; }
+		if (THIS.DimensionUOM.IsInitial()) { THIS.DimensionUOM = thisFirst.DimensionUOM; }
+		if (THIS.DRAWINGNO.IsInitial()) { THIS.DRAWINGNO = thisFirst.DRAWINGNO; }
+		if (THIS.DRW_NO_CUST.IsInitial()) { THIS.DRW_NO_CUST = thisFirst.DRW_NO_CUST; }
+		if (THIS.ExpectedAnnualQuantity.content.IsInitial()) { THIS.ExpectedAnnualQuantity.content = thisFirst.ExpectedAnnualQuantity.content; }
+		if (THIS.ExpectedNetAmount.IsInitial()) { THIS.ExpectedNetAmount = thisFirst.ExpectedNetAmount; }
+		if (THIS.ExpectedRevenueDatePeriod.IsInitial()) { THIS.ExpectedRevenueDatePeriod = thisFirst.ExpectedRevenueDatePeriod; }
+		if (THIS.FDAClassification.IsInitial()) { THIS.FDAClassification = thisFirst.FDAClassification; }
+		if (THIS.FDADeviceClass.IsInitial()) { THIS.FDADeviceClass = thisFirst.FDADeviceClass; }
+		if (THIS.FinalSterilizationRequired == false) { THIS.FinalSterilizationRequired = thisFirst.FinalSterilizationRequired; }
+		if (THIS.FinishedMedicalDeviceQ.IsInitial()) { THIS.FinishedMedicalDeviceQ = thisFirst.FinishedMedicalDeviceQ; }
+		if (THIS.GMPIndicator == false) { THIS.GMPIndicator = thisFirst.GMPIndicator; }
+		if (THIS.ImplemantableDevice.IsInitial()) { THIS.ImplemantableDevice = thisFirst.ImplemantableDevice; }
+		if (THIS.In_Diam.IsInitial()) { THIS.In_Diam = thisFirst.In_Diam; }
+		if (THIS.IN_DIAM.IsInitial()) { THIS.IN_DIAM = thisFirst.IN_DIAM; }
+		THIS.InitialSampling = thisFirst.InitialSampling;
+		if (THIS.InstitutionalApproval == false) { THIS.InstitutionalApproval = thisFirst.InstitutionalApproval; }
+		if (THIS.ItemDimensionUnit.IsInitial()) { THIS.ItemDimensionUnit = thisFirst.ItemDimensionUnit; }
+		if (THIS.ItemID.IsInitial()) { THIS.ItemID = thisFirst.ItemID; }
+		if (THIS.Length.IsInitial()) { THIS.Length = thisFirst.Length; }
+		if (THIS.LotSize.content.IsInitial()) { THIS.LotSize.content = thisFirst.LotSize.content; }
+		if (THIS.MachineComponentsQ.IsInitial()) { THIS.MachineComponentsQ = thisFirst.MachineComponentsQ; }
+		if (THIS.MAT_CODE.IsInitial()) { THIS.MAT_CODE = thisFirst.MAT_CODE; }
+		if (THIS.Mat_Code.IsInitial()) { THIS.Mat_Code = thisFirst.Mat_Code; } 
+		if (THIS.Mat_Type.IsInitial()) { THIS.Mat_Type = thisFirst.Mat_Type; }
+		if (THIS.Mat_Type.IsInitial()) { THIS.Mat_Type = thisFirst.Mat_Type; }
+		if (THIS.MaterialHM.IsInitial()) { THIS.MaterialHM = thisFirst.MaterialHM; }
+		if (THIS.MaterialName.IsInitial()) { THIS.MaterialName = thisFirst.MaterialName; }
+		if (THIS.MaterialType.IsInitial()) { THIS.MaterialType = thisFirst.MaterialType; }
+		if (THIS.Military == false) { THIS.Military = thisFirst.Military; }
+		if (THIS.Name.IsInitial()) { THIS.Name = thisFirst.Name; }
+		if (THIS.NATO == false) { THIS.NATO = thisFirst.NATO; }
+		if (THIS.Out_Diam.IsInitial()) { THIS.Out_Diam = thisFirst.Out_Diam; }
+		if (THIS.OUT_DIAM.IsInitial()) { THIS.OUT_DIAM = thisFirst.OUT_DIAM; }
+		if (THIS.PackagingRequirment.IsInitial()) { THIS.PackagingRequirment = thisFirst.PackagingRequirment; }
+		if (THIS.ProcessHM.IsInitial()) { THIS.ProcessHM = thisFirst.ProcessHM; }
+		if (THIS.PROD_DESC.IsInitial()) { THIS.PROD_DESC = thisFirst.PROD_DESC; }
+		if (THIS.ProductCategoryDescription.IsInitial()) { THIS.ProductCategoryDescription = thisFirst.ProductCategoryDescription; }
+		if (THIS.ProductCategoryInternalID.IsInitial()) { THIS.ProductCategoryInternalID = thisFirst.ProductCategoryInternalID; }
+		if (THIS.ProductionStartDate.IsInitial()) { THIS.ProductionStartDate = thisFirst.ProductionStartDate; }
+		if (THIS.ProductLifetimeCode.IsInitial()) { THIS.ProductLifetimeCode = thisFirst.ProductLifetimeCode; }
+		if (THIS.QCC.IsInitial()) { THIS.QCC = thisFirst.QCC; }
+		if (THIS.QualCh.IsInitial()) { THIS.QualCh = thisFirst.QualCh; }
+		if (THIS.Quantity.content.IsInitial()) { THIS.Quantity.content = thisFirst.Quantity.content; }
+		if (THIS.QuoteTypeHM.IsInitial()) { THIS.QuoteTypeHM = thisFirst.QuoteTypeHM; }
+		if (THIS.RD_Service_Type.IsInitial()) { THIS.RD_Service_Type = thisFirst.RD_Service_Type; }
+		if (THIS.RDCQ.IsInitial()) { THIS.RDCQ = thisFirst.RDCQ; }
+		if (THIS.RequestedSupplierLevel.IsInitial()) { THIS.RequestedSupplierLevel = thisFirst.RequestedSupplierLevel; }
+		if (THIS.SafetyRelevant == false) { THIS.SafetyRelevant = thisFirst.SafetyRelevant; }
+		if (THIS.SampleQuantity.content.IsInitial()) { THIS.SampleQuantity.content = thisFirst.SampleQuantity.content; }
+		if (THIS.Shore.IsInitial()) { THIS.Shore = thisFirst.Shore; }
+		if (THIS.Thickness.IsInitial()) { THIS.Thickness = thisFirst.Thickness; }
+		if (THIS.ToolingDesc.IsInitial()) { THIS.ToolingDesc = thisFirst.ToolingDesc; }
+		if (THIS.ToolingRequired == false) { THIS.ToolingRequired = thisFirst.ToolingRequired; }
+		if (THIS.Width.IsInitial()) { THIS.Width = thisFirst.Width; }
+		if (THIS.ZProductBuyerID.IsInitial()) { THIS.ZProductBuyerID = thisFirst.ZProductBuyerID; }
+		if (THIS.ServicePlusRelavance == false) { THIS.ServicePlusRelavance = thisFirst.ServicePlusRelavance; }	
+		if (THIS.ConsultationRequired.IsInitial()) { THIS.ConsultationRequired = thisFirst.ConsultationRequired; }
+		if (THIS.FlexcoatDerivate.IsInitial()) { THIS.FlexcoatDerivate = thisFirst.FlexcoatDerivate; }	
+		if (THIS.SealglideDerivate.IsInitial()) { THIS.SealglideDerivate = thisFirst.SealglideDerivate; }	
+		if (THIS.HandlingAid.IsInitial()) { THIS.HandlingAid = thisFirst.HandlingAid; }
+		if (THIS.AdditionalInfoSurface.IsInitial()) { THIS.AdditionalInfoSurface = thisFirst.AdditionalInfoSurface; }
+		if (THIS.ProductMarking.IsInitial()) { THIS.ProductMarking = thisFirst.ProductMarking; }
+		if (THIS.ColorForMarking.IsInitial()) { THIS.ColorForMarking = thisFirst.ColorForMarking; }
+		if (THIS.ContentForMarking.IsInitial()) { THIS.ContentForMarking = thisFirst.ContentForMarking; }
+		if (THIS.PositionForMarking.IsInitial()) { THIS.PositionForMarking = thisFirst.PositionForMarking; }
+		if (THIS.ReasonForMarking.IsInitial()) { THIS.ReasonForMarking = thisFirst.ReasonForMarking; }	
+		if (THIS.AdditionalInfoSP.IsInitial()) { THIS.AdditionalInfoSP = thisFirst.AdditionalInfoSP; }	
+		if (THIS.AdditionalInfoPkgLbl.IsInitial()) { THIS.AdditionalInfoPkgLbl = thisFirst.AdditionalInfoPkgLbl; }
+		if (THIS.ApplicationHM.IsInitial()) { THIS.ApplicationHM = thisFirst.ApplicationHM; }
+		if (THIS.ProductHM.IsInitial()) { THIS.ProductHM = thisFirst.ProductHM; }
+		if (THIS.DescHM.IsInitial()) { THIS.DescHM = thisFirst.DescHM; }
+		if (THIS.RFQRequiredByDueDate.IsInitial()) { THIS.RFQRequiredByDueDate = thisFirst.RFQRequiredByDueDate; }
+		if (THIS.CleanroomClassification.IsInitial()) { THIS.CleanroomClassification = thisFirst.CleanroomClassification; }
+		if (THIS.ProdLifeCycle.IsInitial()) { THIS.ProdLifeCycle = thisFirst.ProdLifeCycle; }
+		if (THIS.ProdLifeCycleAdddesc.IsInitial()) { THIS.ProdLifeCycleAdddesc = thisFirst.ProdLifeCycleAdddesc; }
+	}
+	else
+	{
+		if (THIS.AdditinalInfoSampling.IsInitial()) { THIS.AdditinalInfoSampling = thisFirst.AdditinalInfoSampling; }
+		if (THIS.AdditinalInfoSerialQuantity.IsInitial()) { THIS.AdditinalInfoSerialQuantity = thisFirst.AdditinalInfoSerialQuantity; }
+		if (THIS.AnnualRequalification == false) { THIS.AnnualRequalification = thisFirst.AnnualRequalification; }
+		if (THIS.AnnualVolumeQ.IsInitial()) { THIS.AnnualVolumeQ = thisFirst.AnnualVolumeQ; }
+		if (THIS.AnnulaVolumHMQ.content.IsInitial()) { THIS.AnnulaVolumHMQ = thisFirst.AnnulaVolumHMQ; }
+		if (THIS.APIRelatedQ.IsInitial()) { THIS.APIRelatedQ = thisFirst.APIRelatedQ; }
+		if (THIS.BioPQ.IsInitial()) { THIS.BioPQ = thisFirst.BioPQ; }
+		if (THIS.CapabilitiesHM.IsInitial()) { THIS.CapabilitiesHM = thisFirst.CapabilitiesHM; }
+		if (THIS.Cleanliness.IsInitial()) { THIS.Cleanliness = thisFirst.Cleanliness; }
+		if (THIS.CleanlinessDesc.IsInitial()) { THIS.CleanlinessDesc = thisFirst.CleanlinessDesc; }
+		if (THIS.CleanroomManufacturing.IsInitial()) { THIS.CleanroomManufacturing = thisFirst.CleanroomManufacturing; }
+		if (THIS.CleanroomNeeded == false) { THIS.CleanroomNeeded = thisFirst.CleanroomNeeded; }
+		if (THIS.Compliance.IsInitial()) { THIS.Compliance = thisFirst.Compliance; }
+		if (THIS.CustomerApproval == false) { THIS.CustomerApproval = thisFirst.CustomerApproval; }
+		if (THIS.DesignLocked == false) { THIS.DesignLocked = thisFirst.DesignLocked; }
+		if (THIS.DesignLockedYesNo.IsInitial()) { THIS.DesignLockedYesNo = thisFirst.DesignLockedYesNo; }
+		if (THIS.DRAWINGNO.IsInitial()) { THIS.DRAWINGNO = thisFirst.DRAWINGNO; }
+		if (THIS.DRW_NO_CUST.IsInitial()) { THIS.DRW_NO_CUST = thisFirst.DRW_NO_CUST; }
+		if (THIS.ExpectedAnnualQuantity.content.IsInitial()) { THIS.ExpectedAnnualQuantity.content = thisFirst.ExpectedAnnualQuantity.content; }
+		if (THIS.ExpectedNetAmount.IsInitial()) { THIS.ExpectedNetAmount = thisFirst.ExpectedNetAmount; }
+		if (THIS.ExpectedRevenueDatePeriod.IsInitial()) { THIS.ExpectedRevenueDatePeriod = thisFirst.ExpectedRevenueDatePeriod; }
+		if (THIS.FDAClassification.IsInitial()) { THIS.FDAClassification = thisFirst.FDAClassification; }
+		if (THIS.FDADeviceClass.IsInitial()) { THIS.FDADeviceClass = thisFirst.FDADeviceClass; }
+		if (THIS.FinalSterilizationRequired == false) { THIS.FinalSterilizationRequired = thisFirst.FinalSterilizationRequired; }
+		if (THIS.FinishedMedicalDeviceQ.IsInitial()) { THIS.FinishedMedicalDeviceQ = thisFirst.FinishedMedicalDeviceQ; }
+		if (THIS.GMPIndicator == false) { THIS.GMPIndicator = thisFirst.GMPIndicator; }
+		if (THIS.ImplemantableDevice.IsInitial()) { THIS.ImplemantableDevice = thisFirst.ImplemantableDevice; }
+		THIS.InitialSampling = thisFirst.InitialSampling;
+		if (THIS.ItemDimensionUnit.IsInitial()) { THIS.ItemDimensionUnit = thisFirst.ItemDimensionUnit; }
+		if (THIS.ItemID.IsInitial()) { THIS.ItemID = thisFirst.ItemID; }
+		if (THIS.LotSize.content.IsInitial()) { THIS.LotSize.content = thisFirst.LotSize.content; }
+		if (THIS.MachineComponentsQ.IsInitial()) { THIS.MachineComponentsQ = thisFirst.MachineComponentsQ; }
+		if (THIS.MaterialHM.IsInitial()) { THIS.MaterialHM = thisFirst.MaterialHM; }
+		if (THIS.MaterialName.IsInitial()) { THIS.MaterialName = thisFirst.MaterialName; }
+		if (THIS.MaterialType.IsInitial()) { THIS.MaterialType = thisFirst.MaterialType; }
+		if (THIS.PackagingRequirment.IsInitial()) { THIS.PackagingRequirment = thisFirst.PackagingRequirment; }
+		if (THIS.ProcessHM.IsInitial()) { THIS.ProcessHM = thisFirst.ProcessHM; }
+		if (THIS.PROD_DESC.IsInitial()) { THIS.PROD_DESC = thisFirst.PROD_DESC; }
+		if (THIS.ProductionStartDate.IsInitial()) { THIS.ProductionStartDate = thisFirst.ProductionStartDate; }
+		if (THIS.ProductLifetimeCode.IsInitial()) { THIS.ProductLifetimeCode = thisFirst.ProductLifetimeCode; }
+		if (THIS.Quantity.IsInitial()) { THIS.Quantity = thisFirst.Quantity; }
+		if (THIS.QuoteTypeHM.IsInitial()) { THIS.QuoteTypeHM = thisFirst.QuoteTypeHM; }
+		if (THIS.RD_Service_Type.IsInitial()) { THIS.RD_Service_Type = thisFirst.RD_Service_Type; }
+		if (THIS.RDCQ.IsInitial()) { THIS.RDCQ = thisFirst.RDCQ; }
+		if (THIS.RequestedSupplierLevel.IsInitial()) { THIS.RequestedSupplierLevel = thisFirst.RequestedSupplierLevel; }
+		if (THIS.SafetyRelevant == false) { THIS.SafetyRelevant = thisFirst.SafetyRelevant; }
+		if (THIS.SampleQuantity.content.IsInitial()) { THIS.SampleQuantity.content = thisFirst.SampleQuantity.content; }
+		if (THIS.Shore.IsInitial()) { THIS.Shore = thisFirst.Shore; }
+		if (THIS.Thickness.IsInitial()) { THIS.Thickness = thisFirst.Thickness; }
+		if (THIS.ToolingDesc.IsInitial()) { THIS.ToolingDesc = thisFirst.ToolingDesc; }
+		if (THIS.ToolingRequired == false) { THIS.ToolingRequired = thisFirst.ToolingRequired; }
+		if (THIS.ZProductBuyerID.IsInitial()) { THIS.ZProductBuyerID = thisFirst.ZProductBuyerID; }
+		if (THIS.ServicePlusRelavance == false) { THIS.ServicePlusRelavance = thisFirst.ServicePlusRelavance; }	
+		if (THIS.ConsultationRequired.IsInitial()) { THIS.ConsultationRequired = thisFirst.ConsultationRequired; }
+		if (THIS.FlexcoatDerivate.IsInitial()) { THIS.FlexcoatDerivate = thisFirst.FlexcoatDerivate; }	
+		if (THIS.SealglideDerivate.IsInitial()) { THIS.SealglideDerivate = thisFirst.SealglideDerivate; }	
+		if (THIS.HandlingAid.IsInitial()) { THIS.HandlingAid = thisFirst.HandlingAid; }
+		if (THIS.AdditionalInfoSurface.IsInitial()) { THIS.AdditionalInfoSurface = thisFirst.AdditionalInfoSurface; }
+		if (THIS.ProductMarking.IsInitial()) { THIS.ProductMarking = thisFirst.ProductMarking; }
+		if (THIS.ColorForMarking.IsInitial()) { THIS.ColorForMarking = thisFirst.ColorForMarking; }
+		if (THIS.ContentForMarking.IsInitial()) { THIS.ContentForMarking = thisFirst.ContentForMarking; }
+		if (THIS.PositionForMarking.IsInitial()) { THIS.PositionForMarking = thisFirst.PositionForMarking; }
+		if (THIS.ReasonForMarking.IsInitial()) { THIS.ReasonForMarking = thisFirst.ReasonForMarking; }	
+		if (THIS.AdditionalInfoSP.IsInitial()) { THIS.AdditionalInfoSP = thisFirst.AdditionalInfoSP; }	
+		if (THIS.AdditionalInfoPkgLbl.IsInitial()) { THIS.AdditionalInfoPkgLbl = thisFirst.AdditionalInfoPkgLbl; }
+		if (THIS.ApplicationHM.IsInitial()) { THIS.ApplicationHM = thisFirst.ApplicationHM; }
+		if (THIS.ProductHM.IsInitial()) { THIS.ProductHM = thisFirst.ProductHM; }
+		if (THIS.DescHM.IsInitial()) { THIS.DescHM = thisFirst.DescHM; }
+		if (THIS.RFQRequiredByDueDate.IsInitial()) { THIS.RFQRequiredByDueDate = thisFirst.RFQRequiredByDueDate; }
+		if (THIS.CleanroomClassification.IsInitial()) { THIS.CleanroomClassification = thisFirst.CleanroomClassification; }
+		if (THIS.ProdLifeCycle.IsInitial()) { THIS.ProdLifeCycle = thisFirst.ProdLifeCycle; }
+		if (THIS.ProdLifeCycleAdddesc.IsInitial()) { THIS.ProdLifeCycleAdddesc = thisFirst.ProdLifeCycleAdddesc; }
+		//if(THIS.In_Diam.IsInitial())						{THIS.In_Diam = thisFirst.In_Diam;}
+		//if(THIS.IN_DIAM.IsInitial())						{THIS.IN_DIAM = thisFirst.IN_DIAM;}
+		//if(THIS.DimensionUOM.IsInitial())					{THIS.DimensionUOM = thisFirst.DimensionUOM;}
+		//if(THIS.MAT_CODE.IsInitial())						{THIS.MAT_CODE = thisFirst.MAT_CODE;}
+		//if(THIS.Mat_Code.IsInitial())						{THIS.Mat_Code = thisFirst.Mat_Code;} 
+		//if(THIS.Mat_Type.IsInitial())						{THIS.Mat_Type = thisFirst.Mat_Type;}
+		//if(THIS.Mat_Type.IsInitial())						{THIS.Mat_Type = thisFirst.Mat_Type;}
+		//if(THIS.InstitutionalApproval == false)			{THIS.InstitutionalApproval = thisFirst.InstitutionalApproval;}
+		//if(THIS.Military == false)						{THIS.Military = thisFirst.Military;}
+		//if(THIS.Name.IsInitial())							{THIS.Name = thisFirst.Name;}
+		//if(THIS.NATO == false)							{THIS.NATO = thisFirst.NATO;}
+		//if(THIS.Out_Diam.IsInitial())						{THIS.Out_Diam = thisFirst.Out_Diam;}
+		//if(THIS.OUT_DIAM.IsInitial())						{THIS.OUT_DIAM = thisFirst.OUT_DIAM;}
+		//if(THIS.Length.IsInitial())						{THIS.Length = thisFirst.Length;}
+		//if(THIS.ProductCategoryDescription.IsInitial())	{THIS.ProductCategoryDescription = thisFirst.ProductCategoryDescription;}
+		//if(THIS.ProductCategoryInternalID.IsInitial())	{THIS.ProductCategoryInternalID= thisFirst.ProductCategoryInternalID;}
+		//if(THIS.QCC.IsInitial())							{THIS.QCC = thisFirst.QCC;}
+		//if(THIS.QualCh.IsInitial())						{THIS.QualCh = thisFirst.QualCh;}
+		//if(THIS.Width.IsInitial())						{THIS.Width = thisFirst.Width;}
+	}
+
+	// CRM-4988 Product Risk Assessment
+
+	if (thisFirst.ProdRiskAsesmnt.IsSet() && thisFirst.ProdRiskAsesmnt.ToRiskAssessment.IsSet()
+										   && !(THIS.ProdRiskAsesmnt.IsSet()))
+	{
+		if (THIS.TMSRequestedSupplierLevel.IsInitial()) { THIS.TMSRequestedSupplierLevel = thisFirst.TMSRequestedSupplierLevel; }
+		if (THIS.PrototypeDate.IsInitial()) { THIS.PrototypeDate = thisFirst.PrototypeDate; }
+		if (THIS.PrototypeQuantity.content.IsInitial()) { THIS.PrototypeQuantity.content = thisFirst.PrototypeQuantity.content; }
+		if (THIS.PrototypeQuantity.unitCode.IsInitial()) { THIS.PrototypeQuantity.unitCode = thisFirst.PrototypeQuantity.unitCode; }
+		var SrcRiskAsmnt = thisFirst.ProdRiskAsesmnt.ToRiskAssessment;
+		var RisSvy = ProdRiskAsses.Retrieve(THIS.UUID);
+		if (!RisSvy.IsSet())
+		{
+			var RisSvyele : elementsof ProdRiskAsses;
+			var Q : elementsof ProdRiskAsses.Questions;
+			var Qs : collectionof elementsof ProdRiskAsses.Questions;
+			var Qustns = SrcRiskAsmnt.Questions;
+
+			// Create Risk Assessment Root Instance
+			RisSvyele.ZUUID.content = THIS.UUID.content;
+			RisSvyele.ZID = NumberRange.DrawNumber("RFQ"); 
+			RisSvyele.ProdID = thisFirst.ItemProduct.ProductKey.ProductID.content;
+			RisSvyele.OppID = thisFirst.ToRoot.ID.content;
+			RisSvyele.OppItemID = THIS.ID;
+
+			//Copy the Questions & Answers
+			foreach (var Qu in Qustns)
+			{
+				Q.QuestID = Qu.QuestID;
+				Q.QuestText = Qu.QuestText;
+				Q.SectionID = Qu.SectionID;
+				Q.AnswrID = Qu.AnswrID;
+				Q.AnswrDesc = Qu.AnswrDesc;
+				Q.Score = Qu.Score;
+				Qs.Add(Q);
+			}
+
+			var PRA = ProdRiskAsses.Create(RisSvyele);
+			if (PRA.IsSet())
+			{
+				if (!THIS.ProdRiskAsesmnt.IsSet())
+				{
+					THIS.ProdRiskAsesmnt.Create();
+				}
+				THIS.ProdRiskAsesmnt.ToRiskAssessment = PRA;
+				PRA.ToOpportunittyItem = THIS;
+				if (Qs.Count() > 0)
+				{
+					PRA.Questions.CreateMass(Qs);
+				}
+			}
+		}
+		raise Msg_itm.Create("I", "Risk Assessment details are copied to Item :  " + THIS.ID.RemoveLeadingZeros());	
+	}
+	// End of Risk Assessment Copy
+}

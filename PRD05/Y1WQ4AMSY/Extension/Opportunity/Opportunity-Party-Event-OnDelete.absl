@@ -1,0 +1,87 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Party
+		Event: OnDelete 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when the instance of the business object gets deleted and SAVE is triggered.
+		- The fields on the current node are always read-only.
+		- The fields from other nodes follow regular read/write behavior.
+*/
+
+import ABSL;
+import AP.FO.BusinessPartner.Global;
+import AP.Common.GDT as CGDT;
+var Root	= this.ToRoot;
+//var SupRole	= "ZSUPP";
+var SupRole	= "29";
+	// Check Purchaser Unassigned
+var ConfigQry	= CONFIG.QueryByElements;
+var ConfigPrm	= ConfigQry.CreateSelectionParams();
+ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "DUMMY_SUPPLIER_ID");
+var ConfigRst	= ConfigQry.ExecuteDataOnly(ConfigPrm);
+
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area = "OpportunityParty";
+var LangCode = Context.GetCurrentUserLanguage();
+var Error = SeverityCode.CO_E;
+var Warning = SeverityCode.CO_W;
+
+if(Root.ProcessingTypeCode != "ZRFQ" && Root.BUS_SEG_CDE != "AER"){ 
+	if(this.RoleCode == "29" && !this.ItemID1onParty.IsInitial()){
+		if(this.ItemID1onParty != "TBD"){
+			if(this.ItemID1onParty != "MANUAL"){
+				var ItemLinkedForSupp = Root.Item.Where(n=>n.ID.RemoveLeadingZeros() == this.ItemID1onParty);
+				if(ItemLinkedForSupp.Count() == 1){
+					if(!ItemLinkedForSupp.GetFirst().Fcast_Supplier.IsInitial()){
+						//locMsg = LocalizedMessageUtils.getMessage(area, 01, LangCode, params, "Manual changes are restricted on Product level. To update the Supplier, go to the facet Products and add/change the Proposed Supplier of the product(s)", Error);
+						Root.SupplierDeletion = true;
+						//raise SupplierMsg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+					}
+				}
+			}
+		}
+	}
+}
+
+if (Root.ProcessingTypeCode == "ZRFQ") {
+if (this.RoleCode == SupRole) {
+	var Cust : Customer = Customer.Retrieve(this.PartyUUID);
+	if (Cust.IsSet()) {
+		var PtyRole	= "ZPRFQ";
+
+		foreach (var emp in Cust.CurrentEmployeeResponsible.Where(n=>n.PartyRoleCode == PtyRole)) {
+			var Pty = Root.Party.Where(n=>n.RoleCode == PtyRole && n.PartyUUID.content == emp.EmployeeUUID.content).GetFirst();
+			if (Pty.IsSet()) Root.DeleteParty = Root.DeleteParty.Concatenate(emp.Employee.BusinessPartnerSolutionExtensions.BusinessPartner.InternalID.RemoveLeadingZeros() + ",");
+		}
+
+		Root.DeleteParty	= Root.DeleteParty.TrimRight(",");
+	}
+	if(this.PartyKey.PartyID.content.RemoveLeadingZeros() != ConfigRst.GetFirst().VALUE){
+		Root.RouteSupplier = false; // We dont want RFQ to rerun the Routing for supplier
+	}
+ }
+ var IncorrDelCatPurch : elementsof Opportunity.InCorrDeletedCatPurchasers;
+ if (this.RoleCode == "ZCATPURCH" && this.DeterminationMethodCode == "13") // This means Category purchaser is being deleted which is determined from routing.
+ {
+	if(this.PartyKey.PartyID.content.RemoveLeadingZeros() != ConfigRst.GetFirst().VALUE){
+ 		Root.RoutePurchaser = false;
+	// Check if there is another Category Purchaser added from Routing matrix 
+	
+	foreach(var partycat in Root.Party.Where(n=>n.DeterminationMethodCode == "13" && n.RoleCode =="ZCATPURCH")){
+	 if(this.PartyUUID.content == partycat.PartyUUID.content){continue;
+	 }
+	 else{  IncorrDelCatPurch.Clear();
+			IncorrDelCatPurch.partyID.content = partycat.PartyKey.PartyID.content;
+			IncorrDelCatPurch.partyRole = partycat.RoleCode;
+			Root.InCorrDeletedCatPurchasers.Create(IncorrDelCatPurch);	
+	  }
+	}
+   }
+ }
+}

@@ -1,0 +1,59 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: TextFragements
+		Node: Root
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.FO.ProductDataMaintenance.Global;
+import AP.FO.BusinessPartner.Global;
+import CommunicationServicesManagement.Global;
+import AP.PlatinumEngineering;
+import AP.FO.BusinessPartnerRelationship.Global;
+import DocumentServices.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.Product.Global;
+
+// Getting Product category description
+var ProdCatNew = this.ProductCategoryInternalID;
+if (!ProdCatNew.IsInitial()) {
+	var ProdCatQry = ProductCategoryHierarchy.QueryByIdentification;
+	var ProdCatPrm = ProdCatQry.CreateSelectionParams();
+	ProdCatPrm.Add(ProdCatQry.ProductCategoryInternalID, "I", "EQ", ProdCatNew);
+	var ProdCatRst = ProdCatQry.Execute(ProdCatPrm);
+	if (!ProdCatRst.Count().IsInitial()) {
+		var ProdCats = ProdCatRst.GetFirst().ProductCategory;
+		if (!ProdCats.Count().IsInitial()) {
+			var ProdCat = ProdCats.Where(n=>n.InternalID == ProdCatNew).GetFirst();
+			if (ProdCat.IsSet()) {
+				var CatDesc = ProdCat.ProductCategoryDescription.Where(n=>n.Description.languageCode == Context.GetCurrentUserLanguage()).GetFirst();
+				if (CatDesc.IsSet()) this.ProductCategoryDescription = CatDesc.Description.content;
+			}
+		}
+	}
+}
+
+// Getting Supplier Description
+if(!this.PartyID.content.IsInitial()){
+	 var Supplier = Customer.Retrieve(this.PartyID.content.RemoveLeadingZeros());
+	 if (Supplier.IsSet()) {
+		var name = Supplier.CurrentCommon.BusinessPartnerFormattedName;
+		if(!name.IsInitial()){
+				if(name.Length() > 40){
+				this.PartyName.content = name.Substring(0,40);
+				}else{
+					this.PartyName.content = name;
+				}
+			}
+	 }
+ }

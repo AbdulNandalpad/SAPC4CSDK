@@ -1,0 +1,19 @@
+﻿import ABSL;
+import BASIS.Global;
+
+var result : DataType::GLOBAL_DateTime;
+// Each day has start time at 9:00 AM
+var startDateTimeDuration	= Library::Duration.ParseFromString("PT9H");
+var inputLocal_DateTime		= inputDateTime.ConvertToLocalDateTime().content;
+var inputUTC_DateTime		= inputDateTime.ConvertToLocalDateTime("UTC").content;
+var inputLocal_DateTimeText	= inputLocal_DateTime.ToString().Replace("-", "").Replace("T", "").Replace(":", "");
+var inputUTC_DateTimeText	= inputUTC_DateTime.ToString().Replace("-", "").Replace("T", "").Replace(":", "");
+var localTimeZoneDateTime	= GlobalDateTime.ParseFromString(inputLocal_DateTimeText);
+var utcTimeZoneDateTime		= GlobalDateTime.ParseFromString(inputUTC_DateTimeText);
+var timeZoneDelta			= localTimeZoneDateTime.Delta(utcTimeZoneDateTime);
+
+if		(localTimeZoneDateTime.GreaterThan(utcTimeZoneDateTime))	result = inputDateTime.SubtractDuration(timeZoneDelta);
+else if	(localTimeZoneDateTime.LessThan(utcTimeZoneDateTime))		result = inputDateTime.AddDuration(timeZoneDelta);
+else																result = inputDateTime;
+
+return result.AddDuration(startDateTimeDuration);

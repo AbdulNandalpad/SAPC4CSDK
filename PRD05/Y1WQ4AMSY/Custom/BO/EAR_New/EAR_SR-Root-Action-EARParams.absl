@@ -1,0 +1,179 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: EARParams 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+if (this.RDSer.content.Matches("ZSL") || this.RDSer.content.Matches("ZBR"))
+{
+	var App = APPLPARAM.QueryByElements;
+	var AppParam = App.CreateSelectionParams();
+	var AppResult = App.Execute();
+	if (AppResult.Count() > 0)
+	{
+		foreach (var Cond in AppResult)
+		{
+									
+			if (Cond.CODE.content.Matches("18") || Cond.CODE.content.Matches("02")
+			|| Cond.CODE.content.Matches("04") || Cond.CODE.content.Matches("05")
+			|| Cond.CODE.content.Matches("03") || Cond.CODE.content.Matches("07")
+			|| Cond.CODE.content.Matches("09") || Cond.CODE.content.Matches("01"))
+			{
+				var OpCond : elementsof this.Operatingconditions;
+				//Default with Pressure
+				OpCond.ApplParam.content = Cond.CODE.content;
+				if ((Cond.CODE.content == "02")
+				|| (Cond.CODE.content == "04")
+				|| (Cond.CODE.content == "01"))
+				{
+					OpCond.OperatorFlag = false; 
+				}
+				else
+				{
+					OpCond.OperatorFlag = true;
+				}
+				this.Operatingconditions.Create(OpCond);
+			}
+
+			if (this.RDSer.content.Matches("ZBR") && (Cond.CODE.content.Matches("11") || Cond.CODE.content.Matches("12")
+			|| Cond.CODE.content.Matches("14") || Cond.CODE.content.Matches("15")
+			|| Cond.CODE.content.Matches("13")))
+			{
+				var OpCond : elementsof this.Operatingconditions;
+				//Default with Pressure
+				OpCond.ApplParam.content = Cond.CODE.content;
+				this.Operatingconditions.Create(OpCond);
+			}
+			if (this.RDSer.content.Matches("ZSL") && (Cond.CODE.content.Matches("16")))
+			{
+				var OpCond : elementsof this.Operatingconditions;
+				//Default with Pressure
+				OpCond.ApplParam.content = Cond.CODE.content;
+				this.Operatingconditions.Create(OpCond);
+			}
+
+		}//each
+	}//AppResult
+
+}//Service Type
+else if (this.RDSer.content.Matches("ZVA"))
+{
+	var OpCond : elementsof this.Operatingconditions;
+	//Default with Pressure
+	OpCond.ApplParam.content = "01";
+	this.Operatingconditions.Create(OpCond);
+}
+else if (this.RDSer.content.Matches("ZAF"))
+{
+	var OpCond : elementsof this.Operatingconditions;
+	//Default with Pressure
+	OpCond.ApplParam.content = "01";
+	this.Operatingconditions.Create(OpCond);
+	OpCond.ApplParam.content = "02";
+	this.Operatingconditions.Create(OpCond);
+	OpCond.ApplParam.content = "10";
+	this.Operatingconditions.Create(OpCond);
+
+}
+else
+{
+	var OpCond : elementsof this.Operatingconditions;
+	//Default with Pressure
+	OpCond.ApplParam.content = "01";
+	this.Operatingconditions.Create(OpCond);
+	OpCond.ApplParam.content = "02";
+	this.Operatingconditions.Create(OpCond);
+	OpCond.ApplParam.content = "04";
+	this.Operatingconditions.Create(OpCond);
+}
+
+
+if (this.Dimensions.Count() == 0)
+{
+
+	var Mat = ZDIMPARAM.QueryByElements;
+	var MatParam = Mat.CreateSelectionParams();
+	var MatResult = Mat.Execute();
+	if (MatResult.Count() > 0)
+	{
+		//Ascending Order By Code Column
+		MatResult = MatResult.OrderBy(n => n.CODE.content);
+
+		foreach (var Dim in MatResult)
+		{
+			if (this.RDSer.content.Matches("ZSL") || this.RDSer.content.Matches("ZBR"))
+			{
+				if (Dim.CODE.content.Matches("7") || Dim.CODE.content.Matches("6") ||
+				  Dim.CODE.content.Matches("8") || Dim.CODE.content.Matches("9") ||
+				Dim.CODE.content.Matches("10") || Dim.CODE.content.Matches("13") ||
+				Dim.CODE.content.Matches("12") || Dim.CODE.content.Matches("11"))
+				{
+					var txt = Dim.TEXT.GetFirst().DESCR.content;
+					var Dimm : elementsof this.Dimensions;
+					Dimm.DimName = txt;
+					this.Dimensions.Create(Dimm);
+				}
+			}
+			else
+			{
+				var txt = Dim.TEXT.GetFirst().DESCR.content;
+				var Dimm : elementsof this.Dimensions;
+				Dimm.DimName = txt;
+				this.Dimensions.Create(Dimm);
+			}
+		}
+	}
+}
+
+
+//Other Operating Conditions
+if (!this.OPOthers.GetFirst().IsSet())
+{
+	var Mat = ZCONDITION.QueryByElements;
+	var MatParam = Mat.CreateSelectionParams();
+	var MatResult = Mat.Execute();
+	if (MatResult.Count() > 0)
+	{
+		foreach (var Cond in MatResult)
+		{
+			if (this.RDSer.content.Matches("ZAF"))
+			{
+				if ((Cond.CODE.content == "1") || (Cond.CODE.content == "2"))
+				{
+					var txt = Cond.TEXT.GetFirst().DESCR.content;
+					var OpOth : elementsof this.OPOthers;
+					OpOth.CondName = txt;
+					this.OPOthers.Create(OpOth);
+				}
+			}
+			else
+			{
+				if ((Cond.CODE.content == "5") && (this.RDSer.content != "ZBR"))
+				{
+					var txt = Cond.TEXT.GetFirst().DESCR.content;
+					var OpOth : elementsof this.OPOthers;
+					OpOth.CondName = txt;
+					this.OPOthers.Create(OpOth);
+				}
+				else
+				{
+					var txt = Cond.TEXT.GetFirst().DESCR.content;
+					var OpOth : elementsof this.OPOthers;
+					OpOth.CondName = txt;
+					this.OPOthers.Create(OpOth);
+				}
+			}
+									
+		}
+	}
+}
+

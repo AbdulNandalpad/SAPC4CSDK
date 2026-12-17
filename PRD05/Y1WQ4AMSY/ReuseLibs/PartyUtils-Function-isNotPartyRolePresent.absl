@@ -1,0 +1,3 @@
+﻿import ABSL;
+
+return ! PartyUtils.isPartyRolePresent(partyRoles, searchPartyRole);

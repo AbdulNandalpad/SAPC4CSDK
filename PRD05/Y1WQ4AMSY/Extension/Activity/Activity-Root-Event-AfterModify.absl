@@ -1,0 +1,98 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Activity
+		Node: Root
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.CRM.Global;
+
+var prec_is_opport;
+var cuurentdate = Context.GetCurrentSystemDate();
+if (this.TypeCode == "12")
+{
+	if (this.initCheck2 == false && this.CreationDate.IsInitial()) //"Code for new Activities 
+	{
+		
+		if (this.OrganizerParty.IsSet())
+		{
+			var OrgParty = this.OrganizerParty;
+			if (OrgParty.PartyName == "Mai Connect" || OrgParty.PartyName == "mai connect")
+			{
+				//Do not do anything , Appoinment is getting created from MaiConnect
+			}
+			else
+			{
+				//if (this.AttendeeParty.Count() == 1) { this.AttendeeParty.GetFirst().Delete(); }
+			}
+		}
+	}
+	this.initCheck2 = true;
+}
+// Determine Correct Sales Org based on Account in creation only.
+// if Account has no sales org than user needs to manually select 
+// Make field mandatory
+var mainAcititvityP;
+if (this.MainActivityParty.Customer.CurrentCommon.IsSet())
+{
+	mainAcititvityP = this.MainActivityParty.Customer.CurrentCommon;
+	this.nval_account = mainAcititvityP.ToParent.InternalID;
+	if (!this.nval_account.IsInitial())
+	{
+		if (this.oval_account.IsInitial())
+		{
+			if (this.SalesOrganisationID.IsInitial())
+			{ // Appoinment wont trigger this since this will be populated from Employee
+				if (mainAcititvityP.IsSet())
+				{
+					mainAcititvityP = this.MainActivityParty.Customer.CurrentCommon;
+					if (!mainAcititvityP.SalesOrganisationID.IsInitial())
+					{
+						this.SalesOrganisationID = mainAcititvityP.SalesOrganisationID;
+					}
+				}
+			}
+			this.oval_account = this.nval_account;
+		}
+		else
+		{
+			if (this.nval_account != this.oval_account)
+			{
+				if (mainAcititvityP.IsSet())
+				{
+					mainAcititvityP = this.MainActivityParty.Customer.CurrentCommon;
+					if (!mainAcititvityP.SalesOrganisationID.IsInitial())
+					{
+						this.SalesOrganisationID = mainAcititvityP.SalesOrganisationID;
+					}
+				}
+			}
+			this.oval_account = this.nval_account;
+		}
+	}
+	else
+	{
+		this.SalesOrganisationID.Clear();
+	}
+}
+
+ 
+if (this.GetFromDB().IsInitial())
+{
+	if (this.GroupCode.content == "0027" && this.OneTimeIndicator == false)
+	{
+		this.Draft = true;
+		this.OneTimeIndicator = true;
+	}
+}
+
+

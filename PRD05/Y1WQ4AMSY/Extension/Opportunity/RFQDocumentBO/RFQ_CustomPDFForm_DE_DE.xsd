@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="RFQ_CustomPDFForm_DE_DE" ><xs:complexType><xs:sequence>
+    <xs:element name="RFQ_CustomPDF" ><xs:complexType><xs:sequence>
+    <xs:element   name="RFQPDFTriggeredAt"    type="DateTime" />
+    <xs:element   name="OpportunityID"    type="BusinessTransactionDocumentID" />
+    <xs:element   name="AccountName"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+      <xs:element name="ToOpport"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="ID"    type="BusinessTransactionDocumentID" />
+    <xs:element   name="PriorityCode"    type="PriorityCode" />
+      </xs:sequence></xs:complexType></xs:element>
+    </xs:sequence></xs:complexType></xs:element>
+  </xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="DateTime">
+  <xs:simpleContent>
+  <xs:extension base="xs:dateTime">
+      <xs:attribute name="timeZoneCode" type="TimeZoneCode"/>
+      <xs:attribute name="daylightSavingTimeIndicator" type="xs:boolean"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="BusinessTransactionDocumentID">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="schemeAgencySchemeAgencyID" type="AgencyIdentificationCode"/>
+      <xs:attribute name="schemeID" type="xs:token"/>
+      <xs:attribute name="schemeAgencyID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="LANGUAGEINDEPENDENT_EXTENDED_Text">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:simpleType name="PriorityCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="TimeZoneCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="AgencyIdentificationCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+</xs:schema>

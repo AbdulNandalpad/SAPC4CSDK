@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-16"?>
+<FormTemplateGroup xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Title="EAR_SR Form Group" BusinessArea="PDI" GroupCode="Y1WQ4AMSY_PII">
+  <ReferenceBO ESRName="EAR_SR">
+    <ProxyName>Y1WQ4AMSY_EASRDABB2E6DF50669C6</ProxyName>
+    <Namespace>http://0001086552-one-off.sap.com/Y1WQ4AMSY_</Namespace>
+  </ReferenceBO>
+  <BackendPrinting>false</BackendPrinting>
+</FormTemplateGroup>

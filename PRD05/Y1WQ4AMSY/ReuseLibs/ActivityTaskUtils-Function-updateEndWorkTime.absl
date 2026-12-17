@@ -1,0 +1,12 @@
+﻿import ABSL;
+import BASIS.Global;
+
+var result			: DataType::GLOBAL_DateTime;
+var startWorkTime	= Library::Time.ParseFromString("170000");
+var timeDelta		= inputDateTime.GetTime().Delta(startWorkTime);
+
+if		(inputDateTime.GetTime().GreaterThan(startWorkTime))	result = inputDateTime.SubtractDuration(timeDelta);
+else if	(inputDateTime.GetTime().LessThan(startWorkTime))		result = inputDateTime.AddDuration(timeDelta);
+else															result = inputDateTime;
+
+return result;

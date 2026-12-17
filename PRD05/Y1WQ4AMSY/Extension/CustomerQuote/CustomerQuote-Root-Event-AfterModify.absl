@@ -1,0 +1,944 @@
+﻿/* =====================================================================
+   CustomerQuote . Root . AfterModify        REVISED 2026-09-23
+   ---------------------------------------------------------------------
+     1  ZMassProcessing guard, placed above the Identity query  <-- the
+        one that matters for Fetch Price
+     2  BUG FIX: integration-user guard used "&&" and could never be true
+     3  opportunity block: creation-date test hoisted above the two
+        BO reads it was guarding
+     4  contact-designation BusinessPartner query only when the field is
+        still empty
+
+   Nothing else in this file was touched.
+   ===================================================================== */
+
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Event: AfterModify
+
+	Note:
+	  - To access the elements of the business object node,
+	    use path expressions, for example, this.<element name>.
+	  - To use code completion, press CTRL+J.
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*|--------------------------------------------------------------------------------------------------------
+*/	
+
+import ABSL;
+import AP.FO.PriceAndTax.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.CRM.Global;
+import AP.Common.GDT;
+
+/* PATCH 1 - THE IMPORTANT ONE FOR FETCH PRICE.
+   Every item price / cost / margin write during retrivePriceBI rolls up to
+   the quote totals on Root, which marks Root dirty and fires this script
+   again. The Item scripts already stand down via ZMassProcessing; this one
+   did not, so the storm simply moved here.
+   Must sit ABOVE the Identity query - a guard below it still pays for it. */
+var RootFastPath = this;
+if (RootFastPath.ZMassProcessing == true)
+{
+	return;
+}
+
+var logid = Context.GetCurrentIdentityUUID().content;
+var query_iden = Identity.QueryByElements;
+var resultData_iden;
+// 2. Selection
+var selectionParams_iden = query_iden.CreateSelectionParams();
+selectionParams_iden.Add(query_iden.UUID.content, "I", "EQ", logid.ToString());
+// Result
+ resultData_iden = query_iden.ExecuteDataOnly(selectionParams_iden).GetFirst();
+/* PATCH 2 - was "&&". A single string cannot equal two different values, so
+   this guard has never fired and this script has been running in full for
+   every integration and Excel-upload call.
+   >>> HIGHEST-RISK LINE IN THIS FILE. If integration behaviour changes,
+   >>> revert this one operator back to "&&" before anything else.        */
+if (resultData_iden.ID.content == "_C4C_DEV_ODA" || resultData_iden.ID.content == "TSS.INTEGRATION")
+{
+	return;
+}
+// Handle update of pricing data from Price f(x) mashup
+
+if (this.SalesQuoteRefreshCalculatedResults) {
+	var calculatedResults = PriceFxLib.ZSTRING_QU(this.SalesQuoteCalculatedResults, "|");
+
+	foreach (var calculatedResult in calculatedResults) {
+		foreach (var Item in this.Item) {
+			var columns			= PriceFxLib.ZSTRING_QU(calculatedResult, ",");
+			var index			= 0;
+			var id				= "";
+			var price			= 0;
+			var quantity		= 0;
+			var discount		= 0;
+			var numberOfPicks	= 0;
+			var cost			= 0;
+			var priceUnit		= 0;
+			var priceUnitUOM	= "";
+			var currency		= "";
+			var priceBreaksData	= "";
+			var uuid			= "";
+
+			foreach (var column in columns) {
+				switch (index) {
+					case 0	{ id				= column; }
+					case 1	{ price				= Numeric.ParseFromString(column); }
+					case 2	{ quantity			= Numeric.ParseFromString(column); }
+					case 3	{ discount			= Numeric.ParseFromString(column); }
+					case 4	{ numberOfPicks		= Numeric.ParseFromString(column); }
+					case 5	{ cost				= Numeric.ParseFromString(column); }
+					case 6	{ priceUnit			= Numeric.ParseFromString(column); }
+					case 7	{ priceUnitUOM		= column; }
+					case 8	{ currency			= column; }
+					case 9	{ priceBreaksData	= column; }
+					case 10	{ uuid				= column; }
+				}
+
+				index = index + 1;
+			}
+
+			if (Item.UUID.content.ToString() == uuid) {
+			//if (!Item.UUID.content.ToString().IsInitial()) {
+				var priceBreak : elementsof CustomerQuote.Item.PriceBreak;
+				var priceBreaksOld : collectionof CustomerQuote.Item.PriceBreak;
+				var priceBreakOld : elementsof  CustomerQuote.Item.PriceBreak;
+				var yearsold : collectionof Year;
+				var yearold : Year;
+
+				if(Item.PriceBreak.Count() > 0 ){
+					foreach(var pbold in Item.PriceBreak){
+						yearold = pbold.Years;
+						yearsold.Add(yearold);
+					}
+				}
+			    Item.PriceBreak.Delete();	// This method call just delete the PriceBreaks instances related to the quote item
+				Item.PBQuantity.Clear();
+				Item.PBUnitPrice.Clear();
+				Item.PBBase.Clear();
+				Item.PBTotal.Clear();
+				priceBreak.Clear();			// Clear the PriceBreak elementsof node from unwanted data
+
+				if (priceBreaksData.Length() > 0) {
+					var priceBreakRecords = PriceFxLib.ZSTRING_QU(priceBreaksData, "/");
+
+	                foreach (var priceBreakRecord in priceBreakRecords) {
+		                var priceBreakColumns = PriceFxLib.ZSTRING_QU(priceBreakRecord, "~");
+			        	var priceBreakColumnIndex = 0;
+
+						foreach (var priceBreakColumn in priceBreakColumns) {
+							switch (priceBreakColumnIndex) {
+								case 0	{ priceBreak.BaseQuantity.content	= Numeric.ParseFromString(priceBreakColumn); }
+								case 1	{ priceBreak.BaseQuantity.unitCode	= priceBreakColumn; }
+								case 2	{ priceBreak.NumberOfPicks			= Numeric.ParseFromString(priceBreakColumn); }
+								case 3	{ priceBreak.Cost.content			= Numeric.ParseFromString(priceBreakColumn); }
+								case 4	{ priceBreak.Amount.content			= Numeric.ParseFromString(priceBreakColumn); }
+								case 5	{ priceBreak.Amount.currencyCode	= priceBreakColumn; }
+								case 6	{ priceBreak.PriceUnit.content		= Numeric.ParseFromString(priceBreakColumn); }
+								case 7	{ priceBreak.PriceUnit.unitCode		= priceBreakColumn; }
+								case 8	{ priceBreak.DiscountPercent		= Numeric.ParseFromString(priceBreakColumn); }
+								case 9	{ priceBreak.MarginPercent			= Numeric.ParseFromString(priceBreakColumn); }
+								case 10	{ priceBreak.LineValue.content		= Numeric.ParseFromString(priceBreakColumn); }
+								case 11	{ priceBreak.LineValue.currencyCode	= priceBreakColumn; }
+								case 12	{ priceBreak.Margin.content			= Numeric.ParseFromString(priceBreakColumn); }
+								case 13	{ priceBreak.Margin.currencyCode	= priceBreakColumn; }
+							}
+							 
+							priceBreakColumnIndex = priceBreakColumnIndex + 1;
+						}
+						Item.PriceBreak.Create(priceBreak);	// Persist the new instance of PriceBreak to the appropriate quote item
+						priceBreak.Clear();					// Clear the PriceBreak elementsof node from unwanted data
+					}
+						var ind = 1;
+						foreach(var yearold_temp in yearsold){
+							//if(ind == 0){
+							//	var pb1 = Item.PriceBreak.GetFirst();
+							//	if( pb1.IsSet()){
+							//		pb1.Years = yearold_temp;
+							//	}
+							//}
+							//else{
+								var pbi =  Item.PriceBreak.GetByIndex(ind);
+								if( pbi.IsSet()){
+									pbi.Years = yearold_temp;
+								}
+							//}
+							ind = ind + 1;
+						}
+				}
+				
+				if (Item.PriceAndTaxCalculationItem.IsSet()) {
+					if (Item.PriceAndTaxCalculationItem.ItemMainPrice.IsSet()) {
+						Item.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue			= price;
+						Item.PriceAndTaxCalculationItem.ItemMainPrice.Rate.CurrencyCode			= currency;
+						Item.PriceAndTaxCalculationItem.ItemMainPrice.Rate.BaseDecimalValue		= priceUnit;
+						Item.PriceAndTaxCalculationItem.ItemMainPrice.Rate.BaseMeasureUnitCode	= priceUnitUOM;
+					}
+
+					if (Item.PriceAndTaxCalculationItem.ItemMainDiscount.IsSet()) {
+						Item.PriceAndTaxCalculationItem.ItemMainDiscount.Rate.MeasureUnitCode	= "P1";
+						Item.PriceAndTaxCalculationItem.ItemMainDiscount.Rate.DecimalValue		= discount;
+					}
+					else {
+					    var DiscountRate : elementsof PriceDocument.PriceAndTaxCalculation.Item.ItemPriceComponent;
+						DiscountRate.Rate.MeasureUnitCode = "P1";
+                    	DiscountRate.Rate.DecimalValue = discount;
+                        Item.PriceAndTaxCalculationItem.ItemMainDiscount.Create(DiscountRate);
+					}
+				}
+
+				if (Item.FirstRequestedItemScheduleLine.IsSet()) Item.FirstRequestedItemScheduleLine.Quantity.content = quantity;
+
+				Item.ZNumberOfPicks = numberOfPicks;
+
+				if (Item.PriceDocumentPriceAndTaxCalculationItem.IsSet()) {
+					foreach (var operationalItemPriceComponentItem in Item.PriceDocumentPriceAndTaxCalculationItem.OperationalItemPriceComponent) {
+						if (!operationalItemPriceComponentItem.TypeCode.IsInitial() && operationalItemPriceComponentItem.TypeCode.content == "0009") {
+							if (!operationalItemPriceComponentItem.Rate.IsInitial()) {
+								operationalItemPriceComponentItem.Rate.DecimalValue				= cost;
+								Item.CostAmount.content											= cost;
+								Item.CostAmount.currencyCode									= currency;
+								operationalItemPriceComponentItem.Rate.CurrencyCode				= currency;
+								operationalItemPriceComponentItem.Rate.BaseDecimalValue			= priceUnit;
+                                operationalItemPriceComponentItem.Rate.BaseMeasureUnitCode		= priceUnitUOM;
+								var check;
+								check = operationalItemPriceComponentItem.CalculatedAmount.content;
+								var check2;
+								check2 = operationalItemPriceComponentItem.CalculationBasis.Amount.content;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	this.SalesQuoteRefreshCalculatedResults	= false;
+	this.SalesQuoteWasChanged				= false;
+}
+
+if (this.FetchSalesQuoteDataRequest) {
+	this.FetchSalesQuoteData = "";
+	var data		= "";
+	var firstItem	= true;
+
+	foreach (var Item in this.Item) {
+		if (!firstItem) data = data + "\n";
+
+		var quantity			= "";
+		var quantityUnitValue	= "";
+		var price				= "";
+		var parentId			= "";
+		var crmInternalId		= "";
+		var discountPercentage	= "";
+		var cost				= "";
+		var numberOfPicks		= "";
+		var conglomerateCode	= "";
+		var logicalSysAccountId	= "";
+		var movSup				= "";
+		var mlvSup				= "";
+
+		if (Item.FirstRequestedItemScheduleLine.IsSet()) {
+			if (!Item.FirstRequestedItemScheduleLine.Quantity.IsInitial()) {
+				quantity			= Item.FirstRequestedItemScheduleLine.Quantity.content.ToString();
+				quantityUnitValue	= Item.FirstRequestedItemScheduleLine.Quantity.unitCode;
+			}
+		}
+
+		var priceUnit		= "";
+		var priceUnitUOM	= "";
+
+		if (Item.PriceAndTaxCalculationItem.IsSet()) {
+		    if (Item.PriceAndTaxCalculationItem.ItemMainPrice.IsSet()) {
+				if (!Item.PriceAndTaxCalculationItem.ItemMainPrice.Rate.IsInitial()) {
+					price			= Item.PriceAndTaxCalculationItem.ItemMainPrice.Rate.DecimalValue.ToString();
+					priceUnit		= Item.PriceAndTaxCalculationItem.ItemMainPrice.Rate.BaseDecimalValue.ToString();
+					priceUnitUOM	= Item.PriceAndTaxCalculationItem.ItemMainPrice.Rate.BaseMeasureUnitCode;
+				}
+			}
+
+			if (Item.PriceAndTaxCalculationItem.ItemMainDiscount.IsSet()) {
+				if (!Item.PriceAndTaxCalculationItem.ItemMainDiscount.Rate.IsInitial())
+					discountPercentage = Item.PriceAndTaxCalculationItem.ItemMainDiscount.Rate.DecimalValue.ToString();
+			}
+		}
+
+		if (Item.PriceDocumentPriceAndTaxCalculationItem.IsSet()) {
+			foreach (var operationalItemPriceComponentItem in Item.PriceDocumentPriceAndTaxCalculationItem.OperationalItemPriceComponent) {
+				if (!operationalItemPriceComponentItem.TypeCode.IsInitial() && operationalItemPriceComponentItem.TypeCode.content == "0009") {
+					if (!operationalItemPriceComponentItem.Rate.IsInitial()) cost = operationalItemPriceComponentItem.Rate.DecimalValue.ToString();
+				}
+			}
+		}
+
+		if (!Item.HierarchyRelationship.IsInitial()) parentId = Item.HierarchyRelationship.ParentItemID;
+
+		var buyerParty = this.BuyerParty;
+		if (buyerParty.IsSet()) {
+			var party = buyerParty.Party;
+			if (party.IsSet()) {
+				if (party.Customer.IsSet()) {
+				    var customer	= party.Customer;
+					crmInternalId	= customer.InternalID;
+
+					var customerCurrentCommon = customer.CurrentCommon;
+					conglomerateCode	= customerCurrentCommon.CONGLOCODE;
+					logicalSysAccountId	= customerCurrentCommon.LogicalSysAccountID;
+					movSup				= customerCurrentCommon.MOV_SUP;
+					mlvSup				= customerCurrentCommon.MLV_SUP;
+				}
+			}
+		}
+
+		if (!Item.ZNumberOfPicks.IsInitial()) numberOfPicks = Item.ZNumberOfPicks.ToString();
+
+		var separator = "<value>";
+		data = data + PriceFxLib.ADDVALUE(Item.ID, separator);
+		data = data + PriceFxLib.ADDVALUE(parentId, separator);
+		data = data + PriceFxLib.ADDVALUE(Item.ItemProduct.ProductKey.ProductID.content, separator);
+		data = data + PriceFxLib.ADDVALUE(Item.ProcessingTypeCode, separator);
+		if(Item.ItemProduct.ProductKey.ProductID.content == "CUSTOM_PROD"){
+			if(Item.ItemID != ""){
+				var stringOhneSpcl = Item.ItemID.ReplaceRegex("[^a-zA-Z0-9-]+","");
+				if(stringOhneSpcl.Length() > 25){var char25 = stringOhneSpcl.Substring(0,24);
+				data = data + PriceFxLib.ADDVALUE(char25, separator);}else{data = data + PriceFxLib.ADDVALUE(stringOhneSpcl, separator);
+				}
+			}
+			else
+			{
+				if(!Item.PROD_DESC.IsInitial()){
+					var stringOhneSpcl = Item.PROD_DESC.ReplaceRegex("[^a-zA-Z0-9-]+","");
+					if(stringOhneSpcl.Length() > 25){var char25 = stringOhneSpcl.Substring(0,24);
+													data = data + PriceFxLib.ADDVALUE(char25, separator);}else{data = data + PriceFxLib.ADDVALUE(stringOhneSpcl, separator);}
+				}else{
+					data = data + PriceFxLib.ADDVALUE(Item.PROD_DESC, separator);
+				}
+
+			}
+		}
+		else{
+			data = data + PriceFxLib.ADDVALUE(Item.PROD_DESC, separator);
+		}
+		data = data + PriceFxLib.ADDVALUE(this.PricingTerms.CurrencyCode, separator);
+		data = data + PriceFxLib.ADDVALUE(quantity, separator);
+		data = data + PriceFxLib.ADDVALUE(quantityUnitValue, separator);
+		data = data + PriceFxLib.ADDVALUE(price, separator);
+		data = data + PriceFxLib.ADDVALUE(Item.OriginOfDataID, separator);
+		data = data + PriceFxLib.ADDVALUE(Item.WarehouseID, separator);
+		data = data + PriceFxLib.ADDVALUE(Item.ZProductBuyerID, separator);
+		data = data + PriceFxLib.ADDVALUE(crmInternalId, separator);
+		data = data + PriceFxLib.ADDVALUE(discountPercentage, separator);
+		data = data + PriceFxLib.ADDVALUE(numberOfPicks, separator);
+		data = data + PriceFxLib.ADDVALUE(cost, separator);
+		data = data + PriceFxLib.ADDVALUE(conglomerateCode, separator);
+		data = data + PriceFxLib.ADDVALUE(logicalSysAccountId, separator);
+		data = data + PriceFxLib.ADDVALUE(movSup, separator);
+		data = data + PriceFxLib.ADDVALUE(mlvSup, separator);
+		data = data + PriceFxLib.ADDVALUE(priceUnit, separator);
+		data = data + PriceFxLib.ADDVALUE(priceUnitUOM, separator);
+		data = data + PriceFxLib.ADDVALUE(Item.UUID.content.ToString(), separator);
+
+		firstItem = false;
+	}
+
+	this.FetchSalesQuoteData			= data;
+	this.FetchSalesQuoteDataResponse	= true;
+	this.FetchSalesQuoteDataRequest		= false;
+}
+
+
+
+var shiptoDetermined;
+var billtodetermined;
+var accoundetermined;
+var CusBO;
+/* Partner Determination Sales Quote */
+
+if(this.SystemAdministrativeData.LastChangeDateTime.IsInitial() && this.customPartyDet == false) {
+/* Partner Determination from Ship To - > Account - > Bill To*/
+    
+	if(this.ProductRecipientParty.IsSet() && this.invokePartySession == false && this.ProductRecipientParty.DeterminationMethodCode == "1"){/* If selected ShipTo has a role Customer then Set Account and BillTo Same as Shipto */
+	    if(this.ProductRecipientParty.Customer.IsSet()){CusBO = this.ProductRecipientParty.Customer; }
+		if(!this.ProductRecipientParty.Customer.IsSet()){CusBO = Customer.Retrieve(this.ProductRecipientParty.PartyKey.PartyID.content);}
+		 
+		 if(CusBO.CustomerRole.IsSet()){
+			if(CusBO.CustomerRole.RoleCode.content == "CRM000"){ 
+                 if(this.BuyerParty.IsSet()){ //Setting Account
+                    //if(this.BuyerParty.PartyKey.PartyID.content.IsInitial()) { this.BuyerParty.PartyKey.PartyID.content = this.ProductRecipientParty.PartyKey.PartyID.content; }
+					if(this.BuyerParty.DeterminationMethodCode != "1"){ // Standard Determination happended 
+						this.BuyerParty.PartyKey.PartyID.content = this.ProductRecipientParty.PartyKey.PartyID.content;; 
+						}
+						else{
+							if(this.BuyerParty.PartyKey.PartyID.content.IsInitial()) { 
+								this.BuyerParty.PartyKey.PartyID.content = this.ProductRecipientParty.PartyKey.PartyID.content;; 
+							}
+						}
+				  }
+                  else{var PtyTmpl     : elementsof CustomerQuote.Party;
+                           PtyTmpl.PartyKey.PartyID.content  = this.ProductRecipientParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+                           this.BuyerParty.Create(PtyTmpl); }
+                  accoundetermined = true;
+                  if(this.BillToParty.IsSet()){ // Setting Bill To
+                     // if(this.BillToParty.PartyKey.PartyID.content.IsInitial()) { this.BillToParty.PartyKey.PartyID.content = this.BuyerParty.PartyKey.PartyID.content; }
+					 if(this.BillToParty.DeterminationMethodCode != "1"){ // Standard Determination happended 
+						this.BillToParty.PartyKey.PartyID.content = this.ProductRecipientParty.PartyKey.PartyID.content;; 
+						}
+						else{
+							if(this.BillToParty.PartyKey.PartyID.content.IsInitial()) { 
+								this.BillToParty.PartyKey.PartyID.content = this.ProductRecipientParty.PartyKey.PartyID.content;; 
+							}
+						}
+                     }
+                     else{var PtyTmpl     : elementsof CustomerQuote.Party;
+                           PtyTmpl.PartyKey.PartyID.content  = this.BuyerParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+                           this.BillToParty.Create(PtyTmpl); }
+                    billtodetermined = true; 
+					}
+			  }
+
+/* If selected ShipTo has a role Bill To then Set Account and BillTo as Selected Account. In Ship To , Replace Ship To with Has Ship To relationship from selected Account */
+				if(CusBO.IsSet()){
+			    if(CusBO.CustomerRole.IsSet()){
+				if(CusBO.CustomerRole.RoleCode.content == "ZCRM04"){ //If account has Role Bill To
+                if(this.BuyerParty.IsSet()){  // Setting Account 
+                    if(this.BuyerParty.DeterminationMethodCode != "1"){  // Standard Determination happened                  
+							this.BuyerParty.Delete();
+							var PtyTmpl     : elementsof CustomerQuote.Party;
+							PtyTmpl.PartyKey.PartyID.content  = this.ProductRecipientParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+							this.BuyerParty.Create(PtyTmpl); 
+						}else{
+						if(this.BuyerParty.PartyKey.PartyID.content.IsInitial()) { //this.BuyerParty.PartyKey.PartyID.content = this.ProductRecipientParty.PartyKey.PartyID.content; }
+							this.BuyerParty.Delete();
+							var PtyTmpl     : elementsof CustomerQuote.Party;
+							PtyTmpl.PartyKey.PartyID.content  = this.ProductRecipientParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+							this.BuyerParty.Create(PtyTmpl); 
+						}  
+					 }
+				   }
+                   else{var PtyTmpl     : elementsof CustomerQuote.Party;
+                            PtyTmpl.PartyKey.PartyID.content  = this.ProductRecipientParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+                            this.BuyerParty.Create(PtyTmpl); 
+						}
+                    accoundetermined = true;
+                    if(this.BillToParty.IsSet()){ // Setting Bill To
+                      // if(this.BillToParty.PartyKey.PartyID.content.IsInitial()) { this.BillToParty.PartyKey.PartyID.content = this.BuyerParty.PartyKey.PartyID.content; }
+                      if(this.BillToParty.DeterminationMethodCode != "1"){ // Standard Determination happended 
+						this.BillToParty.PartyKey.PartyID.content = this.ProductRecipientParty.PartyKey.PartyID.content;; 
+						}
+						else{
+							if(this.BillToParty.PartyKey.PartyID.content.IsInitial()) { 
+								this.BillToParty.PartyKey.PartyID.content = this.ProductRecipientParty.PartyKey.PartyID.content;; 
+							}
+						}
+					 }
+                     else{var PtyTmpl : elementsof CustomerQuote.Party;
+                              PtyTmpl.PartyKey.PartyID.content = this.BuyerParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+                              this.BillToParty.Create(PtyTmpl); 
+                         }
+                    billtodetermined = true;
+					 var cusBOBill;
+				     if(this.BuyerParty.Customer.IsSet()){cusBOBill =  this.BuyerParty.Customer;}
+					 if(!this.BuyerParty.Customer.IsSet()){cusBOBill =  Customer.Retrieve(this.BuyerParty.PartyKey.PartyID.content);}
+					 if(cusBOBill.IsSet()){
+					  foreach( var rel in cusBOBill.BusinessPartnerRelationship.Where(n=>n.CategoryCode.content == "CRMH02")){ // Changing Ship To 
+                        if( rel.DefaultIndicator == true && rel.ReverseDefaultIndicator == false) {
+                                 var PtyTmpl   : elementsof CustomerQuote.Party;
+                                 PtyTmpl.PartyKey.PartyID.content  = rel.SecondBusinessPartner.InternalID.RemoveLeadingZeros();
+                                 if(this.ProductRecipientParty.IsSet()){ this.ProductRecipientParty.PartyKey.PartyID.content = PtyTmpl.PartyKey.PartyID.content; } 
+                                  } 
+                              }
+						   }
+                        }
+					  }
+					}
+
+
+/* If selected ShipTo has a role Ship To then Set Account and BillTo as Has Bill To relationship from selected Account */
+			 
+			  if(CusBO.IsSet()){ if(CusBO.CustomerRole.IsSet()){
+			  if(CusBO.CustomerRole.RoleCode.content == "ZCRM02"){ //If account has Role Ship To
+                  foreach( var rel in CusBO.BusinessPartnerRelationship.Where(n=>n.CategoryCode.content == "CRMH04")) 
+                           {if(rel.DefaultIndicator == true && rel.ReverseDefaultIndicator == false){
+                                  var PtyTmpl   : elementsof CustomerQuote.Party;
+                                  PtyTmpl.PartyKey.PartyID.content  = rel.SecondBusinessPartner.InternalID.RemoveLeadingZeros();
+                                  if(this.BillToParty.IsSet()){ 
+									if(this.BillToParty.DeterminationMethodCode != "1"){ // Standard Determination happend
+										this.BillToParty.PartyKey.PartyID.content = PtyTmpl.PartyKey.PartyID.content;
+									}
+									else{
+										if(this.BillToParty.PartyKey.PartyID.content.IsInitial()) { 
+											this.BillToParty.PartyKey.PartyID.content = PtyTmpl.PartyKey.PartyID.content; 
+										}
+									}
+                                  }
+                                  else{		// this.BillToParty.Delete();
+											PtyTmpl.PartyKey.PartyID.content =  rel.SecondBusinessPartner.InternalID.RemoveLeadingZeros();
+                                            this.BillToParty.Create(PtyTmpl); 
+                                  }
+                                  billtodetermined = true;
+
+                                  if(this.BuyerParty.IsSet()){
+									if(this.BuyerParty.DeterminationMethodCode != "1"){ // Standard Determination happended 
+										this.BuyerParty.PartyKey.PartyID.content = PtyTmpl.PartyKey.PartyID.content; 
+									}
+									else{
+										if(this.BuyerParty.PartyKey.PartyID.content.IsInitial()) { 
+											this.BuyerParty.PartyKey.PartyID.content = PtyTmpl.PartyKey.PartyID.content; 
+										}
+									}
+                                  }
+                                  else{		// this.BuyerParty.Delete();
+                                           PtyTmpl.PartyKey.PartyID.content = rel.SecondBusinessPartner.InternalID.RemoveLeadingZeros();
+                                           this.BuyerParty.Create(PtyTmpl); 
+                                  }
+                                  accoundetermined = true;
+                           } 
+                        }
+					 }
+                   }
+				 }
+				}
+				if(accoundetermined == true || billtodetermined == true )
+				{
+					this.invokePartySession = true;
+					this.customPartyDet = true; // this isnt session variable so if its true then never ever do the Party determination
+				}
+
+
+
+/* Partner Determination from  Account - > Bill To -> Ship To - >*/
+       if(this.BuyerParty.IsSet() && this.invokePartySession == false && this.BuyerParty.DeterminationMethodCode == "1") { /* If selected Account has a role Customer then Set Ship To and BillTo Same as Shipto */
+			if(this.BuyerParty.Customer.IsSet()){CusBO = this.BuyerParty.Customer; }
+			if(!this.BuyerParty.Customer.IsSet()){CusBO = Customer.Retrieve(this.BuyerParty.PartyKey.PartyID.content); }
+			
+			if(CusBO.IsSet()){ 
+			if(CusBO.CustomerRole.IsSet()){
+			if(CusBO.CustomerRole.RoleCode.content == "CRM000") {
+              if(this.ProductRecipientParty.IsSet()){ 
+				if(this.ProductRecipientParty.DeterminationMethodCode != "1"){ // Standard Determination Happened
+					this.ProductRecipientParty.PartyKey.PartyID.content = this.BuyerParty.PartyKey.PartyID.content;
+				}
+				else{
+					if(this.ProductRecipientParty.PartyKey.PartyID.content.IsInitial()) { 
+						this.ProductRecipientParty.PartyKey.PartyID.content = this.BuyerParty.PartyKey.PartyID.content; }
+					 }
+				  }
+                  else{var PtyTmpl     : elementsof CustomerQuote.Party;
+                           PtyTmpl.PartyKey.PartyID.content  = this.BuyerParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+                           this.ProductRecipientParty.Create(PtyTmpl); 
+                  }
+                  shiptoDetermined = true;
+				if(this.BillToParty.IsSet()){
+					//if(this.BillToParty.PartyKey.PartyID.content.IsInitial()) { this.BillToParty.PartyKey.PartyID.content = this.BuyerParty.PartyKey.PartyID.content; }
+						if(this.BillToParty.DeterminationMethodCode != "1") // Standard Determination
+						{
+							this.BillToParty.PartyKey.PartyID.content = this.BuyerParty.PartyKey.PartyID.content;
+						}
+						else{
+							if(this.BillToParty.PartyKey.PartyID.content.IsInitial()) { this.BillToParty.PartyKey.PartyID.content = this.BuyerParty.PartyKey.PartyID.content; }
+						}
+					}
+                   else{var PtyTmpl     : elementsof CustomerQuote.Party;
+                        PtyTmpl.PartyKey.PartyID.content  = this.BuyerParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+                        this.BillToParty.Create(PtyTmpl); 
+                     }
+             billtodetermined = true;
+			}
+		}
+	}
+			  
+/* If selected Account has a role Bill To then Set Account and BillTo as Selected Account in Ship To , Replace Ship To with Has Ship To relationship from selected Account */
+
+			 if(CusBO.IsSet()){ 
+			 if(CusBO.CustomerRole.IsSet()){
+			  if(CusBO.CustomerRole.RoleCode.content == "ZCRM04")//If account has Role Bill To
+              {
+                  if(this.BillToParty.IsSet()){ // Setting Bill To
+                     if(this.BillToParty.DeterminationMethodCode != "1") // Standard Determination
+						{
+							this.BillToParty.PartyKey.PartyID.content = this.BuyerParty.PartyKey.PartyID.content;
+						}
+						else{
+							if(this.BillToParty.PartyKey.PartyID.content.IsInitial()) { this.BillToParty.PartyKey.PartyID.content = this.BuyerParty.PartyKey.PartyID.content; }
+						}
+					}
+                   else{var PtyTmpl : elementsof CustomerQuote.Party;
+                            PtyTmpl.PartyKey.PartyID.content = this.BuyerParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+                            this.BillToParty.Create(PtyTmpl); 
+                    }
+                    billtodetermined = true;
+                    foreach( var rel in this.BuyerParty.Customer.BusinessPartnerRelationship.Where(n=>n.CategoryCode.content == "CRMH02")) // Changing Ship To 
+                     {
+                        if( rel.DefaultIndicator == true && rel.ReverseDefaultIndicator == false)
+                           {
+                             var PtyTmpl   : elementsof CustomerQuote.Party;// Setting Ship To
+                             PtyTmpl.PartyKey.PartyID.content  = rel.SecondBusinessPartner.InternalID.RemoveLeadingZeros();
+                             if(this.ProductRecipientParty.IsSet()){ 
+								if(this.ProductRecipientParty.DeterminationMethodCode != "1"){ 
+									this.ProductRecipientParty.PartyKey.PartyID.content = PtyTmpl.PartyKey.PartyID.content; 
+								}
+								else{
+									if(this.ProductRecipientParty.PartyKey.PartyID.content.IsInitial()) { 
+										this.ProductRecipientParty.PartyKey.PartyID.content = PtyTmpl.PartyKey.PartyID.content; 
+									}
+								}
+							 } 
+                             else{ this.ProductRecipientParty.Create(PtyTmpl); }
+                             } 
+                       }
+                    }
+				}
+             }
+
+/* If selected Account has a role Ship To then Set Ship To as selected Account , replace Account and Billto with Has Bill To relationship from New Ship To*/
+             
+			 var addedParty;
+			 if(CusBO.IsSet()){ 
+			 if(CusBO.CustomerRole.IsSet()){
+			  if(CusBO.CustomerRole.RoleCode.content == "ZCRM02"){//If account has Role Ship To
+                 if(this.ProductRecipientParty.IsSet()){ //Setting Ship To
+					if( this.ProductRecipientParty.DeterminationMethodCode != "1"){
+						this.ProductRecipientParty.PartyKey.PartyID.content = this.BuyerParty.PartyKey.PartyID.content;
+						addedParty = this.BuyerParty.PartyKey.PartyID.content;
+					}
+				    else{
+						if(this.ProductRecipientParty.PartyKey.PartyID.content.IsInitial()) { 
+							this.ProductRecipientParty.PartyKey.PartyID.content = this.BuyerParty.PartyKey.PartyID.content;
+							addedParty = this.BuyerParty.PartyKey.PartyID.content; 
+						}
+					}
+                  }
+                  else{var PtyTmpl     : elementsof CustomerQuote.Party;
+                           PtyTmpl.PartyKey.PartyID.content  = this.BuyerParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+                           this.ProductRecipientParty.Create(PtyTmpl); 
+                  }
+                     foreach( var rel in CusBO.BusinessPartnerRelationship.Where(n=>n.CategoryCode.content == "CRMH04")) 
+                     { if(rel.DefaultIndicator == true && rel.ReverseDefaultIndicator == false){
+                          var PtyTmpl   : elementsof CustomerQuote.Party;
+                           PtyTmpl.PartyKey.PartyID.content  = rel.SecondBusinessPartner.InternalID.RemoveLeadingZeros();
+                           if(this.BillToParty.IsSet()){  // Setting Bill To
+                              if(this.BillToParty.DeterminationMethodCode != "1")
+							  {
+								this.BillToParty.PartyKey.PartyID.content = PtyTmpl.PartyKey.PartyID.content;
+							  }
+							  else{ if(this.BillToParty.PartyKey.PartyID.content.IsInitial()) { this.BillToParty.PartyKey.PartyID.content = PtyTmpl.PartyKey.PartyID.content; } }
+                           }
+                           else{ // this.BillToParty.Delete(); // Why to delete if there is no instance stupid code
+                                    PtyTmpl.PartyKey.PartyID.content =  rel.SecondBusinessPartner.InternalID.RemoveLeadingZeros();
+                                    this.BillToParty.Create(PtyTmpl); 
+                           }
+                           billtodetermined = true;
+
+                          if(this.BuyerParty.IsSet()){  // Changing Account - Its not initial because Account is getting changed
+                                if(this.BuyerParty.DeterminationMethodCode != "1") { this.BuyerParty.PartyKey.PartyID.content = PtyTmpl.PartyKey.PartyID.content; }
+								else{ if(!this.BuyerParty.PartyKey.PartyID.content.IsInitial()) { this.BuyerParty.PartyKey.PartyID.content = PtyTmpl.PartyKey.PartyID.content; } }
+
+                          }
+                          else{ PtyTmpl.PartyKey.PartyID.content = rel.SecondBusinessPartner.InternalID.RemoveLeadingZeros();
+                               this.BuyerParty.Create(PtyTmpl); 
+                          }
+                          accoundetermined = true;
+
+                        } 
+                     }
+					   
+					if(this.ProductRecipientParty.IsSet()){ //Setting Ship To
+						if( this.ProductRecipientParty.DeterminationMethodCode != "1"){
+							this.ProductRecipientParty.PartyKey.PartyID.content = addedParty;
+						}
+						else{
+							if(this.ProductRecipientParty.PartyKey.PartyID.content.IsInitial()) { 
+								this.ProductRecipientParty.PartyKey.PartyID.content = addedParty; 
+							}
+						  }
+					}
+					else{var PtyTmpl     : elementsof CustomerQuote.Party;
+                           PtyTmpl.PartyKey.PartyID.content  = addedParty;
+                           this.ProductRecipientParty.Create(PtyTmpl); 
+					}
+                     shiptoDetermined = true;
+              }
+           }
+	   }
+	 }
+       if(shiptoDetermined == true || billtodetermined == true )
+       {
+              this.invokePartySession = true;
+              this.customPartyDet = true; // this isnt session variable so if its true then never ever do the Party determination
+       }
+	}
+
+if(!this.textfragheaderid.IsInitial())
+{
+	if(this.textfragheaderid != this.textfragheaderid_oval){
+	this.textfragheaderid_oval = this.textfragheaderid;
+	var query = TextFragements.QueryByElements;
+	var resultData;
+	
+	// 2. Selection
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.ID2 , "I", "EQ",this.textfragheaderid);
+	
+	// Result
+	 resultData = query.ExecuteDataOnly(selectionParams);
+	 if(resultData.Count() > 0)
+	 {
+		var BO = TextFragements.Retrieve(resultData.GetFirst().ID);
+		if(BO.IsSet()){
+			this.textpreview = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+		}
+	 }
+   }
+}
+else{
+	this.textpreview.Clear();
+	//this.textfragheaderid.Clear();
+}
+
+
+if(this.BusinessTransactionDocumentReference.Count() > 0)
+{
+	var ref = this.BusinessTransactionDocumentReference;
+	//Fetch the opportunity ID based on the document type code 72
+	var opportunity = ref.Where(n=>n.BusinessTransactionDocumentReference.TypeCode.Contains("72"));
+	/* PATCH 3 - Identity.Retrieve + BusinessPartner.Retrieve used to run
+	   BEFORE the CreationDateTime test below, so on any opportunity-linked
+	   quote they executed on every single AfterModify and the block then
+	   did nothing. The inner test is left in place; the duplicate is
+	   harmless and keeps the diff small.                                 */
+	if(opportunity.GetFirst().IsSet()
+	   && this.SystemAdministrativeData.CreationDateTime == this.SystemAdministrativeData.LastChangeDateTime)
+	{
+		var current_emp_uuid = Context.GetCurrentIdentityUUID();
+		var bupa_uuid        = Identity.Retrieve(current_emp_uuid).BusinessPartnerUUID;
+		var current_BP       = BusinessPartner.Retrieve( bupa_uuid );
+		if(current_BP.IsSet())
+		{
+			var EmpID = current_BP.InternalID.RemoveLeadingZeros();
+
+			 if (this.SystemAdministrativeData.CreationDateTime == this.SystemAdministrativeData.LastChangeDateTime)
+			 {
+	//If Owner is already Set
+
+			if(this.EmployeeResponsibleParty.IsSet())
+			{
+				if(!this.EmployeeResponsibleParty.PartyKey.IsInitial())
+				{
+				this.EmployeeResponsibleParty.PartyKey.PartyID.content = EmpID;
+				this.EmployeeResponsibleParty.RoleCode = "39";
+				}
+			}
+	//If Owner is empty
+			else
+			{
+			var owner : elementsof this.Party;
+			owner.PartyKey.PartyID.content = EmpID;
+			owner.RoleCode = "39"; 
+			this.EmployeeResponsibleParty.Create(owner);
+			}
+			}
+		}
+	}
+}
+if(!this.RequestorEmailSDKTrans.IsInitial()){
+	this.RequestorEmail = this.RequestorEmailSDKTrans;
+}
+if(!this.requestorId.content.IsInitial()){
+	this.CustomerNS:requestorId = this.requestorId.content;
+}
+var locMsg				: elementsof BusinessObject::LocalizedMessage;
+var params				: collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var Error				= SeverityCode.CO_E;
+var Warning				= SeverityCode.CO_W;
+var area				= "QuoteToOrderProcess";
+var LangCode			= Context.GetCurrentUserLanguage();
+// Validation for S4 Quote
+if(this.ProcessingTypeCode == "ZP")
+{
+	if(this.BuyerParty.IsSet()){
+		if(this.BuyerParty.Customer.IsSet()){
+			if(this.BuyerParty.Customer.CurrentCommon.AccountTypeUI != "CL")// No Validations for prospect 
+			{
+				if(this.ProductRecipientParty.IsSet()){
+					if(this.ProductRecipientParty.Customer.CustomerRole.RoleCode.content != "ZCRM02")
+					{
+						locMsg = LocalizedMessageUtils.getMessage(area, 93, LangCode, params, "Added Ship to Pary doesnt have the Role Ship to, Make sure you add correct Ship to before an Order is placed", Warning);
+						//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+					}
+				}
+				if(this.BuyerParty.Customer.CustomerRole.RoleCode.content == "ZCRM02"){ // if the Buyer party is ship to it will be a problem{
+						locMsg = LocalizedMessageUtils.getMessage(area, 93, LangCode, params, "Account doesnt have the Role Customer or Bill to, Price Determination or Order Creation will not work, Please select correct account manually", Error);
+						//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				}
+			}
+		}
+	}
+}
+
+//Start of Logic to populate Quote layout field
+//Jira CRM-3856
+//var currentUser = Context.GetAssignedBusinessRoles();
+//var isRole = "false";
+//foreach (var res in currentUser.BusinessRoles)
+//{
+	//if (res.content == "ZUS_Pricing")
+	//{
+		//isRole = "true";
+	//}
+//}
+//
+//if(isRole != "true")
+//{
+if(!this.ZLayoutOppt_KUT.IsInitial() && this.SystemAdministrativeData.CreationDateTime.IsInitial() &&  this.ZHoldQuoteLayout_KUT == false )
+{
+
+if(this.ZLayoutOppt_KUT != "AUT")
+	{
+	this.ZQuoteLayout_KUT = "STD";
+	 this.ZHoldQuoteLayout_KUT = true;
+	}
+	else
+	{
+	this.ZQuoteLayout_KUT = "SCE";
+	 this.ZHoldQuoteLayout_KUT = true;
+	}
+}
+
+else if (this.ZLayoutOppt_KUT.IsInitial() && this.SystemAdministrativeData.CreationDateTime.IsInitial() && this.ZHoldQuoteLayout_KUT == false )
+{ 
+	//if ((!this.BUS_SEG_CDE.IsInitial()) && (this.ZHoldQuoteLayout_KUT == false))
+		//{
+			//if(this.BUS_SEG_CDE != "AUT")
+			//{
+			//this.ZQuoteLayout_KUT = "STD";
+			//this.ZHoldQuoteLayout_KUT = true;
+			//}
+//
+			//else
+			//{
+			//this.ZQuoteLayout_KUT = "SCE";
+			//this.ZHoldQuoteLayout_KUT = true;
+			//}
+			//
+		//}
+		//else if(this.ZHoldQuoteLayout_KUT == false)
+		//{
+		//this.ZQuoteLayout_KUT = "STD";
+		//}
+
+
+		this.ZQuoteLayout_KUT = "STD";
+	    this.ZHoldQuoteLayout_KUT = true;
+
+
+}
+//}
+//else
+//{
+		//this.ZQuoteLayout_KUT = "US";
+	    //this.ZHoldQuoteLayout_KUT = true;
+//}
+//
+
+//End of logic
+
+if(this.QuoteValidity.IsInitial()){
+	if(this.SalesAndServiceBusinessArea.IsSet()){
+		if( this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSSEGCHETRAOPER" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSHMTUSTIN" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSHMUSDL" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSHMUSLS" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSHMNB" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSSEGFLUIDPOWER" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSUSLIFESCIENCES" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSWEST" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSSOUTHWEST" ||
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSNEWBERLIN" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSMIDWEST" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSHANOVERPARK" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSEAST" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSUSSTRATEGICINIT" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSCANADA" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSCHARLOTTE" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSSEGCHETRAOPER" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSNORTHWEST" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSGREATLAKES" ||	
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSALBANY" || 
+			this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSHMUSNB")
+			{
+				this.QuoteValidity = 30;
+			}else{
+				this.QuoteValidity = 30;
+				if(this.BUS_SEG_CDE == "AER"){
+					this.QuoteValidity = 90;
+				}
+			}
+	}
+}
+
+if(this.QuoteValidity > 90){
+	raise Msg.Create("E", "Quote validity is invalid, Validity must be less than or equal to 90 days");
+}
+
+//Populate Contact Designation for India sales Quote output form
+
+/* PATCH 4 - a BusinessPartner.QueryByIdentification on every AfterModify.
+   The contact's job title does not change mid-session.                   */
+var CP = this.BuyerParty.MainPartyContactParty.Party;
+if(CP.IsSet() && this.ZContact_JobTitle_KUT.IsInitial()){
+	var CPid = CP.BusinessPartnerInternalID;
+	var query = BusinessPartner.QueryByIdentification;
+	var resultData;
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.InternalID, "I", "EQ", CPid);
+	resultData = query.Execute(selectionParams);
+	var CurrentCP = resultData.GetFirst();
+	if(CurrentCP.IsSet())
+	{
+		var BRP = CurrentCP.BusinessPartnerRelationship;
+			if (BRP.Count() > 0)
+		{
+			var Cp = BRP.ContactPerson;
+			if (Cp.Count() > 0)
+			{
+				var CDWP = Cp.ContactPersonWorkplaceAddressInformation;
+				if (CDWP.Count() > 0)
+				{
+					var CPWA = CDWP.ContactPersonWorkplaceAddress;
+					if (CPWA.Count() > 0)
+					{
+						var DWR = CPWA.DefaultWorkplaceRepresentation;
+						if (DWR.Count() > 0)
+						{
+							var FTN = DWR.GetFirst().FunctionalTitleName;
+							this.ZContact_JobTitle_KUT = FTN;
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+
+//CRM-4846
+if(this.SalesAndServiceBusinessArea.IsSet())
+	{
+		if( this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSAEROHUBEUSW")
+		{
+			this.DocumentLanguageCode = "EN";
+		}
+	}
+
+this.ZInternalCC_S = this.ZInternalCC;
+
+//Identify change in price/Cost/Margin to force fetch price
+
+
+
+//end of identify

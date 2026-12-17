@@ -1,0 +1,110 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: EARAtlassianAPI
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.PlatinumEngineering;
+
+var EAR_Root = this.ToParent;
+var locked = false;
+var checkLock;
+
+/*
+//Check whether the Object is locked or not
+if(Context.IsPatchSolution())
+checkLock = BOAction.CheckLock("EAR_SR", "http://0001086552-one-off.sap.com/YPYPHWFHY_", "Root", EAR_Root.EARUUID.content);
+else
+checkLock = BOAction.CheckLock("EAR_SR", "http://0001086552-one-off.sap.com/Y1WQ4AMSY_", "Root", EAR_Root.EARUUID.content);
+
+if (checkLock.MessageTypeItem.Count() > 0)
+{
+	foreach (var item in checkLock.MessageTypeItem)
+	{
+		if (item.MessageSeverityText == "E" && item.MessageID.content == "AP_ESI_COMMON/101")
+		{
+			locked = true;
+			break;
+		}
+	}
+}
+
+// If Object is not locked, then update the Root Fields
+if (this.IsSet() && locked == false)
+*/
+if (this.JIRAStatus == "DONE")
+{
+	EAR_Root.Status1.content = "07";
+
+	if (this.resolution.content == "DUPL")
+	{
+		EAR_Root.UStatus.content = "12";
+	}
+	else
+	{
+		EAR_Root.UStatus.content = "06";
+	}
+	if (EAR_Root.EndDate.IsInitial()) 
+	{ 
+		EAR_Root.EndDate = Context.GetCurrentSystemDate(); 
+	}
+}
+else if (this.JIRAStatus == "IP")
+{
+	EAR_Root.Status1.content = "02";
+}
+else if (this.JIRAStatus == "WAIT")
+{
+	EAR_Root.Status1.content = "05";
+	EAR_Root.UStatus.content = "05";
+}
+
+if (!this.RDOwner.IsInitial() && EAR_Root.UStatus.content == "10")
+{
+	EAR_Root.UStatus.content = "03";
+}
+
+//Map the Reason for Rejection
+var jiraResltn = this.resolution.content;
+switch (jiraResltn)
+{
+	case ("DUPL")
+	{EAR_Root.Spring.content = "11"; }
+	case ("INCV")
+	{EAR_Root.Spring.content = "07"; }
+	case ("INPR")
+	{EAR_Root.Spring.content = "09"; }
+	case ("INTV")
+	{EAR_Root.Spring.content = "08"; }
+	//case("LCAP")
+	//{EAR_Root.Spring.content = "11";}
+	case ("LOCF")
+	{EAR_Root.Spring.content = "05"; }
+	case ("LOID")
+	{EAR_Root.Spring.content = "06"; }
+	case ("NRQF")
+	{EAR_Root.Spring.content = "02"; }
+	case ("NRSC")
+	{EAR_Root.Spring.content = "03"; }
+	case ("OOSC")
+	{EAR_Root.Spring.content = "13"; }
+	case ("RQTF")
+	{EAR_Root.Spring.content = "04"; }
+	case ("TPNF")
+	{EAR_Root.Spring.content = "10"; }
+	case ("WNTD")
+	{EAR_Root.Spring.content = "12"; }
+	case ("WREQ")
+	{EAR_Root.Spring.content = "01"; }
+}
+

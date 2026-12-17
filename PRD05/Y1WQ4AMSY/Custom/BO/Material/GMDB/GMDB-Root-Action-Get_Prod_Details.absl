@@ -1,0 +1,230 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: GMDB
+		Node: Root
+		Action: Get_Prod_Details 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+//*|---------------------------------------------------------------------------
+//*| 1.00|2019-06-27 |	shweta.kulkarni|Initial Version|Fetch the GMDB details
+//*|                
+//*|---------------------------------------------------------------------------
+
+import ABSL;
+import CommunicationServicesManagement.Global;
+import DocumentServices.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.ProductDataMaintenance.Global;
+
+//Request and Record variables
+var Req			:GMDB_Material_Details.getMaterialDetails.Request;
+var ReqParam	:GMDB_Material_Details.getMaterialDetails.Request.parameters.request;
+
+// Build request
+var Mat			: Material = Material.Retrieve(this.MaterialID);
+
+	if (Mat.IsSet())
+	{
+		if(!Mat.Common.MAT_CODE.IsInitial()){
+		this.MaterialCode   = Mat.Common.MAT_CODE;
+//Fetch the current logged in user
+		var IdentityUUID	= Context.GetCurrentIdentityUUID();
+		var Identity1		= Identity.Retrieve(  IdentityUUID );
+		var bpuuid          = Identity1.BusinessPartnerUUID;
+		var CurrentEmployee = Employee.Retrieve(bpuuid);
+//Fetch the material code
+		ReqParam.materialCode = this.MaterialCode;
+		Req.parameters.request = ReqParam;
+
+			if(!Req.IsInitial()){
+//Call request and get response
+			var Ret   = GMDB_Material_Details.getMaterialDetails(Req,"","GMDB_Product_Details").parameters.response;
+			var fault = GMDB_Material_Details.getMaterialDetails(Req,"","GMDB_Product_Details").CommunicationFault;
+
+				if (Ret.status.statusCode == "Success"){
+//Material Data Sheet
+				var mat = Ret.materialDetails.materialDatasheetLink;
+				if(!mat.IsInitial())
+				{
+				var murl = mat;
+//Split on lINE BREAK
+				var skeyy = "<br>";
+				var urll  = StringFunctions.ZSTRING_URL(murl,skeyy);
+				foreach(var url in urll)
+				{
+				var skey = ">";
+				var url2  = StringFunctions.ZSTRING_URL(url,skey);
+				var ColumnIndex = 0;
+				var Sheet : elementsof this.MatSheet;
+				foreach (var DocLink in url2)
+				{
+							switch (ColumnIndex) {
+							
+								case 0	{	var DocURL = StringFunctions.ZSTRING_URL(DocLink, "?");
+											var ul = DocURL;
+											var DocName = StringFunctions.ZSTRING_URL(DocURL.GetFirst(), "=");
+											var fin = DocName.Where(n => n.Contains("http"));
+											Sheet.Url = fin.GetFirst();	}
+								case 1	{	var DocName = StringFunctions.ZSTRING_URL(DocLink, "<");
+											Sheet.Doc = DocName.GetFirst(); }
+								case 2	{	}
+												} 
+			                                 ColumnIndex = ColumnIndex + 1;
+				}	
+							      this.MatSheet.Create(Sheet);
+				}
+				}//Materal Data Sheet Links
+
+									
+//Institutional Approval
+				var inst = Ret.materialDetails.institutionalApprovalList.institutionalApproval;
+				foreach(var apr in inst)
+				{
+				var inst1 : elementsof this.InstApr;
+				inst1.AprDate = apr.approvalDate;
+				inst1.Valid   = apr.validUntilDate;
+				inst1.Institution = apr.institutionalApproval;
+
+				if(!apr.attachmentLink.IsInitial())
+				{
+				var InsURL = apr.attachmentLink;
+				//Split on lINE BREAK
+				var Bkey= "<br>";
+				var InstURL  = StringFunctions.ZSTRING_URL(InsURL,Bkey);
+				var IIndexURL    = 0;
+				foreach(var url in InstURL)
+				{
+				var skey = ">";
+				var url2  = StringFunctions.ZSTRING_URL(url,skey);
+				var ColumnIndex = 0;
+
+				foreach (var DocLink in url2) {
+							switch (ColumnIndex) {
+								case 0	{ 
+											var DocURL = StringFunctions.ZSTRING_URL(DocLink, "?");
+											var ul = DocURL;
+											var DocName = StringFunctions.ZSTRING_URL(DocURL.GetFirst(), "=");
+											var fin = DocName.Where(n => n.Contains("http"));
+
+											if(DocURL.Count()	> 0 )
+											{
+											inst1.DocUrl = fin.GetFirst() + "?" + DocURL.GetLast();
+											}		
+											else
+											{
+										    inst1.DocUrl = fin.GetFirst();
+											}							 
+										 }
+
+								case 1	{
+											var DocName = StringFunctions.ZSTRING_URL(DocLink, "<");
+											inst1.Doc = DocName.GetFirst();
+								        }
+								case 2	{ }
+											  } 
+												ColumnIndex = ColumnIndex + 1;
+											  }	
+				
+
+				if(IIndexURL > 0)
+				{
+				inst1.AprDate = "";
+				inst1.Institution = "";
+				inst1.Valid = "";
+				}
+				
+				this.InstApr.Create(inst1);
+				IIndexURL = IIndexURL + 1;
+				}//For more than one Attachment URL
+				
+				}//Iterate each attachment link ,separated by line break
+				else
+				{
+				this.InstApr.Create(inst1);
+				}
+		}//Attachment links
+	
+
+
+//customer Approval
+			var cust = Ret.materialDetails.customerApprovalList.customerApproval;
+			foreach(var cus in cust)
+			{
+				var CusApr : elementsof this.CustApr;
+				CusApr.AprDate = cus.approvalDate;
+				CusApr.Valid   = cus.validUntilDate;
+				CusApr.Spec	   = cus.customerSpecification;
+				CusApr.Details = cus.specificationDetails;
+				CusApr.Customer = cus.customerName;
+
+				if(!cus.customerApprovalLink.IsInitial()){
+				var CusURL = cus.customerApprovalLink;
+				//Split on lINE BREAK
+				var Brkey= "<br>";
+				var CustURL  = StringFunctions.ZSTRING_URL(CusURL,Brkey);
+				var IndexURL    = 0;
+				foreach(var url in CustURL)
+				{
+				var skey = ">";
+				var url2  = StringFunctions.ZSTRING_URL(url,skey);
+				var ColumnIndex = 0;
+
+				foreach (var DocLink in url2) {
+							switch (ColumnIndex) {
+								case 0	{ 
+											var DocURL = StringFunctions.ZSTRING_URL(DocLink, "?");
+											var ul = DocURL;
+											var DocName = StringFunctions.ZSTRING_URL(DocURL.GetFirst(), "=");
+											var Index = 0;
+											var fin = DocName.Where(n => n.Contains("http"));
+											
+											if(DocURL.Count()	> 0 )
+											{
+											CusApr.Url = fin.GetFirst() + "?" + DocURL.GetLast();
+											}		
+											else
+											{
+											CusApr.Url = fin.GetFirst();
+											}							 
+										 
+										 }
+
+								case 1	{
+											var DocName = StringFunctions.ZSTRING_URL(DocLink, "<");
+											CusApr.Doc = DocName.GetFirst();
+								        }
+								case 2	{ }
+											 } 
+											 ColumnIndex = ColumnIndex + 1;
+											 }	
+
+				if(IndexURL > 0)
+				{
+				CusApr.Customer = "";
+				CusApr.AprDate = "";
+				CusApr.Details = "";
+				CusApr.Spec    = "";
+				}
+				
+				this.CustApr.Create(CusApr);
+				IndexURL = IndexURL + 1;
+				}//For more than one Attachment URL
+				
+				}//If Attachment link exist
+
+				else
+				{
+				this.CustApr.Create(CusApr);
+				}
+			}
+			
+			}//Response
+			}//Request
+		}//Material Code
+	}//Material Existance

@@ -1,0 +1,18 @@
+﻿import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.Party.Global;
+var BusPar : BusinessPartner;
+
+var result : DataType::ENCRYPTED_LONG_Name;
+var Ident : Identity	=  Identity.Retrieve(Context.GetCurrentIdentityUUID());
+if (Ident.IsSet())
+	{
+		var bpuuid = Ident.BusinessPartnerUUID;
+		var ChangingParty = Party.Retrieve(bpuuid);
+		if(ChangingParty.IsSet()){
+			result = ChangingParty.CurrentName.PartyFormattedName;
+		}
+	}
+return result;

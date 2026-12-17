@@ -1,0 +1,25 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: fillAccountAssociation 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.FO.BusinessPartner.Global;
+
+if (!this.ToCustomer.IsSet())
+{
+	var Cus = Customer.Retrieve(this.Account);
+	if (Cus.IsSet())
+	{
+		this.ToCustomer = Cus;
+	}
+}
+

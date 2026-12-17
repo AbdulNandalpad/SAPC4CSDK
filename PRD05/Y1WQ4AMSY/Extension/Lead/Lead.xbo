@@ -1,0 +1,46 @@
+import AP.Common.GDT;
+import AP.CRM.Global;
+
+[Extension] businessobject AP.CRM.Global:Lead raises Msg {
+		message Msg text "&1" : LANGUAGEINDEPENDENT_Text;
+ 
+        // You must activate this business object before you can access the extension fields
+        // or messages in script files, forms, and screens.
+
+		[Scenario(Lead,LeadAccAccLead)][Label("Continent")]				element Continent		: MediumText;
+		[Scenario(Lead)][Label("Obsolete")]								element MCompany		: CONTINENT_MUNITCode;
+		[Scenario(Lead)][Label("Marketing Company")]					element MarkCompany		: MUNITCode;
+		[Scenario(Lead)][Label("Lead Business Segment")]				element LeadSeg		    : BUSINESSSEGMENTCode;
+		[Scenario(Lead)][Label("Lead Channel")]					        element LeadChannel		: CHANNELCode;
+		[Scenario (LeadToAccount)][Label("Existing Account")]										element ExtAccount		: Indicator;
+		[Scenario(Lead)][Label("Distribution Partner")]					element ZDistpart		:  BusinessPartnerInternalID;
+		[Scenario(Lead)][Label("Distribution Partner Desc")]			element ZDistdesc		: MediumText;
+		[Transient]	[Label("Transient E-mail Notes")]								element OutboundEmailNotes	: String;
+		[Label("Initial Note Lead Email")]								element OutboundEmailFirstNote	: String;
+		[Label("E-mail Notes")]											element OutboundEmailNotes_all	: String;
+		[Label("Manual Account")]										element Account : BusinessPartnerInternalID;	
+   		action qualifyLead;
+		action closeLeadUI;
+		node Party {
+   	    } 
+    
+   		node Item {
+   	    } 
+    
+   		node InstalledObject {
+   	    } 
+
+		node GrowthPlan[0,n] {
+
+		[Label("Year")]    element GPYear : ZYearCode;
+		[Label("Amount")]  element GPAmount : Amount;
+
+        }
+		action CopyField;
+		action DetermineOrg;
+		action closeLead;
+		action CloseLeadwithAtmtclyClsd;
+		action CloseLeadwithSndtoDistbtr;
+		action CloseLeadwithNoPotntal;
+		//action UpdStstoAsgnd;
+}

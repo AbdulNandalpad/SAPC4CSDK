@@ -1,0 +1,333 @@
+﻿/*
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|GENERAL INFORMATION
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|------------------------------|---------------------------------------
+*|Customer:						| Trelleborg
+*|Solution Name:				| TREL_SOLUTION
+*|SAP Business Object:			| Activity
+*|Node:							| Root
+*|Event:						| BeforeSave
+*|----------------------------------------------------------------------
+*|Short description:
+*|	Perform custom logic before saving Activity instance
+*|----------------------------------------------------------------------
+*|Where used:
+*|	
+*|----------------------------------------------------------------------
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*| CHANGE HISTORY
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|----------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User       | Name  - Company
+*|           Short description
+*|----------------------------------------------------------------------
+*| 1.00    | 2017-01-10    | dev_berezov	| A. Berezovski - IQuest
+*|           Initial version
+*|----------------------------------------------------------------------
+*|--------------------------------------------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User       | Short description
+*|--------------------------------------------------------------------------------------------------------
+*| 1.00    | 2019-06-03    | Shweta.Kulkarni	| Set the Opportunity follow up Activities as confidential
+*|--------------------------------------------------------------------------------------------------------
+*|--------------------------------------------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User       | Short description
+*|--------------------------------------------------------------------------------------------------------
+*| 1.00    | 2019-07-18    | Shweta.Kulkarni	| Assignment of Generic Territory to  Activities 
+*|--------------------------------------------------------------------------------------------------------
+*/
+import ABSL;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+if (!this.OppActivitySequence.IsInitial())
+{
+	// Clone the "OppActivitySequence" field's decimal value to text field "OppActivitySequenceText"
+	this.OppActivitySequenceText = "00" + this.OppActivitySequence.ToString();
+	if (this.OppActivitySequenceText.Length() > 0)
+	{
+		this.OppActivitySequenceText = this.OppActivitySequenceText.Substring(this.OppActivitySequenceText.Length() - 3);
+	}
+}
+
+//Below is the logic for confidential opportunities 
+//Check if the parent document opportunity has confidential flag ticked,if so mark the follow up activity also as Confidential
+if (this.BusinessTransactionDocumentReference.Count() > 0)
+{
+	var ref = this.BusinessTransactionDocumentReference;
+	//Check if the predecessor is an opportunity 
+	var opportunity = ref.Where(n => n.BusinessTransactionDocumentReference.TypeCode.Contains("72"));
+	if (opportunity.GetFirst().IsSet())
+	{
+		var oppid = opportunity.GetFirst().BusinessTransactionDocumentReference.ID;
+		var query = Opportunity.QueryByElements;
+		var selectionParams = query.CreateSelectionParams();
+		selectionParams.Add(query.ID.content, "I", "EQ", oppid);
+		// Query the data based on the opportunity id 
+		var resultData = query.Execute(selectionParams);
+		if (resultData.GetFirst().IsSet())
+		{
+			if (resultData.GetFirst().ZConfidential == true)
+			{
+				//Set the activities as Confidential
+				this.ZConfidential1 = true;
+				//Map the Territory of predecessor in case not mapped 
+				if (resultData.GetFirst().SalesAndServiceBusinessArea.IsSet())
+				{
+					var area = resultData.GetFirst().SalesAndServiceBusinessArea;
+					if (!area.SalesTerritoryID.content.IsInitial())
+					{
+						this.SalesTerritoryID = area.SalesTerritoryID.content;
+					}
+				}	
+
+			}
+		}
+
+	}
+}
+
+// Assignment of Generic Territory to  Activities 
+//SDK - map the territory ID as 33
+if (Context.GetSystemURL().Contains("my324496")) 
+{
+	if (this.SalesTerritoryID.IsInitial())
+	{
+		
+		this.SalesTerritoryID = "33";
+	}
+}
+else if (Context.GetSystemURL().Contains("my331182"))
+{
+	//TEST - map the territory ID as 759
+	if (this.SalesTerritoryID.IsInitial())
+	{
+		this.SalesTerritoryID = "761";
+	}
+}
+else if (Context.GetSystemURL().Contains("my332854"))
+{
+	//PRD - map the territory ID as 761
+	if (this.SalesTerritoryID.IsInitial())
+	{
+		this.SalesTerritoryID = "761";
+	}
+}
+//}
+
+//Map the Conglomerate as account team member 
+if (this.Party.GetFirst().IsSet())
+{
+	var RegD = this.Party.Where(n => n.RoleCode.Contains("ZCON"));
+	if (!RegD.GetFirst().IsSet())
+	{
+		var ProsParty = this.MainActivityParty;
+		if (ProsParty.IsSet())
+		{
+			var party = ProsParty.Party;
+			if (party.IsSet())
+			{
+				if (party.Customer.IsSet())
+				{
+					var customer = party.Customer;
+					var Id = customer.InternalID;
+
+					var BPHierQry = BusinessPartnerHierarchy.Group.QueryByElements;
+					var BPHierPrm = BPHierQry.CreateSelectionParams();
+					BPHierPrm.Add(BPHierQry.BusinessPartnerInternalID, "I", "EQ", Id);
+					var BPHierRst = BPHierQry.Execute(BPHierPrm);
+
+					if (!BPHierRst.Count().IsInitial())
+					{
+						var BPHierPar = BPHierRst.GetFirst().ParentGroup;
+						if (!BPHierPar.Count().IsInitial())
+						{
+							var ParBP = BPHierPar.GetFirst().BusinessPartner;
+							if (!ParBP.Count().IsInitial())
+							{
+								var ParBPnode = ParBP.GetFirst().BusinessPartner;	
+								//var Cgl_Act = ParBPnode.InternalIDNoAlphaConversion;							
+								var Cgl_Act = ParBPnode.UUID.content;
+								//Check if the account team has Conglomerate Account
+								if (!Cgl_Act.IsInitial())
+								{	
+									//If Visit , Add attendee party
+									if (this.GroupCode.content == "0027")
+									{
+										var lv_cong : elementsof this.Party;
+										//Create a party with "Conglomerate" as role code	
+										var AttCong = this.AttendeeParty.Where(n => n.PartyUUID == Cgl_Act);
+										if (!AttCong.GetFirst().IsSet())
+										{
+											lv_cong.PartyUUID = Cgl_Act;
+											this.AttendeeParty.Create(lv_cong);
+										}			
+									}
+									//If other activities, then add Conglomerate role code
+									else
+									{
+										var lv_cong : elementsof this.Party;
+										//Create a party with "Conglomerate" as role code	
+										lv_cong.RoleCode = "ZCON";
+										lv_cong.PartyUUID = Cgl_Act;
+										this.Party.Create(lv_cong);
+									}
+
+								}
+							}
+						}	
+					}
+				}
+			}
+		}
+	}
+}
+
+if (this.GetFromDB().IsInitial())
+{
+	if (this.GroupCode.content == "0027")
+	{
+		this.Draft = true;
+	}
+}
+
+var type = this.TypeCode;
+if (type == "12")
+{
+	if (this.LifeCycleStatusCode == "2" && this.GroupCode.content == "0027")
+	{
+		this.ActualStartDateTime = this.ScheduledStartDateTime.content;
+	}
+}
+
+
+//// Add Data in WF relavent fields.
+if (!this.ScheduledStartDateTime.IsInitial())
+{
+	this.ZStartDatePlanned = this.ScheduledStartDateTime.ConvertToGlobalDateTime().ConvertToDate();
+	this.ZStartTimePlanned = this.ScheduledStartDateTime.ConvertToGlobalDateTime().GetTime();
+}
+else
+{
+	this.ZStartDatePlanned.Clear();
+	this.ZStartTimePlanned.Clear();
+}
+if (!this.ScheduledEndDateTime.IsInitial())
+{
+	this.ZEndDatePlanned = this.ScheduledEndDateTime.ConvertToGlobalDateTime().ConvertToDate();
+	this.ZEndTimePlanned = this.ScheduledStartDateTime.ConvertToGlobalDateTime().GetTime();
+}
+else
+{
+	this.ZEndDatePlanned.Clear();
+	this.ZEndTimePlanned.Clear();
+}
+
+if (!this.ActualStartDateTime.IsInitial())
+{
+	this.ZStartDateActual = this.ActualStartDateTime.ConvertToDate();
+	this.ZStartTimeActual = this.ActualStartDateTime.GetTime();
+}
+else
+{
+	this.ZStartDateActual.Clear();
+	this.ZStartTimeActual.Clear();
+}
+	
+if (!this.ActualEndDateTime.IsInitial())
+{
+	this.ZEndDateActual = this.ActualEndDateTime.ConvertToDate();
+	this.ZEndTimeActual = this.ActualEndDateTime.GetTime();
+}
+else
+{
+	this.ZEndDateActual.Clear();
+	this.ZEndTimeActual.Clear();
+}
+
+// Notes updated.
+if (this.TextCollection.IsSet())
+{
+	//var test = this.TextCollection().
+	var test = this.TextCollection.Text;
+	if (test.Count() > 0)
+	{
+		var test1 = this.TextCollection.Text.GetFirst();
+		this.Notes = this.TextCollection.Text.GetFirst().TextContent.Text.content;
+	}
+}
+var ZActivity_PromotionEle : elementsof ZActivity_Promotion;
+var query = ZActivity_Promotion.QueryByElements;
+// 2. Selection
+var selectionParams = query.CreateSelectionParams();
+selectionParams.Add(query.ZTASKID.content, "I", "EQ", this.ID);
+// Result
+var resultData = query.ExecuteDataOnly(selectionParams);
+if (resultData.Count() > 0)
+{
+	var getZActivityPromFirst = resultData.GetFirst();
+	var getZActivityProm = ZActivity_Promotion.Retrieve(getZActivityPromFirst.ZUUID);
+	if (getZActivityProm.IsSet())
+	{
+		// Need to Check Child.
+	}
+	else
+	{
+		// First Create the parent
+		//ZActivity_Promotion.Cre
+	}
+}
+
+//CRM-4979 - Copy the Processor as Task Owner
+if (this.SystemAdministrativeData.CreationDateTime == this.SystemAdministrativeData.LastChangeDateTime &&
+	this.ProcessingTypeCode == "0006")
+{
+	var tktPrcsr;
+	if (this.BusinessTransactionDocumentReference.Count() == 1)  
+	{   
+		var Predec = this.BusinessTransactionDocumentReference.GetFirst();
+
+		if (Predec.BusinessTransactionDocumentRelationshipRoleCode == "1" && //Pre-decessor
+		   Predec.BusinessTransactionDocumentReference.TypeCode == "118")
+		{
+			var tktID = Predec.BusinessTransactionDocumentReference.ID;
+			var tktQry = ServiceRequest.QueryByElements;
+			var tktQryPrms = tktQry.CreateSelectionParams();
+			tktQryPrms.Add(tktQry.ID.content, "I", "EQ", tktID);
+			var tkt = tktQry.Execute(tktQryPrms);
+			if (tkt.Count() > 0)
+			{
+				// Read the Processor
+				if (this.ticketUUID.IsInitial())
+				{
+					this.ticketUUID = tkt.GetFirst().UUID;
+					this.ticketID = tkt.GetFirst().ID.content.RemoveLeadingZeros();
+				}
+
+				tktPrcsr = tkt.ProcessorParty.GetFirst();
+			}
+			var tskPrcsr = this.ProcessorParty;
+  
+			if (tskPrcsr.IsSet() && tktPrcsr.IsSet() &&
+			    (tktPrcsr.PartyKey.PartyID.content.RemoveLeadingZeros() != tskPrcsr.PartyID.RemoveLeadingZeros()))
+			{
+				tskPrcsr.PartyUUID = tktPrcsr.PartyUUID.content;
+			}
+		}
+		else
+		{
+			this.ticketUUID.Clear();
+			this.ticketID.Clear();
+		}
+	}
+}
+// Remove the special characters for Visit Notes
+if (this.GroupCode.content == "0027")
+{
+	if (this.TextCollection.IsSet() && this.TextCollection.Text.Count() > 0)
+	{
+		var visitNote = this.TextCollection.Text.GetFirst();
+
+		visitNote.TextContent.FormattedText.content = StringFunctions.ZADSRENDER_TRANSFORMATION(visitNote.TextContent.FormattedText.content);
+	}
+}
+

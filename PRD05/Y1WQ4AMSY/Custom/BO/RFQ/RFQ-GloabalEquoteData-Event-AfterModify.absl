@@ -1,0 +1,35 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: GloabalEquoteData
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+var subnode : collectionof RFQ.GloabalEquoteData;                                                          
+var rootdata  = this.ToParent;   
+subnode = rootdata.GloabalEquoteData;
+if(this.SrID.IsInitial())                                                                             
+{                                                                                                                   
+  if( subnode.Count() == 0 )                                                                                         
+  {                                                                                                                 
+    var NewGen = 10;                                                                                                  
+    this.SrID = NewGen.ToString();                                                                    
+   }                                                                                                                
+  else                                                                                                               
+  {                                                                                                                 
+    var coll = subnode.OrderByDescending(n => n.SrID);                                                
+    var num = coll.GetFirst().SrID;                                                                   
+    var temp = Numeric.ParseFromString(num);                                                                         
+    var num1 = temp + 10;                                                                                             
+  this.SrID = num1.ToString(); //assign the current number into ID                               
+  }                                                                                                              
+} 

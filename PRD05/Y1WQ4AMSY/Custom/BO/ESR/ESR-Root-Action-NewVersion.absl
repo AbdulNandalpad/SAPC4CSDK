@@ -1,0 +1,300 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: Root
+		Action: NewVersion 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+var version : elementsof ESR.Version;
+var version1;
+if(!this.ID.content.IsInitial())
+{
+	if(this.Version.GetFirst().IsSet())
+	{
+		//update the version of current form
+		var CurInst = this.Version.Where(n=>n.ESRID.content.Matches(this.ID.content));
+			
+			if((CurInst.GetFirst().ToParent.IsSet()) && (CurInst.GetFirst().ToParent.ServiceType.content.Matches("001")))
+			{
+				
+				CurInst.GetFirst().ToParent.Status1.content = "07";
+				CurInst.GetFirst().ToParent.UStatus.content = "09";
+			}
+			//this.VersionFlag     = false;
+			CurInst.GetFirst().ESRStatus.content	= this.UStatus.content;
+
+				//Update the new version instance
+			version.ESRDate     = this.ExpectedProcessingDatePeriod.StartDate;
+			version.ESRDesc     = this.Name;
+			version.ESRID       = this.ID.RemoveLeadingZeros();
+			version.ESRStatus.content   = this.UStatus.content;
+			version.ESRVersion  = this.ESRVersion;
+			version.GroupID     = this.GroupID;
+
+		}
+		
+
+	var RefEsr = this;
+	if(RefEsr.IsSet())// && (RefEsr.ServiceType.content.Matches("001"))
+	{
+		var tthis : elementsof ESR;
+		version1 = Numeric.ParseFromString(this.ESRVersion);
+		version1 = version1 + 1;
+		//Update the Parent ESR ID to Reference ID of new version
+		tthis.ReferenceID     = RefEsr.ID;
+		tthis.OpportunityID   = RefEsr.OpportunityID;
+		tthis.ConsistencyFlag =  true;
+		tthis.OpptName      = RefEsr.OpptName;
+		tthis.ItemID        = RefEsr.ItemID;
+		tthis.ServiceType   = RefEsr.ServiceType;
+		tthis.Account       = RefEsr.Account;
+		tthis.Clarity       = RefEsr.Clarity;
+		tthis.ConfLevel     = RefEsr.ConfLevel;
+		tthis.CurMaterial   = RefEsr.CurMaterial;
+		tthis.Currency      = RefEsr.Currency;
+		tthis.DrawNote      = RefEsr.DrawNote;
+		tthis.EndUse		= RefEsr.EndUse;
+		tthis.EstimAmount   = RefEsr.EstimAmount;
+		tthis.ExternalID    = RefEsr.ExternalID;
+		tthis.FrameType     = RefEsr.FrameType;
+		tthis.FuncNote      = RefEsr.FuncNote;
+		tthis.In_Diam       = RefEsr.In_Diam;
+		tthis.ItemDescr     = RefEsr.ItemDescr;
+		tthis.ItemID        = RefEsr.ItemID;
+		tthis.Length        = RefEsr.Length;
+		tthis.MarketSeg     = RefEsr.MarketSeg;
+		tthis.MaterialType  = RefEsr.MaterialType;
+		
+		tthis.OpptName      = RefEsr.OpptName;
+		tthis.Out_Diam      = RefEsr.Out_Diam;
+		tthis.Platform      = RefEsr.Platform;
+		tthis.PrdID		   = RefEsr.PrdID;
+		tthis.ProductCategoryDescription = RefEsr.ProductCategoryDescription ;
+		tthis.ProductCategoryInternalID  = RefEsr.ProductCategoryInternalID;
+		tthis.ProductLifetimeCode        = RefEsr.ProductLifetimeCode;
+		tthis.ProjBackNote               = RefEsr.ProjBackNote;
+		tthis.ProjPurpose                = RefEsr.ProjPurpose;
+		tthis.ProjScope                  = RefEsr.ProjScope;
+		tthis.ReleaseType                = RefEsr.ReleaseType;
+		tthis.SealFlag                   = RefEsr.SealFlag;
+		tthis.SealType                   = RefEsr.SealType;
+		tthis.ServiceType				 = RefEsr.ServiceType;
+		tthis.Thickness					 = RefEsr.Thickness;
+		tthis.Tolerance                  = RefEsr.Tolerance;
+		tthis.ToleranceFlag				 = RefEsr.ToleranceFlag;
+		tthis.TolerNotes				 = RefEsr.TolerNotes;
+		tthis.UseType                    = RefEsr.UseType;
+		tthis.Width						 = RefEsr.Width;
+		tthis.GroupID					 = RefEsr.GroupID;
+		tthis.AppCode					 = RefEsr.AppCode;
+		tthis.BusSegt					 = RefEsr.BusSegt;
+		tthis.Continent					 = RefEsr.Continent;
+		tthis.CntryCode					 = RefEsr.CntryCode;
+		tthis.Mat_Code					 = RefEsr.Mat_Code;
+		tthis.IntProject				 = RefEsr.IntProject;
+		tthis.IntReference				 = RefEsr.IntReference;
+		tthis.RequestNote				 = RefEsr.RequestNote;
+        tthis.MktSegGrpCode              = RefEsr.MktSegGrpCode;     //Added for RDMS
+		tthis.projtyp                    = RefEsr.projtyp;           //Added for RDMS
+		if(RefEsr.ServiceType.content.Matches("002"))
+		{
+		    tthis.Clsfctn       = RefEsr.Clsfctn;                    //Added for RDMS
+			tthis.Prints		= RefEsr.Prints;
+			tthis.NX			= RefEsr.NX;
+			tthis.AutoCAD       = RefEsr.AutoCAD;
+			tthis.DXF			= RefEsr.DXF;
+			tthis.STEP			= RefEsr.STEP;
+			tthis.CADOther      = RefEsr.CADOther;
+
+			tthis.Picture       = RefEsr.Picture;
+			tthis.Movie			= RefEsr.Movie;
+			tthis.TableData     = RefEsr.TableData;
+			tthis.OutOther      = RefEsr.OutOther;
+			tthis.OutputData    = RefEsr.OutputData;
+
+			tthis.TwoD			= RefEsr.TwoD;
+			tthis.ThreeD        = RefEsr.ThreeD;
+			tthis.PicAss		= RefEsr.PicAss;
+			tthis.Spring        = RefEsr.Spring;
+			tthis.SpringData    = RefEsr.SpringData;
+		}
+
+		tthis.ESRVersion                 = version1.ToString();
+		// ESR ID
+		if (tthis.ID.IsInitial()) 
+		{ 
+			var DrawID = NumberRange.DrawNumber("ESR");
+
+			if (tthis.ServiceType.content == "001")
+			{
+				tthis.ID.content = "TDMD" + "-" + Context.GetCurrentUserDate().GetYear() + "-" + DrawID.ToString();
+			}
+			else if (tthis.ServiceType.content == "002")
+			{
+				tthis.ID.content = "ETSM" + "-" + Context.GetCurrentUserDate().GetYear() + "-" + DrawID.ToString();
+			}
+
+				//tthis.ID.content = DrawID.ToString();
+				var ID		= tthis.ID.content;
+				var SerType = tthis.ServiceType.GetDescription();
+				var PrdID   = tthis.PrdID.content;
+				var OppName = tthis.OpptName;
+		// ESR Description 
+				tthis.Name          = ID + "-" + SerType + "-" + PrdID + "-" + OppName;
+		}
+		var esr = ESR.Create(tthis); 
+		if(esr.IsSet())
+		{
+
+			esr.Version.Create(version);
+		//Map the Newer version
+			var vversion : elementsof esr.Version;
+			vversion.ESRDate = esr.ExpectedProcessingDatePeriod.StartDate;
+			vversion.ESRDesc = esr.Name;
+			vversion.ESRID.content   = esr.ID.content.RemoveLeadingZeros();
+			vversion.ESRStatus.content 	 = esr.UStatus.content ;
+			vversion.ESRVersion      = version1.ToString();
+			vversion.GroupID         = tthis.GroupID;
+			//Map the New ESR Version to both New ans Inactive ESR forms		
+			esr.Version.Create(vversion);
+			//Map the parent version
+			RefEsr.Version.Create(vversion);
+
+
+			//Map the Parent Notes to Child One
+					if(RefEsr.txt2.GetFirst().IsSet())
+					{
+						var notes = RefEsr.txt2;
+						foreach(var detail in notes)
+						{
+							var text : elementsof this.txt2;
+							text.noteid1	= detail.noteid1;
+							text.Notes2		= detail.Notes2;
+							text.ESRID		= detail.ESRID;
+							text.ChangeOn   = detail.ChangeOn;
+							text.ChangedBy  = detail.ChangedBy;
+							text.ChangeName = detail.ChangeName;
+
+							esr.txt2.Create(text);
+						}
+					}
+
+					if(RefEsr.ServiceType.content.Matches("002"))
+					{
+						//Map the Parent Components to Child One
+						if(RefEsr.ComponentList.GetFirst().IsSet())
+						{
+							var Comps = RefEsr.ComponentList;
+							foreach(var Comp in Comps)
+							{
+								var Compp : elementsof this.ComponentList;
+								Compp.CompName		= Comp.CompName;
+								Compp.CadName		= Comp.CadName;
+								Compp.CompMaterial	= Comp.CompMaterial;
+								Compp.FEAMaterial   = Comp.FEAMaterial;
+								Compp.CompPart		= Comp.CompPart;
+								Compp.CompUnits		= Comp.CompUnits;
+
+								esr.ComponentList.Create(Compp);
+							}
+						}
+
+							//Map the Parent Operatingconditions to Child One
+						if(RefEsr.Operatingconditions.GetFirst().IsSet())
+						{
+							var Conds = RefEsr.Operatingconditions;
+							foreach(var Cond in Conds)
+							{
+									var Param = Cond.ApplParam.content;
+									if(esr.Operatingconditions.Count() > 0)
+									{
+										var op     = esr.Operatingconditions;
+										var Paramm = op.Where(n=>n.ApplParam.content.Matches(Param));
+										if(Paramm.GetFirst().IsSet())
+										{
+											var AppParam = Paramm.GetFirst();
+											AppParam.ReqValue		= Cond.ReqValue;
+											AppParam.ApplParam	= Cond.ApplParam;
+											AppParam.ApplUnits	= Cond.ApplUnits;
+											AppParam.AppUnits     = Cond.AppUnits;
+											AppParam.OperatorFlag	= Cond.OperatorFlag;
+										}
+										else
+										{
+											var OpCond : elementsof this.Operatingconditions;
+											OpCond.ReqValue		= Cond.ReqValue;
+											OpCond.ApplParam	= Cond.ApplParam;
+											OpCond.ApplUnits	= Cond.ApplUnits;
+											OpCond.AppUnits     = Cond.AppUnits;
+											OpCond.OperatorFlag	= Cond.OperatorFlag;
+
+											esr.Operatingconditions.Create(OpCond);
+										}
+									}
+
+							}
+						}
+
+								//Map the Parent Events to Child One
+						if(RefEsr.Events.GetFirst().IsSet())
+						{
+							var Events = RefEsr.Events;
+							foreach(var Event in Events)
+							{
+								var Eventt : elementsof this.Events;
+								Eventt.StepNum		= Event.StepNum;
+								Eventt.StepName		= Event.StepName;
+								var NewEvent = esr.Events.Create(Eventt);
+
+								if(NewEvent.IsSet())
+								{
+									if(Event.Action.Count() > 0)
+									{
+										var Acts = Event.Action;
+										foreach(var Act in Acts)
+										{
+											var Actt : elementsof Event.Action;
+											Actt.ActNum		 = Act.ActNum;
+											Actt.StepAct	 = Act.StepAct;
+											Actt.StepActval	 = Act.StepActval;
+											Actt.StepActOth	 = Act.StepActOth;
+											Actt.StepActFlag = Act.StepActFlag;
+											NewEvent.Action.Create(Actt);
+										}
+									}
+									
+									if(Event.Output.Count() > 0)
+									{
+
+										var Outs = Event.Output;
+										foreach(var Out in Outs)
+										{
+											var Outt : elementsof Event.Output;
+											Outt.OutNum		 = Out.OutNum;
+											Outt.StepOut	 = Out.StepOut;
+											Outt.StepOutOth  = Out.StepOutOth;
+											Outt.StepOutFlag = Out.StepOutFlag;
+											NewEvent.Output.Create(Outt);
+										}
+									}
+								}
+
+								
+							}
+						}
+
+					}
+
+
+				//}
+			//}
+		}
+	}
+}

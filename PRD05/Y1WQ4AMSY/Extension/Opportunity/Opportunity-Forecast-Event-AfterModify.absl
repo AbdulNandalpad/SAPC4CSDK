@@ -1,0 +1,64 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Forecast
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+var item = this.ToParent;
+var Root = this.ToRoot;
+
+if(this.Fcast_Cost.content.IsInitial() && !item.ExpectedNetAmount.content.IsInitial()){
+	this.Fcast_Cost.content = item.ExpectedNetAmount.content * this.Fcast_Quantity.content;
+}
+
+if(!item.ProductionStartDate.IsInitial()){
+	var SOPYear = item.ProductionStartDate.GetYear();
+	if(SOPYear == this.Fcast_Yeart){
+	 if(!this.Fcast_Quantity.content.IsInitial()){
+			 if(Root.ZLayoutOppt_KUT != "HM")
+			{
+				item.ExpectedAnnualQuantity.content = this.Fcast_Quantity.content;
+				item.ExpectedAnnualQuantity.unitCode = this.Fcast_Quantity.unitCode;
+			}
+		}
+	}
+}
+
+var Fcast_Yeart_num;
+var SOPYear_num;
+Fcast_Yeart_num = Numeric.ParseFromString(this.Fcast_Yeart);
+SOPYear_num = Numeric.ParseFromString(item.ProductionStartDate.GetYear());
+var difference = Fcast_Yeart_num - SOPYear_num;
+if(difference == 0){
+		item.ForecastYear1Val =  this.Fcast_Cost;
+}
+if(difference == 1){
+		item.ForecastYear2Quan =  this.Fcast_Quantity;
+		item.ForecastYear2Val	= this.Fcast_Cost;	
+}
+if(difference == 2){
+		item.ForecastYear3Quan =  this.Fcast_Quantity;
+		item.ForecastYear3Val	= this.Fcast_Cost;	
+}
+if(difference == 3){
+		item.ForecastYear4Quan =  this.Fcast_Quantity;
+		item.ForecastYear4Val	= this.Fcast_Cost;	
+}
+if(difference == 4){
+		item.ForecastYear5Quan =  this.Fcast_Quantity;
+		item.ForecastYear5Val	= this.Fcast_Cost;	
+}
+
+
+// from the values of Quantity we have to update on item level max value
+//this.ToParent().

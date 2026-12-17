@@ -1,0 +1,48 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: set_quote_as_won 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+var checkDB = this.GetFirst().GetFromDB();
+
+if(!this.GetFirst().OrderReasonCode.IsInitial() && checkDB.OrderReasonCode != this.GetFirst().OrderReasonCode){
+	
+	foreach (var item in this.Item)
+	{ 
+		 // Update the Same where Items are not lost
+		 var ReasonCode = this.GetFirst().OrderReasonCode;
+		 if(item.ItemSalesTerms.IsSet()){
+			var test = item.ItemSalesTerms.CancellationReasonCode;
+			 if(item.ItemSalesTerms.CancellationReasonCode.IsInitial() && item.WON.IsInitial()){
+				ReasonCode = ReasonCode.Substring(1,2) + "0";
+				if(!ReasonCode.IsInitial()){
+					item.WON = ReasonCode;
+				}
+			 }
+			 else{// Do nothing
+			 }
+		 }else{
+		 if(item.WON.IsInitial()){
+			ReasonCode = ReasonCode.Substring(1,2) + "0";
+			if(!ReasonCode.IsInitial()){
+				item.WON = ReasonCode;
+			}
+		 }
+		}
+	}
+	if(this.GetFirst().Status.CustomerQuoteResultStatusCode == "2"){
+		//this.GetFirst().NotifyOfSalesOrderCreation();
+	}
+
+}

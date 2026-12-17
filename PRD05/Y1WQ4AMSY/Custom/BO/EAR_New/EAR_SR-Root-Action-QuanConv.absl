@@ -1,0 +1,64 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: QuanConv 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+var Dims;
+	if(this.Dimensions.Count() > 0)
+	{
+		 Dims = this.Dimensions;
+	}
+
+if(Dims.Count() > 0)
+{
+	if(this.Zmm == true)
+	{
+		foreach(var Dim in Dims)
+		{
+			var DimResult = Dim.DimNumm;
+			if(!DimResult.IsInitial())
+			{
+
+				var LF = DimResult.TrimLeft();
+				var DimVal = LF.TrimRight();
+
+				var Dec = Numeric.ParseFromString(DimVal);
+				var ConvValue = Dec * 0.0393701;
+				var Str   = ConvValue.RoundToString(3);
+				Dim.DimNum  = Numeric.ParseFromString(Str);
+				Dim.DimUnit.content  = "104";
+			}
+		}
+	}
+	else if(this.Zinch == true)
+	{
+		foreach(var Dim in Dims)
+		{
+			var DimResult = Dim.DimNumm;
+			if(!DimResult.IsInitial())
+			{
+				var LF = DimResult.TrimLeft();
+				var DimVal = LF.TrimRight();
+
+				var Dec = Numeric.ParseFromString(DimVal);
+				var ConvValue = Dec * 25.4;
+
+				var Str     = ConvValue.RoundToString(3);
+				Dim.DimNum  = Numeric.ParseFromString(Str);
+
+				//Dim.DimNum  = ConvValue;
+				Dim.DimUnit.content  = "101";
+			}
+
+		}
+	}
+}

@@ -1,0 +1,408 @@
+//&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+//GENERAL INFORMATION
+//&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+//------------------------------|---------------------------------------
+//Customer:						| Trelleborg
+//Solution Name:				| TREL_SOLUTION
+//Business Object:				| Opportunity
+//----------------------------------------------------------------------
+//Short description:
+//	Standard SAP BO AP.CRM.Global:Opportunity
+//----------------------------------------------------------------------
+//Where used:
+//	Used to enhance the standard Opportunity's behavior
+//	
+//----------------------------------------------------------------------
+//&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+// CHANGE HISTORY
+//&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+//----------------------------------------------------------------------
+// Version | Date (y-m-d)  | User        | Name  - Company
+//           Short description
+//----------------------------------------------------------------------
+// 1.00    | 2017-01-02    | dev_berezov | A. Berezovski - IQuest
+//           Initial version
+//----------------------------------------------------------------------
+
+import AP.Common.GDT;
+import AP.CRM.Global;
+import AP.PDI.bo;
+
+[Extension] businessobject AP.CRM.Global:Opportunity raises Msg {
+		message Msg text "&1" : LANGUAGEINDEPENDENT_Text;
+		
+		// Task Sequence Counter that keeps current implicit sequence value
+		[Decimal (7,0)]																		element CurrentTaskSequence				: DecimalValue;
+											[Label("Buying Phase")]							element BuyingPhaseDef					: BUYINGPHASEDEFINITIONCode;
+																							element IsBuyingPhaseVisible			: Indicator = false;
+		[Transient]																			element ProjectReschedulingTriggeredAt	: DateTime;
+		[Scenario (Opportunity)]			[Label("Promotion 1")]							element	ZPromotion1  					: BusinessTransactionDocumentID;
+		[Scenario (Opportunity)]			[Label("Promotion Desc")]						element ZPromodesc						: MediumText;
+		[Scenario (Opportunity)]															element Unassigned						: Indicator;
+		[Scenario (Opportunity)]															element EmailSupplier					: Indicator;
+		[Scenario (Opportunity)]															element RouteSupplier					: Indicator;
+		[Scenario (Opportunity)]															element	RoutePurchaser					: Indicator;
+		[Scenario (Opportunity)]           [Label("ESR Exists")]							element ESRExist						: Indicator;
+		[Scenario (Opportunity)]           [Label("EAR Exists")]							element EARExist						: Indicator;
+										   [Label("RFQ Requested Supplier Level")]				element RFQRequestedSupplierLevel		: REQUESTEDSUPPLIERLEVELCode;
+
+										   [Label("Good Manufacturing Practice(GMP)")]		element RFQGMPIndicator					: Indicator;
+        [Transient]																			element OppContract						: ID;
+		[Scenario (Opportunity)] 															element ZOppProBUSSEG					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		// Transient Varibles for Email
+		[Transient]																			element RFQMaterial_text				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element RFQMatType_text					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element RFQMaterialcode_text            : LANGUAGEINDEPENDENT_EXTENDED_Text;       
+		[Transient]																			element RFQMaterialQuan_text            : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element RFQMktSegment_text              : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element RFQRequestor_text               : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element RFQCustClassifiction_text       : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element RFQMaterialInsideDia_text       : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element RFQMaterialWidth_text           : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element RFQMaterialThickness_text       : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element RFQMaterialLength_text          : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element RFQProductCateg                 : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element RFQProductShore                 : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element RFQLotSize						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element RFQtextpreview					: String;
+																							element isaGS							: Indicator;
+		// Above all Transient Variables are for Email
+		[Transient]																			element VisCreateRFQ					: Indicator;
+		[Transient]																			element VisCreateRFQ_SP					: Indicator;
+																							element SourceItemID					: BusinessTransactionDocumentItemID;
+		[Transient]																			element RFQPDFTriggeredAt				: DateTime;
+		[Transient]                                                                         element CurrentDate						: DateTime;
+		[Transient]                                                                         element CategPurchaser					: DateTime;
+		[Transient]                                                                         element CategPurchaserTel				: DateTime;
+		[Transient]																			element DeleteParty						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element valid_catpurch					: Indicator;
+		[Transient]																			element valid_supp						: Indicator;
+		[Transient]																			element valid_rfq						: Indicator;
+																							element MKT_SEG_CODE_TRAN				: String;
+		[Transient]																			element fromRFQtoMainOppiSave           : Indicator;
+		//Transient variable for Sales Org 
+		[Transient]																			element Sales_Org                       :ID;
+		[Transient]																			element OppID1                          : BusinessTransactionDocumentID;
+        [Label("Confidential")]																element ZConfidential					: Indicator;
+																							element ZOpportType_PDI					: Code;
+		[Transient]																			element ErrorCurr                       : Indicator;
+		[Transient]																			element LeadSource                      : Indicator;
+		[Scenario (Opportunity)]															element LeadSrc                         : Indicator;
+																							element UnassignedHistory				: Indicator;
+																							element OpportLevel						: String;
+																				element OpportLevel_Transient			: String;
+					                              [Label("Expected Sales Year 1")]			element ExpectedSaleYear1_SDK			: Amount;    
+												  [Label("Expected Sales Year 2")]			element ExpectedSaleYear2_SDK			: Amount;   
+												  [Label("Expected Sales Year 3")]			element ExpectedSaleYear3_SDK			: Amount;   
+												  [Label("Expected Sales Year 4")]			element ExpectedSaleYear4_SDK			: Amount;   
+												  [Label("Expected Sales Year 5")]			element ExpectedSaleYear5_SDK			: Amount; 
+												  [Label("Forecasted Year 1")]				element Year1							: String =  "Expected Sales Year 1 ";
+												  [Label("Forecasted Year 2")]				element Year2							: String =  "Expected Sales Year 2 ";
+												  [Label("Forecasted Year 3")]				element Year3							: String =  "Expected Sales Year 3 ";
+												  [Label("Forecasted Year 4")]				element Year4							: String =  "Expected Sales Year 4 ";
+												  [Label("Forecasted Year 5")]				element Year5							: String =  "Expected Sales Year 5 ";
+		[Transient]								  [Label("Supplier Deletion")]				element SupplierDeletion				: Indicator;
+		[Transient]								  [Label("User Role")]						element CurrentUserRole					: IdentityBusinessRoleID;
+		[Transient]								  [Label("Page layout Transient")]			element ZLayoutOppt_SDK_Transient		: String;	
+												  [Label("Page layout for UI Designer")]			element ZLayoutOppt_SDK		: String;
+												  element SurveyCompletedUpdate	: DateTime;
+												  element SurveyCompletedBy : String;
+												  element LessonsLearnedSurveyUUID : UUID;
+												  element LessonsLearnedSurveyUUID_String : String;
+												  element SurveyCreatedBy : String;
+												  element SurveyCreatedOn : String;
+		element CurrentDate1				 	: DateTime;
+		element CreateForm                      : Indicator;
+		element LeadID							: BusinessTransactionDocumentID;
+		element ZLastChangedBy					: UUID;
+		[Transient]																			element ESRPOPUPTriggeredAt	: DateTime;
+		[Transient]																			element ESRPOPUPTriggered	: DateTime;
+		[Label("Internal Campaign ID")]														element ZIC:BusinessTransactionDocumentID;
+		[Label("Internal Campaign IDs")]													element ZICString:LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element DeleteProductNotSuppoeted	: Indicator;
+		[Label("Group ID")]		element GroupID_Sort :   BusinessTransactionDocumentID;
+		[Label("Group ID")]		element GroupID :  LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Group ID CAPITAL")]		element GroupIDCAP :  LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Transient]																			element GroupingTriggeredAt	: DateTime;
+		action Reschedule;
+		action ShowReschedulingConfirmation;
+		action GetCost;
+		action CreateRFQ;
+		action CreateSPRFQ;
+		action SendRFQEmail;
+		action CheckAssignment;
+		action ShowRFQPDFGeneration;
+		action CreateEAR;
+		action Upd_BPhase;
+		action CreateESR;
+		action OpenESRPopUP;
+		action onRFQConfirmed;
+		action onRFQRefrained;
+		action calculateForecastHeader;
+		action SalesForecastCurrency;
+		action retrivePriceBI;
+		action UpdLeadSrc;
+		action LinkContractFromOppi;
+		action saveSurveyAttachments;
+        action UpdateEAR;
+		action updateGroupId;
+		action updateGroupingTriggered;
+		action poppulateOppiName;
+
+   		node Item raises Msg_itm {
+
+		
+			action ZProposedSupplier;
+      		node ItemRevenuePlanReporting{
+			      	    }
+			message Msg_itm text "&1" : LANGUAGEINDEPENDENT_Text;
+			[Scenario(ProcessExtensionScenario1)]  [Label("RFQ ID")]					element RFQ_ID		       : BusinessTransactionDocumentID;
+			[Scenario(ProcessExtensionScenario1)]  [Label("ServicePLUS RFQ ID")]		element RFQ_ID_SP		   : BusinessTransactionDocumentID;
+			[Scenario(ProcessExtensionScenario1)]  [Label("RFQ ID")]					element Custom_RFQ_ID	   : BusinessTransactionDocumentID;
+			[Scenario(ProcessExtensionScenario1)]  [Label("RFQ Status")]				element RFQ_Status		   : LANGUAGEINDEPENDENT_EXTENDED_Text;
+												   [Label("ServicePLUS RFQ Status")]	element RFQ_Status_SP	   : LANGUAGEINDEPENDENT_EXTENDED_Text;
+												   [Label("Cost Description")]			element Costdesc		   : LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario(ProcessExtensionScenario1)]  [Label("Parent Item ID")]			element ParentItemID	   : BusinessTransactionDocumentID;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Product Category (Opp) SDK")]				 element ProductCategoryInternalID		: ProductCategoryInternalID;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Product Category Description (Opp) SDK")]	 element ProductCategoryDescription		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Product Sub Category (Opp) SDK")]			 element ProductSubCategoryInternalID	: ProductCategoryInternalID;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Product Sub Category Description (Opp) SDK")]element ProductSubCategoryDescription	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Material Name (Opp)")]					     element MaterialName					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Material Type (Opp)")]					     element MaterialType					: MATERIALTYPECode;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Reference]										     element QualCh;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Military Use (Opp)")]                        element Military					    : Indicator;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("NATO Use (Opp)")]	                         element NATO							: Indicator;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Customer Approval (Opp)")]				element CustomerApproval				: Indicator;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Institutional Approval (Opp)")]			element InstitutionalApproval			: Indicator;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Safety Relevant (Opp)")]				element SafetyRelevant					: Indicator;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Inside Diameter (Opp)")]				element In_Diam							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Outside Diameter (Opp)")]				element Out_Diam						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Decimal (20,4)] [Label("Thickness (Opp)")]		element Thickness						: DecimalValue;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Decimal (20,4)] [Label("Width (Opp)")]			element Width							: DecimalValue;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Decimal (20,4)] [Label("Length (Opp)")]		element Length							: DecimalValue;
+			[Scenario (OpportunityItem)]	                                         [Label("Item Cost")]			element ItemCost						: Amount;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Dimension UOM")]						element ItemDimensionUnit				: MeasureUnitCode;
+			[Transient]						[Label("Create RFQ?")]							                        element RFQ								: Indicator;
+			[Transient]						[Label("Create ServicePLUS RFQ?")]				                        element RFQ_SP							: Indicator;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Material Code (Opp)")]	                element Mat_Code						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem)]	[Label("Material Type (Custom)")]				                        element Mat_Type						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Lot Size")]                         element LotSize							: Quantity;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Expected Annual Quantity")]			element ExpectedAnnualQuantity			: Quantity;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Expected Max. Annual Quantity")]	element ExpectedMaxAnnualQuantity			: Quantity;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Initial Sampling")]					element InitialSampling					: INITSAMPCode;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Sample Quantity")]					element SampleQuantity					: Quantity;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Prototype Quantity")]				element PrototypeQuantity				: Quantity;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Target Date Prototypes")]			element PrototypeDate					: Date;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Annual Re-Qualification")]			element AnnualRequalification			: Indicator;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Cleanliness")]						element Cleanliness						: CLEANNESSCode;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Start of Production")]				element ProductionStartDate				: Date;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Cleanroom Needed")]					element CleanroomNeeded					: Indicator;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Lifetime of Product")]				element ProductLifetime					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Lifetime of Product")]				element ProductLifetimeCode				: ProductLifetimeCode;
+			[Scenario (OpportunityItem,ProcessExtensionScenario1)]	[Label("Shore")]								element Shore							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem,ProcessExtensionScenario1)]	[Label("Compliance")]							element Compliance						: String;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Additional Information (Initial Sampling)")]element AdditinalInfoSampling							: String;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Additional Information (Serial Quality)")]	element AdditinalInfoSerialQuantity						: String;
+			
+			//Service Plus fields
+			[Scenario (OpportunityItem)]	[Label("ServicePLUS")]	            element ServicePlusRelavance		: Indicator;				
+			[Scenario (OpportunityItem)]	[Label("Consultation required")]	element ConsultationRequired		: YesNoCode;	
+			[Scenario (OpportunityItem)]	[Label("Flexcoat Derivate")]		element FlexcoatDerivate				: FlexcoatDerivatesCode;
+			[Scenario (OpportunityItem)]	[Label("Seal-Glide Derivates")]		element SealglideDerivate				: SealglideDerivatesCode;
+			[Scenario (OpportunityItem)]	[Label("Handling Aid")]				element HandlingAid						: HandlingAidCode;
+			[Scenario (OpportunityItem)]	[Label("Subcomponent Assembly / Enhanced value chain / delivery solutions /Installation Tool / Additonal Information")]	
+																				element AdditionalInfoSurface			: String;
+			[Scenario (OpportunityItem)]	[Label("Product Marking")]			element ProductMarking					: ProductMarkingCode;
+			[Scenario (OpportunityItem)]	[Label("Product Marking Color")]	element ColorForMarking					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem)]	[Label("Product Marking Content")]	element ContentForMarking					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem)]	[Label("Product Marking Position")]	element PositionForMarking				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem)]	[Label("Surface Tech. Color")]	    element ReasonForMarking				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem)]	[Label("Subcomponent Assembly / Enhanced value chain / delivery solutions /Installation Tool / Additonal Information")]	
+																				element AdditionalInfoSP 					: String;
+																				element AdditionalInfoPkgLbl 					: String;
+			[Scenario (OpportunityItem)]	[Label("Delivery Solution")]		element DeliverySolution				: DeliverySolutionCode;
+			[Scenario (OpportunityItem)]	[Label("Subcomponent Assembly")]	element AddInfoSurface        : String;				
+			[Scenario (OpportunityItem)]	[Label("Packaging Options")]		element Packaging_Options : PackagingOptionsCode;
+			[Scenario (OpportunityItem)]	[Label("Type of Bag")]				element TypeofBag : TypeofBagCode;
+			[Scenario (OpportunityItem)]	[Label("Label Type")]				element LabelType : LabelTypeCode;
+			[Scenario (OpportunityItem)]	[Label("Custom")]					element Custom_SP : String;
+			[Scenario (OpportunityItem)]	[Label("Bulk")]						element Bulk : BulkCode;
+			[Scenario (OpportunityItem)]	[Label("Standard Pack")]			element Standard_Pack : StandardPackCode;
+			[Scenario (OpportunityItem)]	[Label("Individual Bagging")]		element Individual_Bagging : IndividualBaggingCode;
+			
+			[Label("[OBSOLETE] QCC")]						                    element QCC	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			//[Scenario (OpportunityItem)]	[Label("Customer Part Number")]					element ZProductBuyerID					: ProductPartyID;
+											//New Fields for EAR Test//
+			[Scenario (OpportunityItem)]    [Label("EAR ID")]								element EAR_INT_ID			: BusinessTransactionDocumentID;
+			[Scenario (OpportunityItem)]	[Label("EAR Type")]								element EAR_TYPE			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem)]	[Label("EAR Name")]								element Name	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Transient]						[Label("Create EAR?")]							element EARFlg			: Indicator;
+			[Scenario (OpportunityItem)]    [Label("Alternative Item ID")]					element ZAlternativeToItemID		: BusinessTransactionDocumentItemID;
+			//ESR Fields  
+			[Transient]						[Label("Create ESR?")]							element ESRFlag							: Indicator;
+			[Scenario (OpportunityItem)]    [Label("ESR ID")]								element ESR_ID							: BusinessTransactionDocumentID;
+			[Scenario (OpportunityItem)]	[Label("ESR Type")]								element ESR_TYPE						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem)]	[Label("Service Type")]							element Service_TYPE					: SERVICETYPECode;
+			[Transient]						[Label("Service Type1")]						element Service_Type1					: SERVICETYPECode;
+			[Scenario (OpportunityItem)]	[Label("ESR Name")]								element ESR_Name						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem)]    [Label("ESRStatus")]							element ESRStatus						: ESRSTATUSCode;
+			[Scenario (OpportunityItem)]													element ESRPOPUPItems					: Indicator;
+			[Scenario (OpportunityItem)]	[Label("R&D Services")]							element RD_Service_Type				    : RDSERVICESCode;
+			[Scenario (OpportunityItem)]	[Label("ESR Service Type")]						element ESR_Service_Type				: SERVTYPESCode;
+			[Scenario (OpportunityItem)]    [Label("Final SerType")]						element RDSer							: RDSERCode;
+
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Requested Supplier Level")]				element RequestedSupplierLevel			: REQUESTEDSUPPLIERLEVELCode;
+			[Scenario (OpportunityItem)]	[Label("Requested Supplier Level")]				element TMSRequestedSupplierLevel		: HMRequesteSupplierLevelCode;
+			[Scenario (OpportunityItem, ProcessExtensionScenario1)]	[Label("Good Manufacturing Practice(GMP)")]		element GMPIndicator					: Indicator;
+			//Forecast Fields
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]
+											[Label("Supplier External ID")] element SuppExtID : LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]element Fcast_Supplier		: EmployeeID; 
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]		element Fcast_SuplText		: MediumText;
+			[Scenario (OpportunityItem)]									element Fcast_Supl_ind		: Indicator;
+			[Scenario (OpportunityItem)]	[Label("Ship Set Quantity")]	element Fcast_ssq		    : Quantity;
+			[Scenario (OpportunityItem)]	[Label("Ship Set Value")]		element Fcast_ssv		    : Amount;
+			[Transient]														element ClearDataonCopyorFirstTimeTrans : DecimalValue;
+																			element ClearDataonCopyorFirstTime		: Indicator; // Obselete
+																			element SOP								: Indicator;	
+																			element RDCQ							: YesNoCode;
+																			element BioPQ							: YesNoCode; 
+																			element APIRelatedQ						: YesNoCode;
+																			element FinishedMedicalDeviceQ			: YesNoCode;
+																			element MachineComponentsQ				: YesNoCode;
+									   [Label("[OBSOLETE]")]				element AnnualVolumeQ					: PriorityCode;
+																			element ProcessHM						: PROCESSHMCode;
+																			element AnnulaVolumHMQ					: ANNUALVOLUMEHMCode; 
+																			element MaterialHM						: MATERIALHMCode;
+																			element CapabilitiesHM					: CAPABILITIESHMCode;
+																			element QuoteTypeHM						: QUOTERFQTYPECode;
+																			element FDAClassification				: FDAClassificationCode;
+																			element FDADeviceClass					: FDADeviceclassCode;
+																			element FinalSterilizationRequired		: Indicator;
+																			element ImplemantableDevice				: ImplantableDeviceCode;
+																			element PackagingRequirment				: PackagingRequirmentCode;
+																			element DesignLocked					: Indicator;
+																			element DesignLockedYesNo				: YesNoCode;
+																			element CleanroomManufacturing			: CleanroomManufacturingCode;
+																			element	CleanroomManufacturingind		: Indicator;
+																			element CleanroomClassification			: CleanroomClassificationCode;
+																			element ToolingRequired					: Indicator;
+																			element ToolingDesc						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+																			element CleanlinessDesc					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+																			element ApplicationHM					: ApplicationHMCode;
+																			element	ProductHM						: ProductTypeHMCode;
+																			element DescHM							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+																			element RFQRequiredByDueDate			: Date;
+																			element ProdLifeCycleAdddesc			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+																			element ProdLifeCycle					: ProductLifecycleCode;
+			[Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Supplier MOLV/MLV")]	element Sup_MOLV						: Text;
+		    [Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]	[Label("Supplier MOQ")]			element Sup_MOQ							: Text;
+	        [Scenario (OpportunityItem,CustomerQuoteItemOpportunity)]   [Label("Item Creation Triggered")] element ItemCreation                 : Indicator;
+			node RFQQuerySearchResult[0,n]{
+					[Transient][Label("RFQ ID")]				element ID								: BusinessTransactionDocumentID;
+					[Transient][Label("RFQ Name")]				element Name							: LANGUAGEINDEPENDENT_EXTENDED_Name;
+					[Transient][Label("Query Description")]		element QueryDesc						: LANGUAGEINDEPENDENT_EXTENDED_Name;
+					[Transient][Label("Product ID")]			element	ProductID						: ProductInternalID;	
+					[Transient][Label("TSS Custom Item ID")]	element ItemIDCustom					: MEDIUM_Name;
+					[Transient][Label("Account ID")]			element AccountID						: BusinessPartnerInternalID;
+					[Transient][Label("Account Name")]			element AccountName						: LANGUAGEINDEPENDENT_EXTENDED_Name;
+					[Transient][Label("Inquiry Date")]			element RFQInquiryDate					: Date;
+					[Transient][Label("Closed Date")]			element RFQConfirmedOn_ClosedDate		: Date;	
+			}													
+			[SeparatelyLockable] node ESRItems[0,n]
+			{
+				[Label("ESR ID")]			element ESR_ID							: BusinessTransactionDocumentID;
+		        [Label("ESR New Version")]	element ESR_version						: BusinessTransactionDocumentID;
+				[Label("Service Type")]		element Service_TYPE					: SERVICETYPECode;
+				[Label("ESR Name")]			element ESR_Name						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			    [Label("ESRStatus")]		element ESRStatus						: ESRSTATUSCode;
+				
+			}
+			[SeparatelyLockable] node EARItems[0,n]
+			{
+				[Label("EAR ID")]			element EARID							: BusinessTransactionDocumentID;
+		        [Label("EAR Parent")]	    element EAR_Ver							: BusinessTransactionDocumentID;
+				[Label("Service Type")]		element EARSer							: EARCATEGORYCode;
+				[Label("EAR Name")]			element EAR_Name						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			    [Label("EARStatus")]		element EARStatus						: ESRSTATUSCode;
+				
+			}
+			node Forecast[0,n] {
+				[Label("Forecasted Quantity")]	element Fcast_Quantity	    : Quantity;
+				[Label("Forecasted Price")]		element Fcast_Cost		    : Amount;
+				[Label("Years")]				element Fcast_Date		    : IntegerValue;
+				[Label("Forecasted Years")]		element Fcast_Yeart		    : Year;
+			}
+			node ReferenceRFQ [0,1] {
+				[Label("RFQ ID")]	element RFQ_ID	: BusinessTransactionDocumentID;
+				association ToRFQ to RFQ;
+			}
+			node ReferenceRFQn [0,n] {
+				[Label("RFQ ID")]	element RFQ_ID	: BusinessTransactionDocumentID;
+				[Label("RFQ ID")]	element RFQ_TYPE	: RFQTYPECode;
+				association ToRFQ to RFQ;
+			}
+			node LinkedGroupedOpportunities[0,n]{
+				[Label("Oppportunity ID")]	element GroupedOpportunityID	: BusinessTransactionDocumentID;
+				[Label("Group ID")]	element GroupID	: LANGUAGEINDEPENDENT_SHORT_Description;
+				association ToOpport to Opportunity;
+			}
+			node Costpoints[0,n]{
+			element Itemnum  : LANGUAGEINDEPENDENT_EXTENDED_Text;
+			element costp		: Amount;
+			element Qunatityp	: Quantity;	
+			element Supp       : LANGUAGEINDEPENDENT_EXTENDED_Text;	
+			}
+			node ProdRiskAsesmnt [0,1] {
+				 [Label("Total Score")]             element Score:IntegerValue;
+				 [Label("Product Risk Conclusion")] element RiskConcl : PRODRISK_CONCCode;
+			    association ToRiskAssessment to ProdRiskAsses;
+			}
+			action calculateForecast;
+			action createDrawingRequest;
+			action getSupplierForHM;
+			action transferDataToSelectedLines;
+			action disassociateRFQ;
+			action UpdateCost;
+			action getCostPoints;
+			action QueryRFQHistoryforProduct;
+			action createRiskAsmnt;
+			action getKitComponents;
+			action EU_Trigger_ItemCreation;  //CRM-5552
+        }
+    
+   		node Party raises SupplierMsg {
+			message SupplierMsg text "&1" : LANGUAGEINDEPENDENT_Text; 
+      		node PartyContactParty {
+      	    } 
+        } 
+    
+   		node RevenuePlanHeader {
+      		node RevenuePlanReporting {
+      	    } 
+        } 
+     
+		node ReferenceEAR [0,1] {
+											[Label("EAR ID")]								element ID								: BusinessTransactionDocumentID;
+			association EAR to EAR;
+		}
+		
+		node InCorrDeletedCatPurchasers[0,n]{
+			element partyRole  : PartyRoleCode;
+			element partyID  : PartyID;
+		}
+		// Deprecated extension element
+																							element BuyingPhaseCode					: BUYINGPHASECode;
+																							element BuyingPhase						: BPHASECONFIGCode;
+
+
+node custAttach[0,n]{
+[Label("Attachment count")] element ZAttachCnt:DecimalValue;
+[Label("Attachment type")] element ZAttachType:LANGUAGEINDEPENDENT_EXTENDED_Text;
+[Label("File Name")] element ZAttachFile:LANGUAGEINDEPENDENT_EXTENDED_Text;
+}
+
+
+
+
+}

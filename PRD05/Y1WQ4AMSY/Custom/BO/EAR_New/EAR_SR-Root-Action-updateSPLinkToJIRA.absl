@@ -1,0 +1,98 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: updateSPLinkToJIRA 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PDI.Utilities;
+import AP.PDI.bo;
+
+var HttpMethod = "PUT";
+var HttpResource = "";
+var ContentType = "application/json";
+var URLParameter : collectionof NameAndValue;
+var HeaderParams : collectionof NameAndValue;
+var headerParam : NameAndValue;
+var URLParameterEntry : NameAndValue;
+var FinalPayload : String;
+var cmnt : String;
+var http;
+var ServiceName;
+
+
+// Added for JIRA Migration
+var jiraCloud;
+var ConfigQry = CONFIG.QueryByElements;
+var ConfigPrm = ConfigQry.CreateSelectionParams();
+ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "JIRA_CLOUD_ACTIVE");
+var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+
+if (ConfigRst.Count() > 0 && ConfigRst.GetFirst().VALUE == "X")
+{
+	jiraCloud = true;
+}
+
+var ScenarioName = "FetchDeliveries_S4_CSD";
+if (jiraCloud)
+{
+	ServiceName = "Atlassian_Cloud";
+}
+else
+{
+	ServiceName = "Atlassian";
+}
+
+var System;
+var Auth;
+
+
+
+HttpResource = "/" + this.EARAtlassianAPI.JIRAKEY + "/";
+if (jiraCloud)
+{
+	if (Context.IsProductionTenant())
+	{
+	}
+	else
+	{
+		FinalPayload = "{\"fields\":{\"customfield_10105\":\"" + this.SPLink.content + "\"}}";
+	}
+}
+else
+{
+	FinalPayload = "{\"fields\":{\"customfield_13811\":\"" + this.SPLink.content + "\"}}";
+}
+
+
+
+var ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, 
+											   HttpResource, URLParameter, HeaderParams,
+											   ContentType, FinalPayload);
+var test = ws_result.RequestURL;
+var keys : collectionof LANGUAGEINDEPENDENT_Text;
+var key;
+var res = ws_result.Content;
+
+if (!ws_result.Code.StartsWith("2"))
+{
+
+	key = "status.statusCode";
+	keys.Add(key);
+	key = "status.faultMessage[1].faultMessage";
+	keys.Add(key);
+	var msg = Json.ParseKeyValues(keys, res);
+
+	var flrmsg = msg.KeyValue.Where(k => k.Key == "status.faultMessage[1].faultMessage").GetFirst().Value;
+	raise Msg.Create("E", flrmsg);
+			
+}
+

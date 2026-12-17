@@ -1,0 +1,37 @@
+﻿ import AP.Common.GDT as apCommonGDT;
+
+businessobject Orbis raises Msg {
+	message Msg text "&1" : LANGUAGEINDEPENDENT_EXTENDED_Text;
+
+	[AlternativeKey]				element OrbisID			: ID;
+									element AccountID		: BusinessPartnerInternalID;
+									element LeanLeadID		: BusinessTransactionDocumentID;
+
+	node SearchCriteria [1,1] {
+		[Label("Account Name")]		element AccountName		: LANGUAGEINDEPENDENT_LONG_Name;
+		[Label("Address")]			element Address			: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("City")]				element City			: LANGUAGEINDEPENDENT_LONG_Name;
+		[Label("Country")]			element Country			: LANGUAGEINDEPENDENT_MEDIUM_Name;
+		[Label("Post Code")]		element PostCode		: LANGUAGEINDEPENDENT_SHORT_Name;
+		[Label("VAT")]				element VAT				: LANGUAGEINDEPENDENT_MEDIUM_Name;
+	}
+
+	node Result [0,n] {
+		[Label("BvD ID")]			element BvD_ID			: LANGUAGEINDEPENDENT_MEDIUM_Name;
+		[Label("Account Name")]		element AccountName		: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Address")]			element Address			: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Post Code")]		element PostCode		: LANGUAGEINDEPENDENT_SHORT_Name;
+		[Label("City")]				element City			: LANGUAGEINDEPENDENT_LONG_Name;
+		[Label("Country")]			element Country			: LANGUAGEINDEPENDENT_MEDIUM_Name;
+		[Label("Region")]			element Region			: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Phone or Fax")]		element PhoneFax		: LANGUAGEINDEPENDENT_MEDIUM_Name;
+		[Label("Email or Website")]	element EmailWebsite	: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("National ID")]		element NationalID		: LANGUAGEINDEPENDENT_MEDIUM_Name;
+									element Status			: LANGUAGEINDEPENDENT_MEDIUM_Name;
+		[Label("Match Score (%)")]	element Score			: DecimalValue;
+									element MatchLevel		: OrbisMatchLevelCode;
+	}
+
+	action SetSearchCriteria;
+	action GetOrbisMatches;
+}

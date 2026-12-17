@@ -1,0 +1,160 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ServiceRequest
+		Node: Root
+		Action: FetchS4ReturnStatus 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PDI.Utilities;
+import AP.PDI.bo;
+
+
+//apimqua.tss.trelleborg.com/core/c4c/v1/getCreditMemoStatus?creditMemoID=60006318?returnOrderID=60006319
+var HttpMethod = "GET";
+var HttpResource = "/getCreditMemoStatus";
+var ContentType = "application/json";
+var URLParameters : collectionof NameAndValue;
+var HeaderParams : collectionof NameAndValue;
+var URLParam : NameAndValue;
+var FinalPayload : String;
+var http;
+
+var ScenarioName = "FetchDeliveries_S4_CSD";
+var ServiceName = "RemoveDeliveryBlock";
+
+if (this.TypeofComplaint == "1")
+{
+	if (this.CreditDebitNoteNo.IsInitial())
+	{
+		raise Msg.Create("E", "Need Credit Note number to fetch further details");
+		return;
+	}
+	URLParam.Name = "creditMemoID";
+	URLParam.Value = this.CreditDebitNoteNo;
+	URLParameters.Add(URLParam);
+	URLParam.Clear();
+}
+else
+{
+	if (this.Compaint_RMANo1.IsInitial())
+	{
+		raise Msg.Create("E", "Need Return Order number to fetch further details");
+		return;
+	}  
+	URLParam.Name = "returnOrderID";
+	URLParam.Value = this.Compaint_RMANo1;
+	URLParameters.Add(URLParam);
+	URLParam.Clear();
+}
+
+
+FinalPayload = "";
+
+var ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, 
+													   HttpResource, URLParameters, HeaderParams,
+													   ContentType, FinalPayload);
+var test = ws_result.RequestURL;
+var keys : collectionof LANGUAGEINDEPENDENT_Text;
+var key;
+var res = ws_result.Content;
+	
+if (ws_result.Code.StartsWith("2"))
+{
+	//Credit Note Details
+	key = "creditMemoID";
+	keys.Add(key);
+	key = "creditMemoStatus";
+	keys.Add(key);
+	key = "totalNetAmount";
+	keys.Add(key);
+	key = "transactionCurrencyCode";
+	keys.Add(key);
+	key = "reasonCode";
+	keys.Add(key);
+
+	//Return Order Delivery
+	key = "deliveryNumber";
+	keys.Add(key);
+
+	var msg = Json.ParseKeyValues(keys, res);
+
+	if (!msg.IsInitial())
+	{
+		if (msg.KeyValue.Count() > 0)
+		{
+			foreach (var Item in msg.KeyValue)
+			{
+				switch (Item.Key)
+				{
+					case ("deliveryNumber")
+					{
+						if (!Item.Value.IsInitial())
+						{
+							this.ReturnOrderDeliveryNumber = Item.Value;
+							this.RMAStatus = "111";
+						}
+					}
+					case ("creditMemoID")
+					{
+						if (!Item.Value.IsInitial())
+						{
+							this.CreditDebitNoteNo = Item.Value;
+							if (this.TypeofComplaint == "3")
+							{
+								this.LegitimateComplaint = "1";
+							}
+						}
+					}
+					case ("creditMemoStatus")
+					{
+						if (!Item.Value.IsInitial())
+						{
+							var status = Item.Value;
+							if (status == "C")
+								this.CreditStatus = "111";
+							else
+								this.CreditStatus = "101";
+						}
+					}
+					case ("totalNetAmount")
+					{
+						if (!Item.Value.IsInitial())
+							this.CreditDebitValue.content = Item.Value;
+					}
+					case ("transactionCurrencyCode")
+					{
+						if (!Item.Value.IsInitial())
+							this.CreditDebitValue.currencyCode = Item.Value;
+					}
+					case ("reasonCode")
+					{
+						//if(!Item.Value.IsInitial())
+						//unitOfMeasure = Item.Value;
+					}
+				}
+			}
+		}
+	}
+}
+else
+{
+	key = "status.statusCode";
+	keys.Add(key);
+	key = "status.faultMessage[1].faultMessage";
+	keys.Add(key);
+	var msg = Json.ParseKeyValues(keys, res);
+
+	var flrmsg = msg.KeyValue.Where(k => k.Key == "status.faultMessage[1].faultMessage").GetFirst().Value;
+	raise Msg.Create("E", flrmsg);
+}
+
+
+

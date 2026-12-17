@@ -1,0 +1,44 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Party
+		Event: OnDelete 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when the instance of the business object gets deleted and SAVE is triggered.
+		- The fields on the current node are always read-only.
+		- The fields from other nodes follow regular read/write behavior.
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global;
+import AP.PC.IdentityManagement.Global;
+
+var CurrentDeletingParty = this;
+var Root = this.ToParent;
+if(this.MainIndicator == true && this.RoleCode == "29")// Main Supplier Being deleted;
+{
+	Root.Supplier.Clear();
+	Root.SupplierName.Clear();
+	Root.SupplierUUID.Clear();
+}
+Root.DeleteParty.Clear();
+
+if (this.RoleCode == "29") {
+var Cust  = Customer.Retrieve(this.PartyUUID);
+	if (Cust.IsSet()) {
+		var PtyRole	= "ZPRFQ";
+
+		foreach (var emp in Cust.CurrentEmployeeResponsible.Where(n=>n.PartyRoleCode == PtyRole)) {
+			var Pty = Root.SalesTeam.Where(n=>n.RoleCode == PtyRole && n.PartyUUID.content == emp.EmployeeUUID.content).GetFirst();
+			if (Pty.IsSet()) Root.DeleteParty = Root.DeleteParty.Concatenate(emp.Employee.BusinessPartnerSolutionExtensions.BusinessPartner.InternalID.RemoveLeadingZeros() + ",");
+		}
+
+		Root.DeleteParty	= Root.DeleteParty.TrimRight(",");
+	}
+}

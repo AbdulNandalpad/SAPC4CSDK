@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20190917" time="144020" uuid="A2A181A588734B34B49CEFB4142B3C9B" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_ORTA0FEFF9E9CC72675F/ass:CUSTOMRITEMBE37DDE8FE293257" type="BusinessObjectNode" d2p1:mdrsBinding="OriginOfData.CustomerItem" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_ORTA0FEFF9E9CC72675F" dataSource="DS" d3p1:mdrsName="OriginOfData.CustomerItem" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="CUSTOMERITEM5B643D4353BF4865" binding="CUSTOMRITEMBE37DDE8FE293257" d3p1:mdrsName="CustomerItem" />
+      <sadl:attribute name="EXTERNERITEMF34D3CC2F4E838D1" binding="EXTERNALID317946D5DB4645A8-CONTENT" d3p1:mdrsName="ExternalID/content" />
+      <sadl:attribute name="CUSTOMERITEM47C5C9778C4A2891" binding="CUSTOMTEMID2865C34939CDF1C0" d3p1:mdrsName="CustomerItemID" />
+      <sadl:attribute name="SAP_UUERITEM5CC5C148A064208B" binding="SAP_UUID" />
+      <sadl:structure name="TOPAREERITEMBB5F6B879836061B" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="ORIGINERITEMFEF2DA4F9EDB5381" binding="ORIGINFDATA0FEFF9E9CC72675F" d3p1:mdrsName="OriginOfData" />
+        <sadl:attribute name="ORIGINERITEM1E8AAC05412AAC16" binding="ORIGINTAKEY3DB8298D4E0C45D7" d3p1:mdrsName="OriginOfDataKey" />
+        <sadl:attribute name="ORIGINERITEM8EFFEB0354B28416" binding="ORIGINATAIDAEA87B50344093F2-CONTENT" d3p1:mdrsName="OriginOfDataID/content" />
+        <sadl:attribute name="SHORTNERITEMD2F586913AD28C41" binding="SHORTNUMBER795D012EE68DF0FA" d3p1:mdrsName="ShortNumber" />
+        <sadl:attribute name="WRK_ORERITEMDE1DC7DD3B3074B9" binding="WRK_OR_ITEM71C8553CA9CCEBEE" d3p1:mdrsName="Wrk_Ord_Item" />
+        <sadl:attribute name="STOCK_ERITEM12040D839B1EFF55" binding="STOCK_TYPE55AF3DEF4D839041" d3p1:mdrsName="Stock_Type" />
+        <sadl:attribute name="OB_REAERITEM361F6538D7993293" binding="OB_REA_CODE96E8B4CAE4114DAC" d3p1:mdrsName="Ob_Reason_Code" />
+        <sadl:attribute name="COM_COERITEM4A4FA96B5B751B05" binding="COM_CODE2CA011B37D6AF068" d3p1:mdrsName="Com_Code" />
+        <sadl:attribute name="BASEMEERITEM926B6DFF41DAAB28" binding="BASEMETCODE42F6C0D7A070009C" d3p1:mdrsName="BaseMeasureUnitCode" />
+        <sadl:attribute name="SPU_QTERITEM6E07F9C78A58B437" binding="SPU_QTY2A444BA0736C1301" d3p1:mdrsName="Spu_Qty" />
+        <sadl:attribute name="LARGE_ERITEM5F67E65CB8364A7F" binding="LARGE_U_QTY9B4B0D68EFAD841E" d3p1:mdrsName="Large_Spu_Qty" />
+        <sadl:structure name="TOPAREERITEM436FB52DB388E068" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+          <sadl:attribute name="MATERIERITEM4E4F30CD32129C1C" binding="MATERIALIDAA0BD3506BE2C13C-CONTENT" d3p1:mdrsName="MaterialID/content" />
+        </sadl:structure>
+      </sadl:structure>
+      <sadl:structure name="CUSTOMERITEM6F4A6D6D215FBA6E" binding="ass:CUSTOMER4554F5ED877BCAB4" d3p1:mdrsName="Customer">
+        <sadl:attribute name="INTERNERITEMCEA9A840E9028B27" binding="INTERNAL_ID" d3p1:mdrsName="InternalID" />
+        <sadl:structure name="CURRENERITEM2E226088B6B0CA48" binding="ass:CURRENT_COMMON" d3p1:mdrsName="CurrentCommon">
+          <sadl:attribute name="BUSINEERITEME4EE2AEB371A4A84" binding="FORMATTED_NAME" d3p1:mdrsName="BusinessPartnerFormattedName" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

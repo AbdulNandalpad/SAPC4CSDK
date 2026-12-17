@@ -1,0 +1,126 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: sendProductDetailstoPD 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.ProductDataMaintenance.Global;
+
+var Req			: Library::StartWFRequest.StartICAPACRequestAllParams.Request;
+var ReqParam	= Req.requestParameters;
+var Ident		: Identity = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+var Emp			: Employee;
+var Blank		= " ";
+var CurDefAddInfo;
+var Email;
+
+if (Ident.IsSet()) Emp = Employee.Retrieve(Ident.BusinessPartnerUUID);
+ReqParam.accountId = "RFQ_Header_" + this.ID.content.RemoveLeadingZeros();
+
+if (Emp.IsSet()) {
+			CurDefAddInfo = Emp.CurrentDefaultEmployeeWorkplaceAddressInformation;
+			if (CurDefAddInfo.IsSet()) {
+				Email = CurDefAddInfo.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail;
+				if (Email.IsSet())						ReqParam.requesterEmail = Email.URI.content;
+			}
+		}
+
+if (ReqParam.requesterEmail.IsInitial())		ReqParam.requesterEmail = "No email exist";
+
+var mainItem = this.Item.Where(n=>n.MainItemRouting == true).GetFirst();
+ReqParam.companyExternalId = this.OrgID;
+//ReqParam.companyExternalId = "TSSCHINA";
+ReqParam.customerName = this.AccountName;
+//Lets fetch customer level
+var CustomerBO = Customer.Retrieve(this.Account);
+if(CustomerBO.IsSet()){
+	if(CustomerBO.ABCClassifications.IsSet()){
+	ReqParam.customerLevel =CustomerBO.ABCClassifications.CustomerABCClassificationCode.content;
+	}
+}
+if(mainItem.ProductID.content == "CUSTOM_PROD"){
+ReqParam.tssItemNo = mainItem.ItemIDCustom.content;
+}else{
+	ReqParam.tssItemNo = mainItem.ProductID.content;
+}
+ReqParam.iUom = mainItem.ItemDimensionUnit;
+if(ReqParam.iUom.IsInitial()){
+	ReqParam.iUom = mainItem.Quantity.unitCode;
+	if(ReqParam.iUom == "ZPC"){
+		ReqParam.iUom = "EA";
+	}
+}
+ReqParam.iDescription = mainItem.ProductDescription.content;
+if(ReqParam.iDescription.IsInitial()){
+	ReqParam.iMaterialType =mainItem.MaterialTypeDesc;
+}
+if(mainItem.ItemIDCustom.IsInitial()){
+	//if(ReqParam.companyExternalId != "TSSCHINA"){
+		//ReqParam.iArticleGroup = mainItem.ProductCategoryInternalID;
+	//}
+	ReqParam.iArticleGroup = "";
+}else{
+		ReqParam.iArticleGroup = mainItem.ItemIDCustom.content.Substring(0,2);
+}
+
+ReqParam.iMaterialType =mainItem.Mat_Code;
+if(ReqParam.iMaterialType.IsInitial()){
+	ReqParam.iMaterialType = mainItem.MaterialTypeDesc;
+}
+ReqParam.iSuppName = this.SupplierName;
+if(ReqParam.iSuppName.IsInitial()){
+	ReqParam.iSuppName = "N/A";
+}
+ReqParam.iRfqId = this.ID.content.RemoveLeadingZeros();
+ReqParam.iPartDim = mainItem.In_Diam.RoundToString(2) + " * " + mainItem.Width.RoundToString(2);
+
+if(!mainItem.In_Diam.IsInitial() && !mainItem.Width.IsInitial()){
+	if(ReqParam.companyExternalId == "TSSCHINA"){
+		ReqParam.iDwgNo = mainItem.In_Diam.RoundToString(2) + " * " + mainItem.Width.RoundToString(2);
+	}
+}
+// Fecth Golden Record Data
+if(mainItem.ProductID.content != "CUSTOM_PROD"){
+	var query = Material.QueryByDescription;
+	// 2. Selection
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.ProductID.content, "I", "EQ", mainItem.ProductID.content);
+	// Result
+	var resultData = query.Execute(selectionParams);
+	 if(resultData.Count() > 0 ){
+		 if(resultData.GetFirst().Common.IsSet()){
+			if(!resultData.GetFirst().Common.Weight.content.IsInitial()){
+			ReqParam.iUnitWeight = resultData.GetFirst().Common.Weight.content.RoundToString(2);
+			}
+		}
+	}
+}
+// Send main CP to PD
+
+ReqParam.additonalNotifyUsers = this.CategoryPurchaserEmail.content;
+if(!mainItem.SupplierLeadTime.IsInitial()){
+ReqParam.iLeadTime = mainItem.SupplierLeadTime.RoundToString(0);
+
+}
+ReqParam.rfqAttachmentlink = "https://"+"my352500-sso.crm.ondemand.com/sap/byd/nav?bo=Y1WQ4AMSY_ZRFQ_TT&nav_mode=TI&param.Key="+ this.UUID.content.ToString();
+Req.requestParameters = ReqParam;
+
+var Res = Library::StartWFRequest.StartICAPACRequestAllParams(Req, "", "PDItemCreation");
+
+if (!Res.StartICAPACRequestAllParamsResult.IsInitial()) {
+			var Result								= Res.StartICAPACRequestAllParamsResult;
+			this.ProcessDirectorURLRoot            = Result;
+}
+	

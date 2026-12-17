@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MassDataRunObject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://sap.com/ByD/PDI/MassDataRunObjectDefinition">
+  <MdroEsrNameSpace xmlns="">http://0001086552-one-off.sap.com/Y1WQ4AMSY_</MdroEsrNameSpace>
+  <MdroEsrName xmlns="">BGJAssignment</MdroEsrName>
+  <MdroPrxName xmlns="">Y1WQ4AMSY_BGNTC9904C410FE474B4</MdroPrxName>
+  <ParallelProcessing xmlns="" />
+  <ApplicationLogDetailLevelCode xmlns="">9</ApplicationLogDetailLevelCode>
+  <ApplicationLogRetentionTimeCode xmlns="">P1D</ApplicationLogRetentionTimeCode>
+  <AccessControlledBoList xmlns="">
+    <AccessControlledBo>
+      <ActionEntity>
+        <BoEsrNameSpace>http://0001086552-one-off.sap.com/Y1WQ4AMSY_</BoEsrNameSpace>
+        <BoEsrName>OppAttachMaint</BoEsrName>
+        <BoPrxName>Y1WQ4AMSY_OPNT39F83ABF14490FBB</BoPrxName>
+        <BoEsrNodeName>Root</BoEsrNodeName>
+        <BoPrxNodeName>ROOT4F903855210031B0</BoPrxNodeName>
+        <BoEsrEntityName>checkAssignment</BoEsrEntityName>
+        <BoPrxEntityName>CHECKANMENT644A10B6E6F55182</BoPrxEntityName>
+      </ActionEntity>
+      <ActionPath>\TO_PARENT</ActionPath>
+      <QueryEntity>
+        <BoEsrNameSpace>http://0001086552-one-off.sap.com/Y1WQ4AMSY_</BoEsrNameSpace>
+        <BoEsrName>OppAttachMaint</BoEsrName>
+        <BoPrxName>Y1WQ4AMSY_OPNT39F83ABF14490FBB</BoPrxName>
+        <BoEsrNodeName>RFQRelevant</BoEsrNodeName>
+        <BoPrxNodeName>RFQRELEVANTEF001785BE4004B0</BoPrxNodeName>
+        <BoEsrEntityName>QueryByElements</BoEsrEntityName>
+        <BoPrxEntityName>QUERY_BY_ELEMENTS</BoPrxEntityName>
+      </QueryEntity>
+      <QueryParameterList>
+        <QueryParameter>
+          <QueryEsrParameterName>executedAssignment</QueryEsrParameterName>
+          <QueryPrxParameterName>EXECUTROOT21D39492C342D6F5</QueryPrxParameterName>
+          <QueryPrxParameterDataType>APC_V_INDICATOR</QueryPrxParameterDataType>
+          <MdroEsrNodeName>SelectByexecutedAssignment</MdroEsrNodeName>
+          <MdroPrxNodeName>SEL_BY_EXNT231EC36C69F82A71</MdroPrxNodeName>
+          <QueryParameterValueList>
+            <QueryParameterValue>
+              <InclusionExclusionCode>I</InclusionExclusionCode>
+              <IntervalBoundaryTypeCode>EQ</IntervalBoundaryTypeCode>
+              <LowerBoundaryValue />
+            </QueryParameterValue>
+          </QueryParameterValueList>
+        </QueryParameter>
+      </QueryParameterList>
+    </AccessControlledBo>
+  </AccessControlledBoList>
+</MassDataRunObject>

@@ -1,0 +1,29 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Customer
+		Node: CurrentBusinessCharacters
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+
+var CPQry = CustomerProxy.QueryByElements;
+var CPPrm = CPQry.CreateSelectionParams();
+CPPrm.Add(CPQry.AccountUUID.content, "I", "EQ", this.ToRoot.UUID.content);
+var CPRst = CPQry.Execute(CPPrm);
+var ProspectIndicator : Indicator;
+if (this.ProspectIndicator) ProspectIndicator = true;
+
+foreach (var obj in CPRst) {
+	obj.Prospect = ProspectIndicator;
+	obj.Result.Clear();
+}

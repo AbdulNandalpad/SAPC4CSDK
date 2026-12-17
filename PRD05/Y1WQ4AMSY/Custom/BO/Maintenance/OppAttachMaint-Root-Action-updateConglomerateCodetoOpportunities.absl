@@ -1,0 +1,50 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: OppAttachMaint
+		Node: Root
+		Action: updateConglomerateCodetoOpportunities 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.FO.BusinessPartner.Global;
+import AP.CRM.Global;
+
+var msg;
+var Custquery = Customer.QueryByIdentification;
+// 2. Selection
+var CustselectionParams = Custquery.CreateSelectionParams();
+CustselectionParams.Add(Custquery.UpdateOpportunities_EA8AE8AUBVHCSXVYS0FJ1R3ON, "I", "EQ", true);
+// Result
+var Custresult = Custquery.ExecuteDataOnly(CustselectionParams);
+
+var query = Opportunity.QueryByElements;
+// 2. Selection
+var selectionParams = query.CreateSelectionParams();
+
+foreach (var Cust in Custresult)
+{
+	var Acnt = Customer.Retrieve(Cust.InternalID);
+	selectionParams.Add(query.PartyProspectPartyKey.PartyID.content, "I", "EQ", Cust.InternalID);
+	// Result
+	var Opptys = query.Execute(selectionParams);
+	if (Acnt.IsSet())
+	{
+		msg = "Selected Account : " + Acnt.InternalID.RemoveLeadingZeros();
+		raise JOB_MSG.Create("W", msg);
+	}
+
+	foreach (var Oppty in Opptys)
+	{
+		Oppty.CONGLOCODE = Acnt.CurrentCommon.CONGLOCODE;
+		msg = "Selected Opportunity : " + Oppty.ID.content.RemoveLeadingZeros();
+		raise JOB_MSG.Create("W", msg);
+	}
+	selectionParams.Clear();
+	Acnt.CurrentCommon.UpdateOpportunities = false;
+}

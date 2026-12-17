@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20220825" time="194511" uuid="A1EAAD4AA82645E9BEE58D8EEFAE3CDF" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_EASRDABB2E6DF50669C6/ass:OPERATTIONS949CAA95916C288E" type="BusinessObjectNode" d2p1:mdrsBinding="EAR_SR.Operatingconditions" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_EASRDABB2E6DF50669C6" dataSource="DS" d3p1:mdrsName="EAR_SR.Operatingconditions" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="REQVALITIONS68AC0046668DB56A" binding="REQVALUE13745DCFE43FE37A" d3p1:mdrsName="ReqValue" />
+      <sadl:attribute name="MINVALITIONSDC022243EFBC08BE" binding="MINVALUE4948D31C63C8F2B9" d3p1:mdrsName="MinValue" />
+      <sadl:attribute name="MAXVALITIONSA9E90F5B8424B4A6" binding="MAXVALUEA422B38B0098989A" d3p1:mdrsName="MaxValue" />
+      <sadl:attribute name="ZPARAMITIONSB22C2F404CAD6C0E" binding="ZPARAMTXT3627831A84115836" d3p1:mdrsName="ZParamTxt" />
+      <sadl:attribute name="ZUNITSITIONS448711EF78F5B127" binding="ZUNITSTXT3EF0D9D6CDE23CEC" d3p1:mdrsName="ZUnitsTxt" />
+      <sadl:structure name="TOPAREITIONS2712492A0882296A" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="IDCONTITIONSADD20613F17BAAE0" binding="ID5B6AA03D69E6EFEB-CONTENT" d3p1:mdrsName="ID/content" />
+        <sadl:attribute name="NAMETOITIONS839FF3744309F82A" binding="NAMEA810EA9E23CAB4C3" d3p1:mdrsName="Name" />
+        <sadl:attribute name="EARIDCITIONS927292F0234C187D" binding="EARID2E069192F96C7CAC-CONTENT" d3p1:mdrsName="EARID/content" />
+        <sadl:attribute name="EARUUIITIONS3E4556B763C9AE7A" binding="EARUUID4E00FAE298F0C178-CONTENT" d3p1:mdrsName="EARUUID/content" />
+        <sadl:structure name="TOOPPONITTY5820729C2B62B694" binding="ass:TOOPPONITTY5820729C2B62B694/ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+          <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

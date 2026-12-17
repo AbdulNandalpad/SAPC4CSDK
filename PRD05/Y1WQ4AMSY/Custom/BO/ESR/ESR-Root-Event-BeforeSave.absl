@@ -1,0 +1,211 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL as Code;
+import AP.PC.IdentityManagement.Global;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.PlatinumEngineering;
+
+var InsOppt;
+var QueryID;
+var ParamID;
+var ResultID;
+var locked = false;
+
+//Check Consistency for the fields, only during updation of Form, Not during creation
+if (this.ConsistencyFlag == false)
+{
+	if (this.ServiceType.content.Matches("001"))
+	{
+		this.CheckConsistency();
+	}
+	else if (this.ServiceType.content.Matches("002"))
+	{
+		this.FEAConsistency();
+	}
+	else // For RDMS
+	{
+		this.RDMSConsistency();
+	}
+}
+else
+{
+	this.ConsistencyFlag = false;
+}
+
+// ESR ID
+if (this.ID.IsInitial())
+{ 
+	this.ID.content = NumberRange.DrawNumber("ESR");
+}
+
+//Query Opportunity
+QueryID = Opportunity.QueryByElements;
+ParamID = QueryID.CreateSelectionParams();
+ParamID.Add(QueryID.ID.content, "I", "EQ", this.OpportunityID.content);
+ResultID = QueryID.Execute(ParamID);
+if (ResultID.GetFirst().IsSet())
+{
+	foreach (InsOppt in ResultID)
+	{
+		this.ToOpportunitty = InsOppt;
+	}
+}
+
+//Seal Type
+if (!this.SealType.content.IsInitial())
+{
+	this.OldSeal = this.SealType;
+}
+
+if (!this.Confidential.ToString().IsInitial())
+{
+	this.Conf1 = this.Confidential;
+}
+
+//ESRText Bo notes 
+//Query the FEA Assignment 
+
+if (this.Continent.IsInitial())
+{
+	var cntry = this.CntryCode;
+	var Cont = CONTINENT.QueryByElements;
+	var ContParam = Cont.CreateSelectionParams();
+	ContParam.Add(Cont.COUNTRY, "I", "EQ", cntry);
+	var ContResult = Cont.Execute(ContParam);
+	if (ContResult.GetFirst().IsSet())
+	{
+		var lv_continent = ContResult.TEXT.GetFirst().CONTINENT.content;
+		this.Continent = lv_continent;
+	}
+}
+
+//Map the texts 
+if (this.ZTSerName.IsInitial())
+{
+	this.ZTSerName = this.ServiceType.GetDescription();
+}
+
+this.ZTStatus = this.Status1.GetDescription();	
+
+this.ZTUStatus = this.UStatus.GetDescription();
+
+if (this.ZTCSLevel.IsInitial())
+{
+	this.ZTCSLevel = this.CSLevel.GetDescription();
+}
+if (this.ZTMarkeSeg.IsInitial())
+{
+	this.ZTMarkeSeg = this.MarketSeg.GetDescription();
+}
+this.ZTConLevel = this.ConfLevel.GetDescription();
+this.ZTApCode = this.AppCode.GetDescription();
+
+if (this.ZTBusSeg.IsInitial())
+{
+	this.ZTBusSeg = this.BusSegt.GetDescription(); 
+}
+
+if (this.ZTBusSeg.IsInitial())
+{
+	this.ZTBusSeg = this.BusSegt.GetDescription(); 
+}
+
+if (!this.SealType.IsInitial())
+{
+	this.ZTPrio = this.SealType.GetDescription(); 
+}
+
+this.MateTypeTxt = this.MaterialType.GetDescription();
+if (this.Attachments.IsSet())
+{
+	var Counts = this.Attachments.DocumentList.Count();
+	if (this.attachments.Count() > 0)
+	{
+		var Count = this.attachments.Count();
+
+		if (Counts != Count)
+		{
+			this.attachments.Delete();
+			var Docs = this.Attachments.DocumentList;
+			foreach (var Doc in Docs)
+			{
+				var FileName = Doc.Name;
+				var AlternativeName = Doc.AlternativeName;
+				var CreatedBy = Doc.CreationIdentity.FormattedName;
+				var CreatedOn = Doc.SystemAdministrativeData.CreationDateTime.ConvertToDate();
+				var At : elementsof this.attachments;
+				At.ZCreateBy = CreatedBy;
+				At.ZCreateOn = CreatedOn;
+				At.ZDocType = AlternativeName;
+				At.ZfileName = FileName;
+				this.attachments.Create(At);
+			}
+		}
+	}
+	else
+	{
+		var Docs = this.Attachments.DocumentList;
+		foreach (var Doc in Docs)
+		{
+			var FileName = Doc.Name; var AlternativeName = Doc.AlternativeName;
+			var CreatedBy = Doc.CreationIdentity.FormattedName;
+			var CreatedOn = Doc.SystemAdministrativeData.CreationDateTime.ConvertToDate();
+			var At : elementsof this.attachments;
+			At.ZCreateBy = CreatedBy;
+			At.ZDocType = AlternativeName;
+			At.ZCreateOn = CreatedOn;
+			At.ZfileName = FileName;
+			this.attachments.Create(At);
+		}
+	}
+}
+
+if (!this.Spring.IsInitial())
+{
+	this.ReasonForStatus = this.Spring.GetDescription();
+}
+
+if (!this.GetObjectNodeReference().IsInitial()) 
+{
+	if (this.UUID.IsInitial()) 
+	{
+		this.UUID = this.GetObjectNodeReference().UUID; 
+	}
+}
+//Start Of Change for RDMS
+if (!this.CmplntNo.IsInitial())
+{
+	this.CAQNo = ServiceRequest.Retrieve(this.CmplntNo).CAQNo;
+}
+else
+{
+	this.CAQNo.Clear();
+}
+
+if (this.UStatus.content != "01" && this.AtlassianAPI.IsSet() && 
+									!this.AtlassianAPI.JIRAKEY.IsInitial())
+{
+	raise Msg.Create("E", "Please add any post-submission updates for R&D Team in the Notes Area");
+}
+//End Of Change for RDMS
+// Transfer the Attachments After Submission, if anything gets added
+if (this.AtlassianAPI.IsSet() && !this.AtlassianAPI.JIRAKEY.IsInitial()
+ && this.Attachments.IsSet() && this.Attachments.DocumentList.Count() > 0 && !this.OnSubmitFlag) 
+{
+    this.updateJIRACmnt();
+	this.PostAtchmntsSharepoint();
+}

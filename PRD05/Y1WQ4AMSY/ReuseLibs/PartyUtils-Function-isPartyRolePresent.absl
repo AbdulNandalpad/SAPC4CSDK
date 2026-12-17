@@ -1,0 +1,3 @@
+﻿import ABSL;
+
+return partyRoles.Where(e=>e == searchPartyRole).Count() > 0;

@@ -1,0 +1,352 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: uploadEquoteRFQ 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.Common.GDT;
+import AP.FO.BusinessPartnerRelationship.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.PlatinumEngineering;
+import AP.PDI.bo;
+import AP.PDI.Utilities;
+var ifUploadisValid = false;
+// Before upload Lets validate the File.
+
+ ifUploadisValid = true;
+// End of Validation 
+if(ifUploadisValid == true){
+		var Body;
+		var Binary : String;
+		var Obj;
+		var BO;
+		var getBTEs = this.Attachments.DocumentList.Where(n=>n.TypeCode.content == "10006");
+		if( getBTEs.Count() > 0 ){
+		var getBTE = getBTEs.GetFirst();
+		if (getBTE.IsSet())
+		{
+			//raise AutoTextFooterMessage.Create("W", "Upload of items is in progress");
+			BO = "RFQEQuote";
+			Obj = this.NodeID;
+			var Bdata = Library::Binary.ToBase64String(getBTE.FileContent.BinaryObject.content);
+			Body = "<record>" + "<BO>" + BO + "</BO>" + "<ObjID>" + Obj + "</ObjID>" + "<Binary>" + Bdata + "</Binary>" + "</record>"; 
+		
+		var ScenarioName = "ZBI_Price_EWI_CS";
+		var ServiceName = "ZBI_Price_EWI";
+		var HttpMethod = "GET";
+		var HttpResource = "http/SendData";
+		var ContentType = ""; 
+		var HeaderParameter : collectionof NameAndValue;  
+		var URLParameter : collectionof NameAndValue;
+		var URLParameterEntry : NameAndValue;
+		var HeaderParameterEntry : NameAndValue;
+		var ws_result = WebServiceUtilities.ExecuteRESTServiceWithoutEncoding(ScenarioName, ServiceName, HttpMethod, HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+		//if (ws_result.Code.StartsWith("2"))
+		//{
+		 // Extracting JSON
+				var keys : collectionof LANGUAGEINDEPENDENT_Text;
+				var key;
+				key = "ns:Trelleborg.Record";
+				keys.Add(key);
+				var JSONResult : JsonResult; 
+				var Length = Json.GetArrayLength(keys,ws_result.Content);
+				if(Length.Arraylength.Count() > 0){
+						if(Length.Arraylength.GetFirst().Length > 0 ){
+						var totalRows = Length.Arraylength.GetFirst().Length;
+						var i = 1;
+						var QuantityBreak : elementsof RFQ.Item.QuantityBreaks;
+						while (i <= totalRows)
+						{
+							var keysInside : collectionof LANGUAGEINDEPENDENT_Text;
+							var keyInside;
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].ArticleRefNumber";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].ItemClass";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].Quantity";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].Unitprice";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].Catalog";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].Supplier";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].EffectiveDate";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].ExpiredDate";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].CreateEndRange";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].QuoteReference";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].QuoteDate";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].ValidUntil";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].LeadTimeinDays";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].Currency";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].Unit";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].TSSOrderInformation";
+							keysInside.Add(keyInside);
+							keyInside = "ns:Trelleborg.Record"+"["+i.ToString()+"].GeneralInformation";
+							keysInside.Add(keyInside);
+							var JsonResultInside: JsonResult;
+							JsonResultInside = Json.ParseKeyValues(keysInside, ws_result.Content);
+							foreach(var JsonResultIn in JsonResultInside.KeyValue){
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].ArticleRefNumber"){
+									if(JsonResultIn.Error == true){
+									}else{
+										QuantityBreak.Product.content = JsonResultIn.Value;
+										if(!QuantityBreak.Product.content.IsInitial()){
+											QuantityBreak.Product.content.Trim();
+										}
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].ItemClass"){
+									if(JsonResultIn.Error == true){
+									}else{
+										QuantityBreak.ProductCategoryDescription.content = JsonResultIn.Value;
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].Quantity"){
+									if(JsonResultIn.Error == true){
+									}else{
+										QuantityBreak.BaseQuantity.content = JsonResultIn.Value;
+										QuantityBreak.BaseQuantity.unitCode = this.Item.GetFirst().Quantity.unitCode;
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].Unitprice"){
+									if(JsonResultIn.Error == true){
+									}else{
+										QuantityBreak.Cost.content = JsonResultIn.Value;
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].Catalog"){
+									if(JsonResultIn.Error == true){
+									}else{
+										//QuantityBreak.Years = JsonResultIn.Value;
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].Supplier"){
+									if(JsonResultIn.Error == true){
+									}else{
+										//QuantityBreak.Product.content = JsonResultIn.Value;
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].EffectiveDate"){
+									if(JsonResultIn.Error == true){
+									}else{
+										//var StartDate = GlobalDateTime.ParseFromString(JsonResultIn.Value);
+										//if(!StartDate.IsInitial()){
+										//}
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].ExpiredDate"){
+									if(JsonResultIn.Error == true){
+									}else{
+										//var EndDate = GlobalDateTime.ParseFromString(JsonResultIn.Value);
+										//if(!EndDate.IsInitial()){
+										//}
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].CreateEndRange"){
+									if(JsonResultIn.Error == true){
+									}else{
+										//QuantityBreak.Product.content = JsonResultIn.Value;
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].QuoteReference"){
+									if(JsonResultIn.Error == true){
+									}else{
+									//	QuantityBreak.Product.content = JsonResultIn.Value;
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].QuoteDate"){
+									if(JsonResultIn.Error == true){
+									}else{
+										//QuantityBreak.Product.content = JsonResultIn.Value;
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].ValidUntil"){
+									if(JsonResultIn.Error == true){
+									}else{
+										//QuantityBreak.Product.content = JsonResultIn.Value;
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].LeadTimeinDays"){
+									if(JsonResultIn.Error == true){
+									}else{
+										var LeadTimeIsNumeric = Numeric.IsNumeric(JsonResultIn.Value);
+										if(LeadTimeIsNumeric == true){
+										QuantityBreak.SupplierLeadTime = Numeric.ParseFromString(JsonResultIn.Value);
+										}
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].Currency"){
+									if(JsonResultIn.Error == true){
+									}else{
+										QuantityBreak.Cost.currencyCode = JsonResultIn.Value;
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].Unit"){
+									if(JsonResultIn.Error == true){
+									}else{
+										//var test = StringFunctions.ZSTRING_QU(JsonResultIn.Value," ");
+										var priceUnitisNumeric = Numeric.IsNumeric(JsonResultIn.Value);
+										if(priceUnitisNumeric == true){
+											QuantityBreak.PriceUnit.content = JsonResultIn.Value;
+											QuantityBreak.PriceUnit.unitCode = this.Item.GetFirst().Quantity.unitCode;
+										}else{
+											QuantityBreak.PriceUnit.content = 1;
+											QuantityBreak.PriceUnit.unitCode = this.Item.GetFirst().Quantity.unitCode;
+										}
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].TSSOrderInformation"){
+									if(JsonResultIn.Error == true){
+									}else{
+										QuantityBreak.tssOrderInformation.content = JsonResultIn.Value;
+									}
+								}
+								if(JsonResultIn.Key == "ns:Trelleborg.Record"+"["+i.ToString()+"].GeneralInformation"){
+									if(JsonResultIn.Error == true){
+									}else{
+										//QuantityBreak.Product.content = JsonResultIn.Value;
+									}
+								}
+							}
+							if(!QuantityBreak.IsInitial()){
+								foreach(var item in this.Item){
+										if(item.ProductID.content == "CUSTOM_PROD")
+										{
+											if(item.ItemIDCustom.content.Trim() == QuantityBreak.Product.content)
+											{
+												item.QuantityBreaks.Create(QuantityBreak);
+											}
+										}
+										else{
+											if(item.ProductID.content == QuantityBreak.Product.content){
+												item.QuantityBreaks.Create(QuantityBreak);
+											}
+										}
+									}
+									// if this part number from excel is no where to found we gotta raise error
+									var foundQuantityBreakPartnumber = this.Item.Where(el=>(el.ProductID.content == QuantityBreak.Product.content)||
+																						   (el.ItemIDCustom.content == QuantityBreak.Product.content));
+									if(foundQuantityBreakPartnumber.Count() == 0){
+										raise Msg.Create("W", "Product " + QuantityBreak.Product.content + " could not be found in this RFQ." );
+									}else{
+										QuantityBreak.Clear();
+									}
+								 }
+							i = i + 1;
+						}
+					}
+					else{
+				// Just check one time if Excel has only one line!
+					var keysInside : collectionof LANGUAGEINDEPENDENT_Text;
+					var keyInside;
+					var QuantityBreak : elementsof RFQ.Item.QuantityBreaks;
+					keyInside = "ns:Trelleborg.Record.PartNumber";
+					keysInside.Add(keyInside);
+					var JsonResultInside: JsonResult;
+					JsonResultInside = Json.ParseKeyValues(keysInside, ws_result.Content);
+						foreach(var JsonResultIn in JsonResultInside.KeyValue){
+									if(JsonResultIn.Key == "ns:Trelleborg.Record.PartNumber"){
+										if(JsonResultIn.Error == true){
+										}else{
+											QuantityBreak.Product.content = JsonResultIn.Value;
+										}
+									}
+									if(JsonResultIn.Key == "ns:Trelleborg.Record.ItemClass"){
+										if(JsonResultIn.Error == true){
+										}else{
+											QuantityBreak.ProductCategoryDescription.content = JsonResultIn.Value;
+										}
+									}
+									if(JsonResultIn.Key == "ns:Trelleborg.Record.Quantity"){
+										if(JsonResultIn.Error == true){
+										}else{
+											QuantityBreak.BaseQuantity.content = JsonResultIn.Value;
+											QuantityBreak.BaseQuantity.unitCode = this.Item.GetFirst().Quantity.unitCode;
+										}
+									}
+									if(JsonResultIn.Key == "ns:Trelleborg.Record.Unitprice"){
+										if(JsonResultIn.Error == true){
+										}else{
+											QuantityBreak.Cost.content = JsonResultIn.Value;
+										}
+									}
+									if(JsonResultIn.Key == "ns:Trelleborg.Record.Currency"){
+										if(JsonResultIn.Error == true){
+										}else{
+											QuantityBreak.Cost.currencyCode = JsonResultIn.Value;
+										}
+									}
+									if(JsonResultIn.Key == "ns:Trelleborg.Record.Unit"){
+										if(JsonResultIn.Error == true){
+										}else{
+											//var test = StringFunctions.ZSTRING_QU(JsonResultIn.Value," ");
+											var priceUnitisNumeric = Numeric.IsNumeric(JsonResultIn.Value);
+											if(priceUnitisNumeric == true){
+												QuantityBreak.PriceUnit.content = JsonResultIn.Value;
+												QuantityBreak.PriceUnit.unitCode = this.Item.GetFirst().Quantity.unitCode;
+											}else{
+												QuantityBreak.PriceUnit.content = 1;
+												QuantityBreak.PriceUnit.unitCode = this.Item.GetFirst().Quantity.unitCode;
+											}
+										}
+									}
+									if(JsonResultIn.Key == "ns:Trelleborg.Record.TSSOrderInformation"){
+										if(JsonResultIn.Error == true){
+										}else{
+											QuantityBreak.tssOrderInformation.content = JsonResultIn.Value;
+										}
+									}
+									if(!QuantityBreak.IsInitial()){
+										//this.Item.Where(n=>n.MainItemRouting == true).GetFirst().QuantityBreaks.Create(QuantityBreak);
+										foreach(var item in this.Item){
+												if(item.ProductID.content == "CUSTOM_PROD")
+												{
+													if(item.ItemIDCustom.content == QuantityBreak.Product.content)
+													{
+														item.QuantityBreaks.Create(QuantityBreak);
+													}
+												}
+												else{
+													if(item.ProductID.content == QuantityBreak.Product.content){
+														item.QuantityBreaks.Create(QuantityBreak);
+													}
+												}
+												var foundQuantityBreakPartnumber = this.Item.Where(el=>(el.ProductID.content == QuantityBreak.Product.content)||
+																						   (el.ItemIDCustom.content == QuantityBreak.Product.content));
+												if(foundQuantityBreakPartnumber.Count() == 0){
+													raise Msg.Create("W", "Product " + QuantityBreak.Product.content + " could not be found in this RFQ." );
+												}else{
+													QuantityBreak.Clear();
+												}
+											}
+										 }
+								}
+						}
+				}
+		}
+		this.uploadEquote = false;
+	  }
+  }

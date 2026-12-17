@@ -1,0 +1,67 @@
+﻿
+import ABSL;
+import AP.Common.GDT;
+import AP.PC.IdentityManagement.Global;
+import AP.PDI.bo;
+
+var result : DataType::String;
+var stringTo = RICHTEXT;
+ 
+if(!stringTo.IsInitial())
+{
+    var cleaned = stringTo;
+ 
+    // --------------------------------------------------
+    // 1. Replace common Word typography (SAFE)
+    // --------------------------------------------------
+    cleaned = cleaned.ReplaceRegex("[“”]", "\"");
+    cleaned = cleaned.ReplaceRegex("[‘’]", "'");
+    cleaned = cleaned.ReplaceRegex("[–—]", "-");
+    cleaned = cleaned.ReplaceRegex("…", "...");
+ 
+    // --------------------------------------------------
+    // 2. Remove encoding replacement character
+    // --------------------------------------------------
+    cleaned = cleaned.ReplaceRegex("�", "");
+ 
+    // --------------------------------------------------
+    // 3. Get current user
+    // --------------------------------------------------
+    var Ident : Identity = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+ 
+    // --------------------------------------------------
+    // 4. Apply ADS-safe cleanup ONLY for your user
+    // --------------------------------------------------
+    //if (Ident.ID.content == "DHRUVIN.MEHTA")
+    //{
+        // ----------------------------------------------
+        // 4.1 Remove encoded HTML fragments (MAIN ISSUE)
+        // DO NOT use regex → ABSL unreliable here
+        // ----------------------------------------------
+        cleaned = cleaned.Replace("&lt;!--StartFragment--&gt;", "");
+        cleaned = cleaned.Replace("&lt;!--EndFragment--&gt;", "");
+ 
+        // ----------------------------------------------
+        // 4.2 Remove real HTML comments (simple pattern)
+        // ----------------------------------------------
+        cleaned = cleaned.ReplaceRegex("<!--.*-->", "");
+ 
+        // ----------------------------------------------
+        // 4.3 Remove empty spans (ABSL-safe version)
+        // ----------------------------------------------
+        cleaned = cleaned.ReplaceRegex("<span[^>]*></span>", "");
+ 
+        // ----------------------------------------------
+        // 4.4 Normalize Euro symbol
+        // ----------------------------------------------
+        cleaned = cleaned.Replace("€", "&#8364;");
+ 
+        // ----------------------------------------------
+        // 4.5 Optional: clean duplicate spaces
+        // ----------------------------------------------
+        cleaned = cleaned.Replace("  ", " ");
+   // }
+ 
+    result = cleaned;
+}
+return result;

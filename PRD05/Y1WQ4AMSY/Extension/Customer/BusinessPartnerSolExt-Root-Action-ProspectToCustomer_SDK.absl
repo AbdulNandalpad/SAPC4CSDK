@@ -1,0 +1,96 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: BusinessPartnerSolutionExtensions
+		Node: Root
+		Action: ProspectToCustomer_SDK 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.IdentityManagement.Global;
+var cust = Customer.Retrieve(this.BusinessPartnerUUID);
+if (cust.IsSet())
+{
+	if (cust.SalesArrangement.Count().IsInitial()) raise MsgException.Create("E", "Please maintain a Sales Organization and trigger the request again");
+	else{
+	// Now lets Validate other daata too
+		var currOrg = cust.SalesArrangement.GetFirst();
+		if(currOrg.IsSet()){
+			if(currOrg.Association::PaymentTerms.IsSet()){
+				if(currOrg.Association::PaymentTerms.CashDiscountTermsCode.IsInitial()){
+					raise MsgException.Create("E", "Please check Payment terms in Sales Area");
+				}
+			}else{
+					raise MsgException.Create("E", "Please check Payment terms in Sales Area");
+				}
+			if(currOrg.PricingTerms.IsSet()){
+			if(currOrg.PricingTerms.CurrencyCode.IsInitial()){
+				raise MsgException.Create("E", "Please check Currency in Sales Area");
+			}
+			}else{
+				raise MsgException.Create("E", "Please check Currency in Sales Area");
+			}
+			if(currOrg.DeliveryTerms.IsSet()){
+				if(currOrg.DeliveryTerms.Incoterms.ClassificationCode.IsInitial()){
+					raise MsgException.Create("E", "Please check Incoterms in Sales Area");
+				}
+				if(currOrg.DeliveryTerms.Incoterms.TransferLocationName.IsInitial()){
+					raise MsgException.Create("E", "Please check Incoterms Location in Sales Area");
+				}
+			}else{
+				raise MsgException.Create("E", "Please check Incoterms in Sales Area");
+				raise MsgException.Create("E", "Please check Incoterms Location in Sales Area");
+			}
+			
+			if(cust.AddressInformation.Count() == 0){
+				raise MsgException.Create("E", "Please Add Address in the Prospect");
+			}
+			if(cust.ABCClassifications.IsSet()){
+			if(cust.ABCClassifications.CustomerABCClassificationCode.IsInitial()){
+				raise MsgException.Create("E", "Please Add Account classification");
+			}
+			}else{
+			raise MsgException.Create("E", "Please Add Account classification");	
+			}
+		}
+			var currRole = cust.CustomerRole.RoleCode;
+	
+			if(currRole.content == "ZCRMPC"){
+				this.CustRole_EXT.content = "ZCRMPC";
+				this.SendSAP_SDK_EXT = true;
+				cust.CurrentCommon.SendSAP_SDK = true;
+				cust.CustomerRole.RoleCode.content = "ZCRMPC";
+				raise MsgException.Create("I", "You have requested the transfer,Kindly save & wait for the E-mail from Master Data System");
+			}
+			if(currRole.content == "CRM000"){
+				raise MsgException.Create("E", "Customer is already converted");
+			}
+
+			if( currRole.content == "BUP002"){ // If customer is prospect
+				this.CustRole_EXT.content = "ZCRMPC";
+				this.SendSAP_SDK_EXT = true;
+				cust.CurrentCommon.SendSAP_SDK = true;
+				cust.CustomerRole.RoleCode.content = "ZCRMPC";
+				raise MsgException.Create("I", "You have requested the transfer,Kindly save & wait for the E-mail from Master Data System");
+	
+			}
+			var Ident : Identity	=  Identity.Retrieve(Context.GetCurrentIdentityUUID());
+			if (Ident.IsSet()) {
+				cust.CurrentCommon.requestorId = Ident.ID.content + "@trelleborg.com";
+			}
+			if(Ident.ID.content == "ALEXAN.SCHWEINBERGER"){
+				cust.CurrentCommon.requestorId = "alexander.schweinberger@trelleborg.com";
+				//this.requestorId.content =  "Alexander.Schweinberger";
+			}
+			if(Ident.ID.content == "VIC.BANDERA.ENRIQUEZ"){
+				cust.CurrentCommon.requestorId = "victoria.bandera.enriquez@trelleborg.com";
+				//this.requestorId.content =  "victoria.bandera.enriquez";
+			}
+		}
+}

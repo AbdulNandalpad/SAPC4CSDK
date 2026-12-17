@@ -1,0 +1,107 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR
+		Node: ActivityPlaceHolder
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.FO.BusinessPartner.Global;
+
+var BusPar						: BusinessPartner;
+var NewParty					: elementsof EAR.Party;
+var AccountParty				= this.MainActivityParty;
+var ContactParty				= this.MainContactParty;
+var ProcessorParty				= this.ProcessorParty;
+var EmployeeResponsibleParty	= this.EmployeeResponsibleParty;
+
+// Account
+if (this.Account.IsInitial()) {
+	this.Account = this.ToRoot.Account;
+
+	if (!this.Account.IsInitial()) {
+		NewParty.Clear();
+		NewParty.MainIndicator				= true;
+		NewParty.PartyKey.PartyID.content	= this.Account.AddLeadingZeros();
+		NewParty.PartyKey.PartyTypeCode		= "147";
+		NewParty.RoleCategoryCode			= "34";
+		NewParty.RoleCode					= "34";
+		BusPar								= BusinessPartner.Retrieve(this.Account);
+
+		if (BusPar.IsSet()) {
+			NewParty.PartyUUID = BusPar.UUID;
+			AccountParty = this.MainActivityParty.Create(NewParty);
+		}
+	}
+}
+
+// Primary Contact
+if (this.PrimaryContact.IsInitial()) {
+	this.PrimaryContact = this.ToRoot.PrimaryContact;
+
+	if (!this.PrimaryContact.IsInitial()) {
+		NewParty.Clear();
+		NewParty.MainIndicator				= true;
+		NewParty.PartyKey.PartyID.content	= this.PrimaryContact.AddLeadingZeros();
+		NewParty.PartyKey.PartyTypeCode		= "147";
+		NewParty.RoleCategoryCode			= "59";
+		NewParty.RoleCode					= "59";
+		BusPar								= BusinessPartner.Retrieve(this.PrimaryContact);
+
+		if (BusPar.IsSet()) {
+			NewParty.PartyUUID = BusPar.UUID;
+			ContactParty = this.MainContactParty.Create(NewParty);
+		}
+	}
+}
+
+// Processor
+if (this.Processor.IsInitial()) {
+	this.Processor = this.ToRoot.Owner;
+
+	if (!this.Processor.IsInitial()) {
+		NewParty.Clear();
+		NewParty.MainIndicator				= true;
+		NewParty.PartyKey.PartyID.content	= this.Processor.AddLeadingZeros();
+		NewParty.PartyKey.PartyTypeCode		= "147";
+		NewParty.RoleCategoryCode			= "40";
+		NewParty.RoleCode					= "40";
+		BusPar								= BusinessPartner.Retrieve(this.Processor);
+
+		if (BusPar.IsSet()) {
+			NewParty.PartyUUID = BusPar.UUID;
+			ProcessorParty = this.ProcessorParty.Create(NewParty);
+		}
+	}
+}
+
+// Status
+if (this.LifeCycleStatusCode.IsInitial()) this.LifeCycleStatusCode = "1";
+
+// Owner
+if (this.Owner.IsInitial()) {
+	this.Owner = this.ToRoot.Owner;
+
+	if (!this.PrimaryContact.IsInitial()) {
+		NewParty.Clear();
+		NewParty.MainIndicator				= true;
+		NewParty.PartyKey.PartyID.content	= this.Owner.AddLeadingZeros();
+		NewParty.PartyKey.PartyTypeCode		= "147";
+		NewParty.RoleCategoryCode			= "39";
+		NewParty.RoleCode					= "39";
+		BusPar								= BusinessPartner.Retrieve(this.Owner);
+
+		if (BusPar.IsSet()) {
+			NewParty.PartyUUID = BusPar.UUID;
+			EmployeeResponsibleParty = this.EmployeeResponsibleParty.Create(NewParty);
+		}
+	}
+}

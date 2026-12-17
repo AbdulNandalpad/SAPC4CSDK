@@ -1,0 +1,122 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Lead
+		Node: Root
+		Validation: OnSave 
+
+		Script file signature
+		----------------------------
+		Returns: Boolean
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script before an instance of the business object is saved to the data base.
+		It can have a return value of either true or false, which determines whether the instance of the business object is saved or not.
+		All fields in this business object are read-only and cannot be changed.
+*/
+
+import ABSL;
+import AP.Common.GDT as CGDT;
+import AP.PC.IdentityManagement.Global;
+import BASIS.Global as BG;
+
+/*Commented as part of CRM-3656
+var locMsg				: elementsof BusinessObject::LocalizedMessage;
+var params				: collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area				= "LeadMessages";
+var LangCode			= Context.GetCurrentUserLanguage();
+var Error				= SeverityCode.CO_E;
+var Warning				= SeverityCode.CO_W;
+var isAdmin;
+var identity = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+var CurRole = Context.GetAssignedBusinessRoles();
+foreach(var curRole in CurRole.BusinessRoles.Where(n=>n.content == "SUPERADMIN")){
+	if(curRole.content == "SUPERADMIN"){
+		isAdmin = true;
+	}
+}
+if (identity.IsSet()) {
+		if (identity.Person.IsSet()) {
+	}else{ isAdmin = true;}
+}
+ if( isAdmin != true){ // Non SuperAdmins 
+	 if(this.GetFromDB().Channel != "161"){ // IT was not on DB
+		if(this.Channel == "161"){
+			locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Value Channel: Marketing only allowed for Integration.", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText); 
+			return false;
+		}
+	  }
+	}*/
+var validationFailed : BG:Indicator;
+// Validation on Reason
+if (this.Status.UserStatusCode == "05")
+{
+	if (this.ResultReasonCode.IsInitial())
+	{
+		raise Msg.Create("E", "Kindly add Reason for closure.");
+		validationFailed = true; 
+	}
+	else
+	{
+		if (this.ResultReasonCode.content == "Z15")
+		{
+			if (this.Continent != "Europe")
+			{
+				if (this.DistributionPartner.IsInitial())
+				{
+					raise Msg.Create("E", "Kindly choose distribution channel for the selected reason for closure");
+					validationFailed = true; 
+				}
+			}
+		}
+	}
+}
+
+//Start of Insert for CRM-4387
+//Avoid the Duplicates if lead is getting created with same data in the last 10 minutes
+var crntim = Context.GetCurrentGlobalDateTime();
+var Bfr_10min = crntim.SubtractDuration(Library::Duration.ParseFromString("PT10M"));
+
+//Get the Leads which got created in the last 10 minutes with the same name and Origin
+var LnLdquery = LeanLead.QueryByElements;
+var selectionParams = LnLdquery.CreateSelectionParams();
+selectionParams.Add(LnLdquery.LeadSystemAdministrativeData.CreationDateTime, "I", "BT",
+					Bfr_10min, crntim);
+selectionParams.Add(LnLdquery.LeadName.content, "I", "EQ", this.Name.content);
+selectionParams.Add(LnLdquery.LeadOriginTypeCode.content, "I","EQ",this.OriginTypeCode.content);
+var resultData = LnLdquery.ExecuteDataOnly(selectionParams);
+var llead = LeanLead.Retrieve(this.UUID);
+
+// Filter the leads with the same Company name and Contact Name, if exist raise error and dont save the new Lead
+if (resultData.Count() > 0)
+{
+	resultData = resultData.Where(l => l.Person.FamilyName == llead.Person.FamilyName &&
+						l.Person.GivenName == llead.Person.GivenName &&
+						l.Lead.Name.content == llead.Element::Lead.Name.content &&
+						l.Lead.OriginTypeCode.content == llead.Element::Lead.OriginTypeCode.content &&
+						l.Address.EmailURI.content == llead.Address.EmailURI.content &&
+						l.Organisation.FirstLineName == llead.Organisation.FirstLineName);
+	if (resultData.Count() > 0 && this.GetFromDB().IsInitial())
+	{
+		raise Msg.Create("E", "Duplicate Lead - Already lead exist with same data");
+		validationFailed = true;
+	}
+}
+//End Of Insert for CRM-4387
+if (validationFailed == true)
+{
+	return false;
+}
+if (validationFailed == false)
+{
+	return true;
+}
+var Test = this.ExternalParty.MainPartyContactParty;
+var test2 = this.ExternalParty.PartyContactParty;
+var test3 = this.ExternalParty;
+var test4 = this.MainSalesPartnerParty;
+var test5 = this.MainChannelPartnerContactParty;
+return false;

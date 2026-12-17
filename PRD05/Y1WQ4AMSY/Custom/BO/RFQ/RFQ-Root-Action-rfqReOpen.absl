@@ -1,0 +1,88 @@
+
+
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: rfqReOpen 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+
+// check if the RFQ has a Group supplier
+var Root = this.GetFirst();
+if(Root.RFQType.content == "PRFQ"){
+if(Root.NewNote.IsInitial()){
+	raise Msg.Create("E", "Please add a note with reason for Rejection.");
+	return;
+}
+
+var Supplier;
+if (Root.ZLayoutOppt_SDK != "HM")// && Root.Item.Where(n => n.MainItemRouting == true).GetFirst().ProductID.content != "CUSTOM_PROD")
+{
+	if (Root.MainRFQSupplier.IsSet())
+	{
+		if (Root.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("E_") ||
+		   Root.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("P_") ||
+		   Root.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("A_") ||
+		   Root.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("H_") ||
+		   Root.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("R_") ||
+		   Root.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("O_") ||
+		   Root.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("U_") ||
+		   Root.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("S_") ||
+		   Root.MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros() == "1021659")
+		{
+			Root.ExternalUserStatusCode.content = "Z103";
+			Root.RFQStatus.content = "Z103";
+			Root.SystemStatus = "I1003";
+		}
+	}
+}
+// If GS is not found
+if (Root.ExternalUserStatusCode.content != "Z103")
+{
+	Root.ExternalUserStatusCode.content = "Z102";
+	Root.RFQStatus.content = "Z102";
+	Root.SystemStatus = "I1003";
+}
+//if new note is blank lets give an error
+
+Root.RFQInquiryDate = Context.GetCurrentSystemDate();
+
+// For ReOpen we need to check if the Category Purchaser assigned is active or not 
+// if the assigned CP is nt active just delete the same!
+foreach (var empResp in Root.SalesTeam.Where(n => n.RoleCode == "ZCATPURCH"))
+{
+	if (empResp.Party.Employee.IsSet())
+	{
+		var CPStatus = empResp.Party.Employee.Status;
+		if (empResp.Party.Employee.AssignedIdentity.ValidityPeriod.EndDate < Context.GetCurrentSystemDate())
+		{
+			raise Msg.Create("W", "Invalid Category Purchaser :" + empResp.Party.CurrentName.PartyFormattedName.content + "was deleted ");
+			empResp.Delete();
+		}
+	}
+}
+}else{
+	if(Root.RFQType.content == "SRFQ"){
+		var SP = this.SalesTeam.Where(n=>n.RoleCode == "ZSPLU");
+		if(SP.Count() > 0){
+			Root.ExternalUserStatusCode.content = "Z92";
+			Root.RFQStatus.content = "Z92";
+			Root.SystemStatus = "I1003";
+		}
+		else{
+			Root.ExternalUserStatusCode.content = "Z1";
+			Root.RFQStatus.content = "Z1";
+			Root.SystemStatus = "I1002";
+		}
+	}
+}

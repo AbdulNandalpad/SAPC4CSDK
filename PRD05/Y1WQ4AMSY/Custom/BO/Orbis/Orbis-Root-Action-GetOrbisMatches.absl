@@ -1,0 +1,104 @@
+﻿import ABSL;
+import AP.Common.GDT as CGDT;
+
+var APP_AREA		= "Orbis";
+var LANG_CODE		= Context.GetCurrentUserLanguage();
+var locMsg			: elementsof BusinessObject::LocalizedMessage;
+var params			: collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var defaultMsg		= "Error occurred at calling Orbis Service. &1";
+var orbisSessionID	= OrbisWebServiceUtils.openSession();
+
+//if (orbisSessionID.IsInitial()) {
+	//params.Clear();
+	//params.Add("Session opening failed.");
+	//locMsg = LocalizedMessageUtils.getMessage(APP_AREA, 1, LANG_CODE, params, defaultMsg, SeverityCode.CO_E);
+	//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	//return;
+//}
+//
+//// Clean the previously match results
+//var orbisResultRefs = this.Result;
+//orbisResultRefs.Delete();
+//
+//// Prepare the Orbis Request
+//var orbisMatchRequest			: OrbisWebServiceIntegration.Match.Request;
+//orbisMatchRequest.sessionHandle = orbisSessionID;
+//var orbisMatchCriteria			= orbisMatchRequest.criteria;
+//var orbisSearchCriteria			= this.SearchCriteria;
+//
+//orbisMatchCriteria.Name			= orbisSearchCriteria.AccountName;
+//orbisMatchCriteria.Address		= orbisSearchCriteria.Address;
+//orbisMatchCriteria.PostCode		= orbisSearchCriteria.PostCode;
+//orbisMatchCriteria.City			= orbisSearchCriteria.City;
+//orbisMatchCriteria.Country		= orbisSearchCriteria.Country;
+//orbisMatchCriteria.NationalId	= orbisSearchCriteria.VAT;
+//
+//orbisMatchRequest.criteria		= orbisMatchCriteria;
+//
+//var orbisMatchResponse = Library::OrbisWebServiceIntegration.Match(orbisMatchRequest, "", "OrbisWSIntegration");
+//var commFault = orbisMatchResponse.CommunicationFault;
+//// Check if the communication fault occurred
+//var commFaultItem = commFault.Item;
+//
+//foreach (var item in commFaultItem) {
+	//params.Clear();
+	//params.Add(item.Note);
+	//locMsg = LocalizedMessageUtils.getMessage(APP_AREA, 1, LANG_CODE, params, defaultMsg, SeverityCode.CO_E);
+	//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	//return;
+//}
+//
+//var orbisMatchResults : collectionof elementsof Orbis.Result;
+//var orbisPotentialMatches : collectionof elementsof Orbis.Result;
+//var orbisResult : elementsof Orbis.Result;
+//var SCORE_LOW_THRESHOLD = 0.8;
+//
+//foreach (var wsResult in orbisMatchResponse.MatchResult.MatchResult) {
+	//if (wsResult.Score < SCORE_LOW_THRESHOLD) continue;
+//
+	//orbisResult.Clear();
+	//orbisResult.BvD_ID			= wsResult.BvDID;
+	//orbisResult.AccountName		= wsResult.Name;
+	//orbisResult.Address			= wsResult.Address;
+	//orbisResult.PostCode		= wsResult.PostCode;
+	//orbisResult.City			= wsResult.City;
+	//orbisResult.Country			= wsResult.Country;
+	//orbisResult.Region			= wsResult.Region;
+	//orbisResult.PhoneFax		= wsResult.PhoneOrFax;
+	//orbisResult.EmailWebsite	= wsResult.EMailOrWebsite;
+	//orbisResult.NationalID		= wsResult.NationalId;
+	//orbisResult.Status			= wsResult.Status;
+	//orbisResult.MatchLevel		= OrbisWebServiceUtils.getOrbisMatchLevel(wsResult.Hint);
+//
+	//// Round percent to 2 decimals
+	//orbisResult.Score = Numeric.ParseFromString((wsResult.Score * 100).RoundToString(2));
+	//if		(orbisResult.MatchLevel == OrbisMatchLevelCode.CO_SELECTED)		orbisMatchResults.Add(orbisResult);
+	//else if	(orbisResult.MatchLevel == OrbisMatchLevelCode.CO_POTENTIAL)	orbisPotentialMatches.Add(orbisResult);
+//}
+//
+//// Sort the potenaital orbis matches by score descending
+//orbisPotentialMatches = orbisPotentialMatches.OrderByDescending(e=>e.Score);
+//var potentialCount = 2;
+//
+//// If none Selected Orbis Match exist, then allow 3 pottential matches to be shown
+//if (orbisMatchResults.Count() == 0) potentialCount = 3;
+//
+//// Keep only 2 potential matches with highest score
+//foreach (var orbisResultEl in orbisPotentialMatches) {
+	//if (potentialCount > 0) orbisMatchResults.Add(orbisResultEl);
+	//else break;
+	//potentialCount = potentialCount - 1;
+//}
+//
+//// Add the orbis matches elements to the results table
+//foreach (var orbisResultEl in orbisMatchResults) { orbisResultRefs.Add(this.Result.Create(orbisResultEl)); }
+//
+//var closeSessionFailed = OrbisWebServiceUtils.closeSession(orbisSessionID);
+//
+//if (!closeSessionFailed.IsInitial()) { 
+	//params.Clear();
+	//params.Add("Session closing failed.");
+	//locMsg = LocalizedMessageUtils.getMessage(APP_AREA, 1, LANG_CODE, params, defaultMsg, SeverityCode.CO_E);
+	//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	//return;
+//}

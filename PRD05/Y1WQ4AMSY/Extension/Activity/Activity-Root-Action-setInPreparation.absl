@@ -1,0 +1,30 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Activity
+		Node: Root
+		Action: setInPreparation 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.ActivityManagement.Global; 
+import AP.PlatinumEngineering as Platinum;
+
+//var activity = this.GetFirst();
+//
+//if(activity.IsSet()){
+	//activity.informParticipantsInd = false; // Button : InPrep
+		//activity.inPreparationInd = true; // Button : Inform 
+//}

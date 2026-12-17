@@ -1,0 +1,83 @@
+﻿/*
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|GENERAL INFORMATION
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|------------------------------|-------------------------------------------
+*|Customer:						| Trelleborg
+*|Solution Name:				| TREL_SOLUTION
+*|Business Object:				| Activity
+*|--------------------------------------------------------------------------
+*|Short description:
+*|	Standard SAP BO AP.PC.ActivityManagement.Global:Activity
+*|--------------------------------------------------------------------------
+*|Where used:
+*|	Used as activities of type Appointment, Task, etc. which are assigned to Opportunity
+*|	
+*|--------------------------------------------------------------------------
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*| CHANGE HISTORY
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|--------------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User        | Name  - Company
+*|           Short description
+*|--------------------------------------------------------------------------
+*| 1.00    | 2017-01-02    | dev_berezov | A. Berezovski - IQuest
+*|           Initial version
+*|--------------------------------------------------------------------------
+*| 1.10    | 2018-04-25    | vadims.karpuschkins | V. Karpuschkins - maihiro
+*|           Initial version
+*|--------------------------------------------------------------------------
+*/
+
+import AP.Common.GDT as CGDT;
+import AP.PC.ActivityManagement.Global;
+import BASIS.Global as BASIS;
+import AP.PDI.bo;
+import AP.Common.Global;
+
+
+[Extension] businessobject AP.PC.ActivityManagement.Global:Activity raises Msg {
+		message Msg text "&1" : LANGUAGEINDEPENDENT_Text;
+
+		[Label("Reference EAR")]		element ReferenceEAR					: BusinessTransactionDocumentID;
+										element IsVisibleReferenceEAR			: Indicator = false;
+		[Decimal (7,0)]
+		[Label("Sequence")]				element OppActivitySequence				: DecimalValue;
+										element IsVisibleOppActivitySequence	: Indicator = false;
+		// this field clones the "OppActivitySequence" field's value.
+		// to be used only for analytics purposes, due decimal values are not accepted as Characteristics
+		[Label("Sequence")]				element OppActivitySequenceText			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+										element OppUUID							: UUID;
+										element ActivityStatusCode				: Common.DataTypes:ActivityLifeCycleStatusCode;
+										element ZStartDatePlanned : Date;
+										element ZStartTimePlanned : Time;
+										element ZEndDatePlanned : Date;
+										element ZEndTimePlanned : Time;
+										element ZEndDateActual : Date;
+										element ZEndTimeActual : Time;
+										element ZStartDateActual : Date;
+										element ZStartTimeActual : Time;
+										element ticketUUID       : UUID;
+										element ticketID         : ID;
+										element opportunityID    : ID;
+
+		// this field is used to check if the activity should be synchronized to maiConnect
+		[Label("Synchronization Status")]	element informParticipantsInd			: Indicator = false;
+		[Label("Set In Preparation")]	element inPreparationInd				: Indicator = true;
+		[Label("InitialCheck_Technical_BS")] element initCheck : Indicator = false;
+		[Label("InitialCheck_Technical_AM")] element initCheck2 : Indicator = false;
+		[Label("Confidential")]				 element ZConfidential1:Indicator;
+		[Label("Activity Step Code")]	element actcode :SalesCyclePhaseStepCode;
+		[Transient][Label("IV_FIRST_TIME_Technical")] element iv_first_time : Indicator = false;
+		[Transient][Label("nval Acccount")] element nval_account: BusinessPartnerID;
+		[Transient][Label("oval Acccount")] element oval_account: BusinessPartnerID;
+		[Transient] [Label("OneTimeIndicator")]element OneTimeIndicator : Indicator;
+		action informParticipants; 
+		action setInPreparation;
+		action redetParties;
+		action increaseAcntVisitCount;
+		action decreaseAcntVisitCount;
+
+   		node WorklistItem {
+   	    } 
+}

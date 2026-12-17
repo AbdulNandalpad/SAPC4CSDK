@@ -1,0 +1,193 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: ItemProduct
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, THIS.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses THIS script if:
+		- the value of any field in the node in which THIS script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+
+//if (Context.IsProductionTenant()) return;
+foreach (var THIS in this)
+{
+	var Par = THIS.ToParent;
+	var Root = THIS.ToRoot;
+	if (THIS.ProductKey.ProductID.content != "CUSTOM_PROD")
+	{
+		//var Par = THIS.ToParent;
+		var Mat = THIS.MaterialV1;
+
+		if (Mat.IsSet())
+		{
+			var Cat = Mat.CrossProcessCategory;
+			if (Cat.IsSet())
+			{
+				Par.ProductCategoryInternalID = Cat.ProductCategoryIDKey.ProductCategoryInternalID;
+			}
+			var Com = Mat.Common;
+			if (Com.IsSet())
+			{
+				Par.MaterialName = Com.MAT_NAME;
+				var MatType = "*" + Com.MAT_TYPE + "*";
+				var QryMatType = MATERIALTYPE.QueryByElements;
+				var PrmMatType = QryMatType.CreateSelectionParams();
+				PrmMatType.Add(QryMatType.DESC.content, "I", "CP", MatType);//Com.MAT_TYPE
+				var RstMatType = QryMatType.Execute(PrmMatType);
+				var QryQCC = QUALCH.QueryByElements;
+				var PrmQCC = QryQCC.CreateSelectionParams();
+				PrmQCC.Add(QryQCC.DESC.content, "I", "EQ", Com.QCC);
+				var RstQCC = QryQCC.ExecuteDataOnly(PrmQCC);
+				if (!RstQCC.Count().IsInitial()) Par.QualCh = RstQCC.GetFirst().QUALCH;
+				//else								Par.QualCh.content	= Com.QCC; Ticket#202503182001918
+				Par.Military = Com.MIL_USE;
+				if (Par.Military == false)
+				{
+					if (Par.GetFromDB().IsInitial())
+					{
+						var CheckNM = Mat.InternalID.content.RemoveLeadingZeros().Substring(2, 2);
+						if (CheckNM == "NM")
+						{
+							Par.Military = true;
+						
+						}
+						else
+						{
+							CheckNM.Clear();
+							CheckNM = Mat.InternalID.content.RemoveLeadingZeros().Substring(3, 2);
+							if (CheckNM == "NM")
+							{
+								Par.Military = true;
+							}
+						}
+						CheckNM.Clear();
+						CheckNM = Mat.InternalID.content.RemoveLeadingZeros().Substring(2, 2);
+						if (CheckNM == "UD")
+						{
+							Par.Military = true;
+						}
+						else
+						{
+							CheckNM.Clear();
+							CheckNM = Mat.InternalID.content.RemoveLeadingZeros().Substring(3, 2);
+							if (CheckNM == "UD")
+							{
+								Par.Military = true;
+							}
+						}
+
+					}
+					else
+					{
+						// Let user manually select it.
+					}
+				}
+				if (Par.Military == false)
+				{ // Masterdata , NM UD, Rootlevel
+					if (Root.Military == "01")
+					{
+						Par.Military = true;
+					}
+				}
+
+				if (Root.Military == "02")
+				{
+					//Par.Military					=  false; // Not Running on Product which might be genuine Mil parts used in other segments
+				}
+			
+				Par.NATO = Com.NATO_CODE;
+				Par.ItemDimensionUnit = Com.DimensionUOM;
+				if (!Com.CUST_APP.IsInitial()) Par.CustomerApproval = true;
+				else Par.CustomerApproval = false;
+				if (!Com.INST_APP.IsInitial()) Par.InstitutionalApproval = true;
+				else Par.InstitutionalApproval = false;
+				Par.In_Diam = Com.IN_DIAM.ToString();
+				Par.Out_Diam = Com.OUT_DIAM.ToString();
+				Par.Thickness = Com.CustomerNS:Thickness;
+				Par.Width = Com.CustomerNS:Width;
+				Par.Length = Com.CustomerNS:Length;
+				Par.Mat_Code = Com.MAT_CODE;
+				Par.Mat_Type = Com.MAT_TYPE;
+				if (Par.InitialSampling.content.IsInitial())
+				{
+					Par.InitialSampling.content = "01";
+				}
+				if (Par.Cleanliness.content.IsInitial())
+				{
+					Par.Cleanliness.content = "01";
+				}
+				if (!RstMatType.Count().IsInitial())
+				{
+					foreach (var Rmat in RstMatType)
+					{
+						if (Rmat.TEXT.GetFirst().IsSet())
+						{
+							var MatType1 = Rmat.TEXT.GetFirst().DESC.content;
+							var LF = MatType1.TrimLeft();
+							var RF = LF.TrimRight();
+							if (!MatType1.IsInitial())
+							{
+								var skeyy = "-";
+								var values = StringFunctions.ZSTRING_URL(RF, skeyy);
+								if (values.Count() > 0)
+								{
+									foreach (var val in values)
+									{
+										val.TrimRight();
+										var LF1 = val.TrimLeft();
+										var RF1 = LF1.TrimRight();
+										if (Com.MAT_TYPE.IsInitial())
+										{
+											return;
+										}
+										if (RF1.Matches(Com.MAT_TYPE))
+										{
+											Par.MaterialType = Rmat.MATTYPE;
+						
+										}
+									}
+								}
+							}
+						}
+						else Par.MaterialType.content = Com.MAT_TYPE;
+					}
+				}
+				else Par.MaterialType.content = Com.MAT_TYPE;
+			}
+		}
+	}
+	else
+	{
+		if(THIS.GetFromDB().IsInitial()){
+		Par.In_Diam = "0";
+		Par.Out_Diam = "0";
+		}
+		if (Par.InitialSampling.content.IsInitial())
+		{
+			Par.InitialSampling.content = "01";
+		}
+		if (Par.Cleanliness.content.IsInitial())
+		{
+			Par.Cleanliness.content = "01";
+		}
+		if (Par.Military == false)
+		{ // Masterdata , NM UD, Rootlevel
+			if (Root.Military == "01")
+			{
+				Par.Military = true;
+			}
+		}
+	}
+
+}

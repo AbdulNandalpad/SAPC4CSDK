@@ -1,0 +1,24 @@
+﻿import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+
+var result				: DataType::Amount;
+var isItemNotCalculable : Indicator;
+var quote				= CustomerQuote.Retrieve(quoteUUID);
+
+// Check if quote exist
+if (!quote.IsSet()) return result;
+
+foreach (var item in quote.Item) {
+	// Check if item does not have a valid Processing Type
+	isItemNotCalculable = item.ProcessingTypeCode.IsInitial();
+	// Check if item's value has not yet been processed by the system
+	isItemNotCalculable = isItemNotCalculable || !item.ItemTotalValues.IsSet();
+	// Skip item if it is not calculable or it is not alternative item
+	if (isItemNotCalculable || item.ProcessingTypeCode != "ZALT") continue;
+	// Sumarize all non alternative items' values
+	result.content		= result.content + item.ItemTotalValues.NetAmount.content;
+	result.currencyCode	= item.ItemTotalValues.NetAmount.currencyCode;
+}
+
+return result;

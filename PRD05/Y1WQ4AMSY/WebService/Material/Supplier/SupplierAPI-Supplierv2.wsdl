@@ -1,0 +1,444 @@
+<wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="http://tss.com/ia/supplier/service" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:ns1="http://schemas.xmlsoap.org/soap/http" name="SupplierService" targetNamespace="http://tss.com/ia/supplier/service">
+<wsdl:types>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:tss.com/ia/schema/supplier" xmlns:ns1="urn:tss.com/ia/schema/address" attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="urn:tss.com/ia/schema/supplier" version="1.0">
+<xs:import namespace="urn:tss.com/ia/schema/address"/>
+<xs:complexType name="Status">
+<xs:sequence>
+<xs:element name="statusCode" type="xs:string"/>
+<xs:element maxOccurs="unbounded" minOccurs="0" name="faultMessage" nillable="true" type="tns:FaultMessage"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="FaultMessage">
+<xs:sequence>
+<xs:element name="faultMessage" type="xs:string"/>
+<xs:element name="faultCode" type="xs:string"/>
+<xs:element name="faultActor" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="SupplierTSSContactMailsList">
+<xs:sequence>
+<xs:element maxOccurs="unbounded" minOccurs="0" name="supplierTSSContactMails" nillable="true" type="tns:SupplierTSSContactMails"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="SupplierTSSContactMails">
+<xs:sequence>
+<xs:element minOccurs="0" name="supplierNumber" type="xs:string"/>
+<xs:element minOccurs="0" name="supplierBuyerEmail" type="xs:string"/>
+<xs:element minOccurs="0" name="supplierDisponentEmail" type="xs:string"/>
+<xs:element minOccurs="0" name="supplierPurchaserEmail" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="SupplierTSSContactList">
+<xs:sequence>
+<xs:element maxOccurs="unbounded" minOccurs="0" name="supplierTSSContact" nillable="true" type="tns:SupplierTSSContact"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="SupplierTSSContact">
+<xs:sequence>
+<xs:element minOccurs="0" name="displayName" type="xs:string"/>
+<xs:element minOccurs="0" name="activeDirectoryName" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="SupplierKey">
+<xs:sequence>
+<xs:element name="originOfData" type="xs:string"/>
+<xs:element name="supplierNumber" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="SupplierTypeList">
+<xs:sequence>
+<xs:element maxOccurs="unbounded" minOccurs="0" name="supplierType" nillable="true" type="tns:SupplierType"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="SupplierType">
+<xs:sequence>
+<xs:element minOccurs="0" name="code" type="xs:string"/>
+<xs:element minOccurs="0" name="description" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="SupplierList">
+<xs:sequence>
+<xs:element maxOccurs="unbounded" minOccurs="0" name="suppliers" nillable="true" type="tns:Supplier"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="Supplier">
+<xs:sequence>
+<xs:element minOccurs="0" name="originOfData" type="xs:string"/>
+<xs:element minOccurs="0" name="number" type="xs:string"/>
+<xs:element minOccurs="0" name="name" type="tns:SupplierName"/>
+<xs:element minOccurs="0" name="supplierQuantities" type="xs:string"/>
+<xs:element minOccurs="0" name="contact" type="ns1:Address"/>
+<xs:element minOccurs="0" name="globalSupplierCode" type="tns:GlobalSupplierCode"/>
+<xs:element minOccurs="0" name="supplierType" type="tns:SupplierType"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="SupplierName">
+<xs:sequence>
+<xs:element minOccurs="0" name="mailingName" type="xs:string"/>
+<xs:element minOccurs="0" name="alphaName" type="xs:string"/>
+<xs:element minOccurs="0" name="phoneticName" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="GlobalSupplierCode">
+<xs:sequence>
+<xs:element minOccurs="0" name="supplierCode" type="tns:SupplierCode"/>
+<xs:element minOccurs="0" name="supplierGroupCode" type="tns:SupplierCode"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="SupplierCode">
+<xs:sequence>
+<xs:element minOccurs="0" name="code" type="xs:string"/>
+<xs:element minOccurs="0" name="description" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="SupplierNumberList">
+<xs:sequence>
+<xs:element maxOccurs="unbounded" minOccurs="0" name="supplierNumber" nillable="true" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="GlobalSupplierList">
+<xs:sequence>
+<xs:element maxOccurs="unbounded" minOccurs="0" name="globalSupplierCode" nillable="true" type="tns:GlobalSupplierCode"/>
+</xs:sequence>
+</xs:complexType>
+<xs:simpleType name="StatusCode">
+<xs:restriction base="xs:string">
+<xs:enumeration value="Success"/>
+<xs:enumeration value="Failed"/>
+<xs:enumeration value="PartialSuccess"/>
+</xs:restriction>
+</xs:simpleType>
+</xs:schema>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:tss.com/ia/schema/address" targetNamespace="urn:tss.com/ia/schema/address" version="1.0">
+<xs:complexType name="Address">
+<xs:sequence>
+<xs:element form="qualified" minOccurs="0" name="addressLine1" type="xs:string"/>
+<xs:element form="qualified" minOccurs="0" name="addressLine2" type="xs:string"/>
+<xs:element form="qualified" minOccurs="0" name="addressLine3" type="xs:string"/>
+<xs:element form="qualified" minOccurs="0" name="city" type="xs:string"/>
+<xs:element form="qualified" minOccurs="0" name="landmark" type="xs:string"/>
+<xs:element form="qualified" minOccurs="0" name="zipCode" type="xs:string"/>
+<xs:element form="qualified" minOccurs="0" name="state" type="xs:string"/>
+<xs:element form="qualified" minOccurs="0" name="country" type="tns:Country"/>
+<xs:element form="qualified" minOccurs="0" name="continent" type="tns:Continent"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="Country">
+<xs:sequence>
+<xs:element form="qualified" minOccurs="0" name="code" type="xs:string"/>
+<xs:element form="qualified" minOccurs="0" name="name" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="Continent">
+<xs:sequence>
+<xs:element form="qualified" minOccurs="0" name="code" type="xs:string"/>
+<xs:element form="qualified" minOccurs="0" name="description" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+</xs:schema>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://tss.com/ia/supplier/service" xmlns:ns1="urn:tss.com/ia/schema/supplier" attributeFormDefault="unqualified" elementFormDefault="unqualified" targetNamespace="http://tss.com/ia/supplier/service" version="1.0">
+<xs:import namespace="urn:tss.com/ia/schema/supplier"/>
+<xs:element name="getSupplierInfoByItem" type="tns:getSupplierInfoByItem"/>
+<xs:element name="getSupplierInfoByItemResponse" type="tns:getSupplierInfoByItemResponse"/>
+<xs:element name="getSupplierList" type="tns:getSupplierList"/>
+<xs:element name="getSupplierListResponse" type="tns:getSupplierListResponse"/>
+<xs:element name="getSupplierMovMoq" type="tns:getSupplierMovMoq"/>
+<xs:element name="getSupplierMovMoqResponse" type="tns:getSupplierMovMoqResponse"/>
+<xs:element name="getSupplierTSSContact" type="tns:getSupplierTSSContact"/>
+<xs:element name="getSupplierTSSContactResponse" type="tns:getSupplierTSSContactResponse"/>
+<xs:element name="getSupplierTSSContactsFromERP" type="tns:getSupplierTSSContactsFromERP"/>
+<xs:element name="getSupplierTSSContactsFromERPResponse" type="tns:getSupplierTSSContactsFromERPResponse"/>
+<xs:element name="searchSupplier" type="tns:searchSupplier"/>
+<xs:element name="searchSupplierResponse" type="tns:searchSupplierResponse"/>
+<xs:complexType name="getSupplierTSSContactsFromERP">
+<xs:sequence>
+<xs:element minOccurs="0" name="request" type="tns:getSupplierTSSContactsFromJDEWorldReq"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierTSSContactsFromJDEWorldReq">
+<xs:sequence>
+<xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+<xs:element name="supplierNumberList" type="tns:supplierNumberList"/>
+<xs:element minOccurs="0" name="originOfData" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="supplierNumberList">
+<xs:sequence>
+<xs:element maxOccurs="unbounded" minOccurs="0" name="supplierNumber" nillable="true" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierTSSContactsFromERPResponse">
+<xs:sequence>
+<xs:element minOccurs="0" name="response" type="tns:getSupplierTSSContactsFromJDEWorldRes"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierTSSContactsFromJDEWorldRes">
+<xs:sequence>
+<xs:element minOccurs="0" name="status" type="ns1:Status"/>
+<xs:element minOccurs="0" name="supplierTSSContactMailsList" type="ns1:SupplierTSSContactMailsList"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierTSSContact">
+<xs:sequence>
+<xs:element minOccurs="0" name="request" type="tns:getSupplierTSSContactReq"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierTSSContactReq">
+<xs:sequence>
+<xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+<xs:element name="supplierNumber" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierTSSContactResponse">
+<xs:sequence>
+<xs:element minOccurs="0" name="response" type="tns:getSupplierTSSContactRes"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierTSSContactRes">
+<xs:sequence>
+<xs:element minOccurs="0" name="status" type="ns1:Status"/>
+<xs:element minOccurs="0" name="supplierTSSContactList" type="ns1:SupplierTSSContactList"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="searchSupplier">
+<xs:sequence>
+<xs:element minOccurs="0" name="request" type="tns:searchSupplierReq"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="searchSupplierReq">
+<xs:sequence>
+<xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+<xs:element minOccurs="0" name="supplierKey" type="ns1:SupplierKey"/>
+<xs:element minOccurs="0" name="supplierName" type="xs:string"/>
+<xs:element minOccurs="0" name="supplierTypeList" type="ns1:SupplierTypeList"/>
+<xs:element minOccurs="0" name="city" type="xs:string"/>
+<xs:element minOccurs="0" name="country" type="xs:string"/>
+<xs:element minOccurs="0" name="continent" type="xs:string"/>
+<xs:element minOccurs="0" name="searchTypeCode" type="xs:string"/>
+<xs:element minOccurs="0" name="globalSupplierCode" type="xs:string"/>
+<xs:element minOccurs="0" name="globalSupplierGroupCode" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="searchSupplierResponse">
+<xs:sequence>
+<xs:element minOccurs="0" name="response" type="tns:searchSupplierRes"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="searchSupplierRes">
+<xs:sequence>
+<xs:element minOccurs="0" name="status" type="ns1:Status"/>
+<xs:element minOccurs="0" name="supplierList" type="ns1:SupplierList"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierList">
+<xs:sequence>
+<xs:element minOccurs="0" name="request" type="tns:getSupplierListReq"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierListReq">
+<xs:sequence>
+<xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierListResponse">
+<xs:sequence>
+<xs:element minOccurs="0" name="response" type="tns:getSupplierListRes"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierListRes">
+<xs:sequence>
+<xs:element minOccurs="0" name="status" type="ns1:Status"/>
+<xs:element maxOccurs="unbounded" minOccurs="0" name="globalSupplierList" nillable="true" type="ns1:GlobalSupplierCode"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierInfoByItem">
+<xs:sequence>
+<xs:element minOccurs="0" name="request" type="tns:getSupplierInfoByItemReq"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierInfoByItemReq">
+<xs:sequence>
+<xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+<xs:element name="tssArticleNumber" type="xs:string"/>
+<xs:element name="supplierNumber" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierInfoByItemResponse">
+<xs:sequence>
+<xs:element minOccurs="0" name="response" type="tns:getSupplierInfoByItemRes"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierInfoByItemRes">
+<xs:sequence>
+<xs:element minOccurs="0" name="status" type="ns1:Status"/>
+<xs:element minOccurs="0" name="lastInvoicedDate" type="xs:dateTime"/>
+<xs:element name="supplierInboudLeadTime" type="xs:int"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierMovMoq">
+<xs:sequence>
+<xs:element minOccurs="0" name="request" type="tns:GetSupplierMovMoqReq"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="GetSupplierMovMoqReq">
+<xs:sequence>
+<xs:element name="supplierNumber" type="xs:string"/>
+<xs:element minOccurs="0" name="itemGroup" type="xs:string"/>
+<xs:element minOccurs="0" name="compound" type="xs:string"/>
+<xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+<xs:element name="originOfData" type="xs:string"/>
+<xs:element minOccurs="0" name="tssArticleNumber" type="xs:string"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="getSupplierMovMoqResponse">
+<xs:sequence>
+<xs:element minOccurs="0" name="response" type="tns:GetSupplierMovMoqRes"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="GetSupplierMovMoqRes">
+<xs:sequence>
+<xs:element name="status" type="ns1:Status"/>
+<xs:element minOccurs="0" name="supplierQuantities" type="tns:supplierQuantities"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType name="supplierQuantities">
+<xs:sequence>
+<xs:element minOccurs="0" name="minOrderQuantity" type="xs:decimal"/>
+<xs:element minOccurs="0" name="minOrderValue" type="xs:decimal"/>
+<xs:element minOccurs="0" name="minOrderValueBlanket" type="xs:decimal"/>
+<xs:element minOccurs="0" name="minOrderValueBlanketCurrency" type="tns:currency"/>
+<xs:element minOccurs="0" name="minOrderValueCurrency" type="tns:currency"/>
+<xs:element minOccurs="0" name="movPerCallOffIn" type="xs:decimal"/>
+<xs:element minOccurs="0" name="movPerCallOffInCurrency" type="tns:currency"/>
+</xs:sequence>
+</xs:complexType>
+<xs:complexType final="extension restriction" name="currency">
+<xs:sequence/>
+</xs:complexType>
+</xs:schema>
+</wsdl:types>
+<wsdl:message name="getSupplierTSSContactsFromERP">
+<wsdl:part element="tns:getSupplierTSSContactsFromERP" name="parameters"> </wsdl:part>
+</wsdl:message>
+<wsdl:message name="getSupplierTSSContact">
+<wsdl:part element="tns:getSupplierTSSContact" name="parameters"> </wsdl:part>
+</wsdl:message>
+<wsdl:message name="searchSupplier">
+<wsdl:part element="tns:searchSupplier" name="parameters"> </wsdl:part>
+</wsdl:message>
+<wsdl:message name="getSupplierTSSContactsFromERPResponse">
+<wsdl:part element="tns:getSupplierTSSContactsFromERPResponse" name="parameters"> </wsdl:part>
+</wsdl:message>
+<wsdl:message name="getSupplierInfoByItemResponse">
+<wsdl:part element="tns:getSupplierInfoByItemResponse" name="parameters"> </wsdl:part>
+</wsdl:message>
+<wsdl:message name="getSupplierMovMoqResponse">
+<wsdl:part element="tns:getSupplierMovMoqResponse" name="parameters"> </wsdl:part>
+</wsdl:message>
+<wsdl:message name="getSupplierTSSContactResponse">
+<wsdl:part element="tns:getSupplierTSSContactResponse" name="parameters"> </wsdl:part>
+</wsdl:message>
+<wsdl:message name="getSupplierList">
+<wsdl:part element="tns:getSupplierList" name="parameters"> </wsdl:part>
+</wsdl:message>
+<wsdl:message name="getSupplierInfoByItem">
+<wsdl:part element="tns:getSupplierInfoByItem" name="parameters"> </wsdl:part>
+</wsdl:message>
+<wsdl:message name="getSupplierMovMoq">
+<wsdl:part element="tns:getSupplierMovMoq" name="parameters"> </wsdl:part>
+</wsdl:message>
+<wsdl:message name="searchSupplierResponse">
+<wsdl:part element="tns:searchSupplierResponse" name="parameters"> </wsdl:part>
+</wsdl:message>
+<wsdl:message name="getSupplierListResponse">
+<wsdl:part element="tns:getSupplierListResponse" name="parameters"> </wsdl:part>
+</wsdl:message>
+<wsdl:portType name="SupplierService">
+<wsdl:operation name="getSupplierTSSContactsFromERP">
+<wsdl:input message="tns:getSupplierTSSContactsFromERP" name="getSupplierTSSContactsFromERP"> </wsdl:input>
+<wsdl:output message="tns:getSupplierTSSContactsFromERPResponse" name="getSupplierTSSContactsFromERPResponse"> </wsdl:output>
+</wsdl:operation>
+<wsdl:operation name="getSupplierTSSContact">
+<wsdl:input message="tns:getSupplierTSSContact" name="getSupplierTSSContact"> </wsdl:input>
+<wsdl:output message="tns:getSupplierTSSContactResponse" name="getSupplierTSSContactResponse"> </wsdl:output>
+</wsdl:operation>
+<wsdl:operation name="searchSupplier">
+<wsdl:input message="tns:searchSupplier" name="searchSupplier"> </wsdl:input>
+<wsdl:output message="tns:searchSupplierResponse" name="searchSupplierResponse"> </wsdl:output>
+</wsdl:operation>
+<wsdl:operation name="getSupplierList">
+<wsdl:input message="tns:getSupplierList" name="getSupplierList"> </wsdl:input>
+<wsdl:output message="tns:getSupplierListResponse" name="getSupplierListResponse"> </wsdl:output>
+</wsdl:operation>
+<wsdl:operation name="getSupplierInfoByItem">
+<wsdl:input message="tns:getSupplierInfoByItem" name="getSupplierInfoByItem"> </wsdl:input>
+<wsdl:output message="tns:getSupplierInfoByItemResponse" name="getSupplierInfoByItemResponse"> </wsdl:output>
+</wsdl:operation>
+<wsdl:operation name="getSupplierMovMoq">
+<wsdl:input message="tns:getSupplierMovMoq" name="getSupplierMovMoq"> </wsdl:input>
+<wsdl:output message="tns:getSupplierMovMoqResponse" name="getSupplierMovMoqResponse"> </wsdl:output>
+</wsdl:operation>
+</wsdl:portType>
+<wsdl:binding name="SupplierServiceSoapBinding" type="tns:SupplierService">
+<soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+<wsdl:operation name="getSupplierTSSContactsFromERP">
+<soap:operation soapAction="getSupplierTSSContactsFromERP" style="document"/>
+<wsdl:input name="getSupplierTSSContactsFromERP">
+<soap:body use="literal"/>
+</wsdl:input>
+<wsdl:output name="getSupplierTSSContactsFromERPResponse">
+<soap:body use="literal"/>
+</wsdl:output>
+</wsdl:operation>
+<wsdl:operation name="getSupplierTSSContact">
+<soap:operation soapAction="getSupplierTSSContact" style="document"/>
+<wsdl:input name="getSupplierTSSContact">
+<soap:body use="literal"/>
+</wsdl:input>
+<wsdl:output name="getSupplierTSSContactResponse">
+<soap:body use="literal"/>
+</wsdl:output>
+</wsdl:operation>
+<wsdl:operation name="searchSupplier">
+<soap:operation soapAction="searchSupplier" style="document"/>
+<wsdl:input name="searchSupplier">
+<soap:body use="literal"/>
+</wsdl:input>
+<wsdl:output name="searchSupplierResponse">
+<soap:body use="literal"/>
+</wsdl:output>
+</wsdl:operation>
+<wsdl:operation name="getSupplierList">
+<soap:operation soapAction="getSupplierList" style="document"/>
+<wsdl:input name="getSupplierList">
+<soap:body use="literal"/>
+</wsdl:input>
+<wsdl:output name="getSupplierListResponse">
+<soap:body use="literal"/>
+</wsdl:output>
+</wsdl:operation>
+<wsdl:operation name="getSupplierInfoByItem">
+<soap:operation soapAction="getSupplierInfoByItem" style="document"/>
+<wsdl:input name="getSupplierInfoByItem">
+<soap:body use="literal"/>
+</wsdl:input>
+<wsdl:output name="getSupplierInfoByItemResponse">
+<soap:body use="literal"/>
+</wsdl:output>
+</wsdl:operation>
+<wsdl:operation name="getSupplierMovMoq">
+<soap:operation soapAction="getSupplierMovMoq" style="document"/>
+<wsdl:input name="getSupplierMovMoq">
+<soap:body use="literal"/>
+</wsdl:input>
+<wsdl:output name="getSupplierMovMoqResponse">
+<soap:body use="literal"/>
+</wsdl:output>
+</wsdl:operation>
+</wsdl:binding>
+<wsdl:service name="SupplierService">
+<wsdl:port binding="tns:SupplierServiceSoapBinding" name="SupplierServicePort">
+<soap:address location="http://tssstresb100:8080/TSS.IA.Supplier_V2/services/soap"/>
+</wsdl:port>
+</wsdl:service>
+</wsdl:definitions>

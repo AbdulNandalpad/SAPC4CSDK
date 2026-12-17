@@ -1,0 +1,91 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Customer
+		Node: Root
+		Validation: OnSave 
+
+		Script file signature
+		----------------------------
+		Returns: Boolean
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script before an instance of the business object is saved to the data base.
+		It can have a return value of either true or false, which determines whether the instance of the business object is saved or not.
+		All fields in this business object are read-only and cannot be changed.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PC.IdentityManagement.Global;
+import CommunicationServicesManagement.Global;
+var Char = this.CurrentBusinessCharacters;
+var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+var Error : Indicator;
+
+if (Char.IsSet())
+{
+	if (Char.CustomerIndicator)
+	{
+		if (Ident.IsSet())
+		{
+			if (Ident.Person.IsSet())// && Ident.ID.content != "TSS.INTEGRATION")
+			{
+				var CurEmpResp = this.CurrentEmployeeResponsible;
+				foreach (var empresp in CurEmpResp.Where(n => n.ChangeError)) { raise MsgException.Create("E", "Party Role " + empresp.PartyRoleCode.GetDescription().Trim() + " is read only and updated only via interface"); Error = true; break; }
+
+				if (!Error)
+				{
+					var ReadOnlyRoles = this.CurrentCommon.ReadOnlyRoles;
+					var pointer = ReadOnlyRoles.Find(";");
+					var counter = Numeric.ParseFromString(ReadOnlyRoles.Substring(0, pointer));
+					var CurCount = CurEmpResp.Where(n => n.ManualChangeAllowed == false).Count();
+
+					if (CurCount < counter)
+					{
+						pointer = pointer + 1;
+						var tempRoles = ReadOnlyRoles.Substring(pointer, ReadOnlyRoles.Length() - pointer);
+						var PartyRole : PartyRoleCode;
+
+						while (!tempRoles.IsInitial())
+						{
+							pointer = tempRoles.Find(",");
+							PartyRole = tempRoles.Substring(0, pointer);
+							if (CurEmpResp.Where(n => n.PartyRoleCode == PartyRole).Count().IsInitial()) { raise MsgException.Create("E", "Party Role " + PartyRole.GetDescription().Trim() + " is read only and updated only via interface"); Error = true; }
+							tempRoles = tempRoles.Replace(PartyRole + ",", "");
+						}
+					}
+				}
+
+				if(this.CustomerRole.IsSet()){
+					if(this.CustomerRole.GetFromDB().RoleCode.content == "ZCRMCC"){
+						if(Ident.ID.content == "TSS.INTEGRATION" && this.CustomerRole.RoleCode.content == "ZCRMCC"){ //This means we are trying to update something which is not Role
+						 raise MsgException.Create("E", "Customer is in CR Process hence is read only and updated only via interface"); Error = true;
+						}
+					}
+				}
+				if (Error) return false;
+			}
+		}
+	}else{
+		if (Ident.IsSet())// && Ident.ID.content != "TSS.INTEGRATION")
+		{
+			if (Ident.Person.IsSet())
+			{
+				if(this.CustomerRole.IsSet()){
+					if(this.CustomerRole.GetFromDB().RoleCode.content == "ZCRMPC"){
+							if(Ident.ID.content == "TSS.INTEGRATION" && this.CustomerRole.RoleCode.content == "ZCRMPC"){ //This means we are trying to update something which is not Role
+							raise MsgException.Create("E", "Customer is in CR Process hence is read only and updated only via interface"); Error = true;
+						}					
+					}
+					if (Error) return false;
+				}
+			}
+		}
+	}
+}
+
+
+return true;

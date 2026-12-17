@@ -1,0 +1,42 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: QuantityBreaks
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+var toParent = this.ToParent;
+var Root = this.ToRoot;
+if(this.BaseQuantity.unitCode.IsInitial()){
+	if(!toParent.Quantity.unitCode.IsInitial()){
+	this.BaseQuantity.unitCode = toParent.Quantity.unitCode;
+	}
+}
+if(this.PriceUnit.unitCode.IsInitial()){
+	if(!toParent.Quantity.unitCode.IsInitial()){
+	this.PriceUnit.unitCode = toParent.Quantity.unitCode;
+	}
+}
+
+if(Root.ToOpportunitty.IsSet()){
+	if(Root.ToOpportunitty.SalesForecast.IsSet()){
+		if(this.Cost.currencyCode.IsInitial()){
+		this.Cost.currencyCode	= Root.ToOpportunitty.SalesForecast.ExpectedRevenueAmount.currencyCode;
+		}
+	}
+}
+if(this.Product.content.IsInitial()){
+	this.Product.content = toParent.ProductID.content;
+}
+if(this.ProductCategoryDescription.IsInitial()){
+	this.ProductCategoryDescription.content = toParent.ProductCategoryDescription;
+}

@@ -1,0 +1,37 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EMP
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.IdentityManagement.Global;
+if(!this.For_Access_Control.IsSet()){
+  var currUUID = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+  if(currUUID.IsSet()){
+       var q = Employee.QueryByIdentification;
+       var q_selparams = q.CreateSelectionParams();
+       q_selparams.Add(q.UUID.content,"I","EQ",currUUID.BusinessPartnerUUID.content);
+       var q_res = q.Execute(q_selparams);
+       foreach(var emp_ins in q_res){
+            this.For_Access_Control = emp_ins;
+       }
+  }
+  if(this.For_Access_Control.IsSet()){
+       this.Consistent = "3"; // Consistent
+       this.Employee.content = this.For_Access_Control.IdentificationEmployeeID.EmployeeID.content;
+  }
+  else{
+       this.Consistent = "2"; // Inconsistent
+  }
+}

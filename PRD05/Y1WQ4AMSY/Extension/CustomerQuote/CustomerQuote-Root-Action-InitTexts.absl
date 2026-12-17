@@ -1,0 +1,74 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: InitTexts 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+var TxtTmpl	: elementsof CustomerQuote.TextCollection.Text;
+var ConTmpl	: elementsof CustomerQuote.TextCollection.Text.TextContent;
+var externalnote;
+	if(this.GetFirst().TextCollection.IsSet()){ // If the instance of headewr Text collection is set
+		 
+		if(this.GetFirst().TextCollection.Text.GetFirst().IsSet()){ // Check if the Externalnotes instance is there 
+			foreach (var Text1 in this.GetFirst().TextCollection.Text.Where(n=>n.TypeCode.content == "10024")) {
+				Text1.TextContent.FormattedText.content = Text1.TextContent.FormattedText.content + this.GetFirst().textpreview;
+				externalnote = true;
+			}
+			if(externalnote != true)
+			{
+						var Col = 	this.GetFirst().TextCollection;
+						TxtTmpl.Clear();
+						TxtTmpl.TypeCode.content =  "10024";
+						TxtTmpl.LanguageCode = this.GetFirst().DocumentLanguageCode;
+						var textCol =   Col.Text.Create(TxtTmpl);
+						if(textCol.IsSet()){
+							textCol.TextContent.Create(); 
+							textCol.TextContent.FormattedText.content = " ";
+						}
+			}
+		}
+		else{
+			var Col = 	this.GetFirst().TextCollection;
+			TxtTmpl.Clear();
+			TxtTmpl.TypeCode.content =  "10024";
+			TxtTmpl.LanguageCode = this.GetFirst().DocumentLanguageCode;
+			var textCol =   Col.Text.Create(TxtTmpl);
+				if(textCol.IsSet()){
+					textCol.TextContent.Create(); 
+					textCol.TextContent.FormattedText.content = " ";
+				}
+		}
+	}
+	else // Create the instance of TextCollection
+	{
+		var Col = 	this.GetFirst().TextCollection.Create();
+		if (Col.IsSet()) {
+			if(Col.Text.GetFirst().IsSet()){ // Check if the Externalnotes instance is there 
+						Col.Text.GetFirst().TextContent.FormattedText.content = " ";
+			}
+			else{ // Create instance of Text
+				TxtTmpl.Clear();
+				TxtTmpl.TypeCode.content =  "10024";
+				TxtTmpl.LanguageCode = this.GetFirst().DocumentLanguageCode;
+				var textCol =   Col.Text.Create(TxtTmpl);
+				if(textCol.IsSet()){
+					textCol.TextContent.Create(); 
+					textCol.TextContent.FormattedText.content = " ";
+				}
+			}
+		}
+	}
+
+
+
+

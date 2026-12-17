@@ -1,0 +1,24 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Party
+		Action: DeleteParty 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+this.Delete();
+// if there is another supplier we need to mark that as the new main supplier.
+var allSuppliers = this.ToParent.Party.Where(n=>n.RoleCode == "29");
+if(allSuppliers.Count() > 0){
+	foreach(var supp in  allSuppliers.Where(n=>n.PartyUUID.content != this.PartyUUID.content)){
+		supp.MainIndicator = true;
+		}
+ }
+

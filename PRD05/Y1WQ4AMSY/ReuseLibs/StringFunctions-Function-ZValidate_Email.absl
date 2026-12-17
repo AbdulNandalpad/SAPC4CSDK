@@ -1,0 +1,131 @@
+﻿import ABSL;
+import AP.Common.GDT;
+import AP.PC.IdentityManagement.Global;
+var isAdmin;
+var EmailAddress = Parameter::EmailInput;
+var result : DataType::Indicator;
+var identity = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+var CurRole = Context.GetAssignedBusinessRoles();
+foreach(var curRole in CurRole.BusinessRoles.Where(n=>n.content == "SUPERADMIN")){
+	if(curRole.content == "SUPERADMIN"){
+		isAdmin = true;
+	}
+}
+if(identity.ID.content == "_M2FGU")
+{
+ isAdmin = true;
+}
+if(identity.ID.content == "_SME")
+{
+ isAdmin = true;
+}
+if (identity.IsSet()) {
+		if (identity.Person.IsSet()) {
+	}else{ isAdmin = true;}
+}
+if(isAdmin != true){
+		if(!EmailAddress.IsInitial())
+		{
+		//Spilt from "@"
+
+		var TwoPartsEmail		: collectionof DataType::LANGUAGEINDEPENDENT_EXTENDED_Text;
+		var con			=  EmailAddress.content + "@";
+		var len			= con.Length();
+		var split_pos;
+		var loop_var	= 0;
+		var string_pos	= 0;
+		var loc_split	= "@";
+		var sub_str_len;
+		var sub_string;
+		con = con.ToLowerCase();
+		while (len >= loop_var) {
+			if (len == string_pos) break;
+			split_pos = con.Find(loc_split, string_pos);
+
+			if (loop_var > 0) sub_str_len = split_pos - string_pos;
+			else sub_str_len = split_pos;
+
+			sub_string = con.Substring(string_pos, sub_str_len);
+			TwoPartsEmail.Add(sub_string);
+			string_pos = split_pos + 1;
+			loop_var = loop_var + sub_str_len;
+		}
+		if(TwoPartsEmail.Count() > 2){ // That means there are more then 2 @
+			return true;
+		}
+		if(TwoPartsEmail.Count() < 2){ // That means there are more then 2 @
+			return true;
+		}
+		// Checke 1st part 
+
+		var EmailID = TwoPartsEmail.GetByIndex(1);
+		var EmailDomain = TwoPartsEmail.GetByIndex(2);
+		if(EmailID.IsInitial()){return true;}
+		else{
+			var ifSpace = EmailID.Find(" ",0);
+			if(ifSpace != -1)
+			{
+				return true;
+			}
+			var RegexCheck = EmailID.FindLastRegex("(?:[a-z0-9!#$%&'*.+/=?^_`{|}~-]+)");
+			if( RegexCheck != 0 )
+			{
+				return true;
+			}
+		}
+		if(EmailDomain.IsInitial()){ return true;}
+		else{
+			var ifSpace = EmailDomain.Find(" ",0);
+			if(ifSpace != -1)
+			{
+				return true;
+			}
+		var EmailDomainParts		: collectionof DataType::LANGUAGEINDEPENDENT_EXTENDED_Text;
+			// Separate Domain with .
+			con.Clear();
+			con = EmailDomain + ".";
+			con = con.ToLowerCase();
+			len			= con.Length();
+			split_pos.Clear();
+			loop_var = 0;
+			string_pos	= 0;
+			loc_split	= ".";
+			sub_str_len.Clear();
+			sub_string.Clear();
+			while (len >= loop_var) {
+				if (len == string_pos) break;
+				split_pos = con.Find(loc_split, string_pos);
+
+				if (loop_var > 0) sub_str_len = split_pos - string_pos;
+				else sub_str_len = split_pos;
+
+				sub_string = con.Substring(string_pos, sub_str_len);	
+				EmailDomainParts.Add(sub_string);
+				string_pos = split_pos + 1;
+				loop_var = loop_var + sub_str_len;
+			}
+			if(EmailDomainParts.Count() > 10)
+			{
+				return true;
+			}
+			if(EmailDomainParts.Count() < 2)
+			{
+				return true;
+			}
+			foreach(var EmailDomainPart in EmailDomainParts){
+				var Len = EmailDomainPart.Length();
+				//var RegexFirstCheck = EmailDomainPart.FindRegex("(?:[a-z0-9A-Z-]+)",0,Len);
+				var newstring = EmailDomainPart.ReplaceRegex("[^a-zA-Z0-9-]","");
+				var Len1= newstring.Length();
+				if( Len != Len1)
+				//if( RegexFirstCheck != 0 )
+				{
+						return true;
+				}
+			}
+		}
+		//	var Return = EmailAddress.content.FindRegex("(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:.[a-z0-9!#$%&'*+/=?^_`{|}~-]+))@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?.{3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?|[a-z0-9-]*[a-z0-9]:])");
+
+		}
+}
+return result;

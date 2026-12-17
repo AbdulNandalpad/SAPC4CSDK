@@ -1,0 +1,38 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: set_quote_as_lost 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+
+import ABSL;
+/* Code Used for TSS Auto Migration : Commented out due to finshed Migration */
+//if(!this.GetFirst().AutoQuoteWonLose.IsInitial()){
+//	this.GetFirst().SalesTerms.CancellationReasonCode.content = this.GetFirst().AutoQuoteWonLose.Trim();
+//	var test = this.GetFirst().AutoQuoteWonLose.Trim();
+//	var xyz = this.GetFirst().SalesTerms.CancellationReasonCode.content;
+//}
+
+// Automatically closed for all items 
+if(this.GetFirst().OrderReasonCode.IsInitial()){ // We cant not set a WON quote to Lost
+	if(this.GetFirst().AutoClose == true) // the Logic is defined on AutoCloseQuote Action
+	{
+		// Loop through each item and Set the Loss reason as Automatically closed.
+		foreach(var itemLost in this.GetFirst().Item){
+			if(itemLost.ItemSalesTerms.IsSet()){
+				if(itemLost.ItemSalesTerms.CancellationReasonCode.IsInitial() && itemLost.WON.IsInitial() ){ // We dont want to change what user have entered && A won item can not be lost
+						itemLost.ItemSalesTerms.CancellationReasonCode.content = "Z40";
+				}
+			}
+		}
+	}
+}

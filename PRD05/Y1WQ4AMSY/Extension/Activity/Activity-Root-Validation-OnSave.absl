@@ -1,0 +1,82 @@
+﻿/*
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|GENERAL INFORMATION
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|------------------------------|---------------------------------------
+*|Customer:						| Trelleborg
+*|Solution Name:				| TREL_SOLUTION
+*|SAP Business Object:			| Activity
+*|Node:							| Root
+*|Validation:					| OnSave
+*|----------------------------------------------------------------------
+*|Short description:
+*|	Perform custom validation on saving the activity instance/object
+*|----------------------------------------------------------------------
+*|Where used:
+*|	At assigning the task(s) to Opportunity, editing Opportunity's tasks
+*|	
+*|----------------------------------------------------------------------
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*| CHANGE HISTORY
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|----------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User       | Name  - Company
+*|           Short description
+*|----------------------------------------------------------------------
+*| 1.00    | 2017-01-02    | dev_berezov	| A. Berezovski - IQuest
+*|           Initial version
+*|----------------------------------------------------------------------
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.Common.GDT as CGDT;
+
+var APP_AREA	= "OpportunityProjectScheduling";
+var LANG_CODE	= Context.GetCurrentUserLanguage();
+var locMsg		: elementsof BusinessObject::LocalizedMessage;
+var params		: collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var defaultMsg;
+
+// Handle only Activities of type TASK
+if (this.TypeCode == "542") {
+	// Handle only tasks which are bound to Opportunity (tasks created from Opportunity)
+	if (!this.OppUUID.IsInitial()) {
+		var oppActivitySeq = this.OppActivitySequence;
+		// Validate the accepted sequence values range
+		if (oppActivitySeq < 1 || oppActivitySeq > 999) {
+			params.Clear();
+			defaultMsg = "Opportunity Activity's Sequence accepts values in range 1 .. 999";
+			locMsg = LocalizedMessageUtils.getMessage(APP_AREA, 2, LANG_CODE, params, defaultMsg, SeverityCode.CO_E);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			return false;
+		}
+
+		// Validate if none duplicate sequence exists
+		if (ActivityTaskUtils.isDuplicateSequence(this.OppUUID, oppActivitySeq)) {
+			params.Clear();
+			params.Add(oppActivitySeq.ToString());
+			defaultMsg = "Not possible to assign Task with Sequence &1. It is already in use.";
+			locMsg = LocalizedMessageUtils.getMessage(APP_AREA, 3, LANG_CODE, params, defaultMsg, SeverityCode.CO_E);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			return false;
+		}
+
+		// Validate if sequence value does not exceed the sequence Threshold
+		var opp = Opportunity.Retrieve(this.OppUUID);
+		if (opp.IsSet()) {
+			var nextSeqVal = ActivityTaskUtils.getNextSequence(opp.CurrentTaskSequence);
+			nextSeqVal = nextSeqVal + 10;
+			/* if (nextSeqVal < oppActivitySeq) {
+				params.Clear();
+				params.Add(nextSeqVal.RoundToString(0));
+				defaultMsg = "The sequence value should not exceed the sequence threshold &1.";
+				locMsg = LocalizedMessageUtils.getMessage(APP_AREA, 4, LANG_CODE, params, defaultMsg, SeverityCode.CO_E);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				return false;
+			}*/
+		}
+	}
+}
+
+return true;

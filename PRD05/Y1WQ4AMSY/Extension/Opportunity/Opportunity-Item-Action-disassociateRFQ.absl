@@ -1,0 +1,53 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Item
+		Action: disassociateRFQ 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+
+// First validate 
+var isValid = true;
+foreach(var THIS in this.OrderBy(n=>n.ID)){
+	if(THIS.Custom_RFQ_ID.IsInitial()){
+		raise Msg_itm.Create("E", "No RFQ found on line: "+ THIS.ID.RemoveLeadingZeros() + ", Please check with System Administrators"  );
+		isValid = false;
+	}else{
+		var RFQID = THIS.Custom_RFQ_ID;
+		var assignedRFQ = RFQ.Retrieve(THIS.Custom_RFQ_ID);
+		if(!assignedRFQ.IsSet()){
+			raise Msg_itm.Create("E", "No RFQ Instance found on line: "+ THIS.ID.RemoveLeadingZeros() + ", Please check with System Administrators"  );
+			isValid = false;
+		}else{
+			var MainItemfromassignedRFQ = assignedRFQ.Item.Where(el=>el.MainItemRouting == true).GetFirst().ParentOpportunityItemID;
+			if(THIS.ID == MainItemfromassignedRFQ){
+				raise Msg_itm.Create("E", "Selected Line: "+ THIS.ID.RemoveLeadingZeros() + " is Main Item on RFQ " + assignedRFQ.ID.content.RemoveLeadingZeros() + " can not be deassociated" );
+				isValid = false;
+			}
+		}
+	}
+
+}
+if(isValid == true){
+var itemIdwithcomma = "";
+	foreach(var THIS in this.OrderBy(n=>n.ID)){
+		var assignedRFQ = RFQ.Retrieve(THIS.Custom_RFQ_ID);
+		var updatedParentOppItems = assignedRFQ.ParentOpportunityItemIDs.ReplaceRegex(THIS.ID,"");
+		updatedParentOppItems = updatedParentOppItems.ReplaceRegex(",,",",");
+		assignedRFQ.ParentOpportunityItemIDs = updatedParentOppItems;
+		assignedRFQ.Item.Where(el=>el.ParentOpportunityItemID == THIS.ID).GetFirst().Delete();
+		THIS.RFQ_ID.Clear();
+		THIS.RFQ_Status.Clear();
+		THIS.Custom_RFQ_ID.Clear();
+		THIS.ParentItemID.Clear();
+	}
+}

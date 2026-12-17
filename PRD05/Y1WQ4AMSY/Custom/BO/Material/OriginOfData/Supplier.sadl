@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20171214" time="104942" uuid="860785AD31694128B24845F4D9F126EC" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_ORTA0FEFF9E9CC72675F/ass:SUPPLIER6970F4E8433D8195" type="BusinessObjectNode" d2p1:mdrsBinding="OriginOfData.Supplier" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_ORTA0FEFF9E9CC72675F" dataSource="DS" d3p1:mdrsName="OriginOfData.Supplier" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="SUPPLIPPLIERFEF792E1D95DB7F4" binding="SUPPLIER6970F4E8433D8195" d3p1:mdrsName="Supplier" />
+      <sadl:attribute name="SUPPLIPPLIER11EE0AA590C3F255" binding="SUPPLIERKEY55C33A1132C705AC" d3p1:mdrsName="SupplierKey" />
+      <sadl:attribute name="GLOBALPPLIER55AA1C01E56F9808" binding="GLOBALRCODE6F2AB9FE9C204A47" d3p1:mdrsName="GlobalSupplierCode" />
+      <sadl:attribute name="SUPPLIPPLIERBF3E35F899D729E7" binding="SUPPLIRNAME9635B9178CD97F2C" d3p1:mdrsName="SupplierName" />
+      <sadl:attribute name="EXTERNPPLIERF944D8D69869091E" binding="EXTERNALID317946D5DB4645A8-CONTENT" d3p1:mdrsName="ExternalID/content" />
+      <sadl:attribute name="LEAD_TPPLIERFE05533768E74E95" binding="LEAD_TIMECC4B5B142E746895" d3p1:mdrsName="Lead_Time" />
+      <sadl:attribute name="CAVITIPPLIER66545997D0F4DB78" binding="CAVITIES7BFC14574EC929F7" d3p1:mdrsName="Cavities" />
+      <sadl:attribute name="ORIGINPPLIERD68E63EBDEC036B7" binding="ORIGINATAIDAEA87B50344093F2-CONTENT" d3p1:mdrsName="OriginOfDataID/content" />
+      <sadl:attribute name="PRIOPRPPLIERCBD89DCB24AA72FA" binding="PRIOPRCTIONE27D3EC461D87ED7" d3p1:mdrsName="PrioProduction" />
+      <sadl:attribute name="MOQSUPPLIER8661E85C899FBEB1" binding="MOQ4BE65734DEA64C09" d3p1:mdrsName="MOQ" />
+      <sadl:attribute name="MOV_PEPPLIER4E318579A7A8DABE" binding="MOV_PE_LINEBD8C2C7B601A07D5" d3p1:mdrsName="MOV_Per_Line" />
+      <sadl:attribute name="MOV_BLPPLIERBC622243E0CFE46E" binding="MOV_BLANKET3CA5445A010B97B9" d3p1:mdrsName="MOV_Blanket" />
+      <sadl:attribute name="MOV_CAPPLIER07C8516D12290A4B" binding="MOV_CAL_OFF9FB4025CC3A386C1" d3p1:mdrsName="MOV_Call_Off" />
+      <sadl:attribute name="CURRENPPLIERFD44E3F190E03747" binding="CURRENCY0E25AEDF0D90E8A8" d3p1:mdrsName="Currency" />
+      <sadl:attribute name="ADMINIPPLIER03183F07402DC949" binding="ADMININ_FEE02230493CF35574C" d3p1:mdrsName="Administration_Fee" />
+      <sadl:attribute name="SETUP_PPLIERF74D655C895C2947" binding="SETUP_FEECB9293A3601CC1D6" d3p1:mdrsName="Setup_Fee" />
+      <sadl:attribute name="VARIABPPLIER6F0354A870BECC00" binding="VARIAB_UNITFB1A60173EC31AB3-UNIT_CODE" d3p1:mdrsName="Variable_Fee_Per_Unit/unitCode" />
+      <sadl:attribute name="VARIABPPLIER2C11AA3E14BF14BE" binding="VARIAB_UNITFB1A60173EC31AB3-CONTENT" d3p1:mdrsName="Variable_Fee_Per_Unit/content" />
+      <sadl:attribute name="QUANTIPPLIER80201F59EAA819A3" binding="QUANTI_UNIT5DB438CA436C73B8" d3p1:mdrsName="Quantity_Per_Unit" />
+      <sadl:attribute name="LINK_TPPLIER75966F7216E0FF8B" binding="LINK_TCTIONC549A34852AE64E1" d3p1:mdrsName="Link_to_WorkInstruction" />
+      <sadl:attribute name="DEFAULPPLIER5CB5B061D816D4E2" binding="DEFAULPLIER9F7C3576355438C8" d3p1:mdrsName="DefaultSupplier" />
+      <sadl:attribute name="SAP_UUPPLIER9932C992ECE8378A" binding="SAP_UUID" />
+      <sadl:structure name="TOPAREPPLIERA64A970973656291" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="ORIGINPPLIERDE47706FA95C7BB3" binding="ORIGINFDATA0FEFF9E9CC72675F" d3p1:mdrsName="OriginOfData" />
+        <sadl:attribute name="ORIGINPPLIERA40B76E77AE1B0D9" binding="ORIGINTAKEY3DB8298D4E0C45D7" d3p1:mdrsName="OriginOfDataKey" />
+        <sadl:attribute name="ORIGINPPLIER602ED1E2DEF8C936" binding="ORIGINATAIDAEA87B50344093F2-CONTENT" d3p1:mdrsName="OriginOfDataID/content" />
+        <sadl:attribute name="SHORTNPPLIER03DA6234C87A2188" binding="SHORTNUMBER795D012EE68DF0FA" d3p1:mdrsName="ShortNumber" />
+        <sadl:attribute name="WRK_ORPPLIER37A4055554098583" binding="WRK_OR_ITEM71C8553CA9CCEBEE" d3p1:mdrsName="Wrk_Ord_Item" />
+        <sadl:attribute name="STOCK_PPLIER4FF96848D3C97421" binding="STOCK_TYPE55AF3DEF4D839041" d3p1:mdrsName="Stock_Type" />
+        <sadl:attribute name="OB_REAPPLIER98F214EB2B071272" binding="OB_REA_CODE96E8B4CAE4114DAC" d3p1:mdrsName="Ob_Reason_Code" />
+        <sadl:attribute name="COM_COPPLIER3F4DAE5D4D91E121" binding="COM_CODE2CA011B37D6AF068" d3p1:mdrsName="Com_Code" />
+        <sadl:attribute name="BASEMEPPLIER767B1CC7F7015835" binding="BASEMETCODE42F6C0D7A070009C" d3p1:mdrsName="BaseMeasureUnitCode" />
+        <sadl:attribute name="SPU_QTPPLIERC32D5B4A85377436" binding="SPU_QTY2A444BA0736C1301" d3p1:mdrsName="Spu_Qty" />
+        <sadl:attribute name="LARGE_PPLIER3C5C8AD5C5F150EA" binding="LARGE_U_QTY9B4B0D68EFAD841E" d3p1:mdrsName="Large_Spu_Qty" />
+        <sadl:structure name="TOPAREPPLIERFF154D74351C649A" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+          <sadl:attribute name="MATERIPPLIER6CB85DAD5E68CDF6" binding="MATERIALIDAA0BD3506BE2C13C-CONTENT" d3p1:mdrsName="MaterialID/content" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

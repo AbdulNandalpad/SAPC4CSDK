@@ -1,0 +1,31 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Event: AfterLoading 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being loaded.
+		- all the fields of business object are read-only and cannot be changed.
+*/
+
+import ABSL;
+import AP.CRM.Global as CRM;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.IdentityManagement.Global;
+
+var Ident : Identity = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+if (Ident.IsSet())
+{
+	this.CurrentUSERUUID = Ident.BusinessPartnerUUID;
+}
+
+var currentUserRoles = Context.GetAssignedBusinessRoles();
+var hmRole = currentUserRoles.BusinessRoles.Where(n=>n.content == "ZHM_RFQ_ROLE");
+if(hmRole.Count() > 0 ){
+//	this.CurrentUserRole = hmRole.GetFirst();
+}

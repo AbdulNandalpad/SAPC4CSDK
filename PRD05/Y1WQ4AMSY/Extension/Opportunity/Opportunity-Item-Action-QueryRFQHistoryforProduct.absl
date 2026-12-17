@@ -1,0 +1,334 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Item
+		Action: QueryRFQHistoryforProduct 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+var ISQuerySearchResult : elementsof Opportunity.Item.RFQQuerySearchResult;
+this.RFQQuerySearchResult.Delete();
+// Check RFQ Duplicates based on Standard Product but dont do it for Custom Product
+if (this.ItemProduct.ProductKey.ProductID.content != "CUSTOM_PROD")
+{
+	// Checking based on Product ID
+	var Query = RFQ.Item.ItemQuery2.QueryByElements;
+	var QuerySelection = Query.CreateSelectionParams();
+	QuerySelection.Add(Query.ProductID.content, "I", "EQ", this.ItemProduct.ProductKey.ProductID.content);
+	var QueryResult = Query.ExecuteDataOnly(QuerySelection);
+	foreach (var resultItem in QueryResult.OrderByDescending(n => n.ToParent_RFQInquiryDate))
+	{
+		ISQuerySearchResult.ProductID = resultItem.ProductID;
+		ISQuerySearchResult.ID = resultItem.ToParent_ID;
+		ISQuerySearchResult.Name = resultItem.ToParent_Name;
+		ISQuerySearchResult.ItemIDCustom = resultItem.ItemIDCustom;
+		ISQuerySearchResult.RFQInquiryDate = resultItem.ToParent_RFQInquiryDate;
+		ISQuerySearchResult.RFQConfirmedOn_ClosedDate = resultItem.ToParent_RFQConfirmedOn_ClosedDate;
+		ISQuerySearchResult.AccountID = resultItem.ToParent_Account;
+		ISQuerySearchResult.AccountName = resultItem.ToParent_AccountName;
+		ISQuerySearchResult.QueryDesc = "RFQ Matches based on Product ID, 100% Match";
+		this.RFQQuerySearchResult.Create(ISQuerySearchResult);
+	}
+
+	// Checking based on Custom Item ID
+	QueryResult.Clear();
+	QuerySelection.Clear();
+	QuerySelection.Add(Query.ItemIDCustom.content, "I", "EQ", this.ItemProduct.ProductKey.ProductID.content);
+	QueryResult = Query.ExecuteDataOnly(QuerySelection);
+	foreach (var resultItem in QueryResult.OrderByDescending(n => n.ToParent_RFQInquiryDate))
+	{
+		//Check if this RFQ is already on List
+		
+		ISQuerySearchResult.ProductID = resultItem.ProductID;
+		ISQuerySearchResult.ID = resultItem.ToParent_ID;
+		if (this.RFQQuerySearchResult.Where(n => n.ID.content == ISQuerySearchResult.ID.content).Count() > 0)
+		{
+			continue;
+		}
+		ISQuerySearchResult.Name = resultItem.ToParent_Name;
+		ISQuerySearchResult.ItemIDCustom = resultItem.ItemIDCustom;
+		ISQuerySearchResult.RFQInquiryDate = resultItem.ToParent_RFQInquiryDate;
+		ISQuerySearchResult.RFQConfirmedOn_ClosedDate = resultItem.ToParent_RFQConfirmedOn_ClosedDate;
+		ISQuerySearchResult.AccountID = resultItem.ToParent_Account;
+		ISQuerySearchResult.AccountName = resultItem.ToParent_AccountName;
+		ISQuerySearchResult.QueryDesc = "RFQ Matches based on Custom Product ID, 90% Match";
+		this.RFQQuerySearchResult.Create(ISQuerySearchResult);
+	}
+
+	// Checking based on Customer Product Part Number
+	QueryResult.Clear();
+	QuerySelection.Clear();
+	QuerySelection.Add(Query.ZProductBuyerID, "I", "EQ", this.ZProductBuyerID);
+	QueryResult = Query.ExecuteDataOnly(QuerySelection);
+	foreach (var resultItem in QueryResult.OrderByDescending(n => n.ToParent_RFQInquiryDate))
+	{
+		//Check if this RFQ is already on List
+		
+		ISQuerySearchResult.ProductID = resultItem.ProductID;
+		ISQuerySearchResult.ID = resultItem.ToParent_ID;
+		if (this.RFQQuerySearchResult.Where(n => n.ID.content == ISQuerySearchResult.ID.content).Count() > 0)
+		{
+			continue;
+		}
+		ISQuerySearchResult.Name = resultItem.ToParent_Name;
+		ISQuerySearchResult.ItemIDCustom = resultItem.ItemIDCustom;
+		ISQuerySearchResult.RFQInquiryDate = resultItem.ToParent_RFQInquiryDate;
+		ISQuerySearchResult.RFQConfirmedOn_ClosedDate = resultItem.ToParent_RFQConfirmedOn_ClosedDate;
+		ISQuerySearchResult.AccountID = resultItem.ToParent_Account;
+		ISQuerySearchResult.AccountName = resultItem.ToParent_AccountName;
+		ISQuerySearchResult.QueryDesc = "RFQ Matches based on Customer Part Number, 100% Match";
+		this.RFQQuerySearchResult.Create(ISQuerySearchResult);
+	}
+
+
+	// Checking based on Name of RFQs
+	var stringSearch = "*" + this.ItemProduct.ProductKey.ProductID.content + "*";
+	QueryResult.Clear();
+	QuerySelection.Clear();
+	QuerySelection.Add(Query.ToParent_Name, "I", "CP", stringSearch);
+	QueryResult = Query.ExecuteDataOnly(QuerySelection);
+	foreach (var resultItem in QueryResult.OrderByDescending(n => n.ToParent_RFQInquiryDate))
+	{
+		ISQuerySearchResult.ProductID = resultItem.ProductID;
+		ISQuerySearchResult.ID = resultItem.ToParent_ID;
+		if (this.RFQQuerySearchResult.Where(n => n.ID.content == ISQuerySearchResult.ID.content).Count() > 0)
+		{
+			continue;
+		}
+		ISQuerySearchResult.Name = resultItem.ToParent_Name;
+		ISQuerySearchResult.ItemIDCustom = resultItem.ItemIDCustom;
+		ISQuerySearchResult.RFQInquiryDate = resultItem.ToParent_RFQInquiryDate;
+		ISQuerySearchResult.RFQConfirmedOn_ClosedDate = resultItem.ToParent_RFQConfirmedOn_ClosedDate;
+		ISQuerySearchResult.AccountID = resultItem.ToParent_Account;
+		ISQuerySearchResult.AccountName = resultItem.ToParent_AccountName;
+		ISQuerySearchResult.QueryDesc = "RFQ Matches based on Name of RFQ, 75% Match";
+		this.RFQQuerySearchResult.Create(ISQuerySearchResult);
+	}
+}
+else
+{ 
+	//For Custom Prod add this in TSS Custom ITem ID in query
+	if (!this.ItemID.IsInitial())
+	{
+		var Query = RFQ.Item.ItemQuery2.QueryByElements;
+		var QuerySelection = Query.CreateSelectionParams();
+		QuerySelection.Add(Query.ProductID.content, "I", "EQ", this.ItemID);
+		var QueryResult = Query.ExecuteDataOnly(QuerySelection);
+		foreach (var resultItem in QueryResult.OrderByDescending(n => n.ToParent_RFQInquiryDate))
+		{
+			ISQuerySearchResult.ProductID = resultItem.ProductID;
+			ISQuerySearchResult.ID = resultItem.ToParent_ID;
+			if (this.RFQQuerySearchResult.Where(n => n.ID.content == ISQuerySearchResult.ID.content).Count() > 0)
+			{
+				continue;
+			}
+			ISQuerySearchResult.Name = resultItem.ToParent_Name;
+			ISQuerySearchResult.ItemIDCustom = resultItem.ItemIDCustom;
+			ISQuerySearchResult.RFQInquiryDate = resultItem.ToParent_RFQInquiryDate;
+			ISQuerySearchResult.RFQConfirmedOn_ClosedDate = resultItem.ToParent_RFQConfirmedOn_ClosedDate;
+			ISQuerySearchResult.AccountID = resultItem.ToParent_Account;
+			ISQuerySearchResult.AccountName = resultItem.ToParent_AccountName;
+			ISQuerySearchResult.QueryDesc = "RFQ Matches based on Product ID in TSS Custom ID, 90% Match";
+			this.RFQQuerySearchResult.Create(ISQuerySearchResult);
+		}
+		QueryResult.Clear();
+		QuerySelection.Clear();
+		QuerySelection.Add(Query.ItemIDCustom.content, "I", "EQ", this.ItemID);
+		QueryResult = Query.ExecuteDataOnly(QuerySelection);
+		foreach (var resultItem in QueryResult.OrderByDescending(n => n.ToParent_RFQInquiryDate))
+		{
+			ISQuerySearchResult.ProductID = resultItem.ProductID;
+			ISQuerySearchResult.ID = resultItem.ToParent_ID;
+			if (this.RFQQuerySearchResult.Where(n => n.ID.content == ISQuerySearchResult.ID.content).Count() > 0)
+			{
+				continue;
+			}
+			ISQuerySearchResult.Name = resultItem.ToParent_Name;
+			ISQuerySearchResult.ItemIDCustom = resultItem.ItemIDCustom;
+			ISQuerySearchResult.RFQInquiryDate = resultItem.ToParent_RFQInquiryDate;
+			ISQuerySearchResult.RFQConfirmedOn_ClosedDate = resultItem.ToParent_RFQConfirmedOn_ClosedDate;
+			ISQuerySearchResult.AccountID = resultItem.ToParent_Account;
+			ISQuerySearchResult.AccountName = resultItem.ToParent_AccountName;
+			ISQuerySearchResult.QueryDesc = "RFQ Matches based on TSS Custom Item ID, 100% Match";
+			this.RFQQuerySearchResult.Create(ISQuerySearchResult);
+		}
+		//Checking Combination of Product Category  Material Type and Material Code
+		QueryResult.Clear();
+		QuerySelection.Clear();
+		QuerySelection.Add(Query.ProductCategoryInternalID, "I", "EQ", this.ProductCategoryInternalID);
+		QuerySelection.Add(Query.Mat_Code, "I", "EQ", this.Mat_Code);
+		QuerySelection.Add(Query.MaterialType.content, "I", "EQ", this.MaterialType.content);
+		QueryResult = Query.ExecuteDataOnly(QuerySelection);
+		foreach (var resultItem in QueryResult.OrderByDescending(n => n.ToParent_RFQInquiryDate))
+		{
+			ISQuerySearchResult.ProductID = resultItem.ProductID;
+			ISQuerySearchResult.ID = resultItem.ToParent_ID;
+			if (this.RFQQuerySearchResult.Where(n => n.ID.content == ISQuerySearchResult.ID.content).Count() > 0)
+			{
+				continue;
+			}
+			ISQuerySearchResult.Name = resultItem.ToParent_Name;
+			ISQuerySearchResult.ItemIDCustom = resultItem.ItemIDCustom;
+			ISQuerySearchResult.RFQInquiryDate = resultItem.ToParent_RFQInquiryDate;
+			ISQuerySearchResult.RFQConfirmedOn_ClosedDate = resultItem.ToParent_RFQConfirmedOn_ClosedDate;
+			ISQuerySearchResult.AccountID = resultItem.ToParent_Account;
+			ISQuerySearchResult.AccountName = resultItem.ToParent_AccountName;
+			ISQuerySearchResult.QueryDesc = "RFQ Matches based on Product category,  Material type and Material Code, 85% Match";
+			this.RFQQuerySearchResult.Create(ISQuerySearchResult);
+		}
+
+		//Checking Combination of Product Category and Material Type
+		QueryResult.Clear();
+		QuerySelection.Clear();
+		QuerySelection.Add(Query.ProductCategoryInternalID, "I", "EQ", this.ProductCategoryInternalID);
+		QuerySelection.Add(Query.MaterialType.content, "I", "EQ", this.MaterialType.content);
+		QueryResult = Query.ExecuteDataOnly(QuerySelection);
+		foreach (var resultItem in QueryResult.OrderByDescending(n => n.ToParent_RFQInquiryDate))
+		{
+			ISQuerySearchResult.ProductID = resultItem.ProductID;
+			ISQuerySearchResult.ID = resultItem.ToParent_ID;
+			if (this.RFQQuerySearchResult.Where(n => n.ID.content == ISQuerySearchResult.ID.content).Count() > 0)
+			{
+				continue;
+			}
+			ISQuerySearchResult.Name = resultItem.ToParent_Name;
+			ISQuerySearchResult.ItemIDCustom = resultItem.ItemIDCustom;
+			ISQuerySearchResult.RFQInquiryDate = resultItem.ToParent_RFQInquiryDate;
+			ISQuerySearchResult.RFQConfirmedOn_ClosedDate = resultItem.ToParent_RFQConfirmedOn_ClosedDate;
+			ISQuerySearchResult.AccountID = resultItem.ToParent_Account;
+			ISQuerySearchResult.AccountName = resultItem.ToParent_AccountName;
+			ISQuerySearchResult.QueryDesc = "RFQ Matches based on Product category and Material type, 80% Match";
+			this.RFQQuerySearchResult.Create(ISQuerySearchResult);
+		}
+
+		// Checking Combination of Product category and Material Code
+		QueryResult.Clear();
+		QuerySelection.Clear();
+		QuerySelection.Add(Query.ProductCategoryInternalID, "I", "EQ", this.ProductCategoryInternalID);
+		QuerySelection.Add(Query.Mat_Code, "I", "EQ", this.Mat_Code);
+		QueryResult = Query.ExecuteDataOnly(QuerySelection);
+		foreach (var resultItem in QueryResult.OrderByDescending(n => n.ToParent_RFQInquiryDate))
+		{
+			ISQuerySearchResult.ProductID = resultItem.ProductID;
+			ISQuerySearchResult.ID = resultItem.ToParent_ID;
+			if (this.RFQQuerySearchResult.Where(n => n.ID.content == ISQuerySearchResult.ID.content).Count() > 0)
+			{
+				continue;
+			}
+			ISQuerySearchResult.Name = resultItem.ToParent_Name;
+			ISQuerySearchResult.ItemIDCustom = resultItem.ItemIDCustom;
+			ISQuerySearchResult.RFQInquiryDate = resultItem.ToParent_RFQInquiryDate;
+			ISQuerySearchResult.RFQConfirmedOn_ClosedDate = resultItem.ToParent_RFQConfirmedOn_ClosedDate;
+			ISQuerySearchResult.AccountID = resultItem.ToParent_Account;
+			ISQuerySearchResult.AccountName = resultItem.ToParent_AccountName;
+			ISQuerySearchResult.QueryDesc = "RFQ Matches based on Product category and Material type, 80% Match";
+			this.RFQQuerySearchResult.Create(ISQuerySearchResult);
+		}
+
+		//Chekcing the Custom Item ID in name as well
+		var stringSearch = "*" + this.ItemID + "*";
+		QueryResult.Clear();
+		QuerySelection.Clear();
+		QuerySelection.Add(Query.ToParent_Name, "I", "CP", stringSearch);
+		QueryResult = Query.ExecuteDataOnly(QuerySelection);
+		foreach (var resultItem in QueryResult.OrderByDescending(n => n.ToParent_RFQInquiryDate))
+		{
+			ISQuerySearchResult.ProductID = resultItem.ProductID;
+			ISQuerySearchResult.ID = resultItem.ToParent_ID;
+			if (this.RFQQuerySearchResult.Where(n => n.ID.content == ISQuerySearchResult.ID.content).Count() > 0)
+			{
+				continue;
+			}
+			ISQuerySearchResult.Name = resultItem.ToParent_Name;
+			ISQuerySearchResult.ItemIDCustom = resultItem.ItemIDCustom;
+			ISQuerySearchResult.RFQInquiryDate = resultItem.ToParent_RFQInquiryDate;
+			ISQuerySearchResult.RFQConfirmedOn_ClosedDate = resultItem.ToParent_RFQConfirmedOn_ClosedDate;
+			ISQuerySearchResult.AccountID = resultItem.ToParent_Account;
+			ISQuerySearchResult.AccountName = resultItem.ToParent_AccountName;
+			ISQuerySearchResult.QueryDesc = "RFQ Matches based on Name of RFQ, 75% Match";
+			this.RFQQuerySearchResult.Create(ISQuerySearchResult);
+		}
+	}
+	var Query = RFQ.Item.ItemQuery2.QueryByElements;
+	var QuerySelection = Query.CreateSelectionParams();
+	QuerySelection.Add(Query.ProductID.content, "I", "EQ", this.ItemID);
+	var QueryResult = Query.ExecuteDataOnly(QuerySelection);
+	//Checking Combination of Product Category  Material Type and Material Code
+	QuerySelection.Add(Query.ProductCategoryInternalID, "I", "EQ", this.ProductCategoryInternalID);
+	QuerySelection.Add(Query.Mat_Code, "I", "EQ", this.Mat_Code);
+	QuerySelection.Add(Query.MaterialType.content, "I", "EQ", this.MaterialType.content);
+	QueryResult = Query.ExecuteDataOnly(QuerySelection);
+	foreach (var resultItem in QueryResult.OrderByDescending(n => n.ToParent_RFQInquiryDate))
+	{
+		ISQuerySearchResult.ProductID = resultItem.ProductID;
+		ISQuerySearchResult.ID = resultItem.ToParent_ID;
+		if (this.RFQQuerySearchResult.Where(n => n.ID.content == ISQuerySearchResult.ID.content).Count() > 0)
+		{
+			continue;
+		}
+		ISQuerySearchResult.Name = resultItem.ToParent_Name;
+		ISQuerySearchResult.ItemIDCustom = resultItem.ItemIDCustom;
+		ISQuerySearchResult.RFQInquiryDate = resultItem.ToParent_RFQInquiryDate;
+		ISQuerySearchResult.RFQConfirmedOn_ClosedDate = resultItem.ToParent_RFQConfirmedOn_ClosedDate;
+		ISQuerySearchResult.AccountID = resultItem.ToParent_Account;
+		ISQuerySearchResult.AccountName = resultItem.ToParent_AccountName;
+		ISQuerySearchResult.QueryDesc = "RFQ Matches based on Product category,  Material type and Material Code, 85% Match";
+		this.RFQQuerySearchResult.Create(ISQuerySearchResult);
+	}
+
+	//Checking Combination of Product Category and Material Type
+	QueryResult.Clear();
+	QuerySelection.Clear();
+	QuerySelection.Add(Query.ProductCategoryInternalID, "I", "EQ", this.ProductCategoryInternalID);
+	QuerySelection.Add(Query.MaterialType.content, "I", "EQ", this.MaterialType.content);
+	QueryResult = Query.ExecuteDataOnly(QuerySelection);
+	foreach (var resultItem in QueryResult.OrderByDescending(n => n.ToParent_RFQInquiryDate))
+	{
+		ISQuerySearchResult.ProductID = resultItem.ProductID;
+		ISQuerySearchResult.ID = resultItem.ToParent_ID;
+		if (this.RFQQuerySearchResult.Where(n => n.ID.content == ISQuerySearchResult.ID.content).Count() > 0)
+		{
+			continue;
+		}
+		ISQuerySearchResult.Name = resultItem.ToParent_Name;
+		ISQuerySearchResult.ItemIDCustom = resultItem.ItemIDCustom;
+		ISQuerySearchResult.RFQInquiryDate = resultItem.ToParent_RFQInquiryDate;
+		ISQuerySearchResult.RFQConfirmedOn_ClosedDate = resultItem.ToParent_RFQConfirmedOn_ClosedDate;
+		ISQuerySearchResult.AccountID = resultItem.ToParent_Account;
+		ISQuerySearchResult.AccountName = resultItem.ToParent_AccountName;
+		ISQuerySearchResult.QueryDesc = "RFQ Matches based on Product category and Material type, 80% Match";
+		this.RFQQuerySearchResult.Create(ISQuerySearchResult);
+	}
+
+	// Checking Combination of Product category and Material Code
+	QueryResult.Clear();
+	QuerySelection.Clear();
+	QuerySelection.Add(Query.ProductCategoryInternalID, "I", "EQ", this.ProductCategoryInternalID);
+	QuerySelection.Add(Query.Mat_Code, "I", "EQ", this.Mat_Code);
+	QueryResult = Query.ExecuteDataOnly(QuerySelection);
+	foreach (var resultItem in QueryResult.OrderByDescending(n => n.ToParent_RFQInquiryDate))
+	{
+		ISQuerySearchResult.ProductID = resultItem.ProductID;
+		ISQuerySearchResult.ID = resultItem.ToParent_ID;
+		if (this.RFQQuerySearchResult.Where(n => n.ID.content == ISQuerySearchResult.ID.content).Count() > 0)
+		{
+			continue;
+		}
+		ISQuerySearchResult.Name = resultItem.ToParent_Name;
+		ISQuerySearchResult.ItemIDCustom = resultItem.ItemIDCustom;
+		ISQuerySearchResult.RFQInquiryDate = resultItem.ToParent_RFQInquiryDate;
+		ISQuerySearchResult.RFQConfirmedOn_ClosedDate = resultItem.ToParent_RFQConfirmedOn_ClosedDate;
+		ISQuerySearchResult.AccountID = resultItem.ToParent_Account;
+		ISQuerySearchResult.AccountName = resultItem.ToParent_AccountName;
+		ISQuerySearchResult.QueryDesc = "RFQ Matches based on Product category and Material type, 80% Match";
+		this.RFQQuerySearchResult.Create(ISQuerySearchResult);
+	}
+	
+}

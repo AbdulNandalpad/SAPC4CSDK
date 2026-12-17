@@ -1,0 +1,87 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: rfqRejected 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global;
+if(this.GetFirst().RFQType.content == "PRFQ"){
+if(this.GetFirst().ExternalUserStatusCode.content == "Z102"){
+// Category Purchaser Rejected that means whole RFQ is Rejected, Send the information to Sales
+this.GetFirst().ExternalUserStatusCode.content = "Z6";
+this.GetFirst().RFQStatus.content			   = "Z6";
+this.GetFirst().SystemStatus = "I1041";
+}
+
+if(this.GetFirst().ExternalUserStatusCode.content == "Z103"){
+// MU Rejected so set it to SCM Inprocess Send mail to Category Purchaser so first check if there are any category purchasers 
+// if there was a Supplier we must delete it
+var MainSuppplier = this.GetFirst().Party.Where(n=>n.RoleCode == "29" && n.MainIndicator == true).GetFirst();
+if(MainSuppplier.IsSet()){
+	var Cust  = Customer.Retrieve(this.GetFirst().Party.Where(n=>n.RoleCode == "29" && n.MainIndicator == true).GetFirst().PartyUUID);
+	if (Cust.IsSet()) {
+		this.GetFirst().DeleteParty.Clear();
+		var PtyRole	= "ZPRFQ";
+		foreach (var emp in Cust.CurrentEmployeeResponsible.Where(n=>n.PartyRoleCode == PtyRole)) {
+			var Pty = this.GetFirst().SalesTeam.Where(n=>n.RoleCode == PtyRole && n.PartyUUID.content == emp.EmployeeUUID.content).GetFirst();
+			if (this.GetFirst().IsSet()) this.GetFirst().DeleteParty = this.GetFirst().DeleteParty.Concatenate(emp.Employee.BusinessPartnerSolutionExtensions.BusinessPartner.InternalID.RemoveLeadingZeros() + ",");
+		}
+		this.GetFirst().DeleteParty	= this.GetFirst().DeleteParty.TrimRight(",");
+	}
+	this.GetFirst().Party.Where(n=>n.RoleCode == "29" && n.MainIndicator == true).GetFirst().Delete();
+}
+
+if(this.GetFirst().SalesTeam.Where(n=>n.RoleCode == "ZCATPURCH" && n.MainIndicator == true).Count() == 0){
+	this.GetFirst().ExternalUserStatusCode.content = "Z102";
+	this.GetFirst().RFQStatus.content			   = "Z102";
+	this.GetFirst().SystemStatus = "I1003";
+}
+else{
+	this.GetFirst().ExternalUserStatusCode.content = "Z6";
+	this.GetFirst().RFQStatus.content			   = "Z6";
+	this.GetFirst().SystemStatus = "I1041";
+}
+// Check if the assigned CP is active
+
+foreach(var empResp in this.GetFirst().SalesTeam.Where(n=>n.RoleCode == "ZCATPURCH" )){
+		if(empResp.Party.Employee.IsSet()){
+			var CPStatus = empResp.Party.Employee.Status;
+			if(CPStatus.LifeCycleStatusCode != "2"){
+				empResp.Delete();
+			}
+		}
+	}
+}
+}else{
+	if(this.GetFirst().RFQType.content == "SRFQ"){
+			this.GetFirst().ExternalUserStatusCode.content = "Z6";
+			this.GetFirst().RFQStatus.content			   = "Z6";
+			this.GetFirst().SystemStatus = "I1041";
+	}
+}
+
+
+//HM processing
+if(this.GetFirst().FRSFlag == false){
+	if(this.GetFirst().ZLayoutOppt_SDK == "HM"){
+		this.GetFirst().FRSFlag = true;
+	}
+}
+
+if(this.GetFirst().RDC_Indicator == true){
+	this.GetFirst().ExternalUserStatusCode.content = "Z6";
+	this.GetFirst().RFQStatus.content			   = "Z6";
+	this.GetFirst().SystemStatus = "I1041";
+}

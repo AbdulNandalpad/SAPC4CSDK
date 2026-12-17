@@ -1,0 +1,47 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Enhancement Option: MaintainSummaryAttachmentName
+		Operation: MAINTAIN_SUMMARY_ATTCHMNT_NAME
+
+		Script file signature
+		----------------------------
+		Parameter: InputData of type ServiceRequestBAdIRenameSummaryAttachmentIn
+		Returns: ServiceRequestBAdIRenameSummaryAttachmentOut
+
+	Note: 
+	  - To use code completion, press CTRL+J.
+*/
+import ABSL;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.Common.GDT;
+import AP.FO.BusinessPartnerRelationship.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.PlatinumEngineering;
+import AP.PDI.bo;
+import AP.PDI.Utilities;
+
+var result : ServiceRequestBAdIRenameSummaryAttachmentOut;
+
+var selectedFormCode : ServiceRequestBAdIRenameSummaryAttachmentIn;
+selectedFormCode = InputData;
+var formDesc = selectedFormCode.SelectedFormTemplateCode.GetDescription();
+if(formDesc == "Service Request AHAPAC"){
+	formDesc = "Complaint Summary";
+}
+else if(formDesc == "Service Request"){
+	formDesc = "SAP Complaint Summary";
+}
+else if(formDesc == "Return Order"){
+	formDesc = " Return Material Authorization";
+}
+else{
+	formDesc = selectedFormCode.SelectedFormTemplateCode.GetDescription();
+}
+var currentTime = Context.GetCurrentSystemDateTime();
+result.SummaryNewName = formDesc + "_" + currentTime.ToString() ;
+
+return result;

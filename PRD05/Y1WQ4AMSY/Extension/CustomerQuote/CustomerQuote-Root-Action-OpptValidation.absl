@@ -1,0 +1,167 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: OpptValidation 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+///Update the Buying Phase as 4 Negotiation, When Quote IS Sent to CUstomer
+//For Sales Cycle Oppotunity = Z05
+//Map the "Valid From" in sales quotes
+var getSalesCycle;
+var Items;
+var Qstatus = this.Status.CustomerQuoteResultStatusCode;
+if(Qstatus == "2")
+{
+	if(this.BusinessTransactionDocumentReference.Count() > 0)
+	{
+				var ref = this.BusinessTransactionDocumentReference;
+				//Fetch the opportunity ID based on the document type code 72
+				var opportunity = ref.Where(n=>n.BusinessTransactionDocumentReference.TypeCode.Contains("72"));
+				if(opportunity.GetFirst().IsSet())
+				{
+					var Oppt = opportunity.GetFirst();
+					if(Oppt.Opportunity.IsSet())
+					{
+						var OptDetails = Oppt.Opportunity;
+						Items = OptDetails.Item;
+						var ItemCount = OptDetails.Item.Count();
+						if (ItemCount == 0)
+												{
+													//isOpportunityValid = false;
+													//locMsg = LocalizedMessageUtils.getMessage(area, 41, LangCode, params, "Please Add product for the selected TSS Buying phase", Error);
+													raise Msg.Create("E","Please update the Opportunity with the Products,in order to enable the automatic update of the Buying Phase to phase “4 Negotiations / Decision / Commit”");
+												}
+
+						var area = OptDetails.SalesAndServiceBusinessArea;
+						if(area.IsSet())
+						{
+							//Exclude Automotive HUB Business Segment
+							if(area.SalesTerritoryID.content != "186" && area.SalesTerritoryID.content != "185")
+							{
+
+								if(OptDetails.SalesCycle.IsSet())
+								{
+									if (OptDetails.OpportunityLevel == "111" || OptDetails.OpportunityLevel == "121" || OptDetails.OpportunityLevel == "131")
+									{
+										 getSalesCycle = OptDetails.SalesCycle;
+										//4 Negotiations
+										//	Cycle.SalesCyclePhaseCode.content = "Z05";
+										if (getSalesCycle.IsSet())
+										{
+											//if (getSalesCycle.SalesCyclePhaseCode.content == "Z05" || getSalesCycle.SalesCyclePhaseCode.content == "Z06" 
+											//|| getSalesCycle.SalesCyclePhaseCode.content == "Z07")
+											//{
+												
+											//}
+										
+										foreach(var item in Items)
+										{
+
+											if (OptDetails.OpportunityLevel == "121" || OptDetails.OpportunityLevel == "131")
+											{
+												//if (getSalesCycle.SalesCyclePhaseCode.content == "Z05" || getSalesCycle.SalesCyclePhaseCode.content == "Z06" 
+												//|| getSalesCycle.SalesCyclePhaseCode.content == "Z07")
+												//{
+													var getForecast = item.Forecast;
+													if (getForecast.Count() == 0)
+													{
+														raise Msg.Create("E","Forecast values missing,Please update the Forecast for the  Opportunity Products in order to enable the automatic update of the Buying Phase to phase “4 Negotiations / Decision / Commit");
+													}
+													else
+													{
+														var it = getForecast.OrderBy(n => n.Fcast_Yeart).GetFirst();
+														if (it.IsSet())
+														{
+															if (it.Fcast_Quantity.content.IsInitial())
+															{
+																raise Msg.Create("E","Forecast Quantity missing,Please update the Forecast for the  Opportunity Products in order to enable the automatic update of the Buying Phase to phase “4 Negotiations / Decision / Commit");
+
+															}
+															if (it.Fcast_Cost.content.IsInitial())
+															{
+																raise Msg.Create("E","Forecast Values missing,Please update the Forecast for the  Opportunity Products in order to enable the automatic update of the Buying Phase to phase “4 Negotiations / Decision / Commit");
+						
+															}
+														}
+													}
+												//}//Cycle Phases
+	
+											}//Oppt level
+
+											else if (OptDetails.OpportunityLevel == "111")
+											{
+												if(OptDetails.SalesForecast.IsSet())
+												{
+													var ExpectedRevenueEUR;
+													if(!OptDetails.SalesForecast.ExpectedRevenueAmount.IsInitial())
+													{
+														if(OptDetails.SalesForecast.ExpectedRevenueAmount.currencyCode != "EUR")
+														{
+															if(OptDetails.SalesForecast.ExpectedRevenueAmount.currencyCode != "")
+															{
+																if(OptDetails.SalesForecast.ExpectedRevenueAmount.currencyCode == "USD")
+																{
+																	ExpectedRevenueEUR = OptDetails.SalesForecast.ExpectedRevenueAmount;
+																}
+																else{ExpectedRevenueEUR = OptDetails.SalesForecast.ExpectedRevenueAmount.ConvertCurrency("EUR");}
+															}else{ExpectedRevenueEUR = OptDetails.SalesForecast.ExpectedRevenueAmount;}
+														
+														}else{ExpectedRevenueEUR = OptDetails.SalesForecast.ExpectedRevenueAmount;}
+
+														if(ExpectedRevenueEUR.content > 100000){
+														//if (getSalesCycle.SalesCyclePhaseCode.content == "Z05" || getSalesCycle.SalesCyclePhaseCode.content == "Z06" 
+														//		|| getSalesCycle.SalesCyclePhaseCode.content == "Z07")
+														//		{
+																	var getForecast = item.Forecast;
+																	if (getForecast.Count() == 0)
+																	{
+																		raise Msg.Create("E","Forecast values missing,Please update the Forecast for the  Opportunity Products in order to enable the automatic update of the Buying Phase to phase “4 Negotiations / Decision / Commit");
+																	}
+																	else
+																	{
+																		var it = getForecast.OrderBy(n => n.Fcast_Yeart).GetFirst();
+																		if (it.IsSet())
+																		{
+																			if (it.Fcast_Quantity.content.IsInitial())
+																			{
+																				raise Msg.Create("E","Forecast Quantity missing,,Please update the Forecast for the  Opportunity Products in order to enable the automatic update of the Buying Phase to phase “4 Negotiations / Decision / Commit");
+																			}
+																			if (it.Fcast_Cost.content.IsInitial())
+																			{
+																				raise Msg.Create("E","Forecast Values missing,Please update the Forecast for the  Opportunity Products in order to enable the automatic update of the Buying Phase to phase “4 Negotiations / Decision / Commit");						
+																			}
+																		}
+																	}
+																//}
+															}
+
+
+													}
+											   }
+											}
+
+
+										} //Foreach
+
+										}//GetCycle
+
+									}
+
+
+								}
+
+							}
+						}
+					}
+				}
+	}
+}

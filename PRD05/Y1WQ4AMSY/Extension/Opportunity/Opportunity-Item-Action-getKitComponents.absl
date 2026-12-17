@@ -1,0 +1,185 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Item
+		Action: getPricePoints 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+import ABSL;
+import AP.Common.GDT as APC;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.CRM.Global as CRM;
+import AP.FO.ProductDataMaintenance.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.PDI.Utilities;
+
+// Step 1: Get Requestor ID (constant for now)
+var requestorID = "X_WSO2_READ";
+
+// Step 2: Determine system URL
+var httpURL = "";
+var sysURL = Context.GetSystemURL();
+
+if (sysURL.Contains("my324496") || sysURL.Contains("my352500"))
+{
+	httpURL = "http/QUA/getKits";
+}
+else if (sysURL.Contains("my332854"))
+{
+	httpURL = "http/PRD/getKits";
+}
+
+/* Step 3: Process all ZKIT lines
+foreach (var res in this)
+{
+
+	if (res.ProcessingTypeCode != "ZKIT")
+	{
+		raise ManualPricingErrors.Create("W", "Item " + res.ID + " is not a KIT.");
+		continue;
+	}
+
+	var prodID = res.ItemProduct.ProductKey.ProductID.content;
+	var LineID = Numeric.ParseFromString(res.ID);
+	var qty1;
+	var qtyUoM;
+	var OOD;
+	var wh;
+
+	if (res.FirstRequestedItemScheduleLine.IsSet() &&
+		!res.FirstRequestedItemScheduleLine.Quantity.IsInitial())
+	{
+		qty1 = res.FirstRequestedItemScheduleLine.Quantity.content;
+		qtyUoM = res.FirstRequestedItemScheduleLine.Quantity.unitCode;
+	}
+	if (!res.OriginOfDataID.IsInitial())
+	{
+		OOD = res.OriginOfDataID;
+	}
+	if (!res.WarehouseID.IsInitial())
+	{
+		wh = res.WarehouseID;
+	}
+
+	// Step 4: Component existence check using line number and type
+	var allItems = res.ToRoot.Item;
+	var zkitID = LineID;
+	var nextHeaderID = 9999; // a large value
+	var componentExists = false;
+
+	// Find the next header ID
+	foreach (var item in allItems)
+	{
+		var itemID = Numeric.ParseFromString(item.ID);
+		if (itemID > zkitID && itemID < nextHeaderID)
+		{
+			if (item.ProcessingTypeCode == "KIT" ||
+				item.ProcessingTypeCode == "AGN" ||
+				item.ProcessingTypeCode == "ZTOL" ||
+				item.ProcessingTypeCode == "ZSRV" ||
+				item.ProcessingTypeCode == "ZSMP" ||
+				item.ProcessingTypeCode == "ZKIT")
+			{
+				nextHeaderID = itemID;
+			}
+		}
+	}
+
+	// Check for any ZCOMs between current ZKIT and next header
+	foreach (var item in allItems)
+	{
+		var itemID = Numeric.ParseFromString(item.ID);
+		if (itemID > zkitID && itemID < nextHeaderID &&
+			item.ProcessingTypeCode == "ZCOM")
+		{
+			componentExists = true;
+			break;
+		}
+	}
+
+	if (componentExists)
+	{
+		raise ManualPricingErrors.Create("W", "Components already exist under item ID " + res.ID + ". Please remove them and redo 'Get Kit'.");
+		continue;
+	}
+
+	// Step 5: Prepare request and call service
+	var Body = "{\"tssArticleNumber\":\"" + prodID +
+			   "\",\"originOfData\":\"CN\",\"warehouseCode\":\"CNSHF1\"," +
+			   "\"requestorId\":\"" + requestorID + "\"}";
+
+	var ScenarioName = "ZBI_Price_EWI_CS";
+	var ServiceName = "ZBI_Price_EWI";
+	var HttpMethod = "POST";
+	var ContentType = "";
+	var HeaderParameter : collectionof NameAndValue;
+	var URLParameter : collectionof NameAndValue;
+
+	var ws_result = WebServiceUtilities.ExecuteRESTService(
+		ScenarioName, ServiceName, HttpMethod, httpURL,
+		URLParameter, HeaderParameter, ContentType, Body
+	);
+
+	if (ws_result.Code.Contains("200") && ws_result.Content.Contains("SUCCESS"))
+	{
+		// Parse component count
+		var arrKey : collectionof LANGUAGEINDEPENDENT_Text;
+		arrKey.Add("kitComponentList.itemKitComonent");
+		var Result = Json.GetArrayLength(arrKey, ws_result.Content);
+		var count = Result.Arraylength.GetFirst().Length;
+
+		var i = 1;
+		while (i <= count)
+		{
+			var prefix = "kitComponentList.itemKitComonent[" + i.ToString() + "]";
+			var keys : collectionof LANGUAGEINDEPENDENT_Text;
+			keys.Add(prefix + ".tssArticleNumber");
+			keys.Add(prefix + ".itemShortNumber");
+			keys.Add(prefix + ".quantity");
+			keys.Add(prefix + ".usage");
+
+			var parsedResult = Json.ParseKeyValues(keys, ws_result.Content);
+
+			var itemno;
+			var itemshortno;
+			var qty;
+			var usage;
+
+			foreach (var kv in parsedResult.KeyValue)
+			{
+				if (kv.Key.Contains(".tssArticleNumber")) itemno = kv.Value;
+				else if (kv.Key.Contains(".itemShortNumber")) itemshortno = kv.Value;
+				else if (kv.Key.Contains(".quantity")) qty = kv.Value;
+				else if (kv.Key.Contains(".usage")) usage = kv.Value;
+			}
+
+			// Create component item
+			var ele : elementsof CustomerQuote.Item;
+			ele.ID = LineID + i;
+			ele.ProcessingTypeCode = "ZCOM";
+
+			var newItem = res.ToRoot.Item.Create(ele);
+			newItem.ItemProduct.ProductKey.ProductID.content = itemno;
+			newItem.FirstRequestedItemScheduleLine.Quantity.content = qty1;
+			newItem.FirstRequestedItemScheduleLine.Quantity.unitCode = qtyUoM;
+			newItem.OriginOfDataID = OOD;
+			newItem.WarehouseID = wh;
+
+			i = i + 1;
+		}
+	}
+	else
+	{
+		raise ManualPricingErrors.Create("W", "Item " + res.ID + " is not a KIT or no components exist in ERP.");
+	}
+}
+*/

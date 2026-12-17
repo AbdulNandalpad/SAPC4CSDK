@@ -1,0 +1,115 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Party
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global;
+var Root = this.ToParent;
+var BusPar : BusinessPartner;
+var MainRFQSupplier = Root.MainRFQSupplier;
+var TempBusPart : BusinessPartnerInternalIDNoAlphaConversion;
+//Refresh for All parties! 
+if (!this.PartyKey.PartyID.IsInitial())
+{
+	TempBusPart = this.PartyKey.PartyID.content.RemoveLeadingZeros();
+	BusPar = BusinessPartner.Retrieve(this.PartyKey.PartyID.content);
+	if (BusPar.IsSet())
+	{
+		this.PartyUUID = BusPar.UUID;
+	}
+	var PartyRefresh = Party.Retrieve(this.PartyUUID);
+	if (PartyRefresh.IsSet())
+	{
+		this.Party = PartyRefresh;
+		this.AddressSnapshot = PartyRefresh.Customer.AddressSnapshot;
+	}
+}
+// This code should run only on Non Create 
+if (Root.ZLayoutOppt_SDK != "HM"){
+if (this.RoleCode == "29")
+	{
+		var pty = this;
+		var Cust = Customer.Retrieve(pty.PartyKey.PartyID.content.RemoveLeadingZeros());
+		if (Cust.IsSet())
+		{
+			var PtyTmpl : elementsof RFQ.SalesTeam;
+			var PtyRole = "ZPRFQ";
+		// Pricing specilaist doenst need to be OOD
+			foreach (var emp in Cust.CurrentEmployeeResponsible.Where(n => n.PartyRoleCode == PtyRole)) //&& n.OriginOfData == this.ToParent.OOD_Routing.content))
+			{
+				if (Root.Party.Where(n => n.RoleCode == PtyRole && n.PartyUUID.content == emp.EmployeeUUID.content).Count() == 0)
+				{
+					PtyTmpl.Clear();
+					PtyTmpl.MainIndicator = emp.DefaultIndicator;
+					var Employee = emp.Employee;
+					if (Employee.IsSet())
+					{
+						var BusPar1 = Employee.BusinessPartnerSolutionExtensions;
+						if (BusPar1.IsSet())
+						{
+							PtyTmpl.PartyKey.PartyID.content = BusPar1.BusinessPartner.InternalID.RemoveLeadingZeros();
+							PtyTmpl.PartyUUID = BusPar1.BusinessPartner.UUID;
+							PtyTmpl.DeleteAllowed = true;
+							PtyTmpl.RoleCode = PtyRole;
+							PtyTmpl.RoleCategoryCode = "46"; 
+							var PtyCreated = Root.SalesTeam.Create(PtyTmpl);
+							PtyCreated.Party = Party.Retrieve(BusPar1.BusinessPartner.UUID);
+							PtyCreated.AddressSnapshot = PtyCreated.Party.BusinessPartner.AddressSnapshot;
+						}
+					}
+				}
+			}
+		}
+	}
+}
+//if (Root.ZLayoutOppt_SDK == "HM" && Root.Item.Where(n => n.MainItemRouting == true).GetFirst().ProductID.content != "CUSTOM_PROD")
+//{
+	//if (this.RoleCode == "29")
+	//{
+		//var pty = this;
+		//var Cust = Customer.Retrieve(pty.PartyKey.PartyID.content.RemoveLeadingZeros());
+		//if (Cust.IsSet())
+		//{
+			//var PtyTmpl : elementsof RFQ.SalesTeam;
+			//var PtyRole = "ZPRFQ";
+//
+			//foreach (var emp in Cust.CurrentEmployeeResponsible.Where(n => n.PartyRoleCode == PtyRole))
+			//{
+				//if (Root.Party.Where(n => n.RoleCode == PtyRole && n.PartyUUID.content == emp.EmployeeUUID.content).Count().IsInitial())
+				//{
+					//PtyTmpl.Clear();
+					//PtyTmpl.MainIndicator = emp.DefaultIndicator;
+					//var Employee = emp.Employee;
+					//if (Employee.IsSet())
+					//{
+						//var BusPar1 = Employee.BusinessPartnerSolutionExtensions;
+						//if (BusPar1.IsSet())
+						//{
+							//PtyTmpl.PartyKey.PartyID.content = BusPar1.BusinessPartner.InternalID.RemoveLeadingZeros();
+							//PtyTmpl.PartyUUID = BusPar1.BusinessPartner.UUID;
+							//PtyTmpl.DeleteAllowed = true;
+							//PtyTmpl.RoleCode = PtyRole;
+							//PtyTmpl.RoleCategoryCode = "46"; 
+							//var PtyCreated = Root.SalesTeam.Create(PtyTmpl);
+							//PtyCreated.Party = Party.Retrieve(BusPar1.BusinessPartner.UUID);
+							//PtyCreated.AddressSnapshot = PtyCreated.Party.BusinessPartner.AddressSnapshot;
+						//}
+					//}
+				//}
+			//}
+		//}
+	//}
+//}

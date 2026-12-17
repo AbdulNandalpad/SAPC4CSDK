@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20181126" time="140826" uuid="DBE8E49FB1754FCA86CBD8D668BC1F8F" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="QUERY" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_OPNT39F83ABF14490FBB/ass:ROOT4F903855210031B0" type="BusinessObjectNode" d2p1:mdrsBinding="OppAttachMaint.Root" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_OPNT39F83ABF14490FBB" dataSource="DS" d3p1:mdrsName="OppAttachMaint.Root" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="Y1WQ4AMSY_OPOT869B53CFD4CF4A2E" binding="OPPORTID108450B9AEF82C31-CONTENT" d3p1:mdrsName="OpportId/content" />
+      <sadl:attribute name="Y1WQ4AMSY_EXOTD915F811213B200E" binding="EXECUTNMENT2158D87131FFBC82" d3p1:mdrsName="executedAssignment" />
+    </sadl:structure>
+  </sadl:resultSet>
+  <sadl:query bo="Y1WQ4AMSY_OPNT39F83ABF14490FBB" name="QUERY_BY_ELEMENTS" node="RFQRELEVANTEF001785BE4004B0" type="ESI_QUERY">
+    <sadl:inputStructure>
+      <sadl:inputParameter name="OPPORTROOTD18C6DF2C874BE74-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_OPOT869B53CFD4CF4A2E" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="EXECUTROOT21D39492C342D6F5">
+        <sadl:attribute binding="Y1WQ4AMSY_EXOTD915F811213B200E" />
+      </sadl:inputParameter>
+    </sadl:inputStructure>
+    <sadl:outputStructure>
+      <sadl:attribute name="OPPORTROOTD18C6DF2C874BE74-CONTENT" binding="Y1WQ4AMSY_OPOT869B53CFD4CF4A2E" />
+      <sadl:attribute name="EXECUTROOT21D39492C342D6F5" binding="Y1WQ4AMSY_EXOTD915F811213B200E" />
+    </sadl:outputStructure>
+  </sadl:query>
+</sadl:definition>

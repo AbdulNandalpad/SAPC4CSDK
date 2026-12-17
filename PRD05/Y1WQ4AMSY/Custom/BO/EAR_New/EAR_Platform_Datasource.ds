@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QueryDefinition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://sap.com/xi/BASIS/Global">
+  <ProxyName xmlns="">Y1WQ4AMSY_BMNZOFRGNC9F6O</ProxyName>
+  <QueryDefintionXrepPath xmlns="">/Y1WQ4AMSY_MAIN/SRC/Custom/BO/EAR_New/EAR_Platform_Datasource.sadl</QueryDefintionXrepPath>
+  <Description xmlns="">EAR Platform Datasource</Description>
+  <AnalyticalQueryIndicator xmlns="">true</AnalyticalQueryIndicator>
+  <SensitiveQueryIndicator xmlns="">false</SensitiveQueryIndicator>
+  <LanguageCode xmlns="">EN</LanguageCode>
+  <ParentNodeProxyName xmlns="">PLATFORMM29075C119AFE117F</ParentNodeProxyName>
+  <BOProxyName xmlns="">Y1WQ4AMSY_EASRDABB2E6DF50669C6</BOProxyName>
+  <LogReferenceFields xmlns="">false</LogReferenceFields>
+  <MdavAnnotationElements xmlns="">
+    <ProxyName>Y1WQ4AMSY_OACNHOUREL6UWU</ProxyName>
+    <UiText>
+      <ProxyName>EAR_PLUITEXT523D7D17CB6EE9F1</ProxyName>
+      <ShortText>EAR_Platform_Datasource</ShortText>
+      <ColumnHeaderText>EAR_Platform_Datasource</ColumnHeaderText>
+      <ToolTipText>EAR_Platform_Datasource</ToolTipText>
+      <HelpText>EAR Platform Datasource</HelpText>
+    </UiText>
+    <AccessControlListIndicator>true</AccessControlListIndicator>
+    <Reference>
+      <ReferenceAllowed>false</ReferenceAllowed>
+    </Reference>
+    <ViewElementElements>
+      <ProxyName>EARUUITFORMM2423E142E611F726</ProxyName>
+      <QueryDefinitionElementProxyName>EARUUITFORMM2423E142E611F726</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>EARUUITFORMM2423E142E611F726</ProxyName>
+        <ShortText>EARUUID</ShortText>
+        <ColumnHeaderText>EARUUID</ColumnHeaderText>
+        <ToolTipText>EARUUID</ToolTipText>
+        <HelpText>EARUUID</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>NAMETOTFORMM0B6A41F512036182</ProxyName>
+      <QueryDefinitionElementProxyName>NAMETOTFORMM0B6A41F512036182</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>NAMETOTFORMM0B6A41F512036182</ProxyName>
+        <ShortText>EAR Name</ShortText>
+        <ColumnHeaderText>EAR Name</ColumnHeaderText>
+        <ToolTipText>EAR Name</ToolTipText>
+        <HelpText>EAR Name</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>PLATFOTFORMM30DC4C1E54417FB4</ProxyName>
+      <QueryDefinitionElementProxyName>PLATFOTFORMM30DC4C1E54417FB4</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>PLATFOTFORMM30DC4C1E54417FB4</ProxyName>
+        <ShortText>Platform ID</ShortText>
+        <ColumnHeaderText>Platform ID</ColumnHeaderText>
+        <ToolTipText>Platform ID</ToolTipText>
+        <HelpText>Platform ID</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>IDCONTTFORMM1FF4A41CE5875AC3</ProxyName>
+      <QueryDefinitionElementProxyName>IDCONTTFORMM1FF4A41CE5875AC3</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>IDCONTTFORMM1FF4A41CE5875AC3</ProxyName>
+        <ShortText>C4C EAR ID</ShortText>
+        <ColumnHeaderText>C4C EAR ID</ColumnHeaderText>
+        <ToolTipText>C4C EAR ID</ToolTipText>
+        <HelpText>C4C EAR ID</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>true</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>EARIDCTFORMM50D900A1222A250B</ProxyName>
+      <QueryDefinitionElementProxyName>EARIDCTFORMM50D900A1222A250B</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>EARIDCTFORMM50D900A1222A250B</ProxyName>
+        <ShortText>EAR ID</ShortText>
+        <ColumnHeaderText>EAR ID</ColumnHeaderText>
+        <ToolTipText>EAR ID</ToolTipText>
+        <HelpText>EAR ID</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+  </MdavAnnotationElements>
+</QueryDefinition>

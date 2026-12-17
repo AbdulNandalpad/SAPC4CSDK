@@ -1,0 +1,16 @@
+﻿
+import AP.Common.GDT as apCommonGDT;
+
+businessobject ZTerritotySalesOrg  {
+
+        
+[AlternativeKey]		[Label("ID")]						element ZID:ID;
+						[Label("TerritotyID")] 				element ZTerrID: LANGUAGEINDEPENDENT_EXTENDED_Text;
+						[Label("TerrirotyName")] 			element ZTerrName: LANGUAGEINDEPENDENT_EXTENDED_Text;
+						[Label("SalesOrgID")] 				element ZSalesOrgID: LANGUAGEINDEPENDENT_EXTENDED_Text;
+						[Label("SalesOrgName")] 			element ZSalesOrgName: LANGUAGEINDEPENDENT_EXTENDED_Text;
+						                                    element SalesOrgUUID :UUID;
+                        [Label("Territory Main Code")]      element ZTerrMainCode : TERRITORY_MAINCODECode;
+
+
+}

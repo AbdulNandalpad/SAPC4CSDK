@@ -1,0 +1,58 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ProdRiskAsses
+		Node: Questions
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.PDI.bo;
+import AP.CRM.Global;
+
+var A : elementsof ProdRiskAsses.Questions;
+var As : collectionof ProdRiskAsses.Questions;
+var Ansrs;
+var PQAs;
+var totScr;
+
+var Svy = this.ToParent;
+totScr = Svy.Score;
+totScr = 0;
+
+
+if (As.Count() == 0)
+{
+	var AnsQry = RISKASES_ANSRS.QueryByElements;
+	var AnsSelParams = AnsQry.CreateSelectionParams();
+	//QrySelParams.Add(QuesQry.ACTIVE, "I", "EQ", true);
+	Ansrs = AnsQry.ExecuteDataOnly(AnsSelParams);
+	As = Svy.Questions;
+}
+
+
+foreach (var Q in As)
+{
+	if (!Q.AnswrID.IsInitial())
+	{
+		var SelAns = Ansrs.Where(qa => qa.ANSWR_ID.content == Q.AnswrID.content).GetFirst();
+		Q.Score = SelAns.SCORE;
+		Q.AnswrDesc = SelAns.ANSWR_ID.GetDescription();
+		totScr = totScr + SelAns.SCORE;
+		if (totScr < 40)
+			Svy.RiskConcl.content = "LOW";
+		else if (totScr > 39 && totScr < 61)
+			Svy.RiskConcl.content = "MDM";
+		else
+			Svy.RiskConcl.content = "HGH";
+	}
+}
+
+Svy.Score = totScr;

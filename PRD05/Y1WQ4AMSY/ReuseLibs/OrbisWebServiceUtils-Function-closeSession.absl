@@ -1,0 +1,14 @@
+﻿import ABSL;
+import AP.Common.GDT;
+//
+var commError					: DataType::LANGUAGEINDEPENDENT_Text;
+//var orbisCloseRequest			: OrbisWebServiceIntegration.Close.Request;
+//orbisCloseRequest.sessionHandle	= sessionID;
+//var orbisCloseResponse			= Library::OrbisWebServiceIntegration.Close(orbisCloseRequest, "", "OrbisWSIntegration");
+//var commFault					= orbisCloseResponse.CommunicationFault;
+//
+//// Check if the communication fault occurred
+//var commFaultItem = commFault.Item;
+//foreach (var item in commFaultItem ) { commError = item.Note; }
+//
+return commError;

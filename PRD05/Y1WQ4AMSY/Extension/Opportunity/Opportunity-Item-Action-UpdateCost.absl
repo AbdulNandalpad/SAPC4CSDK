@@ -1,0 +1,39 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Item
+		Action: UpdateCost 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+
+
+//Update cost for INdia	
+
+foreach (var res in this.OrderBy(n => n.ID))
+{
+	var cst = res.CostAmount.content;
+	var cstunit = res.ZCostUnit_KUT.content;
+	if (cstunit != 100)
+	{
+		if (!cst.IsInitial())
+		{
+			var Pc100 = cst * 100;
+			var Round = Pc100.RoundToString(2);
+			res.CostAmount.content = Numeric.ParseFromString(Round);
+			res.ZCostUnit_KUT.content = 100;
+		}
+	}
+}
+
+
+

@@ -1,0 +1,602 @@
+﻿/*
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|GENERAL INFORMATION
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|------------------------------|---------------------------------------
+*|Customer:						| Trelleborg
+*|Solution Name:				| TREL_SOLUTION
+*|SAP Business Object:			| Opportunity
+*|Node:							| Root
+*|Event:						| AfterModify
+*|----------------------------------------------------------------------
+*|Short description:
+*|	Perform custom logic at modifying Opportunity instance
+*|----------------------------------------------------------------------
+*|Where used:
+*|	When change the Opportunity fields' values, at Opportunity Quick Creation
+*|	
+*|----------------------------------------------------------------------
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*| CHANGE HISTORY
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|----------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User       | Name  - Company
+*|           Short description
+*|----------------------------------------------------------------------
+*| 1.00    | 2017-01-10    | dev_berezov	| A. Berezovski - IQuest
+*|           Initial version
+*|----------------------------------------------------------------------
+*|-----------------------------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User       | Short description
+*|-----------------------------------------------------------------------------------------
+*| 1.00    | 2019-06-03    | Shweta.Kulkarni	| Default the Territory in case not mapped
+*|-----------------------------------------------------------------------------------------
+*/
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import AP.PC.IdentityManagement.Global;
+import CommunicationServicesManagement.Global;
+import AP.PlatinumEngineering;
+import AP.PDI.bo;
+
+//Oppt item creation via CPI
+var logid = Context.GetCurrentIdentityUUID().content;
+var query_iden = Identity.QueryByElements;
+var resultData_iden;
+// 2. Selection
+var selectionParams_iden = query_iden.CreateSelectionParams();
+selectionParams_iden.Add(query_iden.UUID.content, "I", "EQ", logid.ToString());
+// Result
+resultData_iden = query_iden.ExecuteDataOnly(selectionParams_iden).GetFirst();
+if (resultData_iden.ID.content == "_C4C_DEV_ODA" && resultData_iden.ID.content == "TSS.INTEGRATION")
+{
+	return;
+}
+
+//endof Oppt item creation
+
+if (this.OOD_Routing.IsInitial())
+{
+	if (this.SalesUnitParty.IsSet())
+	{
+		var UnitPtyOOD = this.SalesUnitParty;
+		if (UnitPtyOOD.IsSet())
+		{
+			if (UnitPtyOOD.BusinessPartner.IsSet())
+			{
+				if (!UnitPtyOOD.BusinessPartner.CurrentCommon.OOD_Routing.IsInitial())
+				{
+					this.OOD_Routing = UnitPtyOOD.BusinessPartner.CurrentCommon.OOD_Routing;
+				}
+			}
+		}
+	}
+}
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area = "OpportunityAndQuotationItems";
+var LangCode = Context.GetCurrentUserLanguage();
+var Error = SeverityCode.CO_E;
+var Warning = SeverityCode.CO_W;
+
+if (this.SystemAdministrativeData.CreationDateTime.IsInitial()) 
+	this.CurrentTaskSequence.Clear();
+
+if (this.ProcessingTypeCode != "ZRFQ")
+{
+	this.valid_rfq = false;
+}
+if (!this.OpportType.IsInitial())
+{
+	this.ZOpportType_PDI.content = this.OpportType.Substring(0, 4);
+}
+else
+{
+	this.ZOpportType_PDI.content.Clear();
+}
+var CurCode;
+if (this.SalesForecast.IsSet())
+{
+	CurCode = this.SalesForecast.ExpectedRevenueAmount.currencyCode;
+}
+
+if (this.ExpectedSaleYear1.currencyCode.IsInitial())
+{
+	this.ExpectedSaleYear1.currencyCode = CurCode;
+	this.ExpectedSaleYear1_SDK.currencyCode = CurCode;
+}
+else if (this.ExpectedSaleYear1.currencyCode != CurCode)
+{
+	this.ExpectedSaleYear1.currencyCode = CurCode;
+	this.ExpectedSaleYear1_SDK.currencyCode = CurCode;
+}
+
+if (this.ExpectedSaleYear2.currencyCode.IsInitial())
+{
+	this.ExpectedSaleYear2.currencyCode = CurCode;
+	this.ExpectedSaleYear2_SDK.currencyCode = CurCode;
+}
+else if (this.ExpectedSaleYear2.currencyCode != CurCode)
+{
+	this.ExpectedSaleYear2.currencyCode = CurCode;
+	this.ExpectedSaleYear2_SDK.currencyCode = CurCode;
+}
+
+if (this.ExpectedSaleYear3.currencyCode.IsInitial())
+{
+	this.ExpectedSaleYear3.currencyCode = CurCode;
+	this.ExpectedSaleYear3_SDK.currencyCode = CurCode;
+}
+else if (this.ExpectedSaleYear3.currencyCode != CurCode)
+{
+	this.ExpectedSaleYear3.currencyCode = CurCode;
+	this.ExpectedSaleYear3_SDK.currencyCode = CurCode;
+}
+
+if (this.ExpectedSaleYear4.currencyCode.IsInitial())
+{
+	this.ExpectedSaleYear4.currencyCode = CurCode;
+	this.ExpectedSaleYear4_SDK.currencyCode = CurCode;
+}
+else if (this.ExpectedSaleYear4.currencyCode != CurCode)
+{
+	this.ExpectedSaleYear4.currencyCode = CurCode;
+	this.ExpectedSaleYear4_SDK.currencyCode = CurCode;
+}
+
+if (this.ExpectedSaleYear5.currencyCode.IsInitial())
+{
+	this.ExpectedSaleYear5.currencyCode = CurCode;
+	this.ExpectedSaleYear5_SDK.currencyCode = CurCode;
+}
+else if (this.ExpectedSaleYear5.currencyCode != CurCode)
+{
+	this.ExpectedSaleYear5.currencyCode = CurCode;
+	this.ExpectedSaleYear5_SDK.currencyCode = CurCode;
+}
+
+
+this.MKT_SEG_CODE_TRAN = this.MKT_SEG_CODE;
+if (this.MKT_SEG_CODE_TRAN == "P1")
+{
+}
+
+//Check the R&D type ,accordignly enable "Create ESR and Service Types" -- Feasibility Check
+/*var items = this.Item;
+//Iterate the items to create ESR
+if(items.Count() > 0)
+{
+	foreach (var item in items.Where(n=>n.ESR_TYPE.Matches("ESR")))
+	{
+
+				item.ESRFlag = true;
+			
+	}
+}*/
+// get the lowest SOP from product
+if (this.Item.Count() > 0)
+{
+	var item_lowest_sop = this.Item.OrderBy(n => n.ProductionStartDate).GetFirst();
+	if (item_lowest_sop.ProductionStartDate != this.ZSOP)
+	{
+		foreach (var item in this.Item)
+		{
+			item.ProductionStartDate = this.ZSOP;
+		}
+	}
+}
+
+this.OpportLevel = this.OpportunityLevel;
+if (this.OpptLayoutTrigger.IsInitial())
+{
+	this.OpptLayoutTrigger = "101";
+}
+
+var currentUser = Context.GetAssignedBusinessRoles();
+var isRole = "false";
+foreach (var res in currentUser.BusinessRoles)
+{
+	if (res.content == "ZHM_RFQ_ROLE")
+	{
+		isRole = "true";
+	}
+}
+if (this.SystemAdministrativeData.CreationDateTime.IsInitial())
+{ // if it is QC
+	if (this.ProcessingTypeCode != "ZRFQ")
+	{ // Only go in for non RFQ
+		//Start of Logic for determining the layout for opportunity - AbNa
+		if ((!this.BUS_SEG_CDE.IsInitial()) && (this.ZHoldLayout_KUT == false))
+		{
+			var BSCode = this.BUS_SEG_CDE.GetDescription();
+			if (BSCode == "HM-Healthcare & Medical" && isRole == "false")
+			{
+				//	this.ZLayoutOppt_KUT = "IND";
+				this.ZLayoutOppt_KUT = this.BUS_SEG_CDE.GetDescription();
+				this.ZHoldLayout_KUT = true;
+			}
+
+			else
+			{
+				this.ZLayoutOppt_KUT = this.BUS_SEG_CDE.GetDescription();
+				this.ZHoldLayout_KUT = true;
+			}
+		}
+		var query = ZOPPLAYOUT.QueryByElements;
+		var resultData;
+		var selectionParams = query.CreateSelectionParams();
+		if (this.ProcessingTypeCode != "ZRFQ")
+		{
+			selectionParams.Add(query.BUSSEG, "I", "EQ", this.ZLayoutOppt_KUT);//Oppt layout custom field added.
+			selectionParams.Add(query.OPPLEVEL, "I", "EQ", this.OpportunityLevel);
+		}
+		else
+		{
+			selectionParams.Add(query.BUSSEG, "I", "EQ", "RFQ");
+			//selectionParams.Add(query.OPPLEVEL, "I", "EQ", this.OpportunityLevel);
+		}
+		// Result
+		resultData = query.Execute(selectionParams).GetFirst();
+		if (resultData.IsSet())
+		{
+			this.OpptLayoutTrigger = resultData.LAYOUT;
+		}
+	}
+}
+else
+{
+	var query = ZOPPLAYOUT.QueryByElements;
+	var resultData;
+	if ((!this.BUS_SEG_CDE.IsInitial()) && (this.ZHoldLayout_KUT == false))
+	{
+		var BSCode = this.BUS_SEG_CDE.GetDescription();
+		if (BSCode == "HM-Healthcare & Medical" && isRole == "false")
+		{
+			this.ZLayoutOppt_KUT = "IND";
+			this.ZHoldLayout_KUT = true;
+		}
+
+		else
+		{
+			this.ZLayoutOppt_KUT = this.BUS_SEG_CDE.GetDescription();
+			this.ZHoldLayout_KUT = true;
+		}
+	}
+	var selectionParams = query.CreateSelectionParams();
+	if (this.ProcessingTypeCode != "ZRFQ")
+	{
+		selectionParams.Add(query.BUSSEG, "I", "EQ", this.ZLayoutOppt_KUT);
+		selectionParams.Add(query.OPPLEVEL, "I", "EQ", this.OpportunityLevel);
+	}
+	else
+	{
+		selectionParams.Add(query.BUSSEG, "I", "EQ", "RFQ");
+		//selectionParams.Add(query.OPPLEVEL, "I", "EQ", this.OpportunityLevel);
+	}
+	// Result
+	resultData = query.Execute(selectionParams).GetFirst();
+	if (resultData.IsSet())
+	{
+		this.OpptLayoutTrigger = resultData.LAYOUT;
+	}	
+}
+
+//End of Logic for determining the layout for opportunity.
+var Year1;
+var Year2;
+var Year3;
+var Year4;
+var Year5;
+if (!this.ZSOP.IsInitial())
+{
+	var SOPYear = this.ZSOP.GetYear();
+	if (!SOPYear.IsInitial())
+	{
+		if (!SOPYear.Matches("0000"))
+		{
+			var SOPyearint = Numeric.ParseFromString(SOPYear);
+			var year1 : DataType::IntegerValue;
+			year1 = SOPyearint;
+			Year1 = year1.RoundToString(0);
+			//this.Year1 =  "Expected Sales Year 1 - " +year1.RoundToString(0);
+			this.Year1 = year1.RoundToString(0);
+			var year2 : DataType::IntegerValue;
+			year2 = SOPyearint + 1;
+			Year2 = year2.RoundToString(0);
+			//this.Year2 = "Expected Sales Year 2 - " +year2.RoundToString(0);
+			this.Year2 = year2.RoundToString(0);
+			var year3 : DataType::IntegerValue;
+			year3 = SOPyearint + 2;
+			Year3 = year3.RoundToString(0);
+			//this.Year3 =  "Expected Sales Year 3 - " +year3.RoundToString(0);
+			this.Year3 = year3.RoundToString(0);
+			var year4 : DataType::IntegerValue;
+			year4 = SOPyearint + 3;
+			Year4 = year4.RoundToString(0);
+			//this.Year4 =  "Expected Sales Year 4 - " +year4.RoundToString(0);
+			this.Year4 = year4.RoundToString(0);
+			var year5 : DataType::IntegerValue;
+			year5 = SOPyearint + 4;	
+			Year5 = year5.RoundToString(0);
+			//this.Year5 =  "Expected Sales Year 5 - " +year5.RoundToString(0);
+			this.Year5 = year5.RoundToString(0);
+		}	
+	}
+}
+var getSalesCycle = this.SalesCycle;
+if (this.OpportunityLevel == "111")
+{
+	this.OpportLevel_Transient = "111";
+	if (this.SalesForecast.IsSet())
+	{
+		var ExpectedRevenueEUR;
+		if (this.SalesForecast.ExpectedRevenueAmount.currencyCode != "EUR")
+		{
+			if (this.SalesForecast.ExpectedRevenueAmount.currencyCode != "")
+			{
+				if (this.SalesForecast.ExpectedRevenueAmount.currencyCode == "USD")
+				{
+					ExpectedRevenueEUR = this.SalesForecast.ExpectedRevenueAmount;
+				}
+				else { ExpectedRevenueEUR = this.SalesForecast.ExpectedRevenueAmount.ConvertCurrency("EUR"); }
+			}
+			else
+			{
+				ExpectedRevenueEUR = this.SalesForecast.ExpectedRevenueAmount;
+			}
+		}
+		else
+		{
+			ExpectedRevenueEUR = this.SalesForecast.ExpectedRevenueAmount;
+		}
+		if (ExpectedRevenueEUR.content > 100000)
+		{
+			if (getSalesCycle.SalesCyclePhaseCode.content == "Z05" || getSalesCycle.SalesCyclePhaseCode.content == "Z06" 
+					|| getSalesCycle.SalesCyclePhaseCode.content == "Z07")
+			{
+				this.OpportLevel_Transient = "121";
+			}
+		}
+	}
+}
+// check code will be removed.
+/*	if(this.AttachmentFolder.IsSet()){
+    foreach(var doc in this.AttachmentFolder.Document){
+       // raise CSVScreenOutput.Create("I", "Processed Document", doc.Name);
+		var docName =  doc.Name;
+        var docContent = doc.FileContent.BinaryObject.content.ToString();
+
+        var line = 1;
+        var startLine =  0;
+        var endLine = -1;
+
+        while(true){
+            endLine = docContent.Find("\n", startLine);
+
+            if(endLine == -1){
+                break;
+            }
+
+        //    raise CSVScreenOutput.Create("I", "Document Line " + line.ToString() + " Content", docContent.Substring(startLine, endLine - startLine - 1));
+			var docCon = docContent;
+			var docCont =  docContent.Substring(startLine, endLine - startLine - 1);
+            line = line + 1;
+            startLine = endLine + 1;
+			}
+    }
+}*/
+
+//Log Reopen date Jira CRM-3579
+var db = this.GetFromDB();
+if (!this.Status.LifeCycleStatusCode.IsInitial())
+{
+	if ((this.Status.LifeCycleStatusCode == "1" || this.Status.LifeCycleStatusCode == "2") && (db.Status.LifeCycleStatusCode == "4" || db.Status.LifeCycleStatusCode == "5"))
+	{
+		if (!this.SalesForecast.ExpectedProcessingDatePeriod.EndDate.IsInitial())
+		{
+			this.ZReopenDate_KUT = this.SalesForecast.ExpectedProcessingDatePeriod.EndDate;
+			this.SalesForecast.ExpectedProcessingDatePeriod.EndDate.Clear();
+
+		}
+	}
+}
+//if (!this.ZLayoutOppt_KUT.IsInitial())
+//{
+//this.ZLayoutOppt_SDK_Transient = this.ZLayoutOppt_KUT.Substring(0, 2);
+//this.ZLayoutOppt_SDK = this.ZLayoutOppt_KUT.Substring(0, 2);
+//}
+//else
+//{
+//this.ZLayoutOppt_SDK_Transient.Clear();
+//}
+
+//Make channel read only if the oppt is copied from Lead
+var IsExist = "false";
+if (this.BusinessTransactionDocumentReference.Count() > 0)
+{
+	var ref = this.BusinessTransactionDocumentReference;
+	var Leaad = ref.Where(n => n.BusinessTransactionDocumentReference.TypeCode == "64");
+	if (Leaad.GetFirst().IsSet())
+	{
+		this.ZHasLead_KUT = "true";
+	}
+
+}
+
+
+//Opportunity key points exist
+if (!this.ZBackupOpptSUmmary_KUT.IsInitial())
+{
+	this.ZHasSummary_KUT = true;
+}
+else
+{
+	this.ZHasSummary_KUT = false;
+}
+
+
+//Sales Target Planning update weighted revenue
+
+var WR = this.SalesForecast.WeightedExpectedNetAmount;
+var SalesPhase = this.SalesCycle.SalesCyclePhaseCode.content;
+var PR = this.SalesForecast.ProbabilityPercent;
+var EPT = this.SalesForecast.ExpectedRevenueAmount.content;
+var calWR;
+
+if (!EPT.IsInitial())
+{
+	//if (SalesPhase == "Z01" || SalesPhase == "Z02")
+	//{
+	//calWR = ((25 / 100) * EPT);
+	//WR = calWR;
+	//
+	//}
+	//else if (SalesPhase == "Z03" || SalesPhase == "Z05")
+	//{
+	//calWR = ((50 / 100) * EPT);
+	//WR = calWR;
+	//}
+}
+// Copy Order Prob
+if (this.Status.LifeCycleStatusCode == "1" || this.Status.LifeCycleStatusCode == "2")
+{
+	var Perc = this.OrderProbability.GetDescription().ReplaceRegex("%", "");
+	if (!Perc.IsInitial())
+	{
+		this.SalesForecast.ProbabilityPercent = Numeric.ParseFromString(Perc);
+		if (this.SalesForecast.ProbabilityPercent < 65)
+		{
+			this.SalesForecast.SalesForecastCategoryCode.content = "1";
+		}
+		if (this.SalesForecast.ProbabilityPercent == 65)
+		{
+			this.SalesForecast.SalesForecastCategoryCode.content = "3";
+		}
+		if (this.SalesForecast.ProbabilityPercent == 85)
+		{
+			this.SalesForecast.SalesForecastCategoryCode.content = "2";
+		}
+	}
+}
+ 
+
+//Base currency - unified currency for reporting.
+
+//var EPTExist = this.SalesForecast;
+//var EPTAmount;
+//var EPTCurrency;
+//var EPA = EPTExist.ExpectedRevenueAmount.content;
+//var EpaDB = EPTExist.GetFromDB();
+//var DBepa = EpaDB.ExpectedRevenueAmount.content;
+//
+//if (!EPA.IsInitial() && DBepa != EPA)
+//{
+//if (EPTExist.ExpectedRevenueAmount.currencyCode != "EUR")
+//{
+//this.ZBaseCurrency_KUT = CurrencyConversion.ConvertCurrency(EPTExist.ExpectedRevenueAmount, "EUR");
+//}
+//if (EPTExist.ExpectedRevenueAmount.currencyCode == "EUR")
+//{
+//this.ZBaseCurrency_KUT = EPTExist.ExpectedRevenueAmount;
+//}
+//}
+
+if (this.OpportunityLevel == "111" && this.OOD_Routing == "SME")
+{
+	this.OpportLevel_Transient = "111";
+}
+
+//start of 5 year forecast - unified currency (EUR) for reporting.
+
+var ESY1 = this.ExpectedSaleYear1_SDK;
+var ESY2 = this.ExpectedSaleYear2_SDK;
+var ESY3 = this.ExpectedSaleYear3_SDK;
+var ESY4 = this.ExpectedSaleYear4_SDK;
+var ESY5 = this.ExpectedSaleYear5_SDK;
+var ESYDb = this.GetFromDB();
+var ESY1Db = ESYDb.ExpectedSaleYear1_SDK.content;
+var ESY2Db = ESYDb.ExpectedSaleYear2_SDK.content;
+var ESY3Db = ESYDb.ExpectedSaleYear3_SDK.content;
+var ESY4Db = ESYDb.ExpectedSaleYear4_SDK.content;
+var ESY5Db = ESYDb.ExpectedSaleYear5_SDK.content;
+
+if (!ESY1.IsInitial() || ESY1.content != ESY1Db)
+{
+	if (ESY1.currencyCode != "EUR")
+	{
+		this.EsacExpectedSalesYear1_KUT = CurrencyConversion.ConvertCurrency(ESY1, "EUR");
+	}
+	else
+	{
+		this.EsacExpectedSalesYear1_KUT = ESY1;
+	}
+}
+
+if (!ESY2.IsInitial() || ESY2.content != ESY2Db)
+{
+	if (ESY2.currencyCode != "EUR")
+	{
+		this.EsacExpectedSalesYear2_KUT = CurrencyConversion.ConvertCurrency(ESY2, "EUR");
+	}
+	else
+	{
+		this.EsacExpectedSalesYear2_KUT = ESY2;
+	}
+}
+
+if (!ESY3.IsInitial() || ESY3.content != ESY3Db)
+{
+	if (ESY3.currencyCode != "EUR")
+	{
+		this.EsacExpectedSalesYear3_KUT = CurrencyConversion.ConvertCurrency(ESY3, "EUR");
+	}
+	else
+	{
+		this.EsacExpectedSalesYear3_KUT = ESY3;
+	}
+}
+
+if (!ESY1.IsInitial() || ESY4.content != ESY4Db)
+{
+	if (ESY4.currencyCode != "EUR")
+	{
+		this.EsacExpectedSalesYear4_KUT = CurrencyConversion.ConvertCurrency(ESY4, "EUR");
+	}
+	else
+	{
+		this.EsacExpectedSalesYear4_KUT = ESY4;
+	}
+}
+
+if (!ESY5.IsInitial() || ESY5.content != ESY5Db)
+{
+	if (ESY5.currencyCode != "EUR")
+	{
+		this.EsacExpectedSalesYear5_KUT = CurrencyConversion.ConvertCurrency(ESY5, "EUR");
+	}
+	else
+	{
+		this.EsacExpectedSalesYear5_KUT = ESY5;
+	}
+}
+//End of 5 year forecast - unified currency for reporting.
+// CRM-4609 - Make Owner as Revenue Partner
+if (this.HeaderRevenueSchedule && this.RevenuePlanHeader.Count() == 0)
+{
+	var revplanHeader : elementsof Opportunity.RevenuePlanHeader;
+	var salesFC = this.SalesForecast;
+   
+	revplanHeader.DistributionAmount.content = salesFC.ExpectedRevenueAmount.content;
+	revplanHeader.DistributionAmount.currencyCode = salesFC.ExpectedRevenueAmount.currencyCode;
+
+	if (this.MainEmployeeResponsibleParty.IsSet())
+		revplanHeader.PartnerUUID = this.MainEmployeeResponsibleParty.PartyUUID;
+	else
+		revplanHeader.PartnerUUID = Context.GetCurrentIdentityUUID();
+
+	this.RevenuePlanHeader.Create(revplanHeader);
+
+}
+

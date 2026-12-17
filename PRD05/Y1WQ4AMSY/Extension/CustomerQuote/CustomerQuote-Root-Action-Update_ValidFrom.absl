@@ -1,0 +1,139 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: Update_ValidFrom 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+//Map the "Valid From" in sales quotes
+var Qstatus = this.Status.CustomerQuoteResultStatusCode;
+if(this.AprStatus == true && Qstatus == "2")
+{
+	  if(this.ValidityPeriod.IsSet())
+	  {
+		 var Date = Context.GetCurrentSystemDate();
+		  this.ValidityPeriod.TimePointPeriod.StartTimePoint.Date = Date;
+		  this.AprStatus = false;
+	  }
+}
+else
+  {
+	if((this.DocumentOutputRequest.IsSet()) && (Qstatus == "2"))
+	{
+		var OutReq = this.DocumentOutputRequest;
+	
+		if(OutReq.Item.Count() > 0)
+		{  
+			  if(OutReq.Item.Count() == 1){	
+			  var item   = OutReq.Item;
+			  if(OutReq.Item.GetFirst().IsSet())
+				{
+				var First =  OutReq.Item.OrderByDescending(n=>n.SystemAdministrativeData.CreationDateTime);
+				var Last  =  First.GetFirst();
+				//var Last = OutReq.Item.GetLast();
+				var SubmitDate = Last.SystemAdministrativeData.CreationDateTime.ConvertToDate();
+				if(SubmitDate.IsInitial())
+				{
+					var Date = Context.GetCurrentSystemDate();
+					SubmitDate = Date;
+				}
+					if(!SubmitDate.IsInitial())
+					{
+						if(this.ValidityPeriod.IsSet())
+						{
+							var StartDate = this.ValidityPeriod.TimePointPeriod.StartTimePoint.Date;
+							if(StartDate != SubmitDate)
+							{
+							 this.ValidityPeriod.TimePointPeriod.StartTimePoint.Date = SubmitDate;
+							}
+						}
+					}
+				}
+			}
+			 if(OutReq.Item.Count() > 1){	
+				var OutPutTable =  OutReq.Item.OrderBy(n=>n.SystemAdministrativeData.CreationDateTime);
+				var First  =  OutPutTable.GetFirst();
+				if(First.SystemAdministrativeData.CreationDateTime.IsInitial()){
+					var Date = Context.GetCurrentSystemDate();
+					var SubmitDate = Date;
+					if(!SubmitDate.IsInitial())
+					{
+						if(this.ValidityPeriod.IsSet())
+						{
+							var StartDate = this.ValidityPeriod.TimePointPeriod.StartTimePoint.Date;
+							if(StartDate != SubmitDate)
+							{
+							 this.ValidityPeriod.TimePointPeriod.StartTimePoint.Date = SubmitDate;
+							}
+						}
+					}
+
+				}else{
+					var Last = OutPutTable.GetLast();
+					if(!Last.SystemAdministrativeData.CreationDateTime.IsInitial()){
+						var SubmitDate = Last.SystemAdministrativeData.CreationDateTime.ConvertToDate();
+						if(!SubmitDate.IsInitial())
+						{
+							if(this.ValidityPeriod.IsSet())
+							{
+								var StartDate = this.ValidityPeriod.TimePointPeriod.StartTimePoint.Date;
+								if(StartDate != SubmitDate)
+								{
+								 this.ValidityPeriod.TimePointPeriod.StartTimePoint.Date = SubmitDate;
+								}
+							}
+						}
+					}
+				}
+			 }
+		 }	 
+	   }else{ // It is neither sent or pending 
+			 this.ValidityPeriod.TimePointPeriod.StartTimePoint.Date = Context.GetCurrentSystemDate();
+	   }
+}
+
+////Update the Buying Phase as 4 Negotiation, When Quote IS Sent to CUstomer
+//For Sales Cycle Oppotunity = Z05
+/*
+if(Qstatus == "2")
+{
+	if(this.BusinessTransactionDocumentReference.Count() > 0)
+	{
+		
+				var ref = this.BusinessTransactionDocumentReference;
+				//Fetch the opportunity ID based on the document type code 72
+				var opportunity = ref.Where(n=>n.BusinessTransactionDocumentReference.TypeCode.Contains("72"));
+				if(opportunity.GetFirst().IsSet())
+				{
+					var Oppt = opportunity.GetFirst();
+					if(Oppt.Opportunity.IsSet())
+					{
+						var OptDetails = Oppt.Opportunity;
+
+						var area = OptDetails.SalesAndServiceBusinessArea;
+						if(area.IsSet())
+						{
+							//Exclude Automotive HUB Business Segment
+							if(area.SalesTerritoryID.content != "186" && area.SalesTerritoryID.content != "185")
+							{
+
+								if(OptDetails.SalesCycle.IsSet())
+								{
+									var Cycle = OptDetails.SalesCycle;
+									//4 Negotiations
+									Cycle.SalesCyclePhaseCode.content = "Z05";
+								}
+							}
+						}
+					}
+				}
+	}
+}*/

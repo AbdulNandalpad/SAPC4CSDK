@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20211201" time="122824" uuid="DE17AE0ACCFA477FA5ED1B59A44C3E34" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_EASRDABB2E6DF50669C6/ass:DOCUMENTREFB43C4795CC61E224" type="BusinessObjectNode" d2p1:mdrsBinding="EAR_SR.DocumentRef" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_EASRDABB2E6DF50669C6" dataSource="DS" d3p1:mdrsName="EAR_SR.DocumentRef" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="DOCREFENTREF26D0E8CE220127E7" binding="DOCREF29184C0015A0DBE9" d3p1:mdrsName="DocRef" />
+      <sadl:attribute name="ZMATDOENTREFC059EBAF07BBB577" binding="ZMAT624CC413A8B3701E" d3p1:mdrsName="ZMat" />
+      <sadl:attribute name="ZURLDOENTREF69D387C95E68B5D3" binding="ZURLBFC6100630DCB43B" d3p1:mdrsName="ZUrl" />
+      <sadl:structure name="TOPAREENTREF6E40B4E2236EE460" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="IDCONTENTREF040879268C86CADF" binding="ID5B6AA03D69E6EFEB-CONTENT" d3p1:mdrsName="ID/content" />
+        <sadl:attribute name="NAMETOENTREF7F351A19FE1C7FF4" binding="NAMEA810EA9E23CAB4C3" d3p1:mdrsName="Name" />
+        <sadl:attribute name="EARIDCENTREFD43E377462691C2A" binding="EARID2E069192F96C7CAC-CONTENT" d3p1:mdrsName="EARID/content" />
+        <sadl:structure name="TOOPPONITTY5820729C2B62B694" binding="ass:TOOPPONITTY5820729C2B62B694/ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+          <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

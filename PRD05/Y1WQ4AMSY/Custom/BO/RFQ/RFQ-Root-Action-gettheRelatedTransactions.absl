@@ -1,0 +1,130 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: gettheRelatedTransactions 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+
+
+var IS_LORT : elementsof RFQ.ListofRelatedTransactions;
+var IT_LORT : collectionof RFQ.ListofRelatedTransactions;
+foreach (var THIS in this)
+{
+	if (THIS.ListofRelatedTransactions.Count() == 0) //First time Creation 
+	{
+		// If RfQ is from Opportunity
+		if (THIS.FromQuote == false)
+		{
+			//IS_LORT.
+			IS_LORT.ParentOpportunityID = THIS.ParentOpportunityID;
+			IS_LORT.OpportunityCreationDate = THIS.ToOpportunitty.SystemAdministrativeData.CreationDateTime.ConvertToDate(true);
+			IS_LORT.ParentOpportunityInquiryDate = THIS.ToOpportunitty.INQUIRYDATE;
+			IS_LORT.isMainRelatedOpportunity = true;
+			//Lets Find a Quote if its linked to the Opportunity
+			if (THIS.ToOpportunitty.BusinessTransactionDocumentReference.Where(n => n.BusinessTransactionDocumentReference.TypeCode == "30").Count() > 0)
+			{
+				foreach (var subsequent in THIS.ToOpportunitty.BusinessTransactionDocumentReference.Where(n => n.BusinessTransactionDocumentReference.TypeCode == "30"))
+				{
+					IS_LORT.QuoteID = subsequent.CustomerQuote.ID;
+					IS_LORT.QuoteInquiryDate = subsequent.CustomerQuote.ZInqDate;
+					if (IS_LORT.QuoteInquiryDate.IsInitial())
+					{
+						IS_LORT.QuoteInquiryDate = subsequent.CustomerQuote.INQUIRYDATE;
+					}
+					IS_LORT.QuoteSentDate = subsequent.CustomerQuote.ZOutDate;
+					// We need to add only when its near
+					IS_LORT.RfQConfirmedDate = THIS.RFQConfirmedOn_ClosedDate;
+					if (!THIS.RFQConfirmedOn_ClosedDate.IsInitial() && !IS_LORT.QuoteInquiryDate.IsInitial())
+					{
+						var numberofDaysDuration = IS_LORT.QuoteInquiryDate.Delta(THIS.RFQConfirmedOn_ClosedDate);
+						IS_LORT.TotalDays = numberofDaysDuration.ConvertToDays();
+					}
+					THIS.ListofRelatedTransactions.Create(IS_LORT);
+				}
+			}
+		}
+		else
+		{
+			if (THIS.FromQuote == true)
+			{
+				IS_LORT.ParentOpportunityID.content = "RfQ from Quote";
+				IS_LORT.isMainRelatedOpportunity = false;
+				IS_LORT.QuoteID = THIS.ToQuote.ID;
+				IS_LORT.QuoteInquiryDate = THIS.ToQuote.INQUIRYDATE;
+				IS_LORT.QuoteSentDate = THIS.ToQuote.ZOutDate;
+				IS_LORT.isMainRelatedQuote = true;
+				THIS.ListofRelatedTransactions.Create(IS_LORT);
+			}
+		}
+	
+		var LORT = THIS.ListofRelatedTransactions.Where(n => n.TotalDays > 0).OrderBy(n => n.TotalDays).GetFirst();
+		if(LORT.IsSet()){
+			LORT.isMainRelatedQuote = true;
+		}
+	}
+	else
+	{
+		// if there exists data, lets check if the quotes not added 
+		//if count is 1 then and else 
+		if (THIS.FromQuote == false) // If its from Quote we would have it already so no need to worry we might need data cleansing but thats it
+		{
+			if (THIS.ListofRelatedTransactions.Count() == 1)
+			{
+				//if that one line has no Quote
+				if (THIS.ListofRelatedTransactions.GetFirst().QuoteID.IsInitial())
+				{
+					if (THIS.ToOpportunitty.BusinessTransactionDocumentReference.Where(n => n.BusinessTransactionDocumentReference.TypeCode == "30").Count() > 0) // Checking opportunity has a quote
+					{
+						var i = 0;
+						foreach (var subsequent in THIS.ToOpportunitty.BusinessTransactionDocumentReference.Where(n => n.BusinessTransactionDocumentReference.TypeCode == "30"))
+						{
+							if(i== 0){
+								THIS.ListofRelatedTransactions.GetFirst().QuoteID = subsequent.CustomerQuote.ID;
+								THIS.ListofRelatedTransactions.GetFirst().QuoteInquiryDate = subsequent.CustomerQuote.ZInqDate;
+								if (THIS.ListofRelatedTransactions.GetFirst().QuoteInquiryDate.IsInitial())
+								{
+									THIS.ListofRelatedTransactions.GetFirst().QuoteInquiryDate = subsequent.CustomerQuote.INQUIRYDATE;
+								}
+								THIS.ListofRelatedTransactions.GetFirst().QuoteSentDate = subsequent.CustomerQuote.ZOutDate;
+								// We need to add only when its near
+								THIS.ListofRelatedTransactions.GetFirst().RfQConfirmedDate = THIS.RFQConfirmedOn_ClosedDate;
+								if (!THIS.RFQConfirmedOn_ClosedDate.IsInitial() && !THIS.ListofRelatedTransactions.GetFirst().QuoteInquiryDate.IsInitial())
+								{
+									var numberofDaysDuration = THIS.ListofRelatedTransactions.GetFirst().QuoteInquiryDate.Delta(THIS.RFQConfirmedOn_ClosedDate);
+									THIS.ListofRelatedTransactions.GetFirst().TotalDays = numberofDaysDuration.ConvertToDays();
+								}
+							}else{
+								IS_LORT.QuoteID = subsequent.CustomerQuote.ID;
+								IS_LORT.QuoteInquiryDate = subsequent.CustomerQuote.ZInqDate;
+								if (IS_LORT.QuoteInquiryDate.IsInitial())
+								{
+									IS_LORT.QuoteInquiryDate = subsequent.CustomerQuote.INQUIRYDATE;
+								}
+								IS_LORT.QuoteSentDate = subsequent.CustomerQuote.ZOutDate;
+								// We need to add only when its near
+								IS_LORT.RfQConfirmedDate = THIS.RFQConfirmedOn_ClosedDate;
+								if (!THIS.RFQConfirmedOn_ClosedDate.IsInitial() && !IS_LORT.QuoteInquiryDate.IsInitial())
+								{
+									var numberofDaysDuration = IS_LORT.QuoteInquiryDate.Delta(THIS.RFQConfirmedOn_ClosedDate);
+									IS_LORT.TotalDays = numberofDaysDuration.ConvertToDays();
+								}
+							}
+							i = i + 1;
+						}
+					}
+				}
+			}
+		}
+	}
+}
+

@@ -1,0 +1,211 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: Root
+		Action: CheckConsistency 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+
+
+// Mandatory validation
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area = "OpportunityAndESRItems";
+var LangCode = Context.GetCurrentUserLanguage();
+var Error = SeverityCode.CO_E;
+var Warning = SeverityCode.CO_W;
+var AttachmentExists;
+
+
+if (this.ServiceType.content.Matches("001"))
+{
+	//Reason For Rejection
+	this.ESRConsistent = false;
+	if ((this.SubmitFlag == false) && (this.UStatus.content.Matches("03")) && (!this.Owner.IsInitial()))
+	{
+		if ((!this.UStatus.content.Matches("05")) || (!this.UStatus.content.Matches("06")))
+		{
+			if (this.Spring.IsInitial())
+			{
+				this.SubmitFlag = false;
+				this.ESRConsistent = false;
+				this.IsRequestor = false;
+				params.Clear();
+				params.Add(" Reason For Rejection ");
+				locMsg = LocalizedMessageUtils.getMessage(area, 14, LangCode, params, "The field (&1) is mandatory to reject the form", Warning);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			}
+			else
+			{
+				this.IsRequestor = true;
+			}
+		}
+	}
+
+
+	if (!this.FuncNote.IsInitial())
+	{
+		raise Msg.Create("W", "Please add a sketch in attachments. Surface Specifications according to TBS00051 / 52 / 63");
+	}
+			
+	if (this.ReleaseType.content.IsInitial() && this.ServiceType.content.Matches("001"))
+	{
+		params.Clear();
+		params.Add(" Drawing Release Type ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 6, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	}
+			
+	if (this.FrameType.IsInitial() && this.ServiceType.content.Matches("001"))
+	{
+		params.Clear();
+		params.Add(" Drawing Frame Type ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 6, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	}
+	if (this.ProductCategoryInternalID.IsInitial() && this.ServiceType.content.Matches("001"))
+	{
+		params.Clear();
+		params.Add(" Article Group Code ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 6, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	}
+	if (this.MaterialType.IsInitial() && this.ServiceType.content.Matches("001"))
+	{
+		params.Clear();
+		params.Add(" Material Type ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 6, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	}
+	if (this.Tolerance.IsInitial() && this.ServiceType.content.Matches("001"))
+	{
+		params.Clear();
+		params.Add(" Tolerance Standard ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 6, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	}
+	if ((this.ConfLevel.IsInitial()) && (this.Confidential == true))
+	{
+		params.Clear();
+		params.Add(" Confidentiality Level ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 6, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	}
+			
+
+	if (this.ExpectedProcessingDatePeriod.DueDate.IsInitial())
+	{
+		params.Clear();
+		params.Add(" Due Date ");
+		locMsg = LocalizedMessageUtils.getMessage(area, 6, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	}
+	else
+	{
+		if (this.ExpectedProcessingDatePeriod.DueDate.LessThan(Context.GetCurrentUserDate()))
+		{
+			params.Clear();
+			params.Add("Due Date");
+			locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "(&1) cannot be in the Past.", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		}
+	}
+
+	//AttachmentCount = this.Attachments.DocumentList.Count();
+	if (this.Attachments.IsSet())
+	{
+		AttachmentExists = this.Attachments.AttachmentExistsIndicator;
+			
+		if (AttachmentExists == false)
+		{
+			params.Clear();
+			raise Msg.Create("W", "Please add atleast one attachment of PDF drawings or 3D model");
+		}
+	}
+	else
+	{
+		raise Msg.Create("W", "Please add atleast one attachment of PDF drawings or 3D model");
+	}
+
+	if (this.SealType.IsInitial() && this.ServiceType.content.Matches("001")) 
+	{
+		raise Msg.Create("E", "Missing mandatory field Priority by key user.");
+	}
+
+	//Drawing Creation Form Enhancement
+	if ((this.Thick == true) && (this.Thickness.IsInitial()))
+	{raise Msg.Create("W", "Missing Article Group Dimension(Thickness) by key user."); }
+	else if ((this.Wid == true) && (this.Width.IsInitial())) 
+	{ raise Msg.Create("W", "Missing Article Group Dimension(Width) by key user."); }
+	else if ((this.Lenth == true) && (this.Length.IsInitial()))
+	{ raise Msg.Create("W", "Missing Article Group Dimension(Length) by key user."); }
+	else if ((this.Indim == true) && (this.In_Diam.IsInitial()))
+	{ raise Msg.Create("W", "Missing Article Group Dimension(Inside Diameter) by key user."); }
+	else if ((this.Outdim == true) && (this.Out_Diam.IsInitial()))
+	{ raise Msg.Create("W", "Missing Article Group Dimension(Outside Diameter) by key user."); }
+			  
+
+	//Based on the status = Assigned, Make the consistency field enabled 
+	if (this.UStatus.content == "01" || this.UStatus.content == "02")
+	{
+		if ((!this.ReleaseType.IsInitial()) && 
+				(!this.SealType.IsInitial()) &&
+				(!this.FrameType.IsInitial()) && 
+				(!this.ProductCategoryInternalID.IsInitial()) &&
+			    (!this.Tolerance.IsInitial()) &&
+				(!this.ExpectedProcessingDatePeriod.DueDate.IsInitial()) && 
+				(!this.MaterialType.IsInitial()) && (this.ServiceType.content.Matches("001")))
+		{
+			if ((this.Confidential == true) && (!this.ConfLevel.IsInitial()) || (this.Confidential == false))
+			{
+				this.ESRConsistent = true;
+			}
+			else
+			{
+				this.ESRConsistent = false;
+			}
+		}
+	}
+	else
+	{
+		this.ESRConsistent = false;
+	}
+	
+	//Only if"Check Consistency" action is clicked
+	if (this.ServiceType.content != "001")
+	{
+		this.ESRConsistent = true;
+		if (this.UStatus.content != "01" && this.UStatus.content != "02")
+		{
+			this.ESRConsistent = false;
+		}
+	}
+	if ((this.ConsistentMes == true) && (this.ESRConsistent == true))
+	{
+		raise Msg.Create("S", "Form is Consistent");
+	}
+	else
+	{
+		this.ConsistentMes = false;
+	}
+	this.SubmitFlag = false;
+}
+else if (this.ServiceType.content.Matches("002"))
+{
+	this.FEAConsistency();
+}
+else
+{
+	this.RDMSConsistency();
+}

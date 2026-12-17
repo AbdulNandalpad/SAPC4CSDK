@@ -1,0 +1,58 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Activity
+		Node: Root
+		Action: redetParties 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.PDI.bo as PDI;
+
+var txn = this;
+var txnParties;
+var Acntparties;
+//Check whether Transaction is having any Parties
+if (txn.Party.Count() > 0)
+{
+	txnParties = txn.Party;
+}
+else
+{
+	return;
+}
+
+//PartyUtils.RedetermineSalesTeam("ACTVTY", this.UUID);
+//If Activity is having Account
+if (txn.MainActivityParty.IsSet())
+{
+	if (txn.MainActivityParty.Customer.IsSet())
+	{
+		if (txn.MainActivityParty.Customer.CurrentEmployeeResponsible.Count() > 0)
+		{
+			Acntparties = txn.MainActivityParty.Customer.CurrentEmployeeResponsible;
+			foreach (var txnpart in txnParties)
+			{
+				if (txnpart.DeterminationMethodCode != "1")
+				{
+					var PrtyCde : String;
+					PrtyCde = txnpart.RoleCode;
+					//Compare party with same role, if exist and different update with the new one
+					var SlsEmp = Acntparties.Where(p => p.PartyRoleCode == PrtyCde);
+					if (SlsEmp.Count() > 0)
+					{
+						if (SlsEmp.GetFirst().Employee.BusinessPartnerSolutionExtensions.BusinessPartner.InternalID != txnpart.PartyID.RemoveLeadingZeros())
+						{
+							txnpart.PartyUUID = SlsEmp.GetFirst().Employee.BusinessPartnerSolutionExtensions.BusinessPartner.UUID.content;
+						}
+					}
+				}
+			}
+		}
+	}
+}

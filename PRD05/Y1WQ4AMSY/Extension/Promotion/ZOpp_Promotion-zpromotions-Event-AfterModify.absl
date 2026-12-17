@@ -1,0 +1,54 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ZOpp_Promotion
+		Node: zpromotions
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.PDI.bo;
+var getPID : String;
+foreach (var res in this)
+{
+	getPID = res.ZPromotionID.content.RemoveLeadingZeros();
+	var getPromotion = Promotion.Retrieve(getPID);
+	var getOpp = Opportunity.Retrieve(res.ToRoot.ZOppID);
+	if (getPromotion.IsSet())
+	{
+		res.ZPromotionName.content = getPromotion.Name.content;
+		res.toPromotion = getPromotion;
+	}
+	if (getOpp.IsSet())
+	{
+		if (getPID == "653")
+		{
+			getOpp.ZRelevant4IS = true;
+		}
+		res.toOpportunity = getOpp;
+
+
+		getOpp.ZIC.content = getPID;
+
+
+		if (getOpp.ZICString.IsInitial())
+		{
+			getOpp.ZICString = getPID;
+		}
+		else
+		{
+			getOpp.ZICString = getOpp.ZICString + "," + getPID;
+		}
+
+	}
+}

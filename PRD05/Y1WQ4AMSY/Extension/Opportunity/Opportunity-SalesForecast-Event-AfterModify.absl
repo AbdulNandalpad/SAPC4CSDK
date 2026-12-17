@@ -1,0 +1,65 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: SalesForecast
+			
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+
+//var EPTExist = this.SalesForecast;
+var EPTAmount;
+var EPTCurrency;
+var EPA = this.ExpectedRevenueAmount.content;
+var EPACurr = this.ExpectedRevenueAmount.currencyCode;
+var EpaDB = this.GetFromDB();
+var DBepa = EpaDB.ExpectedRevenueAmount.content;
+
+if ((!EPA.IsInitial()) || (DBepa != EPA))
+{
+	if (this.ExpectedRevenueAmount.currencyCode != "EUR")
+	{
+		this.ToParent.ZBaseCurrency_KUT = CurrencyConversion.ConvertCurrency(this.ExpectedRevenueAmount, "EUR");
+	}
+	if (this.ExpectedRevenueAmount.currencyCode == "EUR")
+	{
+		this.ToParent.ZBaseCurrency_KUT.content = EPA;
+		this.ToParent.ZBaseCurrency_KUT.currencyCode = EPACurr;
+	}
+}
+
+// Start Of Insert for CRM-4458
+var TotAprvl : DecimalValue;
+var Oppty = this.ToParent;
+var OpptySF = this;
+if (Oppty.OpportunityLevel != "101" && OpptySF.IsSet())
+{
+	var LnkdQts = Oppty.BusinessTransactionDocumentReference.Where
+				   (b => b.BusinessTransactionDocumentReference.TypeCode.Contains("30") &&
+					b.BusinessTransactionDocumentRelationshipRoleCode == "2");  //Consider Successor Quotes
+	foreach (var LnkdQut in LnkdQts)
+	{
+		// Consider Approval Total of Non-lost Quotes
+		var Qut = LnkdQut.CustomerQuote;
+		if (Qut.Status.CustomerQuoteResultStatusCode != "4")
+			TotAprvl = TotAprvl + Qut.ApprovalTotal.content;
+	}
+	foreach (var LnkdQut in LnkdQts)
+	{
+		if (OpptySF.ExpectedRevenueAmount.content < TotAprvl)
+		{
+			LnkdQut.CustomerQuote.IsOptyEPTLess = true;
+		}
+		else
+		{
+			LnkdQut.CustomerQuote.IsOptyEPTLess = false;
+		}
+	}
+}
+// End Of Insert for CRM-4458

@@ -1,0 +1,473 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ServiceRequest
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import AP.PC.IdentityManagement.Global;
+
+
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var area = "Adding Supplier";
+var LangCode = Context.GetCurrentUserLanguage();
+var Error = SeverityCode.CO_E;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+
+//Start of Logic for status update - SalesCompleted
+//handled with Workflow rule
+//if ((this.CreditDebitNoteType == "101" || this.CreditDebitNoteType == "131") && (this.ZSalescompleted_KUT == false))
+//{
+//if ((this.Status.ApprovalStatusCode == "2" || this.Status.ApprovalStatusCode == "4") && (!this.ReasonCode.IsInitial() && !this.CreditDebitValue.IsInitial()))
+//{
+//this.ServiceTerms.ServiceRequestUserLifeCycleStatusCode = "Y1";
+//this.ZSalescompleted_KUT = true;
+//
+//}
+//
+//}
+//End of logic for status update
+
+var InvPtyRoles : collectionof PartyRoleCode;
+var InvPty = this.Party;
+var bp = this.BuyerParty;
+var thisBPDB = this.BuyerParty.GetFromDB();
+//Map the Conglomerate as account team member 
+if (this.Party.GetFirst().IsSet())
+{
+	var RegD = this.Party.Where(n => n.RoleCode.Contains("ZCON"));
+	if (!RegD.GetFirst().IsSet())
+	{
+		var ProsParty = this.BuyerParty;
+		if (ProsParty.IsSet())
+		{
+			var party = ProsParty.Party;
+			if (party.IsSet())
+			{
+				if (party.Customer.IsSet())
+				{
+					var customer = party.Customer;
+					var Id = customer.InternalID;
+
+					var BPHierQry = BusinessPartnerHierarchy.Group.QueryByElements;
+					var BPHierPrm = BPHierQry.CreateSelectionParams();
+					BPHierPrm.Add(BPHierQry.BusinessPartnerInternalID, "I", "EQ", Id);
+					var BPHierRst = BPHierQry.Execute(BPHierPrm);
+
+					if (!BPHierRst.Count().IsInitial())
+					{
+						var BPHierPar = BPHierRst.GetFirst().ParentGroup;
+						if (!BPHierPar.Count().IsInitial())
+						{
+							var ParBP = BPHierPar.GetFirst().BusinessPartner;
+							if (!ParBP.Count().IsInitial())
+							{
+								var ParBPnode = ParBP.GetFirst().BusinessPartner;	
+								var Cgl_Act = ParBPnode.InternalIDNoAlphaConversion;
+								//Check if the account team has Conglomerate Account
+								if (!Cgl_Act.IsInitial())
+								{	
+									var lv_cong : elementsof this.Party;
+									//Create a party with "Conglomerate" as role code	
+									lv_cong.RoleCode = "ZCON";
+									lv_cong.PartyKey.PartyID.content = Cgl_Act;
+									this.Party.Create(lv_cong);
+								}
+							}
+						}	
+					}
+				}
+			}
+		}
+	}
+}
+
+
+var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+
+// Check only on initial creation
+if (this.SystemAdministrativeData.CreationDateTime == this.SystemAdministrativeData.LastChangeDateTime)
+{
+	// Case 1: Created from Outlook add-in
+	if (this.ZlistFromOutlook == "Yes")
+	{
+		// Do NOT clear – just track & normalize flags
+		this.ZCreatedFromOutlook = true;   // track that original source was Outlook
+		this.ZlistFromOutlook = "No";    // reset so that copies will be treated as normal
+	}
+	else
+	{
+		// Case 2: All other creations (manual, copy from any complaint, etc.)
+		// -> keep your existing Ident logic exactly as is
+		if (Ident.Person.IsSet() && Ident.ID.content.Trim() != "TSS.INTEGRATION")
+		{  
+			this.CAQNo.Clear(); 
+			this.CAQPosition.Clear();
+			this.Item.Delete();
+			this.Compaint_RMANo1.Clear();
+			this.DeliveryBlock.Clear();
+			this.CreditDebitNoteNo.Clear();
+			this.CreditDebitValue.Clear();
+			this.RMAStatus.Clear();
+			this.CreditStatus.Clear();
+			this.ReasonCode.Clear();
+			this.CreditDebitNoteType.Clear();
+			this.ReturnOrderDeliveryNumber.Clear();
+			this.CustomerItemNo.Clear();
+
+			this.ZApprovalTrigger = false;   // Added for CRM-4947
+			this.SendtoApproval = "111";   // Added for CRM-4947
+
+			// For non-Outlook creations, make sure flags are neutral
+			this.ZCreatedFromOutlook = false;   // or "No"
+			this.ZlistFromOutlook = "No";
+			this.ZFlag4salescompleted = false;
+			this.ZSubmittedForapproval = false;
+			this.FinanceApprovalStatus.Clear();
+
+		}
+	}
+}
+
+// Start Of Insert for CRM-4618
+if ((Ident.Person.IsSet() && Ident.ID.content.Trim() == "TSS.INTEGRATION"))
+{ 
+	var StsDB = this.ServiceTerms.GetFromDB();
+	var StsUDB = StsDB.ServiceRequestUserLifeCycleStatusCode;
+	var Sts = this.ServiceTerms.ServiceRequestUserLifeCycleStatusCode;
+	if (Sts != StsUDB)
+	{
+		if (StsUDB == "5") // Removed Y1, Y2, Y3 for CRM-5074
+		{
+			this.ServiceTerms.ServiceRequestUserLifeCycleStatusCode = StsUDB;    
+		}
+	}
+}
+// End Of Insert for CRM-4618
+// Customer Service Manager Party
+if (this.Status.ServiceRequestLifeCycleStatusCode != "3")
+{
+	if (this.Status.ServiceRequestLifeCycleStatusCode != "4")
+	{
+		if (PartyUtils.isNotPartyRolePresent(InvPtyRoles, "71"))
+		{
+			var EmpResp = this.ProcessorParty;
+			var TeamLeadEmpID;
+			if (this.SalesUnitParty.IsSet())
+			{
+				var salesUnit = this.SalesUnitParty.PartyKey.PartyID.content;
+				if (salesUnit == "TSSCANADA" || salesUnit == "TSSSEGCHETRAOPER")
+				{
+					TeamLeadEmpID = ApproverPartyUtils.getCompTopSalesManagerID(EmpResp.PartyUUID);
+				}
+				else if (salesUnit == "TSSINDIA" || salesUnit == "TSSAEROHUBAPACIN" || salesUnit == "TSSHMINDIA" || salesUnit == "TMSLSINDIA")
+				{
+					// Determine the Segment manager based on Outside Sales Rep
+					var acntOUTS = this.BuyerParty.Party.Customer.CurrentEmployeeResponsible.Where(n => n.PartyRoleCode == "ZOUTS").GetFirst();
+					if (acntOUTS.IsSet())
+					{
+						TeamLeadEmpID = ApproverPartyUtils.getCompTeamLeadInternalID(acntOUTS.Employee.BusinessPartnerSolutionExtensions.BusinessPartnerUUID);
+					}
+				}
+				else
+				{	
+					if (EmpResp.IsSet()) { TeamLeadEmpID = ApproverPartyUtils.getCompTeamLeadInternalID(EmpResp.PartyUUID); }
+				}
+				var TeamLead = InvPty.Where(n => n.RoleCode.Matches("71"));
+				if (TeamLead.Count() == 0)
+				{
+					if (!TeamLeadEmpID.content.IsInitial())
+					{
+						var PtyTmpl : elementsof ServiceRequest.Party;
+						PtyTmpl.PartyKey.PartyID.content = TeamLeadEmpID.content.RemoveLeadingZeros();
+						PtyTmpl.RoleCode = "71";
+						var TeamLeadParty = this.Party.Create(PtyTmpl);
+						if (TeamLeadParty.IsSet()) InvPty.Add(TeamLeadParty);
+					}
+				}
+			}
+		}
+	}
+} 
+
+
+//Adding Pickslip data to be printed 
+if (this.PickSlipData.Count() > 0)
+{
+	this.numberofPickupLine = this.PickSlipData.Count();
+	this.PrbatchNo.Clear();
+	this.prCustomerBatch.Clear();
+	this.prcurrentDate.Clear();
+	this.prdeliveryDate.Clear();
+	this.PrdeliveryNote.Clear();
+	this.PrdeliveryQuan.Clear();
+	this.prdeliveryQuan_UOM.Clear();
+	this.prinvoiceNo.Clear();
+	this.prorderNo.Clear();
+	this.Prpos.Clear();
+	this.prPlant.Clear();
+	foreach (var pickslip in this.PickSlipData)
+	{
+		this.PrbatchNo = this.PrbatchNo.Concatenate(pickslip.batchNo.RemoveLeadingZeros() + "|");
+		this.prcurrentDate = this.prcurrentDate.Concatenate(pickslip.currentDate_String + "|");
+		this.prdeliveryDate = this.prdeliveryDate.Concatenate(pickslip.deliveryDate.ToString() + "|");
+		this.PrdeliveryNote = this.PrdeliveryNote.Concatenate(pickslip.deliveryNote.RemoveLeadingZeros() + "|");
+		this.PrdeliveryQuan = this.PrdeliveryQuan.Concatenate(pickslip.deliveryQuan.content.ToString() + "|");
+		this.prdeliveryQuan_UOM = this.prdeliveryQuan_UOM.Concatenate(pickslip.deliveryQuan.unitCode + "|");
+		this.prinvoiceNo = this.prinvoiceNo.Concatenate(pickslip.invoiceNo.RemoveLeadingZeros() + "|");
+		this.prorderNo = this.prorderNo.Concatenate(pickslip.orderNo.RemoveLeadingZeros() + "|");
+		this.Prpos = this.Prpos.Concatenate(pickslip.pos.RemoveLeadingZeros() + "|");
+		this.prCustomerBatch = this.prCustomerBatch.Concatenate(pickslip.custBatch.RemoveLeadingZeros() + "|");
+		this.prPlant = this.prPlant.Concatenate(pickslip.Plant.RemoveLeadingZeros() + "|");
+	}
+	this.PrbatchNo = this.PrbatchNo.TrimRight("|");
+	this.prcurrentDate = this.prcurrentDate.TrimRight("|");
+	this.prdeliveryDate = this.prdeliveryDate.TrimRight("|");
+	this.PrdeliveryNote = this.PrdeliveryNote.TrimRight("|");
+	this.PrdeliveryQuan = this.PrdeliveryQuan.TrimRight("|");
+	this.prdeliveryQuan_UOM = this.prdeliveryQuan_UOM.TrimRight("|");
+	this.prinvoiceNo = this.prinvoiceNo.TrimRight("|");
+	this.prorderNo = this.prorderNo.TrimRight("|");
+	this.Prpos = this.Prpos.TrimRight("|");
+	this.prPlant = this.prPlant.TrimRight("|");
+	this.prCustomerBatch = this.prCustomerBatch.TrimRight("|");
+}
+// General Manager (Sales Manager) Approver Party//ZSALESMG
+/*
+if (PartyUtils.isNotPartyRolePresent(InvPtyRoles, "71"))
+ {
+	var GenMgrPartyID;
+	var EmpResp = this.ProcessorParty;
+	if (EmpResp.IsSet()) {	GenMgrPartyID = ApproverPartyUtils.getTopSalesManagerID(EmpResp.PartyUUID); }
+	var Mangr = InvPty.Where(n=>n.RoleCode.Matches("71"));
+	if(Mangr.Count() == 0)
+	{
+	if (!GenMgrPartyID.content.IsInitial())
+	 {
+		var PtyTmpl	: elementsof ServiceRequest.Party;
+		PtyTmpl.PartyKey.PartyID.content	= GenMgrPartyID.content.RemoveLeadingZeros();
+		PtyTmpl.RoleCode					= "71";
+		var gmParty = this.Party.Create(PtyTmpl);
+		if (gmParty.IsSet())	InvPty.Add(gmParty);
+	}
+	}
+ }*/
+
+//Start of populating account external id AbNa
+if (bp.IsSet())
+{
+	//if (thisBPDB.PartyKey.PartyID.content != bp.PartyKey.PartyID.content)
+	//{
+
+	var query = Customer.QueryByIdentification;
+	var resultData;
+	// 2. Selection
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.InternalID, "I", "EQ", bp.PartyKey.PartyID.content.RemoveLeadingZeros());
+	// Result
+	resultData = query.Execute(selectionParams).GetFirst();
+	if (resultData.IsSet())
+	{
+		// Fetch SAP Business System 
+
+		var queryforRS = CommunicationSystem.ParticipatingBusinessSystem.QueryByElements;
+		// 2. Selection
+		var selectionParamsRS = queryforRS.CreateSelectionParams();
+		selectionParamsRS.Add(queryforRS.ID.content, "I", "EQ", "SAP");
+		// Result
+		var resultDataRS = queryforRS.ExecuteDataOnly(selectionParamsRS);
+		if (resultDataRS.Count() > 0)
+		{
+			var SAPUUID1 = resultDataRS.GetFirst();
+			var SUUID = SAPUUID1.UUID;
+			var obj = resultData.ObjectIdentifierMapping.Where(o => o.RemoteIdentifierDefiningSchemeCode == "918" && o.RemoteBusinessSystemUUID.content == SUUID.content);
+			if (obj.Count() > 0)
+			{
+				this.ZCustomerExID = obj.GetFirst().RemoteObjectID.content;
+			}
+			else if (resultData.ObjectIdentifierMapping.Count() > 0)
+			{
+				this.ZCustomerExID = resultData.ObjectIdentifierMapping.GetFirst().RemoteObjectID.content;
+			}
+		}
+
+	}
+}
+
+//End of populating account external id
+
+//Start Indicator for approval process ZApprovalTrigger - AbNa
+// Commenting just for the moment
+/*
+if (this.CreditDebitNoteType == "101" || this.CreditDebitNoteType == "131")
+{
+	this.ZApprovalTrigger = true;
+}
+else
+{
+	this.ZApprovalTrigger = false;
+}
+*/
+//End of Indicator for approval process
+
+
+// Fetch Pickslip data when Status becomes Z8
+
+
+
+//Direct shipment supplier not found
+if (this.TypeofComplaint == "3")
+{
+	var InvPartyRoles : collectionof PartyRoleCode;
+	var InvoPty = this.Party;
+	if (this.Party.GetFirst().IsSet())
+	{
+		var Supplier1 = InvoPty.Where(n => n.RoleCode.Matches("29"));
+		if (Supplier1.Count() != 0)
+		{
+			locMsg = LocalizedMessageUtils.getMessage(area, 4, LangCode, params, "Supplier not found, you can add manually", Error);
+		}
+	}
+}
+
+
+// Check the External ID
+foreach (var res in this.ServiceReferenceObject)
+{
+	if (res.MainIndicator == true)
+	{
+		if (res.Material_V1.IsSet())
+		{
+			if (res.Material_V1.ObjectIdentifierMapping.Count() > 0)
+			{
+				this.prodExtID_Form = res.Material_V1.ObjectIdentifierMapping.GetFirst().RemoteObjectID.content;
+			}
+		}
+	}
+}
+
+//Start Of Change CRM-4562
+//Start Of Insert for CRM-4634
+if (this.SystemAdministrativeData.CreationDateTime == this.SystemAdministrativeData.LastChangeDateTime)
+{
+	if (this.GetFromDB().IsInitial())
+	{
+		if (this.SalesAndServiceBusinessArea.IsSet())
+		{
+			if (this.SalesAndServiceBusinessArea.SalesOrganisationID.Contains("AERO")) //Only for AERO Orgs
+			{
+				if (this.TypeofComplaint == "2")  // Technical Complaint
+				{
+					this.Z8dreq_list = "01";  // Yes
+				}
+				else if (this.TypeofComplaint == "1" || this.TypeofComplaint == "4") // Commercial/Logistical Complaint
+				{
+					this.Z8dreq_list = "00";  //No
+				}
+			}
+		}
+	}
+}
+//End Of Insert for CRM-4634
+if (this.Z8dreq_list == "01")
+{
+	this.Requested8D = true;
+}
+else
+{
+	this.Requested8D = false;
+}
+// End Of Change CRM-4562
+//Start Of Changes for Returns Process
+var isCreation = (this.SystemAdministrativeData.CreationDateTime == this.SystemAdministrativeData.LastChangeDateTime);
+var allowAutoCalcNow = true;
+
+// If created via Outlook list with "No", then during creation skip clear logic
+if (isCreation && this.ZlistFromOutlook == "No")
+{
+	allowAutoCalcNow = false;
+}
+
+// Auto-calc CreditDebitValue logic
+if (this.TypeofComplaint == "1" && this.CreditDebitNoteNo.IsInitial())
+{
+	if ((!isCreation && allowAutoCalcNow)                         // after creation: recalc allowed
+	  || (isCreation && allowAutoCalcNow && this.CreditDebitValue.content.IsInitial())) // at creation: only if empty
+	{
+		var sum : Amount;
+		sum.content = 0;
+		if (this.Item.Count() > 0)
+		{
+			foreach (var it in this.Item)
+			{
+				if (!it.TotalCredit.IsInitial())
+				{
+					if (sum.currencyCode.IsInitial())
+					{
+						sum.currencyCode = it.TotalCredit.currencyCode;
+					}
+					sum.content = sum.content + it.TotalCredit.content;
+				}
+			}
+
+			this.CreditDebitValue = sum;
+		}
+	}
+
+}
+
+if (this.MainServiceReferenceObject.IsSet() && this.Item.Count() > 0)
+{
+	var MainProd = this.MainServiceReferenceObject.MaterialKey.ProductID;
+	foreach (var Prod in this.Item)
+	{
+		if (Prod.ItemProduct.ProductInternalID.content == MainProd.content)
+		{
+			if (Prod.Status.ExternalFollowUpProcessingReleaseStatusCode == "3")
+			{
+				this.QuantityComplained.content = Prod.FirstFulfilledItemScheduleLine.Quantity.content;
+				this.QuantityComplained.unitCode = Prod.FirstFulfilledItemScheduleLine.Quantity.unitCode;
+			}
+		}
+	}
+}
+
+var TktDB = this.GetFromDB();
+if (!TktDB.IsInitial() && TktDB.DeliveryBlock == "ZB" && this.DeliveryBlock == "NZB")
+{
+	this.ReleaseDeliveryBlock();
+}
+
+if (this.TypeofComplaint == "1")
+{
+	this.WithGoodsMovement = false;
+}
+
+//End Of Changes for Return Process
+// CRM-5263 : Sync the Custom Approval Status
+if (this.ZApprovalTrigger)
+{
+	this.ZApprovalStatus = this.Status.ApprovalStatusCode;
+}
+else
+{
+	//Actually Approval flow is not triggered yet
+	this.ZApprovalStatus = "1";
+}
+if (!this.CustomerDefectDescription.IsInitial())
+{
+	this.CustomerDefectDescription = StringFunctions.ZADSRENDER_TRANSFORMATION(this.CustomerDefectDescription);
+	this.CustomerClaimNo = StringFunctions.ZADSRENDER_TRANSFORMATION(this.CustomerClaimNo);
+}

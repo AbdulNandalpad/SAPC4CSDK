@@ -1,0 +1,66 @@
+﻿import ABSL;
+import AP.Common.GDT;
+
+var Cust;
+var Root = this.ToRoot;
+
+// Check if account/customer is set for the Quote
+var buyerParty = Root.BuyerParty.GetFirst();
+if (buyerParty.IsSet())
+{
+	var party = buyerParty.Party;
+	if (party.IsSet()) Cust = party.Customer;
+}
+
+// Read the currency stored at customer side
+//var CustCurr : CurrencyCode;
+//if (Cust.IsSet()) CustCurr = Cust.CurrentCommon.CURRENCY;
+//
+//// Override the Quote's currency in case the assigned customer has an explicit currency defined
+//if (!CustCurr.IsInitial()) {
+//var pricingTerms = Root.PricingTerms.GetFirst();
+//if (pricingTerms.IsSet()) pricingTerms.CurrencyCode = CustCurr;
+//}
+
+
+// Invoke Partner Determination 
+if (Root.GetFirst().SystemAdministrativeData.LastChangeDateTime.IsInitial())
+{ // IN QC if seomthing is changed
+	if (Root.GetFirst().invokePartyDet == false) { Root.GetFirst().invokePartyDet = true; }
+	else { Root.GetFirst().invokePartyDet = false; }
+}
+
+if (Root.GetFirst().SystemAdministrativeData.LastChangeDateTime.IsInitial())
+{
+	if (Root.GetFirst().ProductRecipientParty.IsSet())
+	{
+		if (Root.GetFirst().ProductRecipientParty.PartyKey.PartyID.content != Root.GetFirst().oldShipTo.content)
+		{
+			Root.GetFirst().customPartyDet = false;
+			Root.GetFirst().oldShipTo.content = Root.GetFirst().ProductRecipientParty.PartyKey.PartyID.content;
+		}
+		if (Root.GetFirst().BuyerParty.PartyKey.PartyID.content != Root.GetFirst().oldBuyer.content)
+		{
+			Root.GetFirst().customPartyDet = false;
+			Root.GetFirst().oldBuyer.content = Root.GetFirst().BuyerParty.PartyKey.PartyID.content;
+		}
+	}
+}
+
+foreach (var resp in this.Where(n => n.RoleCode == "39"))
+{
+
+	var curreRespID = resp.PartyKey.PartyID.content;
+	var respDB = Root.EmployeeResponsibleParty.GetFromDB();
+	if (respDB.Count() > 0)
+	{
+		var respDBID = respDB.GetFirst().PartyKey.PartyID.content;
+		if (curreRespID != respDBID)
+		{
+			foreach (var party in Root.Party.Where(n => n.RoleCode == "71" || n.RoleCode == "ZGM"))
+			{
+				party.Delete();
+			}
+		}
+	}
+}

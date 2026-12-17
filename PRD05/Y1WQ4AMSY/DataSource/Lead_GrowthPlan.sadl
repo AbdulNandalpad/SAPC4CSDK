@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20230512" time="171300" uuid="4853DACC1D424876859E1D2CA95EC1FB" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="LEAD/ass:Y1WQ4AMSY_GBA06165070B16942" type="BusinessObjectNode" d2p1:mdrsBinding="Lead.GrowthPlan" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="LEAD" dataSource="DS" d3p1:mdrsName="Lead.GrowthPlan" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="GPYEARTHPLANA37CBE78F55EEDEF" binding="GPYEAR01CE937916454E16" d3p1:mdrsName="GPYear" />
+      <sadl:attribute name="GPAMOUTHPLAN16D507B1158A79EA" binding="GPAMOUNTB40151091C244DC9-CURRENCY_CODE" d3p1:mdrsName="GPAmount/currencyCode" />
+      <sadl:attribute name="GPAMOUTHPLANE9741FBC6B5AE2E2" binding="GPAMOUNTB40151091C244DC9-CONTENT" d3p1:mdrsName="GPAmount/content" />
+      <sadl:structure name="TOPARETHPLAN2A6D0B4DFCC5DEB6" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="UUIDCOTHPLAN8D9E7C3703CBA4F6" binding="UUID-CONTENT" d3p1:mdrsName="UUID/content" />
+        <sadl:attribute name="IDCONTTHPLAN06CA1EF31F88FEB0" binding="ID-CONTENT" d3p1:mdrsName="ID/content" />
+        <sadl:structure name="ACCESS_CONTROL_LIST" binding="ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+          <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

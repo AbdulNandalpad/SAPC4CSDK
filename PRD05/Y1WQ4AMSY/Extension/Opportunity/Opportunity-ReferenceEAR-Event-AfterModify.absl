@@ -1,0 +1,44 @@
+﻿/*
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|GENERAL INFORMATION
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|------------------------------|---------------------------------------
+*|Customer:						| Trelleborg
+*|Solution Name:				| TREL_SOLUTION
+*|SAP Business Object:			| Opportunity
+*|Node:							| ReferenceEAR
+*|Event:						| AfterModify
+*|----------------------------------------------------------------------
+*|Short description:
+*|	Perform custom logic after updating the ReferenceEAR instance
+*|----------------------------------------------------------------------
+*|Where used:
+*|	
+*|	
+*|----------------------------------------------------------------------
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*| CHANGE HISTORY
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|----------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User       | Name  - Company
+*|           Short description
+*|----------------------------------------------------------------------
+*| 1.00    | 2017-01-02    | 			| 
+*| 1.01	   | 2017-04-27    | dev_baseliner01	| Mohd Syazli Mahmud - Baseliner
+			 Commented EAR
+*|----------------------------------------------------------------------
+*/
+import ABSL;
+
+// 2017-04-27 dev_baseliner01 Start
+//if (!this.ID.IsInitial()) {
+	//this.EAR = EAR.Retrieve(this.ID);
+//
+	//if (this.EAR.IsSet()) {
+		//this.EAR.ReferenceDocument.BusinessTransactionDocumentReference.ID		= this.ToRoot.ID;
+		//this.EAR.ReferenceDocument.BusinessTransactionDocumentReference.TypeCode	= "72";
+		//this.EAR.ReferenceDocument.BusinessTransactionDocumentReference.UUID		= this.ToRoot.UUID;
+		//this.EAR.ReferenceDocument.ProcessingTypeCode								= "OPPT";
+	//}
+//}
+// 2017-04-27 dev_baseliner01 End

@@ -1,0 +1,448 @@
+<?xml version='1.0' encoding='UTF-8'?><wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="http://tss.com/ia/material/service" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:ns1="http://schemas.xmlsoap.org/soap/http" name="Material" targetNamespace="http://tss.com/ia/material/service">
+  <wsdl:types>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:tss.com/ia/material/model" elementFormDefault="qualified" targetNamespace="urn:tss.com/ia/material/model" version="1.0">
+
+  <xs:complexType name="Status">
+    <xs:sequence>
+      <xs:element name="statusCode" type="xs:string"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="faultMessage" nillable="true" type="tns:FaultMessage"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="FaultMessage">
+    <xs:sequence>
+      <xs:element name="faultMessage" type="xs:string"/>
+      <xs:element name="faultCode" type="xs:string"/>
+      <xs:element name="faultActor" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MaterialDetails">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="materialCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="materialName" type="xs:string"/>
+      <xs:element minOccurs="0" name="isActive" type="xs:boolean"/>
+      <xs:element minOccurs="0" name="isPreferred" type="xs:boolean"/>
+      <xs:element minOccurs="0" name="oldMaterialCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="materialType" type="xs:string"/>
+      <xs:element minOccurs="0" name="color" type="xs:string"/>
+      <xs:element minOccurs="0" name="hardness" type="tns:Hardness"/>
+      <xs:element minOccurs="0" name="minTemperature" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="maxTemperature" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="crossLinkingSystem" type="xs:string"/>
+      <xs:element minOccurs="0" name="materialDatasheetLink" type="xs:string"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="combinationMaterialCodes" nillable="true" type="xs:string"/>
+      <xs:element minOccurs="0" name="supplierDesc" type="xs:string"/>
+      <xs:element minOccurs="0" name="supplierCde" type="xs:string"/>
+      <xs:element minOccurs="0" name="customerApprovalList" type="tns:CustomerApprovalList"/>
+      <xs:element minOccurs="0" name="institutionalApprovalList" type="tns:InstitutionalApprovalList"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Hardness">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="hardness" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="hardnessTolerance" type="xs:string"/>
+      <xs:element minOccurs="0" name="unitOfHardness" type="xs:string"/>
+      <xs:element minOccurs="0" name="ballIndentationHardness" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="gravity" type="tns:Gravity"/>
+      <xs:element minOccurs="0" name="hardnessType" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Gravity">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="specificGravity" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="gravityTolerance" type="xs:string"/>
+      <xs:element minOccurs="0" name="unitOfGravity" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CustomerApprovalList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="customerApproval" nillable="true" type="tns:CustomerApproval"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CustomerApproval">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="customerName" type="xs:string"/>
+      <xs:element minOccurs="0" name="customerSpecification" type="xs:string"/>
+      <xs:element minOccurs="0" name="specificationDetails" type="xs:string"/>
+      <xs:element minOccurs="0" name="approvalDate" type="xs:date"/>
+      <xs:element minOccurs="0" name="validUntilDate" type="xs:date"/>
+      <xs:element minOccurs="0" name="customerApprovalLink" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="InstitutionalApprovalList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="institutionalApproval" nillable="true" type="tns:InstitutionalApproval"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="InstitutionalApproval">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="supplierName" type="xs:string"/>
+      <xs:element minOccurs="0" name="institutionalApproval" type="xs:string"/>
+      <xs:element minOccurs="0" name="approvalDate" type="xs:date"/>
+      <xs:element minOccurs="0" name="validUntilDate" type="xs:date"/>
+      <xs:element minOccurs="0" name="attachmentLink" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MaterialList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="material" nillable="true" type="tns:Material"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Material">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="id" type="xs:string"/>
+      <xs:element minOccurs="0" name="code" type="xs:string"/>
+      <xs:element minOccurs="0" name="materialName" type="xs:string"/>
+      <xs:element minOccurs="0" name="materialType" type="xs:string"/>
+      <xs:element minOccurs="0" name="materialCodeClass" type="xs:string"/>
+      <xs:element minOccurs="0" name="tradeName" type="xs:string"/>
+      <xs:element minOccurs="0" name="color" type="xs:string"/>
+      <xs:element minOccurs="0" name="zlvId" type="xs:string"/>
+      <xs:element minOccurs="0" name="devCode" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MaterialDataList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="material" nillable="true" type="tns:MaterialData"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MaterialData">
+    <xs:sequence>
+      <xs:element name="code" type="xs:string"/>
+      <xs:element name="type" type="xs:string"/>
+      <xs:element minOccurs="0" name="color" type="xs:string"/>
+      <xs:element minOccurs="0" name="density" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="density_tol" type="xs:string"/>
+      <xs:element minOccurs="0" name="density_unit" type="xs:string"/>
+      <xs:element minOccurs="0" name="hardness_from" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="hardness_to" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="hardness_tol" type="xs:string"/>
+      <xs:element minOccurs="0" name="hardness_unit" type="xs:string"/>
+      <xs:element minOccurs="0" name="temperature_from" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="temperature_to" type="xs:decimal"/>
+      <xs:element name="datasheet" type="xs:boolean"/>
+      <xs:element name="update_or_insert" type="xs:string"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="approval" nillable="true" type="tns:Approval"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Approval">
+    <xs:sequence>
+      <xs:element name="code" type="xs:string"/>
+      <xs:element name="appr_name" type="xs:string"/>
+      <xs:element minOccurs="0" name="appr_valid" type="xs:date"/>
+      <xs:element name="appr_id" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ProductTypes">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="O" type="tns:Oring"/>
+      <xs:element minOccurs="0" name="Q" type="tns:Quadring"/>
+      <xs:element minOccurs="0" name="T" type="tns:Vring"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Oring">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="O" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Quadring">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="Q" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Vring">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="T" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ApprovalList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="approvals" nillable="true" type="tns:Approval"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MaterialDatasheetList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="materialDataSheet" nillable="true" type="tns:MaterialDatasheet"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="MaterialDatasheet">
+    <xs:sequence>
+      <xs:element name="materialCode" type="xs:string"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="datasheet" nillable="true" type="tns:DataSheet"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="DataSheet">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="typeNameGer" type="xs:string"/>
+      <xs:element minOccurs="0" name="relativeURL" type="xs:string"/>
+      <xs:element minOccurs="0" name="typeNameEng" type="xs:string"/>
+      <xs:element minOccurs="0" name="publicAccess" type="xs:boolean"/>
+      <xs:element minOccurs="0" name="lastModificationTime" type="xs:dateTime"/>
+      <xs:element minOccurs="0" name="description" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="LSRInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="lsrSupplierMaterialCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="lsrColorRALCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="lsrColorName" type="xs:string"/>
+      <xs:element minOccurs="0" name="lsr2kSupplierMaterialCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="lsr2kColorRALCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="lsr2KColorName" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ColorList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="color" nillable="true" type="tns:Color"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Color">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="colorName" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="StatusCode">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Success"/>
+      <xs:enumeration value="Failed"/>
+      <xs:enumeration value="PartialSuccess"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+</xs:schema>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://tss.com/ia/material/service" xmlns:ns1="urn:tss.com/ia/material/model" attributeFormDefault="unqualified" elementFormDefault="unqualified" targetNamespace="http://tss.com/ia/material/service" version="1.0">
+  <xs:import namespace="urn:tss.com/ia/material/model"/>
+  <xs:element name="getMaterialDetails" type="tns:getMaterialDetails"/>
+  <xs:element name="getMaterialDetailsResponse" type="tns:getMaterialDetailsResponse"/>
+  <xs:element name="getMaterialListByMaterialType" type="tns:getMaterialListByMaterialType"/>
+  <xs:element name="getMaterialListByMaterialTypeResponse" type="tns:getMaterialListByMaterialTypeResponse"/>
+  <xs:element name="searchMaterial" type="tns:searchMaterial"/>
+  <xs:element name="searchMaterialDataSheet" type="tns:searchMaterialDataSheet"/>
+  <xs:element name="searchMaterialDataSheetResponse" type="tns:searchMaterialDataSheetResponse"/>
+  <xs:element name="searchMaterialResponse" type="tns:searchMaterialResponse"/>
+  <xs:complexType name="getMaterialDetails">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetMaterialDetailsReq"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetMaterialDetailsReq">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element name="materialCode" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getMaterialDetailsResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetMaterialDetailsRes"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetMaterialDetailsRes">
+    <xs:sequence>
+      <xs:element name="status" nillable="true" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="materialDetails" type="ns1:MaterialDetails"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="searchMaterial">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:SearchMaterialReq"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="SearchMaterialReq">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element minOccurs="0" name="materialCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="materialType" type="xs:string"/>
+      <xs:element minOccurs="0" name="materialCodeClass" type="xs:string"/>
+      <xs:element minOccurs="0" name="tradeName" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="searchMaterialResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:SearchMaterialRes"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="SearchMaterialRes">
+    <xs:sequence>
+      <xs:element name="status" nillable="true" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="materialList" type="ns1:MaterialList"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getMaterialListByMaterialType">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetMaterialListByMaterialTypeReq"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetMaterialListByMaterialTypeReq">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element name="appKey" type="xs:string"/>
+      <xs:element name="lastUpdatedDate" type="xs:dateTime"/>
+      <xs:element name="productTypeFlag" type="xs:boolean"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getMaterialListByMaterialTypeResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetMaterialListByMaterialTypeRes"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetMaterialListByMaterialTypeRes">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="materialDataList" type="ns1:MaterialDataList"/>
+      <xs:element minOccurs="0" name="productTypes" type="ns1:ProductTypes"/>
+      <xs:element minOccurs="0" name="approvalList" type="ns1:ApprovalList"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="searchMaterialDataSheet">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:SearchMaterialDataSheetReq"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="SearchMaterialDataSheetReq">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element maxOccurs="unbounded" name="materialCodes" type="xs:string"/>
+      <xs:element name="isGenerated" type="xs:boolean"/>
+      <xs:element name="isHavingPublicAccess" type="xs:boolean"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="searchMaterialDataSheetResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:SearchMaterialDataSheetRes"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="SearchMaterialDataSheetRes">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="materialDatasheetList" type="ns1:MaterialDatasheetList"/>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>
+  </wsdl:types>
+  <wsdl:message name="getMaterialDetails">
+    <wsdl:part element="tns:getMaterialDetails" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="searchMaterial">
+    <wsdl:part element="tns:searchMaterial" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getMaterialListByMaterialType">
+    <wsdl:part element="tns:getMaterialListByMaterialType" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="searchMaterialDataSheet">
+    <wsdl:part element="tns:searchMaterialDataSheet" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getMaterialListByMaterialTypeResponse">
+    <wsdl:part element="tns:getMaterialListByMaterialTypeResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="searchMaterialDataSheetResponse">
+    <wsdl:part element="tns:searchMaterialDataSheetResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="searchMaterialResponse">
+    <wsdl:part element="tns:searchMaterialResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getMaterialDetailsResponse">
+    <wsdl:part element="tns:getMaterialDetailsResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="MaterialService">
+    <wsdl:operation name="getMaterialDetails">
+      <wsdl:input message="tns:getMaterialDetails" name="getMaterialDetails">
+    </wsdl:input>
+      <wsdl:output message="tns:getMaterialDetailsResponse" name="getMaterialDetailsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="searchMaterial">
+      <wsdl:input message="tns:searchMaterial" name="searchMaterial">
+    </wsdl:input>
+      <wsdl:output message="tns:searchMaterialResponse" name="searchMaterialResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getMaterialListByMaterialType">
+      <wsdl:input message="tns:getMaterialListByMaterialType" name="getMaterialListByMaterialType">
+    </wsdl:input>
+      <wsdl:output message="tns:getMaterialListByMaterialTypeResponse" name="getMaterialListByMaterialTypeResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="searchMaterialDataSheet">
+      <wsdl:input message="tns:searchMaterialDataSheet" name="searchMaterialDataSheet">
+    </wsdl:input>
+      <wsdl:output message="tns:searchMaterialDataSheetResponse" name="searchMaterialDataSheetResponse">
+    </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="MaterialSoapBinding" type="tns:MaterialService">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="getMaterialDetails">
+      <soap:operation soapAction="getMaterialDetails" style="document"/>
+      <wsdl:input name="getMaterialDetails">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getMaterialDetailsResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="searchMaterial">
+      <soap:operation soapAction="searchMaterial" style="document"/>
+      <wsdl:input name="searchMaterial">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="searchMaterialResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getMaterialListByMaterialType">
+      <soap:operation soapAction="getMaterialListByMaterialType" style="document"/>
+      <wsdl:input name="getMaterialListByMaterialType">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getMaterialListByMaterialTypeResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="searchMaterialDataSheet">
+      <soap:operation soapAction="searchMaterialDataSheet" style="document"/>
+      <wsdl:input name="searchMaterialDataSheet">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="searchMaterialDataSheetResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="Material">
+    <wsdl:port binding="tns:MaterialSoapBinding" name="MaterialServicePort">
+      <soap:address location="http://tssstresb003:8080/TSS.IA.Material/services/soap"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

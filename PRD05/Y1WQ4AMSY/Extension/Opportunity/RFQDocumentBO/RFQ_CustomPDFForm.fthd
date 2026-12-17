@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-16"?>
+<FormTemplateHeader xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" FormName="RFQ_CustomPDFForm" xmlns="http://byd.sap.com/PDI/FormTemplates">
+  <Variants>
+    <FormVariant Language="EN" Country="">
+      <ID>RFQ_CustomPDFForm__EN</ID>
+      <Title>default</Title>
+    </FormVariant>
+    <FormVariant Language="DE" Country="">
+      <ID>RFQ_CustomPDFForm__DE</ID>
+      <Title>default</Title>
+    </FormVariant>
+  </Variants>
+  <FormID>c9ceb5d5-ac7b-461f-93ef-5e743c757af0</FormID>
+  <FormCode>Y1WQ4AMS_PBGQQ</FormCode>
+  <Description>RFQ_CustomPDFForm</Description>
+  <ReferenceBO ESRName="RFQ_CustomPDF">
+    <ProxyName>Y1WQ4AMSY_RFDF36747B3C6AC9E05C</ProxyName>
+    <Namespace>http://0001086552-one-off.sap.com/Y1WQ4AMSY_</Namespace>
+  </ReferenceBO>
+  <GroupCode>Y1WQ4AMSY_PI2</GroupCode>
+  <EnableFrontEnd>true</EnableFrontEnd>
+  <IsSensitive>false</IsSensitive>
+  <FMTName>RFQ_CustomPDFForm</FMTName>
+  <Mapping>&lt;?xml version="1.0"?&gt;
+&lt;sadl:definition
+        xmlns:sadl="http://sap.com/sap.nw.f.sadl"
+        xmlns:ass="http://sap.com/sap.nw.f.sadl/association" 
+        date="20180821" time="164736" uuid="ACD443CED7CF4DFA9BCB0DE0812CC814"&gt;
+  &lt;sadl:conversions&gt;
+    &lt;sadl:conversion type="ALPHA"/&gt;
+  &lt;/sadl:conversions&gt;
+  &lt;sadl:dataSource name="DS" binding="Y1WQ4AMSY_RFDF36747B3C6AC9E05C/ass:ROOT4F903855210031B0" type="BusinessObjectNode" /&gt;
+  &lt;sadl:resultSet&gt;
+    &lt;sadl:structure   name="Y1WQ4AMSY_RFDF36747B3C6AC9E05C"               dataSource="DS" &gt;
+    &lt;sadl:attribute   name="OPPORTITYID0A13073D4B5D7ADD"               binding="OPPORTITYID0A13073D4B5D7ADD" /&gt;
+    &lt;sadl:attribute   name="ACCOUNTNAME788D65BA1E7E1B56"               binding="ACCOUNTNAME788D65BA1E7E1B56" /&gt;
+      &lt;sadl:structure   name="ITEM1D1980C418834C27"               binding="ass:ITEM1D1980C418834C27" &gt;
+    &lt;sadl:attribute   name="PRODUCNALID9292E04D9F25946E"               binding="PRODUCNALID9292E04D9F25946E" /&gt;
+    &lt;sadl:attribute   name="PRODUCPTIONC2D8F9AB57114B34"               binding="PRODUCPTIONC2D8F9AB57114B34" /&gt;
+    &lt;sadl:attribute   name="MATERILNAME2E825FE71824D70A"               binding="MATERILNAME2E825FE71824D70A" /&gt;
+    &lt;sadl:attribute   name="MATERILTYPE045788AC77956519"               binding="MATERILTYPE045788AC77956519" /&gt;
+    &lt;sadl:attribute   name="MILITARY3DAEA1D3EFDD81AF"               binding="MILITARY3DAEA1D3EFDD81AF" /&gt;
+    &lt;sadl:attribute   name="NATO039E80809683A444"               binding="NATO039E80809683A444" /&gt;
+    &lt;sadl:attribute   name="CUSTOMROVALC4FF4BB0EA67F736"               binding="CUSTOMROVALC4FF4BB0EA67F736" /&gt;
+    &lt;sadl:attribute   name="INSTITROVAL2A3CAFB27B7D6486"               binding="INSTITROVAL2A3CAFB27B7D6486" /&gt;
+    &lt;sadl:attribute   name="SAFETYEVANTF41FA895C61C306D"               binding="SAFETYEVANTF41FA895C61C306D" /&gt;
+    &lt;sadl:attribute   name="IN_DIAM4472D97A584B6226"               binding="IN_DIAM4472D97A584B6226" /&gt;
+    &lt;sadl:attribute   name="OUT_DIAMEF2113782A149E22"               binding="OUT_DIAMEF2113782A149E22" /&gt;
+    &lt;sadl:attribute   name="THICKNESS1E5EAE475B2CAB42"               binding="THICKNESS1E5EAE475B2CAB42" /&gt;
+    &lt;sadl:attribute   name="WIDTH2F9CF84DAC9204BE"               binding="WIDTH2F9CF84DAC9204BE" /&gt;
+    &lt;sadl:attribute   name="LENGTH39C51799CF16C24A"               binding="LENGTH39C51799CF16C24A" /&gt;
+    &lt;sadl:attribute   name="ITEMCOST663F315D21B71F0A"               binding="ITEMCOST663F315D21B71F0A" /&gt;
+    &lt;sadl:attribute   name="RFQ9DAF747611AED9D0"               binding="RFQ9DAF747611AED9D0" /&gt;
+    &lt;sadl:attribute   name="MAT_CODEF5A4E095DB2E92DB"               binding="MAT_CODEF5A4E095DB2E92DB" /&gt;
+    &lt;sadl:attribute   name="MAT_TYPE291801169260A0FF"               binding="MAT_TYPE291801169260A0FF" /&gt;
+    &lt;sadl:attribute   name="LOTSIZE24A3EAC76110A19D"               binding="LOTSIZE24A3EAC76110A19D" /&gt;
+    &lt;sadl:attribute   name="EXPECTNTITY9F6C571CEB5B7E54"               binding="EXPECTNTITY9F6C571CEB5B7E54" /&gt;
+    &lt;sadl:attribute   name="INITIAPLINGA9731D5F25B18707"               binding="INITIAPLINGA9731D5F25B18707" /&gt;
+    &lt;sadl:attribute   name="SAMPLENTITY67D5AA2C824C377B"               binding="SAMPLENTITY67D5AA2C824C377B" /&gt;
+    &lt;sadl:attribute   name="ANNUALATION696B0ABD30C9D68E"               binding="ANNUALATION696B0ABD30C9D68E" /&gt;
+    &lt;sadl:attribute   name="PRODUCTDATE22C180BB8F553340"               binding="PRODUCTDATE22C180BB8F553340" /&gt;
+    &lt;sadl:attribute   name="CLEANLINESS1AE340F2437A8AD3"               binding="CLEANLINESS1AE340F2437A8AD3" /&gt;
+    &lt;sadl:attribute   name="CLEANREEDED30D8BB7418AFB8CC"               binding="CLEANREEDED30D8BB7418AFB8CC" /&gt;
+    &lt;sadl:attribute   name="PRODUCETIME5846744AB4E8033D"               binding="PRODUCETIME5846744AB4E8033D" /&gt;
+    &lt;sadl:attribute   name="PRODUCECODE3EA1887A1A257AC0"               binding="PRODUCECODE3EA1887A1A257AC0" /&gt;
+    &lt;sadl:attribute   name="QCC566058760AB07CC0"               binding="QCC566058760AB07CC0" /&gt;
+      &lt;/sadl:structure &gt;
+    &lt;/sadl:structure &gt;
+  &lt;/sadl:resultSet&gt;
+&lt;/sadl:definition&gt;
+</Mapping>
+</FormTemplateHeader>

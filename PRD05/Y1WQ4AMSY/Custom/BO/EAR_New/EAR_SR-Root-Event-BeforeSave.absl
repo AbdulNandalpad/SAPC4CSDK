@@ -1,0 +1,330 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.PC.IdentityManagement.Global;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.Common.GDT;
+import DocumentServices.Global;
+import AP.PDI.bo;
+
+var InsOppt;
+var QueryID;
+var ParamID;
+var ResultID;
+var CreationDateTime = this.SAP_SystemAdministrativeData.CreationDateTime;
+var LastChangeDateTime = this.SAP_SystemAdministrativeData.LastChangeDateTime;
+this.DocTypeCheck = false;
+
+// EAR ID
+if (this.ID.IsInitial())
+{ 
+	var id = NumberRange.DrawNumber("EAR_SR");
+	//this.ID.content = id.ToString();
+
+	this.ID.content = id.ToString() + "_" + "REV" + this.EARVersion;//this.EARID.content
+
+}
+this.OpptDetails();
+if (this.ConsistencyFlag == false)
+{
+	this.CheckConsistency();
+}
+else
+{
+	this.ConsistencyFlag = false;
+}
+
+/*if old RDSER and new RD SER doesn't match then , perform following change ,hence check with ondina 
+//how does selection of RD ser happens?*/
+var SerType = this.RDSer;
+if (this.OldSerType.IsInitial())
+{
+	this.OldSerType = SerType.content; 
+}
+
+if (CreationDateTime != LastChangeDateTime)
+{
+	if (!this.ZDesignID.IsInitial())
+	{
+		if (this.ZLocOldPlnt.content.IsInitial())
+		{
+			this.ZLocOldPlnt.content = this.ZDesignID.content; 
+		}
+	}
+		
+	if (!this.ZPlantID.IsInitial())
+	{
+		var ZPlantID = this.ZPlantID;
+		this.ZOldPlant = ZPlantID;
+
+		this.ZConPlant = false;
+	}
+	else if ((this.UStatus.content == "01") && (!this.RDSer.content.Matches("ZVA")))
+	{
+		//this.EARRoute();Commented Because of the New Routing Set Up 
+	}
+
+	if ((!this.ZRDFORM.IsInitial()) && (this.OldSerType != this.ZRDFORM.content))
+	{
+		this.OldSerType = this.ZRDFORM.content;
+		this.RDSer.content = this.ZRDFORM.content;
+		var ID = this.ID.content.RemoveLeadingZeros();
+		var PrdID = this.ItemID.RemoveLeadingZeros();
+		var OppName = this.OpptName;
+		var Form = this.ZRDFORM.GetDescription();
+		this.Name = ID + "-" + Form + "-" + PrdID + "-" + OppName;
+		raise Msg.Create("E", "Please set the field User Status as Waiting For Information(Overview Facet)");
+		if (this.Operatingconditions.Count() > 0)
+		{
+			this.Operatingconditions.Delete();
+		}
+		if (this.Dimensions.Count() > 0)
+		{
+			this.Dimensions.Delete();
+		}
+		if (this.OPOthers.Count() > 0)
+		{
+			this.OPOthers.Delete();
+		}
+		this.EARParams();
+	}
+}
+	
+if (this.Version.Count() > 0)
+{
+	foreach (var ver in this.Version)
+	{
+		var txt = ver.EARStatus.GetDescription();
+		ver.ZStatusTxt = txt;
+	}
+}
+if (this.Platformm.Count() > 0)
+{
+	foreach (var Plat in this.Platformm)
+	{
+		var txt = Plat.Platformm.GetDescription();
+		Plat.ZPlatTxt = txt;
+	}
+}
+if (this.Requirements.Count() > 0)
+{
+	foreach (var Req in this.Requirements)
+	{
+		var txt = Req.ReqOthers.GetDescription();
+		Req.ZImpReq = txt;
+	}
+}
+if (this.Attachments.IsSet())
+{
+	var Counts = this.Attachments.DocumentList.Count();
+	if (this.attachments.Count() > 0)
+	{
+		var Count = this.attachments.Count();
+
+		if (Counts != Count)
+		{
+			this.attachments.Delete();
+			var Docs = this.Attachments.DocumentList;
+			foreach (var Doc in Docs)
+			{
+				var FileName = Doc.Name;
+				var AlternativeName = Doc.AlternativeName;
+				var CreatedBy = Doc.CreationIdentity.FormattedName;
+				var CreatedOn = Doc.SystemAdministrativeData.CreationDateTime.ConvertToDate();
+				var At : elementsof this.attachments;
+				At.ZCreateBy = CreatedBy;
+				At.ZCreateOn = CreatedOn;
+				At.ZDocType = AlternativeName;
+				At.ZfileName = FileName;
+				this.attachments.Create(At);
+				if (AlternativeName.IsInitial())//Document Type
+				{
+					this.DocTypeCheck = true;
+				}
+			}
+		}
+		//Only for CSV Extraction Analysis, later delete
+		//this.ChangeInch();
+	}
+	else
+	{
+		var Docs = this.Attachments.DocumentList;
+		foreach (var Doc in Docs)
+		{
+			var FileName = Doc.Name; var AlternativeName = Doc.AlternativeName;
+			var CreatedBy = Doc.CreationIdentity.FormattedName;
+			var CreatedOn = Doc.SystemAdministrativeData.CreationDateTime.ConvertToDate();
+			var At : elementsof this.attachments;
+			At.ZCreateBy = CreatedBy;
+			At.ZDocType = AlternativeName;
+			At.ZCreateOn = CreatedOn;
+			At.ZfileName = FileName;
+			this.attachments.Create(At);
+			this.DocTypeCheck = true;
+			if (AlternativeName.IsInitial())//Document Type
+			{
+				this.DocTypeCheck = true;
+			}
+		}
+	}
+}
+
+
+
+if (this.ZSerName.IsInitial())
+{
+	this.ZSerName = this.RDSer.GetDescription();
+}
+
+this.ZStatus = this.Status1.GetDescription();	
+
+this.ZUStatus = this.UStatus.GetDescription();
+
+if (this.ZCSLevel.IsInitial())
+{
+	this.ZCSLevel = this.CSLevel.GetDescription();
+}
+if (this.ZMarkeSeg.IsInitial())
+{
+	this.ZMarkeSeg = this.MarketSeg.GetDescription();
+}
+this.ZConLevel = this.ZConfLevel.GetDescription();
+
+this.ZApCode = this.AppCode.GetDescription();
+
+if (this.ZBusSeg.IsInitial())
+{
+	this.ZBusSeg = this.BusSeg.GetDescription(); 
+}
+
+this.ZSpringT = this.Spring.GetDescription();
+this.ZEnquiry = this.Enquiry.GetDescription();
+this.ZProposal = this.Proposal.GetDescription();
+this.ZPrio = this.SealType.GetDescription();
+this.ZMatText = this.MaterialType.GetDescription();
+this.ZFamily = this.ZMaterFam.GetDescription();
+this.ZOutReqT = this.OutReq.GetDescription();
+this.ZDimOutT = this.DimOut.GetDescription();
+this.ZLifeTime = this.ProductLifetimeCode.GetDescription();
+this.ZInitialSample = this.InitialSampling.GetDescription();
+this.ZClean = this.ReqClean.GetDescription();
+this.ZQuality = this.Qualitychar.GetDescription();
+
+this.ZCritical = this.ZAspect.GetDescription();
+
+this.ZSysTypeTxt = this.SysType.GetDescription();	  
+this.ZBTxt = this.ZBear.GetDescription(); 
+this.ZMotioTxt = this.Motio.GetDescription(); 
+this.ZPTxt = this.Pressure.GetDescription();  
+this.ZLTxt = this.ZLoad.GetDescription();  
+this.ZPDTxt = this.ZPresDirect.GetDescription();  
+this.ZFluidTxt = this.ZFMedia.GetDescription();  
+this.ZGTxt = this.ZGland.GetDescription();  
+this.ZInstallTxt = this.ZINSTALD.GetDescription();  
+this.ZShaftTxt = this.ZSHAFT.GetDescription();  
+this.ZDirectTxt = this.ZROTATE.GetDescription(); 
+this.ZOrientTxt = this.ZORIENT.GetDescription();
+
+
+if (this.ComponentList.Count() > 0)
+{
+	//var CompT = this.ComponentList.Where(n=>n.
+	foreach (var Comp in this.ComponentList)
+	{
+		if (!Comp.ZSurfName.content.IsInitial() && Comp.ZSurfTxt.IsInitial())
+		{
+			Comp.ZSurfTxt = Comp.ZSurfName.GetDescription();
+		}
+		if (!Comp.CompNamee.content.IsInitial() && Comp.ZCompTxt.IsInitial())
+		{
+			Comp.ZCompTxt = Comp.CompNamee.GetDescription();
+		}
+		if (!Comp.ZHardUnit.content.IsInitial() && Comp.ZHardUTxt.IsInitial())
+		{
+			Comp.ZHardUTxt = Comp.ZHardUnit.GetDescription();
+		}
+		if (!Comp.ZSurfUnit.content.IsInitial() && Comp.ZSurfUTxt.IsInitial())
+		{
+			Comp.ZSurfUTxt = Comp.ZSurfUnit.GetDescription();
+		}
+	}
+}
+
+if (this.Operatingconditions.Count() > 0)
+{
+	foreach (var OP in this.Operatingconditions)
+	{
+		if (!OP.ApplParam.content.IsInitial() && OP.ZParamTxt.IsInitial())
+		{
+			OP.ZParamTxt = OP.ApplParam.GetDescription();
+		}
+		if (!OP.AppUnits.content.IsInitial() && OP.ZUnitsTxt.IsInitial())
+		{
+			OP.ZUnitsTxt = OP.AppUnits.GetDescription();
+		}
+	}
+}
+
+if (this.Outputs.Count() > 0)
+{
+	foreach (var Out in this.Outputs)
+	{
+		Out.TxtReq = Out.OutReq.GetDescription();
+	}
+}
+if (!this.ZDesignID.IsInitial())
+{
+	this.ZDesignName = this.ZDesignID.GetDescription();
+}
+
+//this.VersionFlag = false;
+//Start Of Change for RDMS
+if (!this.CmplntNo.IsInitial())
+{
+	this.CAQNo = ServiceRequest.Retrieve(this.CmplntNo).CAQNo;
+}
+else
+{
+	this.CAQNo.Clear();
+}
+
+if (this.EARAtlassianAPI.IsSet() && !this.EARAtlassianAPI.JIRAKEY.IsInitial())
+{
+	if (this.UStatus.content != "01")
+	{
+		raise Msg.Create("E", "Please add any post-submission updates for R&D Team in the Notes Area");
+	}
+}
+//End Of Change for RDMS
+this.Changemm();
+if (this.projtyp.IsInitial())
+{
+	this.projtyp.content = "SVC";
+}
+
+// Transfer the Attachments After Submission, if anything gets added
+if (this.EARAtlassianAPI.IsSet() && !this.EARAtlassianAPI.JIRAKEY.IsInitial()
+ && this.Attachments.IsSet() && this.Attachments.DocumentList.Count() > 0 && !this.OnSubmitFlag) 
+{
+	this.updateJIRACmnt();
+	this.PostAtchmntsSharepoint();
+}
+
+if (this.RDSer.content == "CMP" && this.Enquiry.IsInitial())
+{
+	this.Enquiry.content = "102";
+}

@@ -1,0 +1,158 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Root
+		Action: calculateForecastHeader 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+//Aerospace changes
+import ABSL;
+import AP.Common.GDT;
+
+var Year1;
+var Year2;
+var Year3;
+var Year4;
+var Year5;
+var exp_sale1 :DataType::Amount ;
+var exp_sale2 :DataType::Amount ;
+var exp_sale3 :DataType::Amount ;
+var exp_sale4 :DataType::Amount ;
+var exp_sale5 :DataType::Amount ;
+//Fetch all the SOPs and determine the lowest one and set as a SOP header
+
+
+ 
+if(!this.ZSOP.IsInitial())
+{
+var SOPYear = this.ZSOP.GetYear();
+	if(!SOPYear.IsInitial()){
+	if(!SOPYear.Matches("0000")){
+	var SOPyearint = Numeric.ParseFromString(SOPYear);
+	var year1 :DataType::IntegerValue;
+	year1 = SOPyearint ;
+	Year1 = year1.RoundToString(0);
+	//this.Year1 =  "Expected Sales Year 1 - " +year1.RoundToString(0);
+	this.Year1 = year1.RoundToString(0);
+	var year2 :DataType::IntegerValue;
+	year2 = SOPyearint + 1;
+	Year2 = year2.RoundToString(0);
+	//this.Year2 = "Expected Sales Year 2 - " +year2.RoundToString(0);
+	this.Year2 = year2.RoundToString(0);
+	var year3 :DataType::IntegerValue;
+	year3 = SOPyearint + 2;
+	Year3 = year3.RoundToString(0);
+	//this.Year3 =  "Expected Sales Year 3 - " +year3.RoundToString(0);
+	this.Year3 = year3.RoundToString(0);
+	var year4 :DataType::IntegerValue;
+	year4 = SOPyearint + 3;
+	Year4 = year4.RoundToString(0);
+	//this.Year4 =  "Expected Sales Year 4 - " +year4.RoundToString(0);
+	this.Year4 = year4.RoundToString(0);
+	var year5 :DataType::IntegerValue;
+	year5 = SOPyearint + 4;	
+	Year5 = year5.RoundToString(0);
+	//this.Year5 =  "Expected Sales Year 5 - " +year5.RoundToString(0);
+	this.Year5 = year5.RoundToString(0);
+	if(this.Item.GetFirst().IsSet()){
+		foreach (var prod in this.Item.Where(n=>n.LifeCycleStatusCode == "1" || n.LifeCycleStatusCode == "2" || n.LifeCycleStatusCode == "4")){
+			foreach(var facst in prod.Forecast){
+			var year = facst.Fcast_Yeart;
+			switch (year) {
+						case Year1 {	
+									exp_sale1.content =  facst.Fcast_Cost.content + exp_sale1.content;
+									this.ExpectedSaleYear1.currencyCode = 	facst.Fcast_Cost.currencyCode;
+									this.ExpectedSaleYear1_SDK.currencyCode = facst.Fcast_Cost.currencyCode;
+									continue;	
+									}
+						case Year2 {	
+									exp_sale2.content =  facst.Fcast_Cost.content + exp_sale2.content;
+									this.ExpectedSaleYear2.currencyCode = 	facst.Fcast_Cost.currencyCode;
+									this.ExpectedSaleYear2_SDK.currencyCode = facst.Fcast_Cost.currencyCode;
+									continue;	
+									}
+						case Year3 {	
+									exp_sale3.content =  facst.Fcast_Cost.content + exp_sale3.content;
+									this.ExpectedSaleYear3.currencyCode = 	facst.Fcast_Cost.currencyCode;
+									this.ExpectedSaleYear3_SDK.currencyCode = facst.Fcast_Cost.currencyCode;
+									continue;	
+									}
+						case Year4 {	
+									exp_sale4.content =  facst.Fcast_Cost.content + exp_sale4.content;
+									this.ExpectedSaleYear4.currencyCode = 	facst.Fcast_Cost.currencyCode;
+									this.ExpectedSaleYear4_SDK.currencyCode = facst.Fcast_Cost.currencyCode;
+									continue;	
+									}
+						case Year5 {	
+									exp_sale5.content =  facst.Fcast_Cost.content + exp_sale5.content;
+									this.ExpectedSaleYear5.currencyCode = 	facst.Fcast_Cost.currencyCode;
+									this.ExpectedSaleYear5_SDK.currencyCode = facst.Fcast_Cost.currencyCode;
+									continue;	
+									}
+								}	
+						  }
+	
+					}
+			}
+		}
+	}
+}
+var getSalesCycle = this.SalesCycle;
+if (this.OpportunityLevel == "121" || this.OpportunityLevel == "131"){
+	if(!exp_sale1.content.IsInitial()){this.ExpectedSaleYear1.content = exp_sale1.content;  this.ExpectedSaleYear1_SDK.content = exp_sale1.content;}
+	else{this.ExpectedSaleYear1.Clear();this.ExpectedSaleYear1_SDK.Clear();}
+	if(!exp_sale2.content.IsInitial()){this.ExpectedSaleYear2.content = exp_sale2.content;  this.ExpectedSaleYear2_SDK.content = exp_sale2.content;}
+	else{this.ExpectedSaleYear2.Clear();this.ExpectedSaleYear2_SDK.Clear();}
+	if(!exp_sale3.content.IsInitial()){this.ExpectedSaleYear3.content = exp_sale3.content;  this.ExpectedSaleYear3_SDK.content = exp_sale3.content;}
+	else{this.ExpectedSaleYear3.Clear();this.ExpectedSaleYear3_SDK.Clear();}
+	if(!exp_sale4.content.IsInitial()){this.ExpectedSaleYear4.content = exp_sale4.content;  this.ExpectedSaleYear4_SDK.content = exp_sale4.content;}
+	else{this.ExpectedSaleYear4.Clear(); this.ExpectedSaleYear4_SDK.Clear();}
+	if(!exp_sale5.content.IsInitial()){this.ExpectedSaleYear5.content = exp_sale5.content;  this.ExpectedSaleYear5_SDK.content = exp_sale5.content;}
+	else{this.ExpectedSaleYear5.Clear();this.ExpectedSaleYear5_SDK.Clear();}
+}
+if(this.OpportunityLevel == "111" && this.OOD_Routing != "SME"){
+	if(this.SalesForecast.IsSet()){
+		var ExpectedRevenueEUR;
+		if(!this.SalesForecast.ExpectedRevenueAmount.IsInitial()){
+			if(this.SalesForecast.ExpectedRevenueAmount.currencyCode != "EUR"){
+				if(this.SalesForecast.ExpectedRevenueAmount.currencyCode != ""){
+					if(this.SalesForecast.ExpectedRevenueAmount.currencyCode == "USD"){
+						ExpectedRevenueEUR = this.SalesForecast.ExpectedRevenueAmount;
+					}else{ExpectedRevenueEUR = this.SalesForecast.ExpectedRevenueAmount.ConvertCurrency("EUR");}
+				}else{
+					ExpectedRevenueEUR = this.SalesForecast.ExpectedRevenueAmount;
+				}
+			}
+			else{
+				ExpectedRevenueEUR = this.SalesForecast.ExpectedRevenueAmount;
+			}
+			if(ExpectedRevenueEUR.content > 100000){
+				if (getSalesCycle.SalesCyclePhaseCode.content == "Z05" || getSalesCycle.SalesCyclePhaseCode.content == "Z06" 
+						|| getSalesCycle.SalesCyclePhaseCode.content == "Z07")
+						{
+								if(!exp_sale1.content.IsInitial()){this.ExpectedSaleYear1.content = exp_sale1.content;  this.ExpectedSaleYear1_SDK.content = exp_sale1.content;}
+								else{this.ExpectedSaleYear1.Clear();this.ExpectedSaleYear1_SDK.Clear();}
+								if(!exp_sale2.content.IsInitial()){this.ExpectedSaleYear2.content = exp_sale2.content;  this.ExpectedSaleYear2_SDK.content = exp_sale2.content;}
+								else{this.ExpectedSaleYear2.Clear();this.ExpectedSaleYear2_SDK.Clear();}
+								if(!exp_sale3.content.IsInitial()){this.ExpectedSaleYear3.content = exp_sale3.content;  this.ExpectedSaleYear3_SDK.content = exp_sale3.content;}
+								else{this.ExpectedSaleYear3.Clear();this.ExpectedSaleYear3_SDK.Clear();}
+								if(!exp_sale4.content.IsInitial()){this.ExpectedSaleYear4.content = exp_sale4.content;  this.ExpectedSaleYear4_SDK.content = exp_sale4.content;}
+								else{this.ExpectedSaleYear4.Clear();this.ExpectedSaleYear4_SDK.Clear();}
+								if(!exp_sale5.content.IsInitial()){this.ExpectedSaleYear5.content = exp_sale5.content;  this.ExpectedSaleYear5_SDK.content = exp_sale5.content;}
+								else{this.ExpectedSaleYear5.Clear();this.ExpectedSaleYear5_SDK.Clear();}
+								this.OpportLevel_Transient = "121";
+						}
+			}else{
+				this.OpportLevel_Transient = "111";
+			}
+		}
+	}
+}
+if(this.OpportunityLevel == "111" && this.OOD_Routing == "SME"){
+	this.OpportLevel_Transient = "111";
+}

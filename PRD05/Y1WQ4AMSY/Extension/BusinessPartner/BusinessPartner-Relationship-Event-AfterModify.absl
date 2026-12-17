@@ -1,0 +1,67 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: BusinessPartner
+		Node: Relationship
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+
+// Start of Insert for CRM-4738: Relationship Intelligence Website Change
+// To Make Relationship Intelligence more relaible, copy the Main contact E-mail address domain to standard Website field
+var BPRoot = this.ToRoot;
+var defWeb : elementsof BusinessPartner.AddressInformation.Address.Web;
+
+if (BPRoot.DefaultIsContactPersonForBusinessPartnerRelationship.IsSet())
+{
+	var BPRel = BPRoot.DefaultIsContactPersonForBusinessPartnerRelationship;
+	if (BPRel.DefaultIndicator)
+	{
+		var Rel = this.BusinessPartnerRelationship;
+		var Cntct = Rel.ContactPerson;
+		if (Cntct.ContactPersonWorkplaceAddressInformation.IsSet() &&
+		   Cntct.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.IsSet() &&
+		   Cntct.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.DefaultEMail.IsSet())
+		{
+			var mailAdr = Cntct.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.DefaultEMail.NormalisedURI.content;
+			if (!mailAdr.IsInitial())
+			{
+				var domain = StringFunctions.ZSTRING_URL(mailAdr, "@");
+
+				var Acnt = this.RelationshipBusinessPartner;
+				if (Acnt.IsSet())
+				{
+					if (Acnt.AddressInformation.Count() > 0)
+					{
+						var adrInfo = Acnt.AddressInformation.GetFirst();
+						if (adrInfo.Address.IsSet())
+						{
+							if (adrInfo.Address.DefaultWeb.IsSet())
+							{
+								if (adrInfo.Address.DefaultWeb.URI != domain.GetLast())
+								{
+									adrInfo.Address.DefaultWeb.URI = domain.GetLast();
+								}
+							}
+							else
+							{
+								defWeb.URI = domain.GetLast();
+								adrInfo.Address.DefaultWeb.Create(defWeb);
+							}
+						}
+
+					}
+				}
+			}
+		}
+	}
+}
+// End of Insert for CRM-4738: Relationship Intelligence Website Change

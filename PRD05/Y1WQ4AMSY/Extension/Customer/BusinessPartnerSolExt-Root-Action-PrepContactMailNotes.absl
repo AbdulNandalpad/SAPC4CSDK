@@ -1,0 +1,80 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: BusinessPartnerSolutionExtensions
+		Node: Root
+		Action: PrepContactMailNotes 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+//CRM-4572 Prepare the Contact Information to send through Mails for Web Member Registration
+import ABSL;
+
+var cust = BusinessPartner.Retrieve(this.BusinessPartnerUUID);
+var isCP = cust.CurrentDefaultIsContactPersonFor;
+var wrkadr;
+var pcode;
+var city;
+var cntry;
+var email;
+var mobil;
+var jobttl;
+var pstladrs;
+
+if (isCP.IsSet())
+{
+	var Acnt = isCP.RelationshipBusinessPartner.CurrentCommon;
+	var AcntName = Acnt.BusinessPartnerFormattedName;
+	var BusSeg = Acnt.BUS_SEG_CDE.GetDescription();
+	if (cust.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.Count() > 0)
+	{
+		wrkadr = cust.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress;	
+	}
+	
+
+	var Fname = cust.CurrentCommon.Person.Name.GivenName;
+	var Lname = cust.CurrentCommon.Person.Name.FamilyName;
+	if (isCP.RelationshipBusinessPartner.IsSet() && isCP.RelationshipBusinessPartner.AddressSnapshot.IsSet()
+								&& isCP.RelationshipBusinessPartner.AddressSnapshot.PostalAddress.Count() > 0)
+	{
+		pstladrs = isCP.RelationshipBusinessPartner.AddressSnapshot.PostalAddress.GetFirst();
+	}
+	if (pstladrs.IsSet())
+	{
+
+		if (pstladrs.IsSet())
+		{
+			pcode = pstladrs.StreetPostalCode;
+			city = pstladrs.CityName;
+			cntry = pstladrs.CountryCode.GetDescription();
+			if (wrkadr.Count() > 0)
+			{
+				if (wrkadr.DefaultWorkplaceRepresentation.Count() > 0)
+				{
+					jobttl = wrkadr.DefaultWorkplaceRepresentation.GetFirst().FunctionalTitleName;
+				}
+				if (wrkadr.DefaultEMail.Count() > 0)
+				{
+					email = wrkadr.DefaultEMail.GetFirst().URI.content;
+				}
+				if (wrkadr.DefaultConventionalPhone.Count() > 0)
+				{
+					mobil = wrkadr.DefaultConventionalPhone.GetFirst().FormattedNumberDescription;
+				}
+			}
+		}
+	}
+	cust.CurrentCommon.ContactMailNotes = "<br>Company Name     : " + AcntName +
+										  "<br>Business Segment : " + BusSeg +
+										  "<br>First Name       : " + Fname +
+										  "<br>Last Name        : " + Lname +
+										  "<br>Job Title        : " + jobttl +
+										  "<br>Postal Code      : " + pcode +
+										  "<br>City             : " + city +
+										  "<br>Country          : " + cntry +
+										  "<br>E-Mail Address   : " + email +
+										  "<br>Mobile Number    : " + mobil;
+}

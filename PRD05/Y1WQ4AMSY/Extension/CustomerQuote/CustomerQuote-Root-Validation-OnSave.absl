@@ -1,0 +1,181 @@
+﻿import ABSL;
+import AP.Common.GDT as APC;
+import AP.FO.PriceAndTax.Global;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.CRM.Global as CRM;
+import AP.FO.ProductDataMaintenance.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.Product.Global;
+
+var logid = Context.GetCurrentIdentityUUID().content;
+var query_iden = Identity.QueryByElements;
+var resultData_iden;
+var BuyerUUID : UUID;
+var OIMQry = ObjectIdentifierMapping.QueryByElements;
+var OIMPrm = OIMQry.CreateSelectionParams();
+var OIMRst;
+
+// 2. Selection
+var selectionParams_iden = query_iden.CreateSelectionParams();
+selectionParams_iden.Add(query_iden.UUID.content, "I", "EQ", logid.ToString());
+// Result
+resultData_iden = query_iden.ExecuteDataOnly(selectionParams_iden).GetFirst();
+if (resultData_iden.ID.content == "_C4C_DEV_ODA" && resultData_iden.ID.content == "TSS.INTEGRATION")
+{
+	return true;
+}
+
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+if (this.BuyerParty.IsSet())
+{
+	BuyerUUID = this.BuyerParty.PartyUUID;
+	OIMPrm.Clear();
+	OIMPrm.Add(OIMQry.LocalObjectNodeReference.ObjectTypeCode.content, "I", "EQ", "147");
+	OIMPrm.Add(OIMQry.LocalObjectNodeReference.UUID.content, "I", "EQ", BuyerUUID.content);
+	OIMPrm.Add(OIMQry.RemoteIdentifierDefiningSchemeCode, "I", "EQ", "888");
+	OIMRst = OIMQry.ExecuteDataOnly(OIMPrm);
+}
+
+var items = this.Item;
+var isQuoteValid = true;
+
+foreach (var item in items)
+{
+	if (item.ZNumberOfPicks < 0)
+	{
+		isQuoteValid = false;
+		params.Clear();
+		params.Add(item.ID.RemoveLeadingZeros());
+		locMsg = LocalizedMessageUtils.getMessage("OpportunityAndQuotationItems", 1, Context.GetCurrentUserLanguage(), params, "Number of Picks for Item '&1' is less than 0.", SeverityCode.CO_E);
+		raise NumberOfPicksNotAccepted.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	}
+	if (this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSCHINA" || 
+	this.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSHONGKONG" )
+	{
+		if(item.QT_LEAD_TIME.IsInitial() ){
+			var msg = "Line " + item.ID.RemoveLeadingZeros() + " has no Lead time found, Kindly maintain it manually";
+			raise Msg.Create("W", msg);
+		}
+	}
+}
+
+
+
+//Start of Logic to check if the user has role PRICING ADDON and restricting save
+//var currentUser = Context.GetAssignedBusinessRoles();
+//
+//foreach (var res in currentUser.BusinessRoles)
+//{
+//if (res.content == "PRICING_ADDON")
+//{
+//
+//if (this.SalesQuoteWasChanged)
+//{
+//isQuoteValid = false;
+//raise NumberOfPicksNotAccepted.Create("E", "Please press Fetch Price before saving.");
+//}
+//
+//if (this.ZPriceValidation == "PRICE_CHANGE")
+//{
+//raise Msg.Create("E", "Please press Fetch Price before saving.");
+//isQuoteValid = false;
+//}
+//
+//}
+//}
+// Check if Validity is not more than confirmed Validity : CRM-3903
+if (this.QuoteValidity > 90)
+{
+	raise Msg.Create("E", "Quote validity is invalid, Validity must be less than or equal to 90 days");
+	isQuoteValid = false;
+}
+
+
+
+foreach (var item in items)
+{
+	if (item.ItemProduct.ProductKey.ProductID.IsInitial())
+	{
+		raise Msg.Create("E", "Product ID cannot be blank, Please recheck");
+		isQuoteValid = false;
+	}
+
+	if (!OIMRst.Count().IsInitial() && !item.OriginOfDataID.IsInitial() && !item.ItemProduct.ProductKey.ProductID.IsInitial())
+	{
+		var quoteCustomerExternalID = OIMRst.GetFirst().RemoteObjectID.content;
+		var protectedForCustomerName = "";
+		var protectedForCustomerFound = false;
+		var quoteCustomerAllowed = false;
+		var lineInfo = item.ID.RemoveLeadingZeros();
+		var productInfo = item.ItemProduct.ProductKey.ProductID.content;
+
+		if (lineInfo.IsInitial())
+		{
+			lineInfo = "?";
+		}
+		if (productInfo.IsInitial())
+		{
+			productInfo = "?";
+		}
+
+		var prod = OriginOfData.Retrieve(item.ItemProduct.ProductInternalID);
+		if (prod.IsSet())
+		{
+			foreach (var ood in prod.OriginOfData.Where(n => n.OriginOfDataID.content == item.OriginOfDataID))
+			{
+				foreach (var custitmAll in ood.CustomerItem)
+				{
+					if (custitmAll.CustomerProtected == "true")
+					{
+						protectedForCustomerFound = true;
+
+						if (custitmAll.ExternalID.content == quoteCustomerExternalID)
+						{
+							quoteCustomerAllowed = true;
+						}
+						else
+						{
+							if (!custitmAll.ExternalID.content.IsInitial())
+							{
+								protectedForCustomerName = custitmAll.ExternalID.content;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		if (protectedForCustomerFound == true && quoteCustomerAllowed == false)
+		{
+			if (protectedForCustomerName.IsInitial())
+			{
+				protectedForCustomerName = "another customer";
+			}
+
+			raise Msg.Create(
+				"E",
+				"Line " + lineInfo + ": Product " + productInfo + " is protected for customer " + protectedForCustomerName + " and cannot be quoted for the current customer."
+			);
+			isQuoteValid = false;
+		}
+	}
+
+	if (!item.ItemSalesTerms.CancellationReasonCode.IsInitial() && !item.WON.IsInitial())
+	{
+		var text = "Item Pos." + item.ID.RemoveLeadingZeros() + " has both Won and Loss reason,Kindly correct.";
+		raise Msg.Create("E", text);
+		isQuoteValid = false;
+	}
+}
+
+if (this.DeleteProductNotSupported == true)
+{
+	isQuoteValid = false;
+	raise Msg.Create("E", "Product line can not be deleted, Subsequent transactions are attached.");
+}
+
+return isQuoteValid;
+//End of Logic to check if the user has role PRICING ADDON and restricting save

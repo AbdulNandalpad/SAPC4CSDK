@@ -1,0 +1,97 @@
+﻿import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.MOM.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.CRM.Global;
+
+var result : DataType::OrganisationalCentreID;
+var BusPar : BusinessPartner;
+var OrgID;
+
+		var BPuuid          = BPUUID;
+		if(!BPuuid.IsInitial())
+		{
+				var CurrentEmployee = Employee.Retrieve(BPuuid);
+				if(CurrentEmployee.IsSet())
+				{				
+					var OrgUnitt = CurrentEmployee.CurrentOrganisationalUnitAssignment.Where(n=>n.RoleCode.Matches("219"));	
+					var OrgUnit = OrgUnitt.GetFirst();
+					//Fetch the or unit details of logged in user
+					if (OrgUnit.IsSet())
+					{
+						var OrgUnitNode   = OrgUnit.ToParent;
+						if(OrgUnitNode.IsSet())
+						{			
+							if(OrgUnitNode.CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+							{
+								 OrgID = OrgUnitNode.ID;
+								 result = OrgID;
+							}
+							else
+							{
+								var parent1 = OrgUnitNode.ParentOrganisationalUnit;
+								if(parent1.GetFirst().IsSet())
+								{
+								if(parent1.GetFirst().CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+								{
+									 OrgID    = parent1.GetFirst().ID;
+									 var org = OrgUnitNode.NameAndAddress.GetFirst().Name;
+									 result = OrgID;
+								}				
+								else
+								{
+									var parent2 = parent1.ParentOrganisationalUnit;
+									if(parent2.GetFirst().IsSet())
+									{
+									if(parent2.GetFirst().CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+									{
+										OrgID    = parent2.GetFirst().ID;
+										result = OrgID;
+									}
+									else
+									{
+										var parent3 = parent2.ParentOrganisationalUnit;
+										if(parent3.GetFirst().IsSet())
+										{
+										if(parent3.GetFirst().CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+										{
+											OrgID    = parent3.GetFirst().ID;
+											result = OrgID;
+										}
+										else
+										{
+											var parent4 = parent3.ParentOrganisationalUnit;
+											if(parent4.GetFirst().IsSet())
+											{
+											if(parent4.GetFirst().CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+											{
+												OrgID    = parent4.GetFirst().ID;
+												result = OrgID;
+											}
+											else
+											{
+												var parent5 = parent4.ParentOrganisationalUnit;
+												if(parent5.GetFirst().IsSet())
+												{
+												if(parent5.GetFirst().CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+												{
+													OrgID    = parent5.GetFirst().ID;
+													result = OrgID;
+												}//5
+												}
+											}//4
+											}
+										}//3
+										}
+									}//2
+									}
+							}//1
+						    }
+					}//0		
+					}
+				}
+			}
+		}
+	
+return result;

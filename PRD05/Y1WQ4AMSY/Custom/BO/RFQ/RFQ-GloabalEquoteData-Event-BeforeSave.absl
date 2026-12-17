@@ -1,0 +1,439 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: GloabalEquoteData
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, rootdata.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses rootdata script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.Common.GDT;
+import AP.FO.BusinessPartnerRelationship.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.PlatinumEngineering;
+import AP.PDI.bo;
+import AP.PDI.Utilities;
+import AP.FO.ProductDataMaintenance.Global;
+
+var subnode : collectionof RFQ.GloabalEquoteData;
+var rootdata = this.ToParent;                                                                                       
+
+
+var globalequoteData = this;
+
+if (globalequoteData.SupplierERPID.IsInitial())
+{
+	// We need to fetch ERP Id of the Supplier from mapping 
+	if (!rootdata.Supplier.IsInitial())
+	{
+		var SupplierAcc = Customer.Retrieve(rootdata.Supplier);
+		var ComSysQry = CommunicationSystem.QueryByElements;
+		var ComSysPrm = ComSysQry.CreateSelectionParams();
+		var ComSysRst;
+		//var sysid = rfq.; 
+		
+		ComSysPrm.Clear();
+		ComSysPrm.Add(ComSysQry.ID.content, "I", "EQ", rootdata.OOD_Routing.content);
+		ComSysRst = ComSysQry.Execute(ComSysPrm);
+		if (SupplierAcc.IsSet())
+		{
+			if (SupplierAcc.ObjectIdentifierMapping.Count() > 0)
+			{
+				var SMADATA = SupplierAcc.ObjectIdentifierMapping.Where(n => n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content);
+				if (SMADATA.Count() > 0 && SMADATA.GetFirst().RemoteObjectID.content != "")
+				{
+					globalequoteData.SupplierERPID = SMADATA.GetFirst().RemoteObjectID.content;
+					this.SupplierERPID = globalequoteData.SupplierERPID;
+				}
+			}
+		}
+	}
+}
+
+if (globalequoteData.Coo.IsInitial())
+{
+	// We need to fetch Coo from supplier address
+	//globalequoteData.Coo.content = "US";
+	var custSupp = Customer.Retrieve(rootdata.Supplier);
+	var addrInfo = custSupp.CurrentDefaultAddressInformation;
+	if (addrInfo.Address.IsSet())
+	{
+		var addrSupp = addrInfo.Address;
+		if (addrSupp.DefaultPostalAddressRepresentation.IsSet())
+		{
+			var post = addrSupp.DefaultPostalAddressRepresentation;
+			if (!post.CountryCode.IsInitial())
+			{
+				this.Coo.content = post.CountryCode;
+				globalequoteData.Coo.content = this.Coo.content;
+			}
+		}
+	}
+}
+
+//Check if this SrID exits in SAP Equote
+	
+//First we need Vendor based on Global Supplier Code
+if (rootdata.SAPEquoteData.Where(n => n.SrID == this.SrID).Count() > 0)
+{
+	var SAPEquote = rootdata.SAPEquoteData.Where(n => n.SrID == this.SrID).GetFirst();
+	if (rootdata.MainRFQSupplier.IsSet())
+	{
+		
+		var SuppS4 = rootdata.MainRFQSupplier.Party.Customer.CurrentCommon;
+		if (SuppS4.IsSet())
+		{
+			SAPEquote.Vendor = SuppS4.oldERPId;
+		}
+	}
+	// Get Item External ID
+	var query = Material.QueryByDescription;
+	// 2. Selection
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.DescriptionDescription.content, "I", "EQ", globalequoteData.ProductID);
+	// Result
+	var resultData = query.ExecuteDataOnly(selectionParams);
+	if (resultData.Count() > 0)
+	{
+		var getProductUUI = resultData.GetFirst().UUID;
+		var retriveProd = Material.Retrieve(getProductUUI);
+		if (retriveProd.IsSet())
+		{
+			if (retriveProd.ObjectIdentifierMapping.Count() > 0)
+			{
+				var ExternalSAPID = retriveProd.ObjectIdentifierMapping.GetFirst().RemoteObjectID;
+				SAPEquote.Material = ExternalSAPID;
+			}
+		}
+	}
+	else
+	{
+		// Check may be something else
+	}
+	if (SAPEquote.Material.IsInitial())
+	{
+		SAPEquote.Material.content = globalequoteData.ProductID;
+	}
+	SAPEquote.PurschOrg.content = "9920";
+	SAPEquote.InfoCate = globalequoteData.InfoCategory;
+	SAPEquote.Suppmat.content = globalequoteData.Suppmat;
+	SAPEquote.PDT.content = globalequoteData.LeadTimeDays.RoundToString(0);
+	SAPEquote.Purcgrp.content = "";
+	SAPEquote.AutoSource.content = "X";
+	SAPEquote.Quotation.content = globalequoteData.SupplierQuoteRef;
+	SAPEquote.QtnFrom.content = globalequoteData.QuoteDate.ToString();
+	SAPEquote.PIRNote1 = globalequoteData.AdditionalNotes.content;
+	SAPEquote.PIRNote2 = "";
+	SAPEquote.POText1 = globalequoteData.SupplierQuoteRef;
+	SAPEquote.POText2 = "";
+	SAPEquote.MinCalVa = globalequoteData.MinCalVa;
+	SAPEquote.MinTotVa = globalequoteData.MinTotVa;
+	SAPEquote.StartDate = globalequoteData.StartDate;
+	SAPEquote.EndDate = globalequoteData.EndDate;
+	SAPEquote.SrID = globalequoteData.SrID;
+	var Currcode = "String";
+	Currcode = globalequoteData.UnitPrice.currencyCode;
+	SAPEquote.Currency = Currcode;
+	SAPEquote.CondType_SAP = "PB00";
+	SAPEquote.Cost = globalequoteData.UnitPrice;
+	SAPEquote.PriceUnit = globalequoteData.PriceUnit;
+	SAPEquote.ScaleAmt = globalequoteData.UnitPrice;
+	SAPEquote.ScaleQuan = globalequoteData.Quantity;
+	SAPEquote.PIR.content = "";
+	SAPEquote.SupplierERPID = globalequoteData.SupplierERPID;
+	SAPEquote.Coo = globalequoteData.Coo;
+}
+else
+{
+	
+	var SAPEquote : elementsof RFQ.SAPEquoteData;
+	if (rootdata.MainRFQSupplier.IsSet())
+	{
+		var SuppS4 = rootdata.MainRFQSupplier.Party.Customer.ObjectIdentifierMapping.GetFirst();
+		if (SuppS4.IsSet())
+		{
+			SAPEquote.Vendor = SuppS4.RemoteObjectID.content;
+		}
+	}
+	// Get Item External ID
+	var query = Material.QueryByDescription;
+	// 2. Selection
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.DescriptionDescription.content, "I", "EQ", globalequoteData.ProductID);
+	// Result
+	var resultData = query.ExecuteDataOnly(selectionParams);
+	if (resultData.Count() > 0)
+	{
+		var getProductUUI = resultData.GetFirst().UUID;
+		var retriveProd = Material.Retrieve(getProductUUI);
+		if (retriveProd.IsSet())
+		{
+			if (retriveProd.ObjectIdentifierMapping.Count() > 0)
+			{
+				var ExternalSAPID = retriveProd.ObjectIdentifierMapping.GetFirst().RemoteObjectID;
+				SAPEquote.Material = ExternalSAPID;
+			}
+		}
+	}
+	else
+	{
+		// Check may be something else
+	}
+	if (SAPEquote.Material.IsInitial())
+	{
+		SAPEquote.Material.content = globalequoteData.ProductID;
+	}
+	SAPEquote.PurschOrg.content = "9920";
+	SAPEquote.InfoCate = globalequoteData.InfoCategory;
+	SAPEquote.Suppmat.content = globalequoteData.Suppmat;
+	SAPEquote.PDT.content = globalequoteData.LeadTimeDays.RoundToString(0);
+	SAPEquote.Purcgrp.content = "";
+	SAPEquote.AutoSource.content = "X";
+	SAPEquote.Quotation.content = globalequoteData.SupplierQuoteRef;
+	SAPEquote.QtnFrom.content = globalequoteData.QuoteDate.ToString();
+	SAPEquote.PIRNote1 = globalequoteData.AdditionalNotes.content;
+	SAPEquote.PIRNote2 = "";
+	SAPEquote.POText1 = globalequoteData.SupplierQuoteRef;
+	SAPEquote.POText2 = "";
+	SAPEquote.MinCalVa = globalequoteData.MinCalVa;
+	SAPEquote.MinTotVa = globalequoteData.MinTotVa;
+	SAPEquote.StartDate = globalequoteData.StartDate;
+	SAPEquote.EndDate = globalequoteData.EndDate;
+	SAPEquote.SrID = globalequoteData.SrID;
+	var Currcode = "String";
+	Currcode = globalequoteData.UnitPrice.currencyCode;
+	SAPEquote.Currency = Currcode;
+	SAPEquote.CondType_SAP = "PB00";
+	SAPEquote.Cost = globalequoteData.UnitPrice;
+	SAPEquote.PriceUnit = globalequoteData.PriceUnit;
+	SAPEquote.ScaleAmt = globalequoteData.UnitPrice;
+	SAPEquote.ScaleQuan = globalequoteData.Quantity;
+	SAPEquote.PIR.content = "";
+	SAPEquote.Coo = globalequoteData.Coo;
+	SAPEquote.SupplierERPID = globalequoteData.SupplierERPID;
+	rootdata.SAPEquoteData.Create(SAPEquote);
+}
+if (rootdata.EquoteData.Where(n => n.SrID == this.SrID).Count() > 0)
+{
+	var OldEquote = rootdata.EquoteData.Where(n => n.SrID == this.SrID).GetFirst();
+	OldEquote.Product.content = globalequoteData.ProductID;
+	OldEquote.BaseQuantity.content = globalequoteData.Quantity.content;
+	OldEquote.BaseQuantity.unitCode = globalequoteData.Quantity.unitCode;
+	OldEquote.Cost = globalequoteData.UnitPrice;
+	OldEquote.Supplier = rootdata.Supplier;
+	OldEquote.ValidityPeriod.StartTimePoint.Date = globalequoteData.StartDate;
+	OldEquote.ValidityPeriod.EndTimePoint.Date = globalequoteData.EndDate;
+	OldEquote.QuoteReference.content = globalequoteData.SupplierQuoteRef;
+	OldEquote.QuoteDate = globalequoteData.QuoteDate;
+	OldEquote.SupplierLeadTime = globalequoteData.LeadTimeDays;
+	OldEquote.tssOrderInformation = globalequoteData.AdditionalNotes;
+	OldEquote.SrID = globalequoteData.SrID;
+	OldEquote.PriceUnit = globalequoteData.PriceUnit;
+	if (!globalequoteData.SupplierERPID.IsInitial())
+	{
+		OldEquote.SupplierERPID = globalequoteData.SupplierERPID;
+	}
+	else
+	{
+		// We need to fetch ERP Id of the Supplier from mapping 
+		//	OldEquote.SupplierERPID = "112233";
+		//Check Current Main Suppplier 
+		if (!rootdata.Supplier.IsInitial())
+		{
+			var SupplierAcc = Customer.Retrieve(rootdata.Supplier);
+			var ComSysQry = CommunicationSystem.QueryByElements;
+			var ComSysPrm = ComSysQry.CreateSelectionParams();
+			var ComSysRst;
+			//var sysid = rfq.; 
+
+			ComSysPrm.Clear();
+			ComSysPrm.Add(ComSysQry.ID.content, "I", "EQ", rootdata.OOD_Routing.content);
+			ComSysRst = ComSysQry.Execute(ComSysPrm);
+			if (SupplierAcc.IsSet())
+			{
+				if (SupplierAcc.ObjectIdentifierMapping.Count() > 0)
+				{
+					var SMADATA = SupplierAcc.ObjectIdentifierMapping.Where(n => n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content);
+					if (SMADATA.Count() > 0 && SMADATA.GetFirst().RemoteObjectID.content != "")
+					{
+						OldEquote.SupplierERPID = SMADATA.GetFirst().RemoteObjectID.content;
+					}
+				}
+			}
+			//Check	//SupplierAcc.ObjectIdentifierMapping.Where(n=>n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content).CommunicationSystemParticipatingBusinessSystem.GetFirst().BusinessSystemID;
+		}
+	}
+	if (!globalequoteData.Coo.IsInitial())
+	{
+		OldEquote.Coo = globalequoteData.Coo;
+	}
+	else
+	{
+		// We need to fetch Coo from supplier address
+		//OldEquote.Coo.content = "US";
+		//
+		//var SupplierAcc = Customer.Retrieve(rootdata.Supplier);
+		//if (SupplierAcc.IsSet())
+		//{
+			////OldEquote.SupplierERPID =	SupplierAcc.AddressSnapshot.FormattedAddressSuitableForLogonLanguage.Where(n=>n.RemoteBusinessSystemUUID = ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content).RemoteObjectID.content;
+		//}
+	}
+}
+else
+{
+	var OldEquote : elementsof RFQ.EquoteData;
+	//var GlobSupCode = rootdata.MainRFQSupplier.Party.Customer.ObjectIdentifierMapping.GetFirst();
+	OldEquote.Product.content = globalequoteData.ProductID;
+	OldEquote.BaseQuantity.content = globalequoteData.Quantity.content;
+	OldEquote.BaseQuantity.unitCode = globalequoteData.Quantity.unitCode;
+	OldEquote.Cost = globalequoteData.UnitPrice;
+	OldEquote.Supplier = rootdata.Supplier;
+	OldEquote.ValidityPeriod.StartTimePoint.Date = globalequoteData.StartDate;
+	OldEquote.ValidityPeriod.EndTimePoint.Date = globalequoteData.EndDate;
+	OldEquote.QuoteReference.content = globalequoteData.SupplierQuoteRef;
+	OldEquote.QuoteDate = globalequoteData.QuoteDate;
+	OldEquote.SupplierLeadTime = globalequoteData.LeadTimeDays;
+	OldEquote.tssOrderInformation = globalequoteData.AdditionalNotes;
+	OldEquote.SrID = globalequoteData.SrID;
+	OldEquote.PriceUnit = globalequoteData.PriceUnit;
+	if (!globalequoteData.SupplierERPID.IsInitial())
+	{
+		OldEquote.SupplierERPID = globalequoteData.SupplierERPID;
+	}
+	else
+	{
+		// We need to fetch ERP Id of the Supplier from mapping 
+		//OldEquote.SupplierERPID = "112233";
+		if (!rootdata.Supplier.IsInitial())
+		{
+			var SupplierAcc = Customer.Retrieve(rootdata.Supplier);
+			var ComSysQry = CommunicationSystem.QueryByElements;
+			var ComSysPrm = ComSysQry.CreateSelectionParams();
+			var ComSysRst;
+			//var sysid = rfq.; 
+
+			ComSysPrm.Clear();
+			ComSysPrm.Add(ComSysQry.ID.content, "I", "EQ", rootdata.OOD_Routing.content);
+			ComSysRst = ComSysQry.Execute(ComSysPrm);
+			if (SupplierAcc.IsSet())
+			{
+				if (SupplierAcc.ObjectIdentifierMapping.Count() > 0)
+				{
+					var SMADATA = SupplierAcc.ObjectIdentifierMapping.Where(n => n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content);
+					if (SMADATA.Count() > 0 && SMADATA.GetFirst().RemoteObjectID.content != "")
+					{
+						OldEquote.SupplierERPID = SMADATA.GetFirst().RemoteObjectID.content;
+						this.SupplierERPID = OldEquote.SupplierERPID;
+					}
+				}
+			}
+			//Check	//SupplierAcc.ObjectIdentifierMapping.Where(n=>n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content).CommunicationSystemParticipatingBusinessSystem.GetFirst().BusinessSystemID;
+		}
+	}
+	if (!globalequoteData.Coo.IsInitial())
+	{
+		OldEquote.Coo = globalequoteData.Coo;
+	}
+	else
+	{
+		// We need to fetch Coo from supplier address
+		//OldEquote.Coo.content = "US";
+	}
+	rootdata.EquoteData.Create(OldEquote);
+}
+
+if (rootdata.EquoteData.Where(n => n.SrID == this.SrID).Count() > 0)
+{
+	var equoteHeader = rootdata.EquoteData.Where(n => n.SrID == this.SrID).GetFirst();
+
+	// Current update needs to be  checked if this impacts QB
+
+
+	foreach (var item in rootdata.Item.Where(n => n.ProductID.content == equoteHeader.Product.content || n.ItemIDCustom.content == equoteHeader.Product.content))
+	{
+		//First check if existing Quantity Breaks Exists
+		
+		if (item.QuantityBreaks.Where(n => n.SrID == equoteHeader.SrID).Count() > 0)
+		{
+			var QuantityBreak = item.QuantityBreaks.Where(n => n.SrID == equoteHeader.SrID).GetFirst();
+			QuantityBreak.BaseQuantity = equoteHeader.BaseQuantity;
+			QuantityBreak.Catalogue = equoteHeader.Catalogue;
+			QuantityBreak.Cost = equoteHeader.Cost;
+			QuantityBreak.PriceUnit = equoteHeader.PriceUnit;
+			QuantityBreak.Product = equoteHeader.Product;
+			QuantityBreak.ProductCategoryDescription = equoteHeader.ProductCategoryDescription;
+			QuantityBreak.ProductCategoryID = equoteHeader.ProductCategoryID;
+			QuantityBreak.SupplierLeadTime = equoteHeader.SupplierLeadTime;
+			QuantityBreak.SupplierName = equoteHeader.SupplierName;
+			QuantityBreak.Supplier = equoteHeader.Supplier;
+			QuantityBreak.tssOrderInformation = equoteHeader.tssOrderInformation;
+			QuantityBreak.ValidityPeriod = equoteHeader.ValidityPeriod;
+			QuantityBreak.SrID = equoteHeader.SrID;
+			QuantityBreak.SupplierERPID = equoteHeader.SupplierERPID;
+			QuantityBreak.Coo = equoteHeader.Coo;
+		}
+		else
+		{
+			var QuantityBreak : elementsof RFQ.Item.QuantityBreaks;
+			QuantityBreak.BaseQuantity = equoteHeader.BaseQuantity;
+			QuantityBreak.Catalogue = equoteHeader.Catalogue;
+			QuantityBreak.Cost = equoteHeader.Cost;
+			QuantityBreak.PriceUnit = equoteHeader.PriceUnit;
+			QuantityBreak.Product = equoteHeader.Product;
+			QuantityBreak.ProductCategoryDescription = equoteHeader.ProductCategoryDescription;
+			QuantityBreak.ProductCategoryID = equoteHeader.ProductCategoryID;
+			QuantityBreak.SupplierLeadTime = equoteHeader.SupplierLeadTime;
+			QuantityBreak.SupplierName = equoteHeader.SupplierName;
+			QuantityBreak.Supplier = equoteHeader.Supplier;
+			QuantityBreak.tssOrderInformation = equoteHeader.tssOrderInformation;
+			QuantityBreak.ValidityPeriod = equoteHeader.ValidityPeriod;
+			QuantityBreak.SrID = equoteHeader.SrID;
+			QuantityBreak.SupplierERPID = equoteHeader.SupplierERPID;
+			QuantityBreak.Coo = equoteHeader.Coo;
+			item.QuantityBreaks.Create(QuantityBreak);
+		}
+	}
+}
+// Based on Quantity Break lets updated item too, its a duplicate code but not sure why beforesave did not get triggered.
+
+var item = this.ToParent.Item;
+
+if (item.GetFirst().QuantityBreaks.Count() > 0)
+{
+	var QBs = item.GetFirst().QuantityBreaks.Where(n => n.BaseQuantity.content <= item.GetFirst().Quantity.content);
+	if (QBs.Count() > 0)
+	{
+		var QB = QBs.OrderBy(n => n.BaseQuantity.content).GetLast();
+		if (QB.IsSet())
+		{
+			item.GetFirst().CostAmount.content = QB.Cost.content;
+			item.GetFirst().CostUnit.content = QB.PriceUnit.content;
+			item.GetFirst().CostUnit.unitCode = QB.PriceUnit.unitCode;
+			if (item.GetFirst().CostUnit.IsInitial())
+			{
+				item.GetFirst().CostUnit.content = 1;
+				item.GetFirst().CostUnit.unitCode = item.GetFirst().Quantity.unitCode;
+			}
+			item.GetFirst().CostAmount.currencyCode = QB.Cost.currencyCode;
+			item.GetFirst().SupplierLeadTime = QB.SupplierLeadTime;
+			item.GetFirst().Lead_Time = CalculationLib.calcToWeekText(item.GetFirst().SupplierLeadTime.RoundToString(0));
+			item.GetFirst().SupplierERPID = QB.SupplierERPID;
+			item.GetFirst().Coo = QB.Coo;
+			if (item.GetFirst().Lead_Time > "0")
+			{
+			}
+		}
+	}
+}

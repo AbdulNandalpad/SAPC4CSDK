@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QueryDefinition xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://sap.com/xi/BASIS/Global">
+  <ProxyName xmlns="">Y1WQ4AMSY_SRVFWRJFDZ9HKS</ProxyName>
+  <QueryDefintionXrepPath xmlns="">/Y1WQ4AMSY_MAIN/SRC/Custom/BO/RFQ/RFQ-LORT.sadl</QueryDefintionXrepPath>
+  <Description xmlns="" />
+  <AnalyticalQueryIndicator xmlns="">false</AnalyticalQueryIndicator>
+  <SensitiveQueryIndicator xmlns="">false</SensitiveQueryIndicator>
+  <LanguageCode xmlns="">EN</LanguageCode>
+  <ParentNodeProxyName xmlns="">LISTOFTIONS56E59FB20F6EDB7F</ParentNodeProxyName>
+  <BOProxyName xmlns="">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+  <LogReferenceFields xmlns="">false</LogReferenceFields>
+  <QueryAnnotationElements xmlns="">
+    <QueryInputParameters>
+      <ProxyName>PARENTTIONS424E4C013D3DAFBE</ProxyName>
+      <Name>ParentOpportunityID</Name>
+      <Type>APC_S_BTD_ID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PARENTITYID4935C8AAAEE5DA11</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PARENTTIONSC8FD92B935DC7566</ProxyName>
+      <Name>ParentOpportunityInquiryDate</Name>
+      <Type>APC_V_DATE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PARENTYDATEBE72A937A0C00C51</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>QUOTESTIONSB2CE7240D2EA9662</ProxyName>
+      <Name>QuoteSentDate</Name>
+      <Type>APC_V_DATE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">QUOTESTDATE6C578178F93812EE</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>QUOTEITIONS495B126B1EE36F5A</ProxyName>
+      <Name>QuoteID</Name>
+      <Type>APC_S_BTD_ID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">QUOTEIDB266A75E1B025447</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>QUOTEITIONSAB67BE2F539B3EB7</ProxyName>
+      <Name>QuoteInquiryDate</Name>
+      <Type>APC_V_DATE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">QUOTEIYDATE58914515B17942A8</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>OPPORTTIONSF14C0DC50DBF10EA</ProxyName>
+      <Name>OpportunityCreationDate</Name>
+      <Type>APC_V_DATE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">OPPORTNDATE14416D7E384DFB8A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>RFQCONTIONSF38DDD37715AF19C</ProxyName>
+      <Name>RfQConfirmedDate</Name>
+      <Type>APC_V_DATE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">RFQCONDDATE6DA7B17D86146DFE</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ISMAINTIONS62FC0F3455EB991F</ProxyName>
+      <Name>isMainRelatedQuote</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ISMAINQUOTECDDF90244C9AB3C2</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ISMAINTIONS5F5841EC2633D303</ProxyName>
+      <Name>isMainRelatedOpportunity</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ISMAINUNITY0A13F8523D4B923A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>TOTALDTIONS24AAFD755B5F9A32</ProxyName>
+      <Name>TotalDays</Name>
+      <Type>APC_V_DECIMAL_VALUE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">TOTALDAYSD2E9AC02960FBBF0</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>IDTOPTIONS31CC1DEDC102CE62</ProxyName>
+      <Name>ToParent_ID</Name>
+      <Type>APC_S_BTD_ID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_01466395A04BEFEE</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ID5B6AA03D69E6EFEB</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>RFQINQTIONS091C3EC30184AD46</ProxyName>
+      <Name>ToParent_RFQInquiryDate</Name>
+      <Type>APC_V_DATE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_21FD73A41A34EFF5</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">RFQINQYDATEFE0FEA26E228156F</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>RFQDUETIONS7CEDE69B3B90C490</ProxyName>
+      <Name>ToParent_RFQDueDate</Name>
+      <Type>APC_V_DATE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_D53F7FC0826513DA</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">RFQDUEDATE11896768E5CB287B</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryQRTNElements>
+      <ProxyName>PARENTTIONS424E4C013D3DAFBE</ProxyName>
+      <Name>ParentOpportunityID</Name>
+      <Type>APC_S_BTD_ID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PARENTITYID4935C8AAAEE5DA11</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PARENTTIONSC8FD92B935DC7566</ProxyName>
+      <Name>ParentOpportunityInquiryDate</Name>
+      <Type>APC_V_DATE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PARENTYDATEBE72A937A0C00C51</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>QUOTESTIONSB2CE7240D2EA9662</ProxyName>
+      <Name>QuoteSentDate</Name>
+      <Type>APC_V_DATE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">QUOTESTDATE6C578178F93812EE</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>QUOTEITIONS495B126B1EE36F5A</ProxyName>
+      <Name>QuoteID</Name>
+      <Type>APC_S_BTD_ID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">QUOTEIDB266A75E1B025447</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>QUOTEITIONSAB67BE2F539B3EB7</ProxyName>
+      <Name>QuoteInquiryDate</Name>
+      <Type>APC_V_DATE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">QUOTEIYDATE58914515B17942A8</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>OPPORTTIONSF14C0DC50DBF10EA</ProxyName>
+      <Name>OpportunityCreationDate</Name>
+      <Type>APC_V_DATE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">OPPORTNDATE14416D7E384DFB8A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>RFQCONTIONSF38DDD37715AF19C</ProxyName>
+      <Name>RfQConfirmedDate</Name>
+      <Type>APC_V_DATE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">RFQCONDDATE6DA7B17D86146DFE</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ISMAINTIONS62FC0F3455EB991F</ProxyName>
+      <Name>isMainRelatedQuote</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ISMAINQUOTECDDF90244C9AB3C2</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ISMAINTIONS5F5841EC2633D303</ProxyName>
+      <Name>isMainRelatedOpportunity</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ISMAINUNITY0A13F8523D4B923A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>TOTALDTIONS24AAFD755B5F9A32</ProxyName>
+      <Name>TotalDays</Name>
+      <Type>APC_V_DECIMAL_VALUE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">LISTOFTIONS56E59FB20F6EDB7F</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">TOTALDAYSD2E9AC02960FBBF0</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>IDTOPTIONS31CC1DEDC102CE62</ProxyName>
+      <Name>ToParent_ID</Name>
+      <Type>APC_S_BTD_ID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_01466395A04BEFEE</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ID5B6AA03D69E6EFEB</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>RFQINQTIONS091C3EC30184AD46</ProxyName>
+      <Name>ToParent_RFQInquiryDate</Name>
+      <Type>APC_V_DATE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_21FD73A41A34EFF5</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">RFQINQYDATEFE0FEA26E228156F</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>RFQDUETIONS7CEDE69B3B90C490</ProxyName>
+      <Name>ToParent_RFQDueDate</Name>
+      <Type>APC_V_DATE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_D53F7FC0826513DA</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">RFQDUEDATE11896768E5CB287B</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <ParentNodeProxyName>LISTOFTIONS56E59FB20F6EDB7F</ParentNodeProxyName>
+    <UseForFeedsIndicator>false</UseForFeedsIndicator>
+    <UseForEnterpriseSearchIndicator>false</UseForEnterpriseSearchIndicator>
+  </QueryAnnotationElements>
+</QueryDefinition>

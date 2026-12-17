@@ -1,0 +1,31 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Root
+		Action: UpdateEAR 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+
+//CRM-4462 
+//Update Expected Turnover in linked EARs when there is a change in Opportunity to avoid inconsistencies
+var EPT = this.SalesForecast.ExpectedRevenueAmount;
+foreach (var prod in this.Item)
+{
+	foreach (var ear in prod.EARItems)
+	{
+		var EARinst = EAR_SR.Retrieve(ear.EARID);
+		if (EARinst.IsSet())
+		{
+			EARinst.EstimAmount.content = EPT.content;
+			EARinst.EstimAmount.currencyCode = EPT.currencyCode;
+		}
+	}
+}

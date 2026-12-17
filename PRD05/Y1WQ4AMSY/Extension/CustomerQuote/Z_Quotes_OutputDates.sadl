@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20191108" time="142907" uuid="80EF8FE2F3C04748908B2D4FEB070F24" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="CUSTOMER_QUOTE/ass:ROOT" type="BusinessObjectNode" d2p1:mdrsBinding="CustomerQuote.Root" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="CUSTOMER_QUOTE" dataSource="DS" d3p1:mdrsName="CustomerQuote.Root" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="IDCONTIDROOT2C0191C14B785F9A" binding="ID-CONTENT" d3p1:mdrsName="ID/content" />
+      <sadl:attribute name="NAMECOMEROOT5DB4B91FE9389E0E" binding="NAME-CONTENT" d3p1:mdrsName="Name/content" />
+      <sadl:attribute name="ZINQDATEROOTEBBA4CEF485D68A9" binding="EXT-Y1WQ4AMSY_P0007020F131DE7B" d3p1:mdrsName="ZInqDate" />
+      <sadl:attribute name="ZOUTDATEROOT0570490FCCB67CB4" binding="EXT-Y1WQ4AMSY_P0003F4978624391" d3p1:mdrsName="ZOutDate" />
+      <sadl:attribute name="ZSUBMITEROOT02AA29C275C5ED72" binding="EXT-Y1WQ4AMSY_P000D158A927B9B5" d3p1:mdrsName="ZSubmitDate" />
+      <sadl:attribute name="ZINQDATEROOTEBBA4CEF485D689A" binding="EXT-Y1WQ4AMSY_P0007020F131DE7B" d3p1:mdrsName="K#F_ZInqDate" />
+      <sadl:attribute name="ZOUTDATEROOT0570490FCCB67C4B" binding="EXT-Y1WQ4AMSY_P0003F4978624391" d3p1:mdrsName="K#F_ZOutDate" />
+      <sadl:attribute name="ZSUBMITEROOT02AA29C275C5ED27" binding="EXT-Y1WQ4AMSY_P000D158A927B9B5" d3p1:mdrsName="K#F_ZSubmitDate" />
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

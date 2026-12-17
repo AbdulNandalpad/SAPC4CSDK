@@ -1,0 +1,967 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="RFQForm" ><xs:complexType><xs:sequence>
+    <xs:element name="RFQ" ><xs:complexType><xs:sequence>
+    <xs:element   name="ID"    type="BusinessTransactionDocumentID" />
+    <xs:element   name="NPDRFQ"    type="Indicator" />
+    <xs:element   name="Name"    type="LANGUAGEINDEPENDENT_EXTENDED_Name" />
+    <xs:element   name="Account"    type="BusinessPartnerInternalID" />
+    <xs:element   name="AccountName"    type="LANGUAGEINDEPENDENT_EXTENDED_Name" />
+    <xs:element   name="SOP"    type="Date" />
+    <xs:element   name="EstimatedPeakTurnOver"    type="Amount" />
+    <xs:element   name="UUID"    type="UUID" />
+    <xs:element   name="RFQInquiryDate"    type="Date" />
+    <xs:element   name="CustomerInquiryDate"    type="Date" />
+    <xs:element   name="BusSeg"    type="BUSINESSSEGMENTCode" />
+    <xs:element   name="GMPIndicator"    type="Indicator" />
+    <xs:element   name="Consistent"    type="ConsistencyStatusCode" />
+    <xs:element   name="Unassigner"    type="Indicator" />
+    <xs:element   name="Unassigned"    type="Indicator" />
+    <xs:element   name="MarketSeg"    type="MARKSEGCode" />
+    <xs:element   name="UnassignedHistory"    type="Indicator" />
+    <xs:element   name="RouteSupplier"    type="Indicator" />
+    <xs:element   name="RoutePurchaser"    type="Indicator" />
+    <xs:element   name="isaGS"    type="Indicator" />
+    <xs:element   name="ParentOpportunityItemID"    type="BusinessTransactionDocumentItemID" />
+    <xs:element   name="NewNote"    type="String" />
+    <xs:element   name="SystemStatus"    type="SystemStatusCode" />
+    <xs:element   name="ExternalUserStatusCode"    type="ExternalUserStatusCode" />
+    <xs:element   name="ParentOpportunityID"    type="BusinessTransactionDocumentID" />
+    <xs:element   name="Supplier"    type="BusinessPartnerInternalID" />
+    <xs:element   name="SupplierName"    type="LANGUAGEINDEPENDENT_EXTENDED_Name" />
+    <xs:element   name="CategoryPurchaser"    type="BusinessPartnerInternalID" />
+    <xs:element   name="CategoryPurchaserName"    type="LANGUAGEINDEPENDENT_EXTENDED_Name" />
+    <xs:element   name="CategoryPurchaserTel"    type="LANGUAGEINDEPENDENT_EXTENDED_Name" />
+    <xs:element   name="LastChangedByName"    type="LANGUAGEINDEPENDENT_EXTENDED_Name" />
+    <xs:element   name="CreatedBy"    type="LANGUAGEINDEPENDENT_EXTENDED_Name" />
+    <xs:element   name="Evaluation"    type="EvaluationCode" />
+    <xs:element   name="ItemCategory"    type="ItemCategoryCode" />
+    <xs:element   name="Confidential"    type="Indicator" />
+    <xs:element   name="SupplierLeadTime"    type="DecimalValue" />
+    <xs:element   name="NoOfAttachments"    type="DecimalValue" />
+    <xs:element   name="NoOfProducts"    type="DecimalValue" />
+    <xs:element   name="CategoryPurchaserUUID"    type="UUID" />
+    <xs:element   name="Owner"    type="BusinessPartnerInternalID" />
+    <xs:element   name="OwnerName"    type="LANGUAGEINDEPENDENT_EXTENDED_Name" />
+    <xs:element   name="RequestorName"    type="LANGUAGEINDEPENDENT_EXTENDED_Name" />
+    <xs:element   name="Requestor"    type="BusinessPartnerInternalID" />
+    <xs:element   name="CategoryPurchaserEmail"    type="EXTENDED_EmailURI" />
+    <xs:element   name="AppCode"    type="FEAPLICATIONCode" />
+    <xs:element   name="OwnerUUID"    type="UUID" />
+    <xs:element   name="ReqtUUID"    type="UUID" />
+    <xs:element   name="CurrentUSERUUID"    type="UUID" />
+    <xs:element   name="DeleteParty"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="SupplierTextFormatted"    type="String" />
+    <xs:element   name="ZLayoutOppt_SDK"    type="String" />
+    <xs:element   name="ZLayoutOppt_SDK_Q"    type="LANGUAGEINDEPENDENT_MEDIUM_Name" />
+    <xs:element   name="CreatedOn_date"    type="Date" />
+    <xs:element   name="OrgName"    type="LANGUAGEINDEPENDENT_MEDIUM_Name" />
+    <xs:element   name="OrgID"    type="OrganisationalCentreID" />
+    <xs:element   name="TerrName"    type="LANGUAGEINDEPENDENT_MEDIUM_Name" />
+    <xs:element   name="RFQMaterial_text"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="RFQMatType_text"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="RFQMaterialcode_text"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="RFQMaterialQuan_text"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="RFQMktSegment_text"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="RFQRequestor_text"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="RFQCustClassifiction_text"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="RFQMaterialInsideDia_text"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="RFQMaterialWidth_text"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="RFQMaterialThickness_text"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="RFQMaterialLength_text"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="RFQProductCateg"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="RFQProductShore"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="RFQLotSize"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="RFQtextpreview"    type="String" />
+    <xs:element   name="PackgingRequirementCustom"    type="Indicator" />
+    <xs:element   name="CustomPackagingInformation"    type="String" />
+    <xs:element   name="TBS00051_item"    type="Indicator" />
+    <xs:element   name="RDC_Indicator"    type="Indicator" />
+    <xs:element   name="ConsultationRequired"    type="YesNoCode" />
+    <xs:element   name="FlexcoatDerivate"    type="FlexcoatDerivatesCode" />
+    <xs:element   name="SealglideDerivate"    type="SealglideDerivatesCode" />
+    <xs:element   name="HandlingAid"    type="HandlingAidCode" />
+    <xs:element   name="AdditionalInfoSurface"    type="String" />
+    <xs:element   name="ProductMarking"    type="ProductMarkingCode" />
+    <xs:element   name="ColorForMarking"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="ContentForMarking"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="PositionForMarking"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="ReasonForMarking"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="AdditionalInfoSP"    type="String" />
+    <xs:element   name="AdditionalInfoPkgLbl"    type="String" />
+    <xs:element   name="Year5Quan"    type="Quantity" />
+    <xs:element   name="RequestedSupplierLevel"    type="REQUESTEDSUPPLIERLEVELCode" />
+    <xs:element   name="SAP_SystemAdministrativeData"    type="SystemAdministrativeData" />
+      <xs:element name="ListofAttachments"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="UUID"    type="UUID" />
+    <xs:element   name="sendAttachment"    type="Indicator" />
+    <xs:element   name="fileName"    type="LANGUAGEINDEPENDENT_Name" />
+    <xs:element   name="fileType"    type="DocumentTypeCode" />
+    <xs:element   name="mimeType"    type="EXTENDED_MIMECode" />
+      </xs:sequence></xs:complexType></xs:element>
+      <xs:element name="dynamicPDF"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="ProductDetails"    type="Indicator" />
+    <xs:element   name="MaterialDetails"    type="Indicator" />
+    <xs:element   name="QualityDetails"    type="Indicator" />
+    <xs:element   name="InquiryDetails"    type="Indicator" />
+    <xs:element   name="RFQHeaderNotes"    type="Indicator" />
+    <xs:element   name="RFQFooterNotes"    type="Indicator" />
+    <xs:element   name="RFQAttachmentAppendix"    type="Indicator" />
+    <xs:element   name="ForecastDetails"    type="Indicator" />
+    <xs:element   name="AttachmentAppendix"    type="Indicator" />
+    <xs:element   name="Productdimensions"    type="Indicator" />
+    <xs:element   name="UsageInformation"    type="Indicator" />
+    <xs:element   name="PackageInformation"    type="Indicator" />
+    <xs:element   name="RiskassesmentTMS"    type="Indicator" />
+    <xs:element   name="TMSData"    type="Indicator" />
+      </xs:sequence></xs:complexType></xs:element>
+      <xs:element name="notes"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="Noteid"    type="ID" />
+    <xs:element   name="HistryNote"    type="String" />
+    <xs:element   name="ChangedByName"    type="ENCRYPTED_LONG_Name" />
+    <xs:element   name="ChangedBy"    type="UUID" />
+    <xs:element   name="ChangedOn"    type="DateTime" />
+    <xs:element   name="ChangedOn2"    type="LOCAL_DateTime" />
+    <xs:element   name="visible"    type="Indicator" />
+    <xs:element   name="NoteDisp"    type="Indicator" />
+    <xs:element   name="SAP_SystemAdministrativeData"    type="SystemAdministrativeData" />
+      </xs:sequence></xs:complexType></xs:element>
+      <xs:element name="Party"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="MainIndicator"    type="Indicator" />
+    <xs:element   name="PartyKey"    type="PartyKey" />
+    <xs:element   name="RoleCategoryCode"    type="PartyRoleCategoryCode" />
+    <xs:element   name="RoleCode"    type="PartyRoleCode" />
+    <xs:element   name="PartyUUID"    type="UUID" />
+    <xs:element   name="DeleteAllowed"    type="Indicator" />
+      </xs:sequence></xs:complexType></xs:element>
+      <xs:element name="SalesTeam"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="MainIndicator"    type="Indicator" />
+    <xs:element   name="PartyKey"    type="PartyKey" />
+    <xs:element   name="RoleCategoryCode"    type="PartyRoleCategoryCode" />
+    <xs:element   name="RoleCode"    type="PartyRoleCode" />
+    <xs:element   name="PartyUUID"    type="UUID" />
+    <xs:element   name="DeleteAllowed"    type="Indicator" />
+        <xs:element name="AddressSnapshot"  minOccurs="0" ><xs:complexType><xs:sequence>
+          <xs:element name="DisplayNameSuitableForLogonLanguage"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="FormattedName"    type="ENCRYPTED_LONG_Name" />
+          </xs:sequence></xs:complexType></xs:element>
+        </xs:sequence></xs:complexType></xs:element>
+      </xs:sequence></xs:complexType></xs:element>
+      <xs:element name="StatusChangesTracking"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="oldStatus"    type="ExternalUserStatusCode" />
+    <xs:element   name="newStaus"    type="ExternalUserStatusCode" />
+    <xs:element   name="SupplierAssignedNEW"    type="BusinessPartnerInternalID" />
+    <xs:element   name="ChangedBy"    type="UUID" />
+    <xs:element   name="ChangedByName"    type="ENCRYPTED_LONG_Name" />
+    <xs:element   name="ChangedOn"    type="LOCAL_DateTime" />
+      </xs:sequence></xs:complexType></xs:element>
+      <xs:element name="Item"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="ItemID"    type="BusinessTransactionDocumentItemID" />
+    <xs:element   name="MainItemRouting"    type="Indicator" />
+    <xs:element   name="ProductID"    type="ProductInternalID" />
+    <xs:element   name="ItemIDCustom"    type="MEDIUM_Name" />
+    <xs:element   name="ProductExternalID"    type="NOCONVERSION_ObjectID" />
+    <xs:element   name="ProductDescription"    type="Text" />
+    <xs:element   name="ZProductBuyerID"    type="ProductPartyID" />
+    <xs:element   name="Quantity"    type="Quantity" />
+    <xs:element   name="SupplierMATNR"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="CostAmount"    type="Amount" />
+    <xs:element   name="CostUnit"    type="Quantity" />
+    <xs:element   name="Lead_Time"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="ProductCategoryInternalID"    type="ProductCategoryInternalID" />
+    <xs:element   name="ProductCategoryDescription"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="ProductSubCategoryInternalID"    type="ProductCategoryInternalID" />
+    <xs:element   name="ProductSubCategoryDescription"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="Mat_Code"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="MaterialType"    type="MATERIALTYPECode" />
+    <xs:element   name="MaterialTypeDesc"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="Shore"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="Military"    type="Indicator" />
+    <xs:element   name="NATO"    type="Indicator" />
+    <xs:element   name="CustomerApproval"    type="Indicator" />
+    <xs:element   name="InstitutionalApproval"    type="Indicator" />
+    <xs:element   name="QualCh"    type="QUALCHCode" />
+    <xs:element   name="SafetyRelevant"    type="Indicator" />
+    <xs:element   name="GMPIndicator"    type="Indicator" />
+    <xs:element   name="ItemDimensionUnit"    type="MeasureUnitCode" />
+    <xs:element   name="In_Diam"    type="DecimalValue" />
+    <xs:element   name="Out_Diam"    type="DecimalValue" />
+    <xs:element   name="Thickness"    type="DecimalValue" />
+    <xs:element   name="RequestedSupplierLevel"    type="REQUESTEDSUPPLIERLEVELCode" />
+    <xs:element   name="Width"    type="DecimalValue" />
+    <xs:element   name="Length"    type="DecimalValue" />
+    <xs:element   name="LotSize"    type="Quantity" />
+    <xs:element   name="ExpectedAnnualQuantity"    type="Quantity" />
+    <xs:element   name="ExpectedMaxAnnualQuantity"    type="Quantity" />
+    <xs:element   name="SampleQuantity"    type="Quantity" />
+    <xs:element   name="InitialSampling"    type="INITSAMPCode" />
+    <xs:element   name="AnnualRequalification"    type="Indicator" />
+    <xs:element   name="ProductionStartDate"    type="Date" />
+    <xs:element   name="CleanroomNeeded"    type="Indicator" />
+    <xs:element   name="ProductLifetime"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="ProductLifetimeCode"    type="ProductLifetimeCode" />
+    <xs:element   name="Cleanliness"    type="CLEANNESSCode" />
+    <xs:element   name="BioPQ"    type="YesNoCode" />
+    <xs:element   name="APIRelatedQ"    type="YesNoCode" />
+    <xs:element   name="FinishedMedicalDeviceQ"    type="YesNoCode" />
+    <xs:element   name="MachineComponentsQ"    type="YesNoCode" />
+    <xs:element   name="ProcessHM"    type="PROCESSHMCode" />
+    <xs:element   name="FDAClassification"    type="FDAClassificationCode" />
+    <xs:element   name="FDADeviceClass"    type="FDADeviceclassCode" />
+    <xs:element   name="FinalSterilizationRequired"    type="Indicator" />
+    <xs:element   name="ImplemantableDevice"    type="ImplantableDeviceCode" />
+    <xs:element   name="PackagingRequirment"    type="PackagingRequirmentCode" />
+    <xs:element   name="DesignLocked"    type="Indicator" />
+    <xs:element   name="AnnulaVolumHMQ"    type="ANNUALVOLUMEHMCode" />
+    <xs:element   name="CleanroomManufacturing"    type="CleanroomManufacturingCode" />
+    <xs:element   name="ToolingRequired"    type="Indicator" />
+    <xs:element   name="ToolingDesc"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="CleanlinessDesc"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="Compliance"    type="String" />
+    <xs:element   name="MaterialHM"    type="MATERIALHMCode" />
+    <xs:element   name="ProdLifeCycleAdddesc"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="ProdLifeCycle"    type="ProductLifecycleCode" />
+    <xs:element   name="CleanroomClassification"    type="CleanroomClassificationCode" />
+    <xs:element   name="CleanroomManufacturingind"    type="Indicator" />
+    <xs:element   name="AdditinalInfoSampling"    type="String" />
+    <xs:element   name="CapabilitiesHM"    type="CAPABILITIESHMCode" />
+    <xs:element   name="AdditinalInfoSerialQuantity"    type="String" />
+    <xs:element   name="PrototypeQuantity"    type="Quantity" />
+    <xs:element   name="PrototypeDate"    type="Date" />
+    <xs:element   name="QuoteTypeHM"    type="QUOTERFQTYPECode" />
+    <xs:element   name="Fcast_Supl_ind"    type="Indicator" />
+    <xs:element   name="ItemNote"    type="String" />
+    <xs:element   name="ApplicationHM"    type="ApplicationHMCode" />
+    <xs:element   name="ProductHM"    type="ProductTypeHMCode" />
+    <xs:element   name="DescHM"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+        <xs:element name="ESRItems"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="ESR_ID"    type="BusinessTransactionDocumentID" />
+    <xs:element   name="ESR_version"    type="BusinessTransactionDocumentID" />
+    <xs:element   name="ESR_Name"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="Service_TYPE"    type="SERVICETYPECode" />
+    <xs:element   name="ESRStatus"    type="ESRSTATUSCode" />
+        </xs:sequence></xs:complexType></xs:element>
+        <xs:element name="EARItems"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="EARID"    type="BusinessTransactionDocumentID" />
+    <xs:element   name="EAR_Ver"    type="BusinessTransactionDocumentID" />
+    <xs:element   name="EAR_Name"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="EARSer"    type="EARCATEGORYCode" />
+    <xs:element   name="EARStatus"    type="ESRSTATUSCode" />
+        </xs:sequence></xs:complexType></xs:element>
+        <xs:element name="Forecast"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="Fcast_Quantity"    type="Quantity" />
+    <xs:element   name="Fcast_Cost"    type="Amount" />
+    <xs:element   name="Fcast_Date"    type="IntegerValue" />
+    <xs:element   name="Fcast_Yeart"    type="Year" />
+        </xs:sequence></xs:complexType></xs:element>
+        <xs:element name="QuantityBreaks"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="Product"    type="ProductInternalID" />
+    <xs:element   name="ProductCategoryDescription"    type="MEDIUM_Description" />
+    <xs:element   name="ProductCategoryID"    type="ProductCategoryInternalID" />
+    <xs:element   name="BaseQuantity"    type="Quantity" />
+    <xs:element   name="Cost"    type="Amount" />
+    <xs:element   name="Years"    type="Year" />
+    <xs:element   name="Supplier"    type="BusinessPartnerInternalID" />
+    <xs:element   name="SupplierName"    type="LANGUAGEINDEPENDENT_EXTENDED_Name" />
+    <xs:element   name="ValidityPeriod"    type="TimePointPeriod" />
+    <xs:element   name="SupplierLeadTime"    type="DecimalValue" />
+    <xs:element   name="PriceUnit"    type="Quantity" />
+    <xs:element   name="tssOrderInformation"    type="Description" />
+        </xs:sequence></xs:complexType></xs:element>
+        <xs:element name="TextCollection"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="UUID"    type="UUID" />
+    <xs:element   name="TextExistsIndicator"    type="Indicator" />
+          <xs:element name="Text"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="TypeCode"    type="TextCollectionTextTypeCode" />
+    <xs:element   name="LanguageCode"    type="LanguageCode" />
+    <xs:element   name="InternalIndicator"    type="Indicator" />
+    <xs:element   name="SystemAdministrativeData"    type="SystemAdministrativeData" />
+            <xs:element name="TextContent"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="Text"    type="Text" />
+    <xs:element   name="FormattedText"    type="FormattedText" />
+            </xs:sequence></xs:complexType></xs:element>
+            <xs:element name="CreationIdentity" ><xs:complexType><xs:sequence>
+    <xs:element   name="UUID"    type="UUID" />
+    <xs:element   name="ID"    type="IdentityID" />
+    <xs:element   name="FormattedName"    type="LANGUAGEINDEPENDENT_LONG_Name" />
+    <xs:element   name="BusinessPartnerUUID"    type="UUID" />
+    <xs:element   name="ValidityPeriod"    type="DatePeriod" />
+            </xs:sequence></xs:complexType></xs:element>
+          </xs:sequence></xs:complexType></xs:element>
+        </xs:sequence></xs:complexType></xs:element>
+      </xs:sequence></xs:complexType></xs:element>
+      <xs:element name="SupplierTextCollection"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="UUID"    type="UUID" />
+    <xs:element   name="TextExistsIndicator"    type="Indicator" />
+        <xs:element name="Text"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="TypeCode"    type="TextCollectionTextTypeCode" />
+    <xs:element   name="LanguageCode"    type="LanguageCode" />
+    <xs:element   name="InternalIndicator"    type="Indicator" />
+    <xs:element   name="SystemAdministrativeData"    type="SystemAdministrativeData" />
+          <xs:element name="TextContent"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="Text"    type="Text" />
+    <xs:element   name="FormattedText"    type="FormattedText" />
+          </xs:sequence></xs:complexType></xs:element>
+        </xs:sequence></xs:complexType></xs:element>
+      </xs:sequence></xs:complexType></xs:element>
+      <xs:element name="Attachments"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="UUID"    type="UUID" />
+    <xs:element   name="SystemAdministrativeData"    type="SystemAdministrativeData" />
+    <xs:element   name="AttachmentExistsIndicator"    type="Indicator" />
+    <xs:element   name="PathName"    type="LANGUAGEINDEPENDENT_Name" />
+        <xs:element name="Document"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="MIMECode"    type="MIMECode" />
+    <xs:element   name="PathName"    type="LANGUAGEINDEPENDENT_Name" />
+    <xs:element   name="Name"    type="LANGUAGEINDEPENDENT_Name" />
+    <xs:element   name="Description"    type="Description" />
+    <xs:element   name="ExternalLinkWebURI"    type="WebURI" />
+        </xs:sequence></xs:complexType></xs:element>
+      </xs:sequence></xs:complexType></xs:element>
+      <xs:element name="ToRiskAssessment"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="ZID"    type="ID" />
+    <xs:element   name="Score"    type="IntegerValue" />
+    <xs:element   name="RiskConcl"    type="PRODRISK_CONCCode" />
+        <xs:element name="Questions"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="QuestID"    type="RISKASES_QUESTNSCode" />
+    <xs:element   name="QuestText"    type="String" />
+    <xs:element   name="SectionID"    type="LANGUAGEINDEPENDENT_ENCRYPTED_MEDIUM_Description" />
+    <xs:element   name="AnswrID"    type="RISKASES_ANSRSCode" />
+    <xs:element   name="AnswrDesc"    type="LANGUAGEINDEPENDENT_ENCRYPTED_MEDIUM_Description" />
+    <xs:element   name="Score"    type="IntegerValue" />
+        </xs:sequence></xs:complexType></xs:element>
+      </xs:sequence></xs:complexType></xs:element>
+      <xs:element name="MainCategoryPurchaser"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="MainIndicator"    type="Indicator" />
+    <xs:element   name="PartyKey"    type="PartyKey" />
+        <xs:element name="AddressSnapshot"  minOccurs="0" ><xs:complexType><xs:sequence>
+          <xs:element name="Name"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="Name"    type="OrganisationNameEncrypted" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="Telephone"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="FormattedNumberDescription"    type="LANGUAGEINDEPENDENT_ENCRYPTED_NUMBER_SHORT_Description" />
+    <xs:element   name="NormalisedNumberDescription"    type="LANGUAGEINDEPENDENT_ENCRYPTED_NUMBER_SHORT_Description" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="Email"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="URI"    type="ENCRYPTED_MEDIUM_EmailURI" />
+    <xs:element   name="NormalisedURI"    type="ENCRYPTED_MEDIUM_EmailURI" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="DefaultConventionalPhone"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="FormattedNumberDescription"    type="LANGUAGEINDEPENDENT_ENCRYPTED_NUMBER_SHORT_Description" />
+    <xs:element   name="NormalisedNumberDescription"    type="LANGUAGEINDEPENDENT_ENCRYPTED_NUMBER_SHORT_Description" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="DefaultMobilePhone"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="FormattedNumberDescription"    type="LANGUAGEINDEPENDENT_ENCRYPTED_NUMBER_SHORT_Description" />
+    <xs:element   name="NormalisedNumberDescription"    type="LANGUAGEINDEPENDENT_ENCRYPTED_NUMBER_SHORT_Description" />
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="DefaultEMail"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="URI"    type="ENCRYPTED_MEDIUM_EmailURI" />
+    <xs:element   name="NormalisedURI"    type="ENCRYPTED_MEDIUM_EmailURI" />
+          </xs:sequence></xs:complexType></xs:element>
+        </xs:sequence></xs:complexType></xs:element>
+      </xs:sequence></xs:complexType></xs:element>
+      <xs:element name="SAP_LastChangeIdentity"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="FormattedName"    type="LANGUAGEINDEPENDENT_LONG_Name" />
+        <xs:element name="Person"  minOccurs="0" ><xs:complexType><xs:sequence>
+          <xs:element name="AddressInformation"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+            <xs:element name="Address" ><xs:complexType><xs:sequence>
+              <xs:element name="DefaultConventionalPhone"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="FormattedNumberDescription"    type="LANGUAGEINDEPENDENT_ENCRYPTED_NUMBER_SHORT_Description" />
+    <xs:element   name="NormalisedNumberDescription"    type="LANGUAGEINDEPENDENT_ENCRYPTED_NUMBER_SHORT_Description" />
+              </xs:sequence></xs:complexType></xs:element>
+              <xs:element name="DefaultEMail"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="URI"    type="ENCRYPTED_MEDIUM_EmailURI" />
+    <xs:element   name="NormalisedURI"    type="ENCRYPTED_MEDIUM_EmailURI" />
+              </xs:sequence></xs:complexType></xs:element>
+              <xs:element name="DefaultMobilePhone"  minOccurs="0" ><xs:complexType><xs:sequence>
+    <xs:element   name="FormattedNumberDescription"    type="LANGUAGEINDEPENDENT_ENCRYPTED_NUMBER_SHORT_Description" />
+    <xs:element   name="NormalisedNumberDescription"    type="LANGUAGEINDEPENDENT_ENCRYPTED_NUMBER_SHORT_Description" />
+              </xs:sequence></xs:complexType></xs:element>
+            </xs:sequence></xs:complexType></xs:element>
+          </xs:sequence></xs:complexType></xs:element>
+          <xs:element name="CurrentCommon" ><xs:complexType><xs:sequence>
+            <xs:element name="Name"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="BusinessPartnerFormattedName"    type="LANGUAGEINDEPENDENT_ENCRYPTED_LONG_Name" />
+            </xs:sequence></xs:complexType></xs:element>
+          </xs:sequence></xs:complexType></xs:element>
+        </xs:sequence></xs:complexType></xs:element>
+      </xs:sequence></xs:complexType></xs:element>
+    </xs:sequence></xs:complexType></xs:element>
+  </xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="BusinessTransactionDocumentID">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="schemeAgencySchemeAgencyID" type="AgencyIdentificationCode"/>
+      <xs:attribute name="schemeID" type="xs:token"/>
+      <xs:attribute name="schemeAgencyID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="Indicator">
+    <xs:restriction base="xs:boolean"/>
+  </xs:simpleType>
+  <xs:simpleType name="LANGUAGEINDEPENDENT_EXTENDED_Name">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:simpleType name="BusinessPartnerInternalID">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="Date">
+    <xs:restriction base="xs:date"/>
+  </xs:simpleType>
+  <xs:complexType name="Amount">
+  <xs:simpleContent>
+  <xs:extension base="xs:decimal">
+      <xs:attribute name="currencyCode" type="CurrencyCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="UUID">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="schemeID" type="xs:token"/>
+      <xs:attribute name="schemeAgencyID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="BUSINESSSEGMENTCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="ConsistencyStatusCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="MARKSEGCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="BusinessTransactionDocumentItemID">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="String">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:simpleType name="SystemStatusCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="ExternalUserStatusCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="EvaluationCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="ItemCategoryCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="DecimalValue">
+    <xs:restriction base="xs:decimal"/>
+  </xs:simpleType>
+  <xs:complexType name="EXTENDED_EmailURI">
+  <xs:simpleContent>
+  <xs:extension base="xs:anyURI">
+      <xs:attribute name="schemeID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="FEAPLICATIONCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="LANGUAGEINDEPENDENT_EXTENDED_Text">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:simpleType name="LANGUAGEINDEPENDENT_MEDIUM_Name">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:simpleType name="OrganisationalCentreID">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="YesNoCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="FlexcoatDerivatesCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="SealglideDerivatesCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="HandlingAidCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="ProductMarkingCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="Quantity">
+  <xs:simpleContent>
+  <xs:extension base="xs:decimal">
+      <xs:attribute name="unitCode" type="MeasureUnitCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="REQUESTEDSUPPLIERLEVELCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="SystemAdministrativeData">
+    <xs:sequence>
+      <xs:element name="CreationDateTime" type="GLOBAL_DateTime"/>
+      <xs:element name="CreationIdentityUUID" type="UUID"/>
+      <xs:element name="LastChangeDateTime" type="GLOBAL_DateTime"/>
+      <xs:element name="LastChangeIdentityUUID" type="UUID"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:simpleType name="LANGUAGEINDEPENDENT_Name">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:complexType name="DocumentTypeCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listAgencySchemeID" type="xs:token"/>
+      <xs:attribute name="listAgencySchemeAgencyID" type="AgencyIdentificationCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="EXTENDED_MIMECode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="ID">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="ENCRYPTED_LONG_Name">
+  <xs:simpleContent>
+  <xs:extension base="xs:string">
+      <xs:attribute name="languageCode" type="LanguageCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="DateTime">
+  <xs:simpleContent>
+  <xs:extension base="xs:dateTime">
+      <xs:attribute name="timeZoneCode" type="TimeZoneCode"/>
+      <xs:attribute name="daylightSavingTimeIndicator" type="xs:boolean"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="LOCAL_DateTime">
+  <xs:simpleContent>
+  <xs:extension base="xs:dateTime">
+      <xs:attribute name="timeZoneCode" type="TimeZoneCode"/>
+      <xs:attribute name="daylightSavingTimeIndicator" type="xs:boolean"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="PartyKey">
+    <xs:sequence>
+      <xs:element name="PartyTypeCode" type="BusinessObjectTypeCode"/>
+      <xs:element name="PartyID" type="PartyID"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:simpleType name="PartyRoleCategoryCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="PartyRoleCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="ProductInternalID">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="schemeID" type="xs:token"/>
+      <xs:attribute name="schemeAgencyID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="MEDIUM_Name">
+  <xs:simpleContent>
+  <xs:extension base="xs:string">
+      <xs:attribute name="languageCode" type="LanguageCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="NOCONVERSION_ObjectID">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="schemeID" type="xs:token"/>
+      <xs:attribute name="schemeVersionID" type="xs:token"/>
+      <xs:attribute name="schemeAgencyID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="Text">
+  <xs:simpleContent>
+  <xs:extension base="xs:string">
+      <xs:attribute name="languageCode" type="LanguageCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="ProductPartyID">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="ProductCategoryInternalID">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="MATERIALTYPECode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="QUALCHCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="MeasureUnitCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="INITSAMPCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="ProductLifetimeCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="CLEANNESSCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="PROCESSHMCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="FDAClassificationCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="FDADeviceclassCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="ImplantableDeviceCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="PackagingRequirmentCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="ANNUALVOLUMEHMCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="CleanroomManufacturingCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="MATERIALHMCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="ProductLifecycleCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="CleanroomClassificationCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="CAPABILITIESHMCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="QUOTERFQTYPECode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="ApplicationHMCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="ProductTypeHMCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="SERVICETYPECode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="ESRSTATUSCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="EARCATEGORYCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="IntegerValue">
+    <xs:restriction base="xs:int"/>
+  </xs:simpleType>
+  <xs:simpleType name="Year">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:complexType name="MEDIUM_Description">
+  <xs:simpleContent>
+  <xs:extension base="xs:string">
+      <xs:attribute name="languageCode" type="LanguageCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="TimePointPeriod">
+    <xs:sequence>
+      <xs:element name="IntervalBoundaryTypeCode" type="IntervalBoundaryTypeCode"/>
+      <xs:element name="StartTimePoint" type="TimePoint"/>
+      <xs:element name="EndTimePoint" type="TimePoint"/>
+      <xs:element name="Duration" type="Duration"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="Description">
+  <xs:simpleContent>
+  <xs:extension base="xs:string">
+      <xs:attribute name="languageCode" type="LanguageCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="TextCollectionTextTypeCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listAgencySchemeID" type="xs:token"/>
+      <xs:attribute name="listAgencySchemeAgencyID" type="AgencyIdentificationCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="LanguageCode">
+    <xs:restriction base="xs:language"/>
+  </xs:simpleType>
+  <xs:complexType name="FormattedText">
+  <xs:simpleContent>
+  <xs:extension base="xs:string">
+      <xs:attribute name="languageCode" type="LanguageCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="IdentityID">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="schemeID" type="xs:token"/>
+      <xs:attribute name="schemeVersionID" type="xs:token"/>
+      <xs:attribute name="schemeAgencyID" type="xs:token"/>
+      <xs:attribute name="schemeAgencySchemeID" type="xs:token"/>
+      <xs:attribute name="schemeAgencySchemeAgencyID" type="AgencyIdentificationCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="LANGUAGEINDEPENDENT_LONG_Name">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:complexType name="DatePeriod">
+    <xs:sequence>
+      <xs:element name="StartDate" type="Date"/>
+      <xs:element name="EndDate" type="Date"/>
+      <xs:element name="Duration" type="Duration"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:simpleType name="MIMECode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="WebURI">
+    <xs:restriction base="xs:anyURI"/>
+  </xs:simpleType>
+  <xs:complexType name="PRODRISK_CONCCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="RISKASES_QUESTNSCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="LANGUAGEINDEPENDENT_ENCRYPTED_MEDIUM_Description">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:complexType name="RISKASES_ANSRSCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="OrganisationNameEncrypted">
+    <xs:sequence>
+      <xs:element name="FormOfAddressCode" type="FormOfAddressCode"/>
+      <xs:element name="FirstLineName" type="LANGUAGEINDEPENDENT_ENCRYPTED_MEDIUM_Name"/>
+      <xs:element name="SecondLineName" type="LANGUAGEINDEPENDENT_ENCRYPTED_MEDIUM_Name"/>
+      <xs:element name="ThirdLineName" type="LANGUAGEINDEPENDENT_ENCRYPTED_MEDIUM_Name"/>
+      <xs:element name="FourthLineName" type="LANGUAGEINDEPENDENT_ENCRYPTED_MEDIUM_Name"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:simpleType name="LANGUAGEINDEPENDENT_ENCRYPTED_NUMBER_SHORT_Description">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:complexType name="ENCRYPTED_MEDIUM_EmailURI">
+  <xs:simpleContent>
+  <xs:extension base="xs:anyURI">
+      <xs:attribute name="schemeID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="LANGUAGEINDEPENDENT_ENCRYPTED_LONG_Name">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:simpleType name="AgencyIdentificationCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="CurrencyCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="GLOBAL_DateTime">
+    <xs:restriction base="xs:dateTime"/>
+  </xs:simpleType>
+  <xs:simpleType name="TimeZoneCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="BusinessObjectTypeCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="PartyID">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="schemeID" type="xs:token"/>
+      <xs:attribute name="schemeAgencyID" type="xs:token"/>
+      <xs:attribute name="schemeAgencySchemeID" type="xs:token"/>
+      <xs:attribute name="schemeAgencySchemeAgencyID" type="AgencyIdentificationCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="IntervalBoundaryTypeCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="TimePoint">
+    <xs:sequence>
+      <xs:element name="TypeCode" type="TimePointTypeCode"/>
+      <xs:element name="Date" type="Date"/>
+      <xs:element name="Time" type="Time"/>
+      <xs:element name="DateTime" type="DateTime"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:simpleType name="Duration">
+    <xs:restriction base="xs:duration"/>
+  </xs:simpleType>
+  <xs:complexType name="FormOfAddressCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listAgencySchemeID" type="xs:token"/>
+      <xs:attribute name="listAgencySchemeAgencyID" type="AgencyIdentificationCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="LANGUAGEINDEPENDENT_ENCRYPTED_MEDIUM_Name">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:simpleType name="TimePointTypeCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="Time">
+    <xs:restriction base="xs:time"/>
+  </xs:simpleType>
+  <xs:complexType name="DateTime">
+  <xs:simpleContent>
+  <xs:extension base="xs:dateTime">
+      <xs:attribute name="timeZoneCode" type="TimeZoneCode"/>
+      <xs:attribute name="daylightSavingTimeIndicator" type="xs:boolean"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="AgencyIdentificationCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+</xs:schema>

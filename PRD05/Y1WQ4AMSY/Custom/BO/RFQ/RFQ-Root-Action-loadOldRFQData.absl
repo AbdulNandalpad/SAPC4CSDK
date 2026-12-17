@@ -1,0 +1,369 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: loadOldRFQData 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.Global;
+import AP.CRM.Global;
+import AP.Common.GDT;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.ActivityManagement.Global; 
+import AP.PlatinumEngineering as Platinum;
+import AP.FO.Party.Global;
+
+var QueryID;
+var QueryRFQFromOldRFQID;
+var ParamID;
+var ParamRFQFromOldRFQID;
+var ResultID;
+var ResultRFQFromOldRFQID;
+var InsOppt;
+
+if(!this.oldRFQID.IsInitial()){
+	//Load QueryRFQFromOldRFQID = RFQ.QueryByElements;
+			QueryID = Opportunity.QueryByElements;
+			ParamID = QueryID.CreateSelectionParams();
+			ParamID.Add(QueryID.ID.content, "I","EQ", "349279");
+			ResultID = QueryID.Execute(ParamID);
+			if(ResultID.GetFirst().IsSet())
+			{
+				foreach(InsOppt in ResultID)
+				{
+					//if(this.Name.IsInitial())				{this.Name = InsOppt.Name.content;}
+					//if(this.Account.IsInitial())			{this.Account = InsOppt.ProspectParty.PartyKey.PartyID.content.RemoveLeadingZeros();}
+					//if(this.OOD_Routing.content.IsInitial()){this.OOD_Routing.content = InsOppt.OOD_Routing;}
+					//if(this.BusSeg.content.IsInitial()){
+						//if(!InsOppt.BUS_SEG_CDE.IsInitial()){
+									//var length = InsOppt.BUS_SEG_CDE.Length();
+									//var BusinessSeg = InsOppt.BUS_SEG_CDE.Substring(0,length);
+									//this.BusSeg.content = BusinessSeg;
+						 //}
+					// }
+					//if(this.MarketSeg.content.IsInitial()){
+						//if(!InsOppt.MKT_SEG_CODE.IsInitial()){
+									//var length = InsOppt.MKT_SEG_CODE.Length();
+									//var MarketSegment = InsOppt.MKT_SEG_CODE.Substring(0,length);
+									//this.MarketSeg.content	= MarketSegment;
+								//}
+					//}
+					//if(this.AppCode.content.IsInitial()){
+						//if(!InsOppt.ApplicationCode.IsInitial()){
+									//var length = InsOppt.ApplicationCode.Length();
+									//var AppCode = InsOppt.ApplicationCode.Substring(0,length);
+									//this.AppCode.content = AppCode;
+						//}
+					//}
+					//if(this.RFQInquiryDate.IsInitial()){this.RFQInquiryDate = InsOppt.SystemAdministrativeData.CreationDateTime.ConvertToDate();}
+					//if(this.SOP.IsInitial())		   {this.SOP = InsOppt.ZSOP;}
+					//if(this.RequestedSupplierLevel.IsInitial()) {this.RequestedSupplierLevel = InsOppt.RFQRequestedSupplierLevel;}
+					//this.GMPIndicator	= InsOppt.RFQGMPIndicator;
+					//if(this.ZLayoutOppt_SDK.IsInitial()){this.ZLayoutOppt_SDK  = InsOppt.ZLayoutOppt_KUT;}
+					//if(this.ItemCategory.IsInitial()){
+						//var tempCat = "";
+						//tempCat = InsOppt.ItemCategory;
+						//if(!tempCat.IsInitial()){
+									//this.ItemCategory	= tempCat;
+						//}
+					//}
+					//if(this.Evaluation.IsInitial()){	
+							//var tempEv = "";
+							//tempEv = InsOppt.Evaluation;
+							//if(!tempEv.IsInitial()){
+								//this.Evaluation	= tempEv;
+							//}
+					//}
+					//if(this.ExternalUserStatusCode.IsInitial()){
+						//if(InsOppt.ExternalUserStatusCode.content == "Z1"){
+							//this.ExternalUserStatusCode.content = "Z1";
+							//this.RFQStatus.content				= "Z1";
+							//this.SystemStatus = "I1002";
+						//}
+						//if(InsOppt.ExternalUserStatusCode.content == "Z3"){
+							//this.ExternalUserStatusCode.content = "Z3";
+							//this.RFQStatus.content				= "Z3";
+							//this.SystemStatus = "I1003";
+						//}
+						//if(InsOppt.ExternalUserStatusCode.content == "Z5"){
+							//this.ExternalUserStatusCode.content = "Z5";
+							//this.RFQStatus.content				= "Z5";
+							//this.SystemStatus = "I1041";
+						//}
+						//if(InsOppt.ExternalUserStatusCode.content == "Z6"){
+							//this.ExternalUserStatusCode.content = "Z6";
+							//this.RFQStatus.content				= "Z6";
+							//this.SystemStatus = "I1041";
+						//}
+						//if(InsOppt.ExternalUserStatusCode.content == "Z9"){
+							//this.ExternalUserStatusCode.content = "Z9";
+							//this.RFQStatus.content				= "Z9";
+							//this.SystemStatus = "I1003";
+						//}
+						//if(InsOppt.ExternalUserStatusCode.content == "Z8"){
+							//this.ExternalUserStatusCode.content = "Z104";
+							//this.RFQStatus.content				= "Z104";
+							//this.SystemStatus = "I1003";
+						//}
+					//}
+					//var BusParSalesTeam		: BusinessPartner;
+					//var Supplier = InsOppt.Party.Where(n=>n.RoleCode == "29" && n.MainIndicator == true).GetFirst();
+					//if(Supplier.IsSet()){
+						//this.Supplier = Supplier.PartyKey.PartyID.content.RemoveLeadingZeros();
+						//if(this.Supplier.StartsWith("E_")||
+						   //this.Supplier.StartsWith("P_")||
+						   //this.Supplier.StartsWith("A_")||
+						   //this.Supplier.StartsWith("H_")){
+							//this.isaGS = true;
+						//}
+						//if(InsOppt.ExternalUserStatusCode.content == "Z4"){
+								//if(this.isaGS == true)
+								//{
+									//this.ExternalUserStatusCode.content = "Z103";
+									//this.RFQStatus.content			   = "Z103";
+									//this.SystemStatus = "I1003";
+								//}
+								//else{
+									//this.ExternalUserStatusCode.content = "Z102";
+									//this.RFQStatus.content			   = "Z102";
+									//this.SystemStatus = "I1003";
+								//}
+						//}
+						//if(InsOppt.ExternalUserStatusCode.content == "Z2"){
+								//if(this.isaGS == true)
+								//{
+									//this.ExternalUserStatusCode.content = "Z103";
+									//this.RFQStatus.content			   = "Z103";
+									//this.SystemStatus = "I1003";
+								//}
+								//else{
+									//this.ExternalUserStatusCode.content = "Z102";
+									//this.RFQStatus.content			   = "Z102";
+									//this.SystemStatus = "I1003";
+								//}
+						//}
+						//if(InsOppt.ExternalUserStatusCode.content == "Z91"){
+								//if(this.isaGS == true)
+								//{
+									//this.ExternalUserStatusCode.content = "Z103";
+									//this.RFQStatus.content			   = "Z103";
+									//this.SystemStatus = "I1003";
+								//}
+								//else{
+									//this.ExternalUserStatusCode.content = "Z102";
+									//this.RFQStatus.content			   = "Z102";
+									//this.SystemStatus = "I1003";
+								//}
+						//}
+					//}
+					//this.Unassigned = InsOppt.Unassigned;
+					//this.UnassignedHistory = InsOppt.UnassignedHistory;
+					// Adding parties
+					//if(this.SalesTeam.Count() == 0){
+						//var NewParty			: elementsof RFQ.Party;
+						//var NewSalesTeam		: elementsof RFQ.SalesTeam;
+						//foreach(var MainOppSalesParty in InsOppt.SalesTeamParty){
+									//NewSalesTeam.Clear();
+									//NewSalesTeam.DeleteAllowed = true;
+									//NewSalesTeam.MainIndicator = MainOppSalesParty.MainIndicator;
+									//NewSalesTeam.PartyKey.PartyID = MainOppSalesParty.PartyKey.PartyID;
+									//NewSalesTeam.RoleCode = MainOppSalesParty.RoleCode;
+										//NewSalesTeam.PartyUUID = MainOppSalesParty.PartyUUID;
+										//var NewSalesTeamParty =	this.SalesTeam.Create(NewSalesTeam);
+										//if(NewSalesTeamParty.IsSet()){
+											//BusParSalesTeam = BusinessPartner.Retrieve(NewSalesTeam.PartyUUID);
+											//if (BusParSalesTeam.IsSet())
+											//{
+												//NewSalesTeamParty.Party = Party.Retrieve(BusParSalesTeam.UUID);
+												//if (NewSalesTeamParty.IsSet()) NewSalesTeamParty.AddressSnapshot = NewSalesTeamParty.Party.BusinessPartner.AddressSnapshot;
+											//}
+										//}
+							//}
+						//}
+						//Adding attachments
+						//var RFQAtt = this.Attachments;
+						//var typeCode :  DocumentTypeCode;
+						//typeCode.content = "10001";
+						//var DocTmpl		: elementsof RFQ.Attachments.Document;
+						//var FileTmpl	: elementsof RFQ.Attachments.Document.FileContent;
+						//var PropTmpl	: elementsof RFQ.Attachments.Document.Property;
+						//var ValTmpl		: elementsof RFQ.Attachments.Document.Property.PropertyValue;
+						//if(InsOppt.AttachmentFolder.IsSet()){
+						//var CurAtt		= InsOppt.AttachmentFolder;
+						//if(!this.Attachments.IsSet()){
+							//RFQAtt = this.Attachments.Create();
+						//}
+								//if(this.Attachments.IsSet()){
+									//foreach (var att in CurAtt.Document) {
+										//DocTmpl.Clear();
+											//DocTmpl.AlternativeName				= att.AlternativeName;
+											//DocTmpl.CategoryCode				= att.CategoryCode;
+											//DocTmpl.Description					= att.Description;
+											//DocTmpl.ExternalLinkWebURI			= att.ExternalLinkWebURI;
+											//DocTmpl.MIMECode					= att.MIMECode;
+											//DocTmpl.Name						= att.Name;
+											//DocTmpl.OutputRelevanceIndicator	= att.OutputRelevanceIndicator;
+											//DocTmpl.TypeCode					= typeCode;
+											//DocTmpl.VisibleIndicator			= att.VisibleIndicator;
+											//var DocCreated = RFQAtt.Document.Create(DocTmpl);
+												//if (DocCreated.IsSet()) {
+													//var CurFile = att.FileContent;
+													//if (CurFile.IsSet()) {
+														//var File = DocCreated.FileContent;
+														//if (!File.IsSet()) {
+															//FileTmpl.Clear();
+															//FileTmpl.BinaryObject = CurFile.BinaryObject;
+															//DocCreated.FileContent.Create(FileTmpl);
+													//}
+														//else File.BinaryObject = CurFile.BinaryObject;
+													//}
+													//var CurProp = att.Property;
+												//foreach (var prop in att.Property) {
+													//PropTmpl.Clear();
+													//PropTmpl.DataTypeFormatCode	= prop.DataTypeFormatCode;
+													//PropTmpl.Description		= prop.Description;
+													//PropTmpl.Name				= prop.Name;
+//
+													//PropTmpl.NamespaceURI		= prop.NamespaceURI;
+													//PropTmpl.VisibleIndicator	= prop.VisibleIndicator;
+													//var PropCreated = DocCreated.Property.Create(PropTmpl);
+														//if (PropCreated.IsSet()) {
+															//foreach (var val in prop.PropertyValue) {
+																//ValTmpl.Clear();
+																//ValTmpl.Text		= val.Text;
+																//PropCreated.PropertyValue.Create(ValTmpl);
+															//}
+														//}
+													//}
+												//}
+											//}
+										//}
+								//}
+							//var Col = InsOppt.TextCollection;
+							//var text : elementsof RFQ.notes;
+							//if (Col.IsSet()) {
+								//foreach(var txt in Col.Text.OrderBy(n=>n.SystemAdministrativeData.CreationDateTime)){
+									//if(txt.TextContent.IsSet()){
+										//text.HistryNote = txt.TextContent.Text.content;
+										//text.ChangedBy = txt.CreationIdentity.BusinessPartnerUUID;
+										//var ChangingParty = Party.Retrieve(text.ChangedBy);
+										//if(ChangingParty.IsSet()){
+											//text.ChangedByName = ChangingParty.CurrentName.PartyFormattedName;
+										//}
+										//text.ChangedOn2 = txt.SystemAdministrativeData.LastChangeDateTime.ConvertToLocalDateTime();
+										//var createdNote = this.notes.Create(text);
+										//if(createdNote.IsSet()){
+										//}
+									//}
+								//}
+							//}
+							if(this.Item.Count() == 0){
+						//	var MainOpp = Opportunity.Retrieve(this.ParentOpportunityID);
+							var RFQItem : elementsof this.Item;
+							var temp = 0;
+							var groupedItems;
+								//if(!this.ParentOpportunityItemIDs.IsInitial()){
+								//	groupedItems = StringFunctions.ZSTRING_QU(this.ParentOpportunityItemIDs,",");
+								//}
+								//foreach(var groupedItem in groupedItems){
+									foreach(var itm in InsOppt.Item.Where(n=>n.ID.RemoveLeadingZeros() == "10"))
+									{
+										temp = temp + 10;
+										RFQItem.ItemID = temp;
+										RFQItem.ParentOpportunityItemID = this.ParentOpportunityItemID;
+										RFQItem.ZProductBuyerID = itm.ZProductBuyerID;
+										RFQItem.ProductDescription.content = itm.PROD_DESC;
+										RFQItem.AnnualRequalification = itm.AnnualRequalification;
+										RFQItem.AnnulaVolumHMQ = itm.AnnulaVolumHMQ;
+										RFQItem.APIRelatedQ = itm.APIRelatedQ;
+										RFQItem.AnnulaVolumHMQ = itm.AnnulaVolumHMQ; // CHECK
+										RFQItem.Compliance = itm.Compliance;
+										RFQItem.AdditinalInfoSampling = itm.AdditinalInfoSampling;
+										RFQItem.AdditinalInfoSerialQuantity = itm.AdditinalInfoSerialQuantity;
+										RFQItem.RDCQ = itm.RDCQ;
+										RFQItem.BioPQ = itm.BioPQ;
+										RFQItem.CapabilitiesHM = itm.CapabilitiesHM;
+										RFQItem.Cleanliness = itm.Cleanliness;
+										RFQItem.CleanlinessDesc = itm.CleanlinessDesc;
+										RFQItem.CleanroomManufacturing = itm.CleanroomManufacturing;
+										RFQItem.CleanroomNeeded = itm.CleanroomNeeded;
+										RFQItem.CostUnit.content = 1;
+										RFQItem.CostUnit.unitCode = itm.Quantity.unitCode;
+										RFQItem.CustomerApproval = itm.CustomerApproval;
+										RFQItem.DesignLocked = itm.DesignLocked;
+										RFQItem.ExpectedAnnualQuantity = itm.ExpectedAnnualQuantity;
+										RFQItem.FDAClassification = itm.FDAClassification;
+										RFQItem.FDADeviceClass = itm.FDADeviceClass;
+										RFQItem.FinalSterilizationRequired = itm.FinalSterilizationRequired;
+										RFQItem.FinishedMedicalDeviceQ = itm.FinishedMedicalDeviceQ;
+										RFQItem.GMPIndicator = itm.GMPIndicator;
+										RFQItem.ImplemantableDevice = itm.ImplemantableDevice;
+										RFQItem.In_Diam = itm.In_Diam;
+										RFQItem.InitialSampling = itm.InitialSampling;
+										RFQItem.InstitutionalApproval = itm.InstitutionalApproval;
+										RFQItem.ItemDimensionUnit = itm.ItemDimensionUnit;
+										RFQItem.ItemIDCustom.content = itm.ItemID;
+										RFQItem.Length = itm.Length;
+										RFQItem.LotSize = itm.LotSize;
+										RFQItem.MachineComponentsQ = itm.MachineComponentsQ;
+										RFQItem.Mat_Code = itm.Mat_Code;
+										RFQItem.MaterialHM = itm.MaterialHM;
+										RFQItem.MaterialType = itm.MaterialType;
+										RFQItem.Military = itm.Military;
+										RFQItem.NATO = itm.NATO;
+										RFQItem.Out_Diam = itm.Out_Diam;
+										RFQItem.PackagingRequirment = itm.PackagingRequirment;
+										RFQItem.ProcessHM = itm.ProcessHM;
+										RFQItem.ProductCategoryInternalID = itm.ProductCategoryInternalID;
+										RFQItem.ProductCategoryDescription = itm.ProductCategoryDescription;
+										RFQItem.ProductID = itm.ItemProduct.ProductKey.ProductID;
+										RFQItem.ProductionStartDate = itm.ProductionStartDate;
+										RFQItem.ProductLifetime = itm.ProductLifetime;
+										RFQItem.ProductLifetimeCode = itm.ProductLifetimeCode;
+										RFQItem.QualCh = itm.QualCh;
+										RFQItem.Quantity = itm.Quantity;
+										RFQItem.QuoteTypeHM = itm.QuoteTypeHM;
+										RFQItem.RequestedSupplierLevel = itm.RequestedSupplierLevel;
+										RFQItem.SafetyRelevant = itm.SafetyRelevant;
+										RFQItem.SampleQuantity = itm.SampleQuantity;
+										RFQItem.Shore = itm.Shore;
+										RFQItem.Thickness = itm.Thickness;
+										RFQItem.ToolingDesc = itm.ToolingDesc;
+										RFQItem.Width = itm.Width;
+										RFQItem.ESR_ID = itm.ESR_ID;
+										RFQItem.PrototypeDate = itm.PrototypeDate;
+										RFQItem.PrototypeQuantity = itm.PrototypeQuantity;
+										//if(RFQItem.ParentOpportunityItemID.RemoveLeadingZeros() == this.ParentOpportunityItemID.RemoveLeadingZeros()){
+											RFQItem.MainItemRouting = true;
+										//}
+										RFQItem.Fcast_Supl_ind = itm.Fcast_Supl_ind;
+										//if(RFQItem.Fcast_Supl_ind == true) { if(this.Supplier.IsInitial())
+										//						{ this.Supplier = itm.Fcast_Supplier.content;}}
+										
+										if(itm.ItemTextCollection.IsSet()){
+											if(itm.ItemTextCollection.Text.Count() > 0){
+												if(itm.ItemTextCollection.Text.GetFirst().TextContent.IsSet()){
+													RFQItem.ItemNote = itm.ItemTextCollection.Text.GetFirst().TextContent.Text.content;
+													if(RFQItem.ParentOpportunityItemID.RemoveLeadingZeros() == this.ParentOpportunityItemID.RemoveLeadingZeros()){
+														this.NewNote = itm.ItemTextCollection.Text.GetFirst().TextContent.Text.content;
+													}
+												}
+											}
+										}
+										var newProd = this.Item.Create(RFQItem);
+										RFQItem.Clear();
+									//}
+								}
+							}
+				}//here
+			}
+}

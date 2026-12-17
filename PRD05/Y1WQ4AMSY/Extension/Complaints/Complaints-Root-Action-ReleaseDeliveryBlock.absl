@@ -1,0 +1,91 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ServiceRequest
+		Node: Root
+		Action: ReleaseDeliveryBlock 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PDI.Utilities;
+import AP.PDI.bo;
+
+var HttpMethod = "POST";
+var HttpResource = "/updateReturnOrderComplaint";
+var ContentType = "application/json";
+var URLParameters : collectionof NameAndValue;
+var HeaderParams : collectionof NameAndValue;
+var URLParam : NameAndValue;
+var FinalPayload : String;
+var http;
+
+var ScenarioName = "FetchDeliveries_S4_CSD";
+var ServiceName = "RemoveDeliveryBlock";
+
+if (!this.Compaint_RMANo1.IsInitial())
+{
+	URLParam.Name = "updateDeliveryNumber";
+	URLParam.Value = "true";
+	URLParameters.Add(URLParam);
+	URLParam.Clear();
+
+	URLParam.Name = "returnOrderID";
+	URLParam.Value = this.Compaint_RMANo1;
+	URLParameters.Add(URLParam);
+	URLParam.Clear();
+
+	URLParam.Name = "serviceRequestID";
+	URLParam.Value = this.ID.content.RemoveLeadingZeros();
+	URLParameters.Add(URLParam);
+	URLParam.Clear();
+
+	var sysLogicalID;
+	if (Context.IsProductionTenant())
+	{
+		sysLogicalID = "0M232Q5";
+	}
+	else if (Context.IsPatchSolution())
+	{
+		sysLogicalID = "0M1VQQQ";
+	}
+	else
+	{
+		sysLogicalID = "0M31D4H";
+	}
+	URLParam.Name = "c4cInternalID";
+	URLParam.Value = sysLogicalID;
+	URLParameters.Add(URLParam);
+	URLParam.Clear();
+
+	FinalPayload = "{\"DeliveryBlockReason\": \"\"}";
+
+	var ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, 
+														   HttpResource, URLParameters, HeaderParams,
+														   ContentType, FinalPayload);
+	var test = ws_result.RequestURL;
+	
+	if (!ws_result.Code.StartsWith("2"))
+	{
+		this.DeliveryBlock = "ZB";
+
+		var keys : collectionof LANGUAGEINDEPENDENT_Text;
+		var key;
+		var res = ws_result.Content;
+
+		key = "status.statusCode";
+		keys.Add(key);
+		key = "status.faultMessage[1].faultMessage";
+		keys.Add(key);
+		var msg = Json.ParseKeyValues(keys, res);
+
+		var flrmsg = msg.KeyValue.Where(k => k.Key == "status.faultMessage[1].faultMessage").GetFirst().Value;
+		raise Msg.Create("E", flrmsg);
+	}
+}
+

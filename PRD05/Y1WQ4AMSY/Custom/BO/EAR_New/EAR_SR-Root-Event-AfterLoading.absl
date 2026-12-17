@@ -1,0 +1,71 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Event: AfterLoading 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being loaded.
+		- all the fields of business object are read-only and cannot be changed.
+*/
+
+import ABSL;
+
+/*
+if(this.ZSerName.IsInitial()){
+this.ZSerName = 	this.RDSer.GetDescription();
+}
+
+this.ZStatus  = 	this.Status1.GetDescription();	
+
+this.ZUStatus = 	this.UStatus.GetDescription();
+
+if(this.ZCSLevel.IsInitial()){
+this.ZCSLevel =   this.CSLevel.GetDescription();
+}
+if(this.ZMarkeSeg.IsInitial())
+{
+	this.ZMarkeSeg = this.MarketSeg.GetDescription();
+}
+this.ZConLevel  = this.ZConfLevel.GetDescription();
+
+	this.ZApCode    = this.AppCode.GetDescription();
+
+if(this.ZBusSeg.IsInitial()){
+this.ZBusSeg	=   this.BusSeg.GetDescription();}
+
+this.ZSpringT   = this.Spring.GetDescription();
+this.ZEnquiry   = this.Enquiry.GetDescription();
+this.ZProposal  = this.Proposal.GetDescription();
+this.ZPrio	    = this.SealType.GetDescription();
+this.ZMatText   = this.MaterialType.GetDescription();
+this.ZFamily    = this.ZMaterFam.GetDescription();
+this.ZOutReqT   = this.OutReq.GetDescription();
+this.ZDimOutT   = this.DimOut.GetDescription();
+this.ZLifeTime  = this.ProductLifetimeCode.GetDescription();
+this.ZInitialSample = this.InitialSampling.GetDescription();
+this.ZClean	        = this.ReqClean.GetDescription();
+this.ZQuality		= this.Qualitychar.GetDescription();
+//this.ZDevice		= this.DeviceClass.ge
+this.ZCritical		= this.ZAspect.GetDescription();
+//this.ZImpReq		= 
+
+
+
+this.ZSysTypeTxt = this.SysType.GetDescription();	  
+this.ZBTxt	     = this.ZBear.GetDescription(); 
+this.ZMotioTxt    = this.Motio.GetDescription(); 
+this.ZPTxt       = this.Pressure.GetDescription();  
+this.ZLTxt       = this.ZLoad.GetDescription();  
+this.ZPDTxt	     = this.ZPresDirect.GetDescription();  
+this.ZFluidTxt	 = this.ZFMedia.GetDescription();  
+this.ZGTxt        = this.ZGland.GetDescription();  
+this.ZInstallTxt = this.ZINSTALD.GetDescription();  
+this.ZShaftTxt   = this.ZSHAFT.GetDescription();  
+this.ZDirectTxt  = this.ZROTATE.GetDescription(); 
+this.ZOrientTxt  = this.ZORIENT.GetDescription();  
+*/

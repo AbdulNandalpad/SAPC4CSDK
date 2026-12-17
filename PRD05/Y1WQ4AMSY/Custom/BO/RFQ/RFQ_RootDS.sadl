@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20260326" time="213639" uuid="BF60BA13F2284020B06A88090B6DE448" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_RFQ9DAF747611AED9D0/ass:ROOT4F903855210031B0" type="BusinessObjectNode" d2p1:mdrsBinding="RFQ.Root" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_RFQ9DAF747611AED9D0" dataSource="DS" d3p1:mdrsName="RFQ.Root" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="IDCONTIDROOT2C0191C14B785F9A" binding="ID5B6AA03D69E6EFEB-CONTENT" d3p1:mdrsName="ID/content" />
+      <sadl:attribute name="RFQROUEDROOT615443A1570DA24C" binding="RFQROUTED5B4CADEA58AD8588" d3p1:mdrsName="RfQRouted" />
+      <sadl:attribute name="RFQTYPPEROOT89A4940D510E767E" binding="RFQTYPE2ADE61BEF399514D-CONTENT" d3p1:mdrsName="RFQType/content" />
+      <sadl:attribute name="RFQOVEUEROOTBAD10C5C1CFD49A6" binding="RFQOVERDUE4E022240D104C212" d3p1:mdrsName="RfQOverDue" />
+      <sadl:attribute name="RFQREMYSROOT860862DF2EB10C3C" binding="RFQREMEDAYS5ABF1D1116E3026C" d3p1:mdrsName="RfQRemainingDueDays" />
+      <sadl:attribute name="SUPPLIPEROOT7FD9553908DBDF87" binding="SUPPLIRTYPE58B4FD2137B7661F-CONTENT" d3p1:mdrsName="SupplierType/content" />
+      <sadl:attribute name="NAMEROOT1030193CB5B31453" binding="NAMEA810EA9E23CAB4C3" d3p1:mdrsName="Name" />
+      <sadl:attribute name="ACCOUNTROOT82482E193CE57053" binding="ACCOUNT0E59BC244228F141" d3p1:mdrsName="Account" />
+      <sadl:attribute name="OLDRFQIDROOTA921318BE4DD0B7C" binding="OLDRFQID895E74CE03FA84C8-CONTENT" d3p1:mdrsName="oldRFQID/content" />
+      <sadl:attribute name="ACCOUNMEROOT26C266E9AB1BA47E" binding="ACCOUNTNAME788D65BA1E7E1B56" d3p1:mdrsName="AccountName" />
+      <sadl:attribute name="SOPROOTF9B60A6E15C285FC" binding="SOP2B3C5755FC0DACFB" d3p1:mdrsName="SOP" />
+      <sadl:attribute name="ESTIMAERROOT5B6FE2500961D441" binding="ESTIMANOVER57236C45923FE142-CURRENCY_CODE" d3p1:mdrsName="EstimatedPeakTurnOver/currencyCode" />
+      <sadl:attribute name="ESTIMAERROOTDBC1037FB6111D45" binding="ESTIMANOVER57236C45923FE142-CONTENT" d3p1:mdrsName="EstimatedPeakTurnOver/content" />
+      <sadl:attribute name="RFQINQTEROOTB44300B0A025C38E" binding="RFQINQYDATEFE0FEA26E228156F" d3p1:mdrsName="RFQInquiryDate" />
+      <sadl:attribute name="RFQDUETEROOTA349A28EEF255FCE" binding="RFQDUEDATE11896768E5CB287B" d3p1:mdrsName="RFQDueDate" />
+      <sadl:attribute name="UUIDCOIDROOT7B468967C758B384" binding="UUID9D5856A83EA6999B-CONTENT" d3p1:mdrsName="UUID/content" />
+      <sadl:attribute name="RFQRECALROOTF5DAD43A882B909A" binding="RFQRECANUALB63D8C6688C66265-CONTENT" d3p1:mdrsName="RFQRecievedManual/content" />
+      <sadl:attribute name="RFQRECALROOT17C4C1F37BCD7EDD" binding="RFQRECLOCALF42B7AC004DCC2DD-CONTENT" d3p1:mdrsName="RFQRecievedManual_Local/content" />
+      <sadl:attribute name="RFQRECTCROOT5BDFAC012ABD0955" binding="RFQRECL_UTCDD08A37337CB842B-CONTENT" d3p1:mdrsName="RFQRecievedManual_UTC/content" />
+      <sadl:attribute name="RFQREOEDROOT34210B5811610F55" binding="RFQREOPENED274513DEEE005F17" d3p1:mdrsName="RFQReopened" />
+      <sadl:attribute name="RFQREMEDROOT8AB47E6197990B7D" binding="RFQREMINDED064D0F0FC8EB0F3F" d3p1:mdrsName="RFQReminded" />
+      <sadl:attribute name="RFQREMTEROOT2B9B45B5F143D55C" binding="RFQREM_DATEB3483EC2F61E698F" d3p1:mdrsName="RFQReminded_Date" />
+      <sadl:attribute name="CUSTOMTEROOT7A29EA5A7A66CC58" binding="CUSTOMYDATEEC9259C04DC2ECB4" d3p1:mdrsName="CustomerInquiryDate" />
+      <sadl:attribute name="BUSSEGEGROOT0A9C03DF82BAA2E7" binding="BUSSEGD1141C7A3572A98D-CONTENT" d3p1:mdrsName="BusSeg/content" />
+      <sadl:attribute name="GMPINDORROOTCE5CF284C3EF3333" binding="GMPINDCATOR008672AB3E85268A" d3p1:mdrsName="GMPIndicator" />
+      <sadl:attribute name="CONSISNTROOT02EB462F0F818DA9" binding="CONSISTENT25BB7EEF6337FEF1" d3p1:mdrsName="Consistent" />
+      <sadl:attribute name="UNASSIERROOT44BA84DE864DE2CB" binding="UNASSIGNERAF0B018BA0116546" d3p1:mdrsName="Unassigner" />
+      <sadl:attribute name="UNASSIEDROOTFFF8113E36D049E9" binding="UNASSIGNEDBF8D6B6C5F527870" d3p1:mdrsName="Unassigned" />
+      <sadl:attribute name="MARKETEGROOT3105DA77D9FC6BEE" binding="MARKETSEG702AEA3C291F3698-CONTENT" d3p1:mdrsName="MarketSeg/content" />
+      <sadl:attribute name="UNASSIRYROOT2BA60D029E87B95E" binding="UNASSISTORY3736924578E3E605" d3p1:mdrsName="UnassignedHistory" />
+      <sadl:attribute name="ROUTESERROOTD7D1C279C39C23D8" binding="ROUTESPLIERD48AB4482D798D47" d3p1:mdrsName="RouteSupplier" />
+      <sadl:attribute name="ROUTEPERROOTF53B5C13C778F890" binding="ROUTEPHASER6D00CA7AEBF064B5" d3p1:mdrsName="RoutePurchaser" />
+      <sadl:attribute name="ISAGSROOT09EB1D6E0526CD9B" binding="ISAGS62CA5F52EE61C6D3" d3p1:mdrsName="isaGS" />
+      <sadl:attribute name="PARENTIDROOT0F3F186233B9B043" binding="PARENTTEMID7CA71BED15F35AE9" d3p1:mdrsName="ParentOpportunityItemID" />
+      <sadl:attribute name="SYSTEMUSROOT985AE5BD8EE075EA" binding="SYSTEMTATUSA36F1A8D702CC505" d3p1:mdrsName="SystemStatus" />
+      <sadl:attribute name="RFQSTASCROOT2DAB13BA157C838B" binding="RFQSTA_DESCE559216376F61E7F" d3p1:mdrsName="RFQStatus_Desc" />
+      <sadl:attribute name="EXTERNDEROOT9363F00E782BB63B" binding="EXTERNSCODEB1CE600FAC835D54-CONTENT" d3p1:mdrsName="ExternalUserStatusCode/content" />
+      <sadl:attribute name="PARENTIDROOT93CFE113F64C5760" binding="PARENTITYID4935C8AAAEE5DA11-CONTENT" d3p1:mdrsName="ParentOpportunityID/content" />
+      <sadl:attribute name="SUPPLIERROOTA59786E3E28195D4" binding="SUPPLIER6970F4E8433D8195" d3p1:mdrsName="Supplier" />
+      <sadl:attribute name="SUPPLIMEROOTC94DC0BA9EB7C7F4" binding="SUPPLIRNAME9635B9178CD97F2C" d3p1:mdrsName="SupplierName" />
+      <sadl:attribute name="CATEGOERROOT8930F0E9A9D7E187" binding="CATEGOHASER8A217B69D5AF085E" d3p1:mdrsName="CategoryPurchaser" />
+      <sadl:attribute name="RFQSTAUSROOT48CB8875B2A21FE3" binding="RFQSTATUSBAABE4A43D54DE45-CONTENT" d3p1:mdrsName="RFQStatus/content" />
+      <sadl:attribute name="CATEGOMEROOTD781B900DA6CC385" binding="CATEGORNAME480975F047E8C663" d3p1:mdrsName="CategoryPurchaserName" />
+      <sadl:attribute name="LASTCHMEROOTB091DBA4701FE5C7" binding="LASTCHYNAMEEF9A7BFC900CC550" d3p1:mdrsName="LastChangedByName" />
+      <sadl:attribute name="CREATEBYROOTF31CBAB8701C81DF" binding="CREATEDBY56D42885C60031E0" d3p1:mdrsName="CreatedBy" />
+      <sadl:attribute name="EVALUAONROOT5E312177E785E92A" binding="EVALUATION31A118D7C8E46F02" d3p1:mdrsName="Evaluation" />
+      <sadl:attribute name="ITEMCARYROOTC5AFEB6BDE40A793" binding="ITEMCAEGORY656B43E98EF88EF6" d3p1:mdrsName="ItemCategory" />
+      <sadl:attribute name="CONFIDALROOT4A4747B254D4B8A7" binding="CONFIDNTIAL62F713865DA829E3" d3p1:mdrsName="Confidential" />
+      <sadl:attribute name="SUPPLIIDROOT9E71FEC35BB0FD17" binding="SUPPLIRUUID783CDBB76883A9D5-CONTENT" d3p1:mdrsName="SupplierUUID/content" />
+      <sadl:attribute name="SUPPLIMEROOTF507FF439ECB38F4" binding="SUPPLIDTIME280D9EDAABAB1096" d3p1:mdrsName="SupplierLeadTime" />
+      <sadl:attribute name="NOOFATTSROOT5D20971126FA75CA" binding="NOOFATMENTSD8C3234A760449E2" d3p1:mdrsName="NoOfAttachments" />
+      <sadl:attribute name="NOOFPRTSROOT9D0D8853335F25CA" binding="NOOFPRDUCTS5208A1A869CA9CD6" d3p1:mdrsName="NoOfProducts" />
+      <sadl:attribute name="CATEGOIDROOTE30A63ABA61AAC6A" binding="CATEGORUUIDCA5B34D80342C73A-CONTENT" d3p1:mdrsName="CategoryPurchaserUUID/content" />
+      <sadl:attribute name="NOOFEQTEROOTEC8238A75AE730C2" binding="NOOFEQOTE0A738F8EEA67FB8A" d3p1:mdrsName="NoOfEqote" />
+      <sadl:attribute name="NOOFNOESROOT879EBB35497B93D2" binding="NOOFNOTESFFEB75D450E5020D" d3p1:mdrsName="NoOfNotes" />
+      <sadl:attribute name="NOOFPELEROOT0BDDC3C3ED23EB01" binding="NOOFPEOPLE5D1A6D5C4FB2DDF2" d3p1:mdrsName="NoOfPeople" />
+      <sadl:attribute name="NOOFIPROOTD54BB5E196FEE9A8" binding="NOOFIPE3EF4ECBEAB91674" d3p1:mdrsName="NoOfIP" />
+      <sadl:attribute name="FROMOPTYROOT9FD78DC8ACC9BE93" binding="FROMOPUNITY13618AE45E65BDF4" d3p1:mdrsName="FromOpportunity" />
+      <sadl:attribute name="FROMQUTEROOTFF60535202899D7D" binding="FROMQUOTE884DB58467E2B0EA" d3p1:mdrsName="FromQuote" />
+      <sadl:attribute name="OWNERROOT86A35C640FBAD616" binding="OWNERDBBD50E508AF6806" d3p1:mdrsName="Owner" />
+      <sadl:attribute name="OWNERNMEROOTD81AAB400E31DDFC" binding="OWNERNAME1B0EE9B032C90B98" d3p1:mdrsName="OwnerName" />
+      <sadl:attribute name="REQUESMEROOT7DAF635F7270D94E" binding="REQUESRNAMEAC7D49EBB7B1CE06" d3p1:mdrsName="RequestorName" />
+      <sadl:attribute name="REQUESORROOT207374EB41666FBA" binding="REQUESTORFF643E24A152453F" d3p1:mdrsName="Requestor" />
+      <sadl:attribute name="APPCODDEROOT01B0505F7C4F4AF3" binding="APPCODE4AB5298A3F8A59E4-CONTENT" d3p1:mdrsName="AppCode/content" />
+      <sadl:attribute name="MAINPRPLROOTC9992666DF5DCC0D" binding="MAINPRNGSPLF0BE004103B562AB" d3p1:mdrsName="MainPricingSpl" />
+      <sadl:attribute name="OWNERUIDROOTF072E032DDAD11E6" binding="OWNERUUID5DD1D752450CD22D-CONTENT" d3p1:mdrsName="OwnerUUID/content" />
+      <sadl:attribute name="REQTUUIDROOTD1AC90B2F21468B8" binding="REQTUUIDF06C76181F5BCDB9-CONTENT" d3p1:mdrsName="ReqtUUID/content" />
+      <sadl:attribute name="SUPPLIEDROOTC9A75D3A0EA9B061" binding="SUPPLIATTED55663693A0C0B269" d3p1:mdrsName="SupplierTextFormatted" />
+      <sadl:attribute name="CREATETEROOT788D4F2722EFB4A4" binding="CREATE_DATE549DF8742CD4070D" d3p1:mdrsName="CreatedOn_date" />
+      <sadl:attribute name="CHANGETEROOTA8300EC93B2E8709" binding="CHANGE_DATE486C6757AF50E29E" d3p1:mdrsName="ChangedOn_date" />
+      <sadl:attribute name="RFQCONTEROOT59EA440CDE65050F" binding="RFQCONDDATE4C3880626251CD81" d3p1:mdrsName="RFQConfirmedOn_ClosedDate" />
+      <sadl:attribute name="ORGNAMEROOT37E8422B77DC7FCD" binding="ORGNAME6C85488123B085A3" d3p1:mdrsName="OrgName" />
+      <sadl:attribute name="ORGIDROOT8136885266D0FB3A" binding="ORGID69025307553531C9" d3p1:mdrsName="OrgID" />
+      <sadl:attribute name="RFQMATXTROOTE409F815BD3A2DD3" binding="RFQMAT_TEXT4BA5ACE39383D6AC" d3p1:mdrsName="RFQMaterial_text" />
+      <sadl:attribute name="UPLOADTEROOT34C274D89A2BA32F" binding="UPLOADQUOTE7B587D7718976D8B" d3p1:mdrsName="uploadEquote" />
+      <sadl:attribute name="RFQROUEDROOT53536D0CDD04A944" binding="RFQROUTED56EB330E57F57951-CONTENT" d3p1:mdrsName="rfQRouted/content" />
+      <sadl:attribute name="RFQSENELROOT1C9548259B5C06AC" binding="RFQSENANNEL3868CFC3A5039064-CONTENT" d3p1:mdrsName="rfQsentChannel/content" />
+      <sadl:attribute name="ISANONERROOTE98AE0D918B8BD75" binding="ISANONPLIER0F38F2A46D88659C" d3p1:mdrsName="isAnOnboardedSupplier" />
+      <sadl:attribute name="TERRIDIDROOT9A68735A11F2D161" binding="TERRID099982C014B0FF58-CONTENT" d3p1:mdrsName="TerrID/content" />
+      <sadl:attribute name="PARENTOTROOTC56ADD43CE5317C5" binding="PARENTDROOT7FD7EEFDC5F86787" d3p1:mdrsName="ParentQuoteIDItemIDRoot" />
+      <sadl:attribute name="PARENTOTROOTCDC9F3910845CF98" binding="PARENTSROOTA46B71A34DAC2879" d3p1:mdrsName="ParentQuoteIDItemIDsRoot" />
+      <sadl:attribute name="PARENTOTROOT3B96C357B5AA0AD9" binding="PARENTDROOTE36581F0FA7B3298-CONTENT" d3p1:mdrsName="ParentQuoteIDRoot/content" />
+      <sadl:attribute name="SAP_SYTAROOTAF1C6EDFD7141562" binding="SAP_SYEDATAAF54AFE70C7CAE6F-CREATION_DATE_TIME" d3p1:mdrsName="SAP_SystemAdministrativeData/CreationDateTime" />
+      <sadl:attribute name="SAP_SYTAROOTA65361C4FEC884AB" binding="SAP_SYEDATAAF54AFE70C7CAE6F-CREATION_IDENTITY_UUID-CONTENT" d3p1:mdrsName="SAP_SystemAdministrativeData/CreationIdentityUUID/content" />
+      <sadl:attribute name="SAP_SYTAROOT541154E99E4531C3" binding="SAP_SYEDATAAF54AFE70C7CAE6F-LAST_CHANGE_DATE_TIME" d3p1:mdrsName="SAP_SystemAdministrativeData/LastChangeDateTime" />
+      <sadl:attribute name="SAP_SYTAROOTCC7603CCCA9F76A9" binding="SAP_SYEDATAAF54AFE70C7CAE6F-LAST_CHANGE_IDENTITY_UUID-CONTENT" d3p1:mdrsName="SAP_SystemAdministrativeData/LastChangeIdentityUUID/content" />
+      <sadl:attribute name="CREATETEROOT788D4F2722EFB44A" binding="CREATE_DATE549DF8742CD4070D" d3p1:mdrsName="K#F_CreatedOn_date" />
+      <sadl:attribute name="CHANGETEROOTA8300EC93B2E8790" binding="CHANGE_DATE486C6757AF50E29E" d3p1:mdrsName="K#F_ChangedOn_date" />
+      <sadl:attribute name="RFQCONTEROOT59EA440CDE6505F0" binding="RFQCONDDATE4C3880626251CD81" d3p1:mdrsName="K#F_RFQConfirmedOn_ClosedDate" />
+      <sadl:structure name="TOOPPOTYROOTEB5A1395D25EDA77" binding="ass:TOOPPONITTY5820729C2B62B694" d3p1:mdrsName="ToOpportunitty">
+        <sadl:structure name="SALESATYROOTD7E21CF3825F2561" binding="ass:BUSINESS_AREA" d3p1:mdrsName="SalesAndServiceBusinessArea">
+          <sadl:attribute name="SALESOTYROOTA1D764D7AB025A26" binding="SALES_ORGANISATION_ID" d3p1:mdrsName="SalesOrganisationID" />
+          <sadl:attribute name="SALESTTYROOTF19DB0CD23399F74" binding="SALES_TERRITORY_ID-CONTENT" d3p1:mdrsName="SalesTerritoryID/content" />
+          <sadl:structure name="SALESOTYROOT93AE2A191B691DE7" binding="ass:SALES_ORGANISATION_V1" d3p1:mdrsName="SalesOrganisationV1">
+            <sadl:structure name="CURRENTYROOTF0426E97D82960D6" binding="ass:CURR_NAME_AND_ADDRESS" d3p1:mdrsName="CurrentNameAndAddress">
+              <sadl:attribute name="NAMECUTYROOTEE4595351B4C7710" binding="NAME" d3p1:mdrsName="Name" />
+            </sadl:structure>
+          </sadl:structure>
+          <sadl:structure name="SALESTTYROOTB421095DCABD777F" binding="ass:SALES_TERRITORY" d3p1:mdrsName="SalesTerritory">
+            <sadl:attribute name="NAMESATYROOT2E3F918D7B993A7B" binding="NAME" d3p1:mdrsName="Name" />
+          </sadl:structure>
+        </sadl:structure>
+      </sadl:structure>
+      <sadl:structure name="TOOPPONITTY5820729C2B62B694" binding="ass:TOOPPONITTY5820729C2B62B694/ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+        <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

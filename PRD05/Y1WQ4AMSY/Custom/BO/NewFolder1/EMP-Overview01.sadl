@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20200522" time="163601" uuid="DDB93632181B4F7F819039BF074C950E" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="QUERY" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_EMP9B7C3DF0914BB3BF/ass:ROOT4F903855210031B0" type="BusinessObjectNode" d2p1:mdrsBinding="EMP.Root" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_EMP9B7C3DF0914BB3BF" dataSource="DS" d3p1:mdrsName="EMP.Root" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="Y1WQ4AMSY_EMOT2DE56FBE2EBD2DB3" binding="EMPLOYEE86832FD772EFA6A3-CONTENT" d3p1:mdrsName="Employee/content" />
+      <sadl:attribute name="Y1WQ4AMSY_COOT02EB462F0F818DA9" binding="CONSISTENT25BB7EEF6337FEF1" d3p1:mdrsName="Consistent" />
+      <sadl:structure name="FOR_ACNTROLC1A90BA38038F6EE" binding="ass:FOR_ACNTROLC1A90BA38038F6EE/ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+        <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+  <sadl:query bo="Y1WQ4AMSY_EMP9B7C3DF0914BB3BF" name="QUERY_BY_ELEMENTS" node="OVERVIEW01FD6765E04180CBFE" type="ESI_QUERY">
+    <sadl:inputStructure>
+      <sadl:inputParameter name="EMPLOYROOTF7F4D6D6198EAD61-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_EMOT2DE56FBE2EBD2DB3" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="CONSISROOT465855FF8368123D">
+        <sadl:attribute binding="Y1WQ4AMSY_COOT02EB462F0F818DA9" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="SEARCH_TEXT" type="SEARCH_TEXT">
+        <sadl:inputParameter name="EMPLOYROOTF7F4D6D6198EAD61-CONTENT" />
+      </sadl:inputParameter>
+    </sadl:inputStructure>
+    <sadl:outputStructure>
+      <sadl:attribute name="EMPLOYROOTF7F4D6D6198EAD61-CONTENT" binding="Y1WQ4AMSY_EMOT2DE56FBE2EBD2DB3" />
+      <sadl:attribute name="CONSISROOT465855FF8368123D" binding="Y1WQ4AMSY_COOT02EB462F0F818DA9" />
+    </sadl:outputStructure>
+  </sadl:query>
+</sadl:definition>

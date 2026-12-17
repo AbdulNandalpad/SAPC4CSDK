@@ -1,0 +1,65 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: OriginOfData
+		Node: OriginOfData
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.ProductDataMaintenance.Global;
+
+foreach (var OoD in this) {
+	switch (OoD.BaseMeasureUnitCode) {
+		case "CM"	{ OoD.BaseMeasureUnitCode = "CMT"; }
+		case "CM2"	{ OoD.BaseMeasureUnitCode = "CMK"; }
+		case "CM3"	{ OoD.BaseMeasureUnitCode = "CMQ"; }
+		case "EA"	{ OoD.BaseMeasureUnitCode = "EA"; }
+		case "FT"	{ OoD.BaseMeasureUnitCode = "FOT"; }
+		case "GM"	{ OoD.BaseMeasureUnitCode = "GRM"; }
+		case "LM"	{ OoD.BaseMeasureUnitCode = "MTR"; }
+		case "M"	{ OoD.BaseMeasureUnitCode = "MTR"; }
+		case "M2"	{ OoD.BaseMeasureUnitCode = "MTK"; }
+		case "MT"	{ OoD.BaseMeasureUnitCode = "MTR"; }
+		case "PC"	{ OoD.BaseMeasureUnitCode = "ZPC"; }
+		case "RL"	{ OoD.BaseMeasureUnitCode = "ZRL"; }
+		case "RO"	{ OoD.BaseMeasureUnitCode = "XRO"; }
+		case "ST"	{ OoD.BaseMeasureUnitCode = "SET"; }
+		case "YD"	{ OoD.BaseMeasureUnitCode = "YRD"; }
+		case "SF"	{ OoD.BaseMeasureUnitCode = "FTK"; }
+		
+	}
+}
+
+var Mat : Material = Material.Retrieve(this.GetFirst().ToParent.MaterialID);
+if (Mat.IsSet()) {
+	var OoDtext : LANGUAGEINDEPENDENT_EXTENDED_Text;
+	var SNtext	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+	var STtext	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+
+	foreach (var OoD in this) {
+		OoDtext = OoDtext.Concatenate(OoD.OriginOfDataID.content);
+		OoDtext = OoDtext.Concatenate(" ");
+		SNtext	= SNtext.Concatenate(OoD.ShortNumber);
+		SNtext	= SNtext.Concatenate(", ");
+		STtext	= STtext.Concatenate(OoD.Stock_Type);
+		STtext	= STtext.Concatenate(", ");
+	}
+
+	var MatCommon = Mat.Common;
+	if (MatCommon.IsSet()) {
+		MatCommon.OriginOfData	= OoDtext.TrimRight();
+		MatCommon.ShortNumber	= SNtext.TrimRight(", ");
+		MatCommon.Stock_Type	= STtext.TrimRight(", ");
+	}
+}

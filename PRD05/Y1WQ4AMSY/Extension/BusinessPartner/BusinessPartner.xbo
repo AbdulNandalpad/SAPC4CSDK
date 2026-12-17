@@ -1,0 +1,19 @@
+﻿import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+
+[Extension] businessobject AP.FO.BusinessPartner.Global:BusinessPartner raises Msg {
+		message Msg text "&1" : LANGUAGEINDEPENDENT_Text;
+ 
+        // You must activate this business object before you can access the extension fields
+        // or messages in script files, forms, and screens.
+
+    
+   		node AddressInformation {
+   	    } 
+    
+   		node Common {
+			[Label("Sales Organization")] element SalesOrganisationID : OrganisationalCentreID;
+			element AccountChanged : String;
+   	    } 
+		//action updateSalesTerrforContact;
+}

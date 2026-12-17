@@ -1,0 +1,604 @@
+﻿
+
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*|-----------------------------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User				| Short description
+*|-----------------------------------------------------------------------------------------
+*| 1.00    | 2019-06-03    | Shweta.Kulkarni	| Default the Territory in case not mapped
+*|-----------------------------------------------------------------------------------------
+*|-----------------------------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User				| Short description
+*|-----------------------------------------------------------------------------------------
+*| 1.00    | 2019-06-17    | Shweta.Kulkarni	| Map the Start and End Date on RFQ
+*|-----------------------------------------------------------------------------------------
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartnerRelationship.Global;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.PlatinumEngineering;
+import AP.PDI.bo;
+import AP.FO.Activity.Global;
+
+//Oppt item creation via CPI
+var logid = Context.GetCurrentIdentityUUID().content;
+var query_iden = Identity.QueryByElements;
+var resultData_iden;
+// 2. Selection
+var selectionParams_iden = query_iden.CreateSelectionParams();
+selectionParams_iden.Add(query_iden.UUID.content, "I", "EQ", logid.ToString());
+// Result
+resultData_iden = query_iden.ExecuteDataOnly(selectionParams_iden).GetFirst();
+if (resultData_iden.ID.content == "_C4C_DEV_ODA" && resultData_iden.ID.content == "TSS.INTEGRATION")
+{
+	return;
+}
+
+var exp_sale : DataType::Amount;
+this.ErrorCurr = false;
+foreach (var prod in this.Item)
+{
+	if (prod.IsSet())
+	{
+		if (!prod.ProductionStartDate.IsInitial())
+		{
+			if (this.ZSOP.IsInitial()) { this.ZSOP = prod.ProductionStartDate; }
+			else if (!this.ZSOP.LessThan(prod.ProductionStartDate))
+			{
+				this.ZSOP = prod.ProductionStartDate;
+			}
+		}
+		if (prod.ServicePlusRelavance == true)
+		{
+			this.ServicePLUS = "101";
+		}
+	}
+}
+
+this.calculateForecastHeader();
+//Aerospace changes
+
+
+// Determining the OOD irrespective of Oppi or RFQ since its very important field
+if (this.OOD_Routing.IsInitial())
+{
+	if (this.SalesUnitParty.IsSet())
+	{
+		var UnitPtyOOD = this.SalesUnitParty;
+		if (UnitPtyOOD.IsSet())
+		{
+			if (UnitPtyOOD.BusinessPartner.IsSet())
+			{
+				if (!UnitPtyOOD.BusinessPartner.CurrentCommon.OOD_Routing.IsInitial())
+				{
+					this.OOD_Routing = UnitPtyOOD.BusinessPartner.CurrentCommon.OOD_Routing;
+				}
+			}
+		}
+	}
+}
+
+
+//if (this.ProcessingTypeCode == "ZRFQ")
+//{
+//// 
+//}
+//else
+//{ // Creating TPO object so that we dont create or call fillparam in display mode!
+////var TPOBo = TPO_Gen.Retrieve(this.UUID);
+////var TPOEle : elementsof TPO_Gen;
+////if (!TPOBo.IsSet())
+////{
+////TPOEle.transUUID = this.UUID;
+////TPOEle.OpportunityID = this.ID;
+////TPOEle.AccountID = this.ProspectParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+////TPOEle.urlparam1 = TPOEle.AccountID;
+////var TPOBo1 : TPO_Gen=TPO_Gen.Create(TPOEle); 
+////}
+////else
+////{
+////TPOBo.AccountID = this.ProspectParty.PartyKey.PartyID.content.RemoveLeadingZeros();
+////TPOBo.urlparam1 = TPOBo.AccountID;
+////TPOBo.OpportunityID = this.ID;
+////}
+//}
+//Map the Territory ID : Based on the tenant URL
+/*var role  = Context.GetAssignedBusinessRoles();
+var rolee = role.BusinessRoles.Where(n => n.content.Contains("NDA_GENERIC"));
+
+if(rolee.Count() > 0) 
+{*/
+if (Context.GetSystemURL().Contains("my324496")) 
+{
+	if (this.SalesAndServiceBusinessArea.IsSet())
+	{
+		var area = this.SalesAndServiceBusinessArea;
+		if (area.SalesTerritoryID.content.IsInitial())
+		{
+			area.SalesTerritoryID.content = "33";
+		}
+	}
+	else
+	{
+		var salesarea : elementsof this.SalesAndServiceBusinessArea;
+		salesarea.SalesTerritoryID.content = "33";
+		this.SalesAndServiceBusinessArea.Create(salesarea);
+	}
+}
+else if (Context.GetSystemURL().Contains("my331182"))
+{
+	if (this.SalesAndServiceBusinessArea.IsSet())
+	{
+		var area = this.SalesAndServiceBusinessArea;
+			
+		if (area.SalesTerritoryID.content.IsInitial())
+		{
+			area.SalesTerritoryID.content = "761";
+		}
+	}
+	else
+	{
+		var salesarea : elementsof this.SalesAndServiceBusinessArea;
+		salesarea.SalesTerritoryID.content = "761";
+		this.SalesAndServiceBusinessArea.Create(salesarea);
+	}
+}
+else if (Context.GetSystemURL().Contains("my332854"))
+{
+	if (this.SalesAndServiceBusinessArea.IsSet())
+	{
+		var area = this.SalesAndServiceBusinessArea;
+		if (area.SalesTerritoryID.content.IsInitial())
+		{
+			area.SalesTerritoryID.content = "761";
+		}
+	}
+	else
+	{
+		var salesarea : elementsof this.SalesAndServiceBusinessArea;
+		salesarea.SalesTerritoryID.content = "761";
+		this.SalesAndServiceBusinessArea.Create(salesarea);
+	}
+}
+//}	
+
+
+
+//Map the Conglomerate as account team member 
+if (this.Party.GetFirst().IsSet())
+{
+	var RegD = this.Party.Where(n => n.RoleCode.Contains("ZCON"));
+	if (!RegD.GetFirst().IsSet())
+	{
+		var ProsParty = this.ProspectParty;
+		if (ProsParty.IsSet())
+		{
+			var party = ProsParty.Party;
+			if (party.IsSet())
+			{
+				if (party.Customer.IsSet())
+				{
+					var customer = party.Customer;
+					var Id = customer.InternalID;
+
+					var BPHierQry = BusinessPartnerHierarchy.Group.QueryByElements;
+					var BPHierPrm = BPHierQry.CreateSelectionParams();
+					BPHierPrm.Add(BPHierQry.BusinessPartnerInternalID, "I", "EQ", Id);
+					var BPHierRst = BPHierQry.Execute(BPHierPrm);
+
+					if (!BPHierRst.Count().IsInitial())
+					{
+						var BPHierPar = BPHierRst.GetFirst().ParentGroup;
+						if (!BPHierPar.Count().IsInitial())
+						{
+							var ParBP = BPHierPar.GetFirst().BusinessPartner;
+							if (!ParBP.Count().IsInitial())
+							{
+								var ParBPnode = ParBP.GetFirst().BusinessPartner;	
+								var Cgl_Act = ParBPnode.InternalIDNoAlphaConversion;						
+								//Check if the account team has Conglomerate Account
+								if (!Cgl_Act.IsInitial())
+								{	
+									var lv_cong : elementsof this.Party;
+									//Create a party with "Conglomerate" as role code	
+									lv_cong.RoleCode = "ZCON";
+									lv_cong.PartyKey.PartyID.content = Cgl_Act;
+									this.Party.Create(lv_cong);
+												
+								}
+							}
+						}	
+					}
+				}
+			}
+		}
+	}
+}
+
+
+
+
+//Check for attachement
+var getAttach = this.AttachmentFolder;
+if (getAttach.IsSet())
+{
+	var getCustAttach = this.custAttach;
+	if (getCustAttach.Count() > 0)
+	{
+		getCustAttach.Delete();
+	}
+	var ele : elementsof Opportunity.custAttach;
+	var col : collectionof elementsof Opportunity.custAttach;
+
+	var getDoc = getAttach.DocumentList;
+	foreach (var res in getDoc)
+	{
+		ele.ZAttachCnt = 1;
+		if (res.MIMECode == "")
+		{
+			ele.ZAttachType = "Web Link";
+		}
+		else
+		{
+			ele.ZAttachType = res.MIMECode;
+		}
+		ele.ZAttachFile = res.AlternativeName;
+		col.Add(ele);
+		ele.Clear();
+	}
+
+	if (col.Count() > 0)
+	{
+		this.custAttach.CreateMass(col);
+		col.Clear();
+	}
+
+}
+
+this.OpportLevel = this.OpportunityLevel;
+//* Add first year forecasted value to Expected annual quanity *//
+this.ExpectedSaleYear1.content = this.ExpectedSaleYear1_SDK.content;
+this.ExpectedSaleYear1.currencyCode = this.ExpectedSaleYear1_SDK.currencyCode;
+this.ExpectedSaleYear2.content = this.ExpectedSaleYear2_SDK.content;
+this.ExpectedSaleYear2.currencyCode = this.ExpectedSaleYear2_SDK.currencyCode;
+this.ExpectedSaleYear3.content = this.ExpectedSaleYear3_SDK.content;
+this.ExpectedSaleYear3.currencyCode = this.ExpectedSaleYear3_SDK.currencyCode;
+this.ExpectedSaleYear4.content = this.ExpectedSaleYear4_SDK.content;
+this.ExpectedSaleYear4.currencyCode = this.ExpectedSaleYear4_SDK.currencyCode;
+this.ExpectedSaleYear5.content = this.ExpectedSaleYear5_SDK.content;
+this.ExpectedSaleYear5.currencyCode = this.ExpectedSaleYear5_SDK.currencyCode;
+
+
+//Contact Language
+var pp = this.ProspectParty;
+if (pp.IsSet())
+{
+	var mcp = pp.MainPartyContactParty;
+	if (mcp.IsSet())
+	{
+		var bp = mcp.BusinessPartner;
+		if (bp.IsSet())
+		{
+			var cc = bp.CurrentCommon;
+			if (cc.IsSet())
+			{
+				this.ZContactLanguage = cc.Person.NonVerbalCommunicationLanguageCode;
+				this.ZContactFN = cc.Person.Name.GivenName;
+				this.ZContactLN = cc.Person.Name.FamilyName;
+			}
+		}
+	}
+}
+var currentUserRoles = Context.GetAssignedBusinessRoles();
+var hmRole = currentUserRoles.BusinessRoles.Where(n => n.content == "ZHM_RFQ_ROLE");
+if (hmRole.Count() > 0)
+{
+	this.CurrentUserRole = hmRole.GetFirst();
+}
+
+
+//Oppt item upload via attachments.
+var Body;
+var Binary : String;
+var Obj;
+var BO;
+var system;
+var getLastChange = this.SystemAdministrativeData.LastChangeDateTime;
+var getBTE = this.AttachmentFolder.DocumentList.OrderByDescending(n => n.SystemAdministrativeData.LastChangeDateTime).Where(n => n.TypeCode.content == "ZQIT").GetFirst();
+if (getBTE.IsSet() && getLastChange == getBTE.SystemAdministrativeData.LastChangeDateTime)
+{
+	
+	var http;
+	var SYS;
+	if (Context.GetSystemURL().Contains("my324496"))
+	{
+		http = "http/Itemcreation";
+		SYS = "Dev";
+	}
+
+	if (Context.GetSystemURL().Contains("my352500"))
+	{
+		http = "http/Itemcreation";
+		SYS = "Qua";
+	}
+	if (Context.GetSystemURL().Contains("my332854"))
+	{
+		http = "http/Itemcreation";
+		SYS = "Prd";
+	}
+
+	system = SYS;
+	BO = "Oppt";
+	Obj = this.NodeID;
+	var Bdata = Library::Binary.ToBase64String(getBTE.FileContent.BinaryObject.content);
+	Body = "<record>" + "<system>" + system + "</system>" + "<BO>" + BO + "</BO>" + "<ObjID>" + Obj + "</ObjID>" + "<Binary>" + Bdata + "</Binary>" + "</record>";
+	var ScenarioName = "ZBI_Price_EWI_CS";
+	var ServiceName = "ZBI_Price_EWI";
+	var HttpMethod = "GET";
+	var HttpResource = http;
+	var ContentType = "";
+	var HeaderParameter : collectionof NameAndValue;
+	var URLParameter : collectionof NameAndValue;
+	var URLParameterEntry : NameAndValue;
+	var HeaderParameterEntry : NameAndValue;
+	var ws_result = WebServiceUtilities.ExecuteRESTServiceWithoutEncoding(ScenarioName, ServiceName, HttpMethod, HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+	if (!ws_result.Code.Contains("200"))
+	{
+		raise Msg.Create("E", "File Upload encountered an error, please contact admin");
+	}
+	else
+	{
+		raise Msg.Create("W", "Upload of items is in progress");
+	}
+}
+	
+
+//Update the Buying Phase as 6 CLOSURE ,When the opportunity as WON //For Sales Cycle Oppotunity = Z05
+var area = this.SalesAndServiceBusinessArea;
+if (area.IsSet())
+{
+	//Exclude Automotive HUB Business Segment
+	if (area.SalesTerritoryID.content != "186" && area.SalesTerritoryID.content != "185")
+	{
+		if (this.Status.LifeCycleStatusCode == "4") //Won
+		{
+			if (this.SalesCycle.IsSet())
+			{
+				var Cycle = this.SalesCycle;
+				//4 Closure
+				//							Cycle.SalesCyclePhaseCode.content = "Z07";
+			}
+		}
+	}
+}
+if (!this.ZLayoutOppt_KUT.IsInitial())
+{
+	this.ZLayoutOppt_SDK_Transient = this.ZLayoutOppt_KUT.Substring(0, 2);
+	this.ZLayoutOppt_SDK = this.ZLayoutOppt_KUT.Substring(0, 2);
+}
+else
+{
+	this.ZLayoutOppt_SDK_Transient.Clear();
+	this.ZLayoutOppt_SDK.Clear();
+}
+
+//Copy control Internal campaign from Lead to Oppt.
+var thisDB = this.GetFromDB();
+if (thisDB.SystemAdministrativeData.LastChangeDateTime.IsInitial())
+{
+	var getBTEData = this.BusinessTransactionDocumentReference.Where(n => n.BusinessTransactionDocumentReference.TypeCode == "64").GetFirst();
+	if (getBTEData.IsSet())
+	{
+		var ele : elementsof ZOpp_Promotion;
+		var ele_op : elementsof ZOpp_Promotion.zpromotions;
+		ele.ZOppID.content = this.ID.content;
+		var ins_opp = ZOpp_Promotion.Create(ele);
+		var query_l = ZLead_Promotion.QueryByElements;
+		var resultData_l;
+		// 2. Selection
+		var selectionParams_l = query_l.CreateSelectionParams();
+		selectionParams_l.Add(query_l.ZLeadID.content, "I", "EQ", getBTEData.BusinessTransactionDocumentReference.ID.content.RemoveLeadingZeros());
+		// Result
+		resultData_l = query_l.Execute(selectionParams_l).GetFirst();
+		foreach (var res in resultData_l.zpromotions)
+		{
+			ele_op.ZPromotionID.content = res.ZPromotionID.content;
+			ins_opp.zpromotions.Create(ele_op);
+		}
+
+	}
+}
+
+
+//Flag if opportunity doesnt have Involved party Competitor or Supplier
+if (this.Party.GetFirst().IsSet())
+{
+	var ZComp = this.Party.Where(n => n.RoleCode.Contains("ZCOMP"));
+	if (ZComp.GetFirst().IsSet())
+	{
+		this.ZHasCompetitor = true;
+	}
+	else
+	{
+		this.ZHasCompetitor = false;
+	}
+
+	var ZSupp = this.Party.Where(n => n.RoleCode.Contains("29"));
+	if (ZSupp.GetFirst().IsSet())
+	{
+		this.ZHasSupplier = true;
+	}
+	else
+	{
+		this.ZHasSupplier = false;
+	}
+
+}
+
+
+if (this.OpportunityLevel == "111" && this.OOD_Routing == "SME")
+{
+	this.OpportLevel_Transient = "111";
+}
+
+//Adding SOP to Revenue Start date
+if (this.SalesForecast.IsSet())
+{
+	//if(this.ZSOP > this.SalesForecast.ExpectedProcessingDatePeriod.EndDate){ // Close Data
+	this.SalesForecast.ExpectedRevenueDatePeriod.StartDate = this.ZSOP;
+	//var adminRole = currentUserRoles.BusinessRoles.Where(n => n.content == "SUPERADMIN");
+	//if(adminRole.Count() == 0)
+	this.SalesForecast.ExpectedRevenueDatePeriod.EndDate = this.ZSOP;
+	//}
+}
+
+
+//Start by Ravi
+//var ConfigQryNPD = CONFIG.QueryByElements;
+//var ConfigPrmNPD = ConfigQryNPD.CreateSelectionParams();
+//ConfigPrmNPD.Add(ConfigQryNPD.CONFIGCode.content, "I", "CP", "NPD*TEAM*");
+////var NewNPDTeamMember    : elementsof RFQ.NPDTeam;
+//var ConfigRstNPD = ConfigQryNPD.ExecuteDataOnly(ConfigPrmNPD);
+//if(ConfigRstNPD.Count() > 0 ){
+//foreach(var TeamMember in ConfigRstNPD){
+////NewNPDTeamMember.Clear();
+////NewNPDTeamMember.DeleteAllowed = true;
+////NewNPDTeamMember.MainIndicator = true;
+////NewNPDTeamMember.PartyKey.PartyID.content = TeamMember.VALUE;
+////NewNPDTeamMember.RoleCode = "ZPRFQ";
+////BusParSalesTeam = Bu
+//// Fetch Business Partner From Employee ID
+//
+//
+//var queryBP = BusinessPartner.QueryByIdentification;
+//// 2. Selection
+//var selectionParams = queryBP.CreateSelectionParams();
+//selectionParams.Add(queryBP.InternalID, "I", "EQ", TeamMember.VALUE.Trim());
+//// Result
+//var resultDataBP = queryBP.ExecuteDataOnly(selectionParams);
+//var BusParSalesTeam;
+//if(resultDataBP.Count() > 0){
+//BusParSalesTeam = BusinessPartner.Retrieve(resultDataBP.GetFirst().UUID);
+//}
+//if (BusParSalesTeam.IsSet())
+//{
+//}
+//}
+//}
+/////
+////End by Ravi
+//this.saveSurveyAttachments();
+
+
+var query = ZOpp_Promotion.QueryByElements;
+var resultData;
+// 2. Selection
+var selectionParams = query.CreateSelectionParams();
+selectionParams.Add(query.ZOppID.content, "I", "EQ", this.ID.content.RemoveLeadingZeros());
+// Result
+resultData = query.Execute(selectionParams);
+if (resultData.Count() > 0)
+{
+	foreach (var res in resultData)
+	{
+		res.ZOppProBUSSEG = "*" + this.BUS_SEG_CDE + "*";
+	}
+}
+else
+{
+	var ele : elementsof ZOpp_Promotion;
+	ele.ZOppID.content = this.ID.content.RemoveLeadingZeros();
+	ele.ZOppProBUSSEG = "*" + this.BUS_SEG_CDE + "*";
+	ZOpp_Promotion.Create(ele);
+	ele.Clear();
+}
+
+
+//Last changed on and last changed by
+
+var ZLC = this.SystemAdministrativeData.LastChangeDateTime;
+var loginid = Context.GetCurrentIdentityUUID().content;
+var query_identt = Identity.QueryByElements;
+var resultData_identt;
+// 2. Selection
+var selectionParams_identt = query_identt.CreateSelectionParams();
+selectionParams_identt.Add(query_identt.UUID.content, "I", "EQ", loginid.ToString());
+// Result
+resultData_identt = query_identt.ExecuteDataOnly(selectionParams_identt).GetFirst();
+if (resultData_identt.ID.content != "TSS.INTEGRATION" && resultData_identt.ID.content != "SAP_SYSTEM")
+{
+	this.ZLast_ChangedOn_Temp_KUT = ZLC.ConvertToDate();
+	this.ZLastChangedBy_KUT = resultData_identt.ID.content;
+}
+
+
+//Clear forecast values during creation
+
+var cretedOn = this.SystemAdministrativeData.CreationDateTime;
+var changedon = this.SystemAdministrativeData.LastChangeDateTime;
+var EPTCurr;
+var EPTExist = this.SalesForecast;
+if (EPTExist.IsSet())
+{
+	EPTCurr = EPTExist.ExpectedRevenueAmount.currencyCode;
+}
+if (cretedOn == changedon)
+{
+	foreach (var item in this.Item)
+	{
+		if (item.IsSet())
+		{
+			item.ForecastYear1Val.content.Clear();
+			item.ForecastYear2Val.content.Clear();
+			item.ForecastYear3Val.content.Clear();
+			item.ForecastYear4Val.content.Clear();
+			item.ForecastYear5Val.content.Clear();
+			this.ExpectedSaleYear1_SDK.content.Clear();
+			this.ExpectedSaleYear2_SDK.content.Clear();
+			this.ExpectedSaleYear3_SDK.content.Clear();
+			this.ExpectedSaleYear4_SDK.content.Clear();
+			this.ExpectedSaleYear5_SDK.content.Clear();
+			item.ForecastYear1Val.currencyCode = EPTCurr;
+			item.ForecastYear2Val.currencyCode = EPTCurr;
+			item.ForecastYear3Val.currencyCode = EPTCurr;
+			item.ForecastYear4Val.currencyCode = EPTCurr;
+			item.ForecastYear5Val.currencyCode = EPTCurr;
+			this.ExpectedSaleYear1_SDK.currencyCode = EPTCurr;
+			this.ExpectedSaleYear2_SDK.currencyCode = EPTCurr;
+			this.ExpectedSaleYear3_SDK.currencyCode = EPTCurr;
+			this.ExpectedSaleYear4_SDK.currencyCode = EPTCurr;
+			this.ExpectedSaleYear5_SDK.currencyCode = EPTCurr;
+
+		}
+	}
+}
+
+if (!this.GroupID_Sort.IsInitial())
+{
+
+	this.GroupID = this.GroupID_Sort.content;
+}
+if(this.INQUIRYDATE.IsInitial()){
+	this.INQUIRYDATE = this.SystemAdministrativeData.CreationDateTime.ConvertToDate();
+}
+this.Upd_BPhase();
+foreach(var itm in this.Item)
+{
+    itm.ProductionStartDate = this.ZSOP;
+}

@@ -1,0 +1,39 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: TextFragements
+		Node: MultipleCustomers
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.FO.ProductDataMaintenance.Global;
+import AP.FO.BusinessPartner.Global;
+import CommunicationServicesManagement.Global;
+import AP.PlatinumEngineering;
+import AP.FO.BusinessPartnerRelationship.Global;
+import DocumentServices.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.Product.Global;
+
+if(!this.CustomerPartyID.content.IsInitial()){
+	 var CustomerBO = Customer.Retrieve(this.CustomerPartyID.content.RemoveLeadingZeros());
+	 if (CustomerBO.IsSet()) {
+			var name = CustomerBO.CurrentCommon.BusinessPartnerFormattedName;
+			if(!name.IsInitial()){
+				if(name.Length() > 40){
+				this.CustomerPartyName.content = name.Substring(0,40);
+				}else{
+					this.CustomerPartyName.content = name;
+				}
+			}
+		}
+ }

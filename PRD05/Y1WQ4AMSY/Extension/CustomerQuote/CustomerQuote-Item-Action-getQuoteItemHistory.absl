@@ -1,0 +1,295 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Item
+		Action: getQuoteItemHistory 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PDI.Utilities;
+import BASIS.Global;
+
+foreach (var res in this)
+{
+
+	if (res.QuoteHistory.Count() > 0)
+	{
+		res.QuoteHistory.Delete();
+	}
+
+	var toRoot = res.ToRoot;
+	var prdID;
+	var stat;
+	var date = "2021-09-10T00:00:00";
+	var mycurrdate = Context.GetCurrentGlobalDateTime().ConvertToDate().SubtractDuration(Library::Duration.ParseFromString("P365D"));
+	var myfindate = "datetimeoffset'" + mycurrdate.ToString() + "T00:00:00.0000000Z'";
+	if (res.ItemProduct.IsSet())
+	{
+		prdID = res.ItemProduct.ProductKey.ProductID.content;
+		stat = "3";
+		//date = "2021-09-01T00:00:00.0000000Z";
+		if (prdID == "CUSTOM_PROD")
+		{
+			var TSSid = res.ItemID;
+			if (!TSSid.IsInitial())
+			{
+				prdID = TSSid;
+			}
+			else
+			{
+				continue;
+			}
+		}
+	}
+
+	if (toRoot.ZProductIDQH.IsInitial())
+	{
+		toRoot.ZProductIDQH = "25";
+	}
+	// Communication details
+
+	if (prdID != "CUSTOM_PROD")
+	{
+		var ScenarioName = "ZC4C_EWI_CS";
+		var ServiceName = "ZC4C_EWI";
+		var HttpMethod = "GET";
+		var HttpResource = "sap/c4c/odata/v1/c4codataapi/SalesQuoteItemCollection"; // not required for this example
+		var ContentType = "application/json"; // not required for this example
+		var Body = ""; // not required for this example
+
+		var HeaderParameter : collectionof NameAndValue;  // not required for this example
+		var HeaderParameterEntry : NameAndValue;
+		HeaderParameterEntry.Name = "Accept";
+		HeaderParameterEntry.Value = "application/json";
+		HeaderParameter.Add(HeaderParameterEntry);
+
+		// Set URL Parameter
+		var URLParameter : collectionof NameAndValue;
+		var URLParameterEntry : NameAndValue;
+
+		URLParameterEntry.Name = "$top";
+		URLParameterEntry.Value = toRoot.ZProductIDQH;
+		URLParameter.Add(URLParameterEntry);
+
+		URLParameterEntry.Name = "$expand";
+		URLParameterEntry.Value = "SalesQuote";
+		URLParameter.Add(URLParameterEntry);
+
+		if (!toRoot.ZProductAccount.IsInitial())
+		{
+			//URLParameterEntry.Name = "$filter";
+			//URLParameterEntry.Value = "ProductInternalID eq '" + prdID + "' and AccountID eq ";
+			//URLParameter.Add(URLParameterEntry);
+		}
+		else
+		{
+			URLParameterEntry.Name = "$filter";
+			URLParameterEntry.Value = "ProductInternalID eq '" + prdID + "' and LifeCycleStatusCode eq '" + stat + "' and SalesQuote/CreationDateTime ge "  + myfindate;
+			URLParameter.Add(URLParameterEntry);
+		}
+	
+		URLParameterEntry.Name = "$select";
+		var my_select = "SalesQuote/ID,SalesQuote/BuyerPartyID,SalesQuote/BuyerPartyName,SalesQuote/CreationDateTime,CostAmountContent_KUT,CostAmountcurrencyCode_KUT,MainPrice,MainPriceCurrencyCode,NetPriceBaseQuantity,NetPriceBaseQuantityUnitCode," + 
+		"SalesQuote/LifeCycleStatusCode,Quantity,QuantityMeasureUnitCode,WONText,CancellationReasonCodeText,SalesQuote/ResultStatusCodeText";
+		URLParameterEntry.Value = my_select;
+		URLParameter.Add(URLParameterEntry);
+		
+	
+		// Execute webservice call
+		var ws_result = WebServiceUtilities.ExecuteRESTServiceWithoutEncoding(ScenarioName, ServiceName, HttpMethod, HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+
+		//Parse result of Web service and retrieve city name; you may have to adapt the logic to the Web service used
+		if (ws_result.Code.Contains("200"))
+		{
+			var data = ws_result.Content;
+			var ele : elementsof CustomerQuote.Item.QuoteHistory;
+			var col : collectionof elementsof CustomerQuote.Item.QuoteHistory;
+
+			var Result : JsonArrayLength;
+			var arrLen = 0;
+			var i = 1;
+			var keys : collectionof LANGUAGEINDEPENDENT_Text;
+			var key;
+			key = "d.results";
+			keys.Add(key);
+			Result = Json.GetArrayLength(keys, data);
+			if (Result.Arraylength.Count() > 0)
+			{
+				arrLen = Result.Arraylength.GetFirst().Length;
+				keys.Clear();
+				key.Clear();
+			}
+	
+			while (i <= arrLen)
+			{
+		  
+				key = "d.results[" + i.ToString() + "].MainPrice";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].MainPriceCurrencyCode";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].CostAmountContent_KUT";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].CostAmountcurrencyCode_KUT";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].NetPriceBaseQuantity";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].NetPriceBaseQuantityUnitCode";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].SalesQuote.ID";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].SalesQuote.BuyerPartyID";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].SalesQuote.BuyerPartyName";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].SalesQuote.LifeCycleStatusCode";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].SalesQuote.CreationDateTime";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].Quantity";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].QuantityMeasureUnitCode";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].WONText";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].CancellationReasonCodeText";
+				keys.Add(key);
+
+				key = "d.results[" + i.ToString() + "].SalesQuote.ResultStatusCodeText";
+				keys.Add(key);
+
+				var Result1 : JsonResult;
+				Result1 = Json.ParseKeyValues(keys, ws_result.Content);
+
+				foreach (var res_p in Result1.KeyValue)
+				{
+					if (res_p.Key == "d.results[" + i.ToString() + "].MainPrice")
+					{
+						ele.Price.content = res_p.Value;
+					}
+				
+					if (res_p.Key == "d.results[" + i.ToString() + "].MainPriceCurrencyCode")
+					{
+						ele.Price.currencyCode = res_p.Value;
+					}
+
+					if (res_p.Key == "d.results[" + i.ToString() + "].CostAmountContent_KUT")
+					{
+						ele.Cost.content = res_p.Value;
+					}
+
+					if (res_p.Key == "d.results[" + i.ToString() + "].CostAmountcurrencyCode_KUT")
+					{
+						ele.Cost.currencyCode = res_p.Value;
+					}
+
+					if (res_p.Key == "d.results[" + i.ToString() + "].NetPriceBaseQuantity")
+					{
+						ele.Priceunit.content = res_p.Value;
+					}
+
+					if (res_p.Key == "d.results[" + i.ToString() + "].NetPriceBaseQuantityUnitCode")
+					{
+						ele.Priceunit.unitCode = res_p.Value;
+					}
+
+					if (res_p.Key == "d.results[" + i.ToString() + "].SalesQuote.ID")
+					{
+						ele.QuoteID.content = res_p.Value;
+					}
+
+					if (res_p.Key == "d.results[" + i.ToString() + "].SalesQuote.BuyerPartyID")
+					{
+						ele.AccID.content = res_p.Value;
+					}
+
+					if (res_p.Key == "d.results[" + i.ToString() + "].SalesQuote.BuyerPartyName")
+					{
+						ele.AccName = res_p.Value;
+					}
+
+					if (res_p.Key == "d.results[" + i.ToString() + "].SalesQuote.LifeCycleStatusCode")
+					{
+						ele.QuoteStatus = res_p.Value;
+					}
+
+					if (res_p.Key == "d.results[" + i.ToString() + "].Quantity")
+					{
+						ele.Quant.content = res_p.Value;
+					}
+
+					if (res_p.Key == "d.results[" + i.ToString() + "].QuantityMeasureUnitCode")
+					{
+						ele.Quant.unitCode = res_p.Value;
+					}
+
+					if (res_p.Key == "d.results[" + i.ToString() + "].WONText")
+					{
+						ele.WONText = res_p.Value;
+					}
+
+					if (res_p.Key == "d.results[" + i.ToString() + "].CancellationReasonCodeText")
+					{
+						ele.Loss = res_p.Value;
+					}
+
+					if (res_p.Key == "d.results[" + i.ToString() + "].SalesQuote.ResultStatusCodeText")
+					{
+						ele.Prog1 = res_p.Value;
+					}
+
+					if (res_p.Key == "d.results[" + i.ToString() + "].SalesQuote.CreationDateTime")
+					{
+						var epochdt = res_p.Value;
+						var epoch = epochdt.Substring(6, 13);
+
+						var stringdate = CalculationLib.EpochtoDate(epoch);
+						ele.QuoteCreatedDate = GlobalDateTime.ParseFromString(stringdate);
+					
+					}
+
+				}
+
+				if (!ele.IsInitial())
+				{
+					col.Add(ele);
+					ele.Clear();
+					i = i + 1;
+					keys.Clear();
+					key.Clear();
+				}
+
+
+			}
+
+			if (col.Count() > 0)
+			{
+				res.QuoteHistory.CreateMass(col);
+				col.Clear();
+			}
+	  
+		}
+	}
+}

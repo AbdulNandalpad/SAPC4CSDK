@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MassDataRunObject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://sap.com/ByD/PDI/MassDataRunObjectDefinition">
+  <MdroEsrNameSpace xmlns="">http://0001086552-one-off.sap.com/Y1WQ4AMSY_</MdroEsrNameSpace>
+  <MdroEsrName xmlns="">UpdOpptyCnglomrate</MdroEsrName>
+  <MdroPrxName xmlns="">Y1WQ4AMSY_UPTE316FA760278B67C6</MdroPrxName>
+  <ParallelProcessing xmlns="" />
+  <ApplicationLogDetailLevelCode xmlns="">7</ApplicationLogDetailLevelCode>
+  <ApplicationLogRetentionTimeCode xmlns="">P7D</ApplicationLogRetentionTimeCode>
+  <AccessControlledBoList xmlns="">
+    <AccessControlledBo>
+      <ActionEntity>
+        <BoEsrNameSpace>http://0001086552-one-off.sap.com/Y1WQ4AMSY_</BoEsrNameSpace>
+        <BoEsrName>OppAttachMaint</BoEsrName>
+        <BoPrxName>Y1WQ4AMSY_OPNT39F83ABF14490FBB</BoPrxName>
+        <BoEsrNodeName>Root</BoEsrNodeName>
+        <BoPrxNodeName>ROOT4F903855210031B0</BoPrxNodeName>
+        <BoEsrEntityName>updateConglomerateCodetoOpportunities</BoEsrEntityName>
+        <BoPrxEntityName>UPDATEITIES4D7F195E525F82FA</BoPrxEntityName>
+      </ActionEntity>
+      <ActionPath>\TO_PARENT</ActionPath>
+      <QueryEntity>
+        <BoEsrNameSpace>http://0001086552-one-off.sap.com/Y1WQ4AMSY_</BoEsrNameSpace>
+        <BoEsrName>OppAttachMaint</BoEsrName>
+        <BoPrxName>Y1WQ4AMSY_OPNT39F83ABF14490FBB</BoPrxName>
+        <BoEsrNodeName>Overview01</BoEsrNodeName>
+        <BoPrxNodeName>OVERVIEW01FD6765E04180CBFE</BoPrxNodeName>
+        <BoEsrEntityName>QueryByElements</BoEsrEntityName>
+        <BoPrxEntityName>QUERY_BY_ELEMENTS</BoPrxEntityName>
+      </QueryEntity>
+      <QueryParameterList>
+        <QueryParameter>
+          <QueryEsrParameterName>UpdateConglomaratetoOpptys</QueryEsrParameterName>
+          <QueryPrxParameterName>UPDATEROOTBE158005403DC5FE</QueryPrxParameterName>
+          <QueryPrxParameterDataType>APC_V_INDICATOR</QueryPrxParameterDataType>
+          <MdroEsrNodeName>SelectByUpdateConglomaratetoOpptys</MdroEsrNodeName>
+          <MdroPrxNodeName>SEL_BY_UPYS54E0950C9DF7B686</MdroPrxNodeName>
+        </QueryParameter>
+      </QueryParameterList>
+    </AccessControlledBo>
+  </AccessControlledBoList>
+</MassDataRunObject>

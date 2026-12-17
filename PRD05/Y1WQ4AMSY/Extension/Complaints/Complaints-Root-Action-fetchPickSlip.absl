@@ -1,0 +1,159 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ServiceRequest
+		Node: Root
+		Action: fetchPickSlip 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PDI.Utilities;
+
+var HttpMethod = "GET";
+var HttpResource = "";
+var ContentType = "";
+var URLParameter : collectionof NameAndValue;
+var Body = "";
+var HeaderParameter : collectionof NameAndValue;
+var URLParameterEntry: NameAndValue;
+var newPickslipData : elementsof ServiceRequest.PickSlipData;
+this.ZPickSlipExist = false;
+
+
+//Check what is the field Associated ERP field needs to be mandatory
+//var UnitPtyOOD = this.SalesUnitParty;
+//if(UnitPtyOOD.IsSet()){
+	//if (UnitPtyOOD.Party.BusinessPartner.IsSet())
+	//{
+		//if (!UnitPtyOOD.Party.BusinessPartner.CurrentCommon.OOD_Routing.IsInitial())
+		//{
+			//if (UnitPtyOOD.Party.BusinessPartner.CurrentCommon.OOD_Routing == "SME") // Europe
+			//{
+				////this.TSSOrd
+			//}
+		//}
+	//}
+//}
+// End of the check
+if(!this.CAQNo.IsInitial())
+{
+	URLParameterEntry.Name = "$filter";
+	URLParameterEntry.Value = "REKNUM eq " + "'" + this.CAQNo + "'";
+	URLParameter.Add(URLParameterEntry);
+	var ws_result = WebServiceUtilities.ExecuteRESTService("CAQDB","CAQPickSlip", HttpMethod, HttpResource, URLParameter, HeaderParameter,
+					ContentType, Body);
+	var a = ws_result.RequestURL;
+	var b = ws_result.Content;
+	if(!ws_result.IsInitial() && !ws_result.Content.IsInitial())
+	{
+		var keys : collectionof LANGUAGEINDEPENDENT_Text;
+		var key;
+		key = "value";
+		keys.Add(key);
+		var JSONResult : JsonResult;
+		var Length = Json.GetArrayLength(keys,b);
+		if(Length.Arraylength.Count() > 0){
+			if(Length.Arraylength.GetFirst().Length > 0 ){
+				var totalRows = Length.Arraylength.GetFirst().Length;
+				var i = 1;
+				this.PickSlipData.Delete();//Delete complete Pick SlipData we are fetching it from CAQ.
+				this.ZPickSlipExist = true;
+				while (i <= totalRows)
+				{
+					var keysInside : collectionof LANGUAGEINDEPENDENT_Text;
+					var keyInside;
+					keyInside = "value"+"["+i.ToString()+"].PositionNo";
+					keysInside.Add(keyInside);
+					keyInside = "value"+"["+i.ToString()+"].PickSlip";
+					keysInside.Add(keyInside);
+					keyInside = "value"+"["+i.ToString()+"].InvoiceNo";
+					keysInside.Add(keyInside);
+					keyInside = "value"+"["+i.ToString()+"].OrderNo";
+					keysInside.Add(keyInside);
+					keyInside = "value"+"["+i.ToString()+"].CureDate";
+					keysInside.Add(keyInside);
+					keyInside = "value"+"["+i.ToString()+"].ShippedQty";
+					keysInside.Add(keyInside);
+					keyInside = "value"+"["+i.ToString()+"].LotNo";
+					keysInside.Add(keyInside);
+					keyInside = "value"+"["+i.ToString()+"].ShippingDate";
+					keysInside.Add(keyInside);
+					var JsonResultInside: JsonResult;
+					JsonResultInside = Json.ParseKeyValues(keysInside, b);
+					if(!JsonResultInside.IsInitial()){
+						if(JsonResultInside.KeyValue.Count() > 0){
+							var PositionNoFromJSON = JsonResultInside.KeyValue.Where(n=>n.Key == "value"+"["+i.ToString()+"].PositionNo");
+							if(!PositionNoFromJSON.GetFirst().IsInitial()){
+								newPickslipData.pos = PositionNoFromJSON.GetFirst().Value;
+							}
+							var PickSlipFromJSON = JsonResultInside.KeyValue.Where(n=>n.Key == "value"+"["+i.ToString()+"].PickSlip");
+							if(!PickSlipFromJSON.GetFirst().IsInitial()){
+								newPickslipData.deliveryNote = PickSlipFromJSON.GetFirst().Value;
+							}
+							var InvoiceNoFromJSON = JsonResultInside.KeyValue.Where(n=>n.Key == "value"+"["+i.ToString()+"].InvoiceNo");
+							if(!InvoiceNoFromJSON.GetFirst().IsInitial()){
+								newPickslipData.invoiceNo = InvoiceNoFromJSON.GetFirst().Value;
+							}
+							var OrderNoFromJSON = JsonResultInside.KeyValue.Where(n=>n.Key == "value"+"["+i.ToString()+"].OrderNo");
+							if(!OrderNoFromJSON.GetFirst().IsInitial()){
+								newPickslipData.orderNo = OrderNoFromJSON.GetFirst().Value;
+							}
+							var CureDateFromJSON = JsonResultInside.KeyValue.Where(n=>n.Key == "value"+"["+i.ToString()+"].CureDate");
+							if(!CureDateFromJSON.GetFirst().IsInitial()){
+								//newPickslipData.currentDate = CureDateFromJSON.GetFirst().Value;
+								/*var date = CureDateFromJSON.GetFirst().Value.Substring(0,2);
+								var month = CureDateFromJSON.GetFirst().Value.Substring(3,2);	
+								var year = CureDateFromJSON.GetFirst().Value.Substring(6,2);
+								var yearNum = ABSL:Numeric.ParseFromString(year);
+								yearNum = 2000 + yearNum;
+								var c4cDate = ABSL:Date.Create(yearNum,ABSL:Numeric.ParseFromString(month),ABSL:Numeric.ParseFromString(date));
+								if(!c4cDate.IsInitial()){
+									newPickslipData.currentDate = c4cDate;
+								}*/
+								newPickslipData.currentDate_String = CureDateFromJSON.GetFirst().Value;
+							}
+							var ShippedQtyFromJSON = JsonResultInside.KeyValue.Where(n=>n.Key == "value"+"["+i.ToString()+"].ShippedQty");
+							if(!ShippedQtyFromJSON.GetFirst().IsInitial()){
+								if(ShippedQtyFromJSON.GetFirst().Value != "null"){
+									newPickslipData.deliveryQuan.content = ShippedQtyFromJSON.GetFirst().Value;
+									newPickslipData.deliveryQuan.unitCode = this.QuantityComplained.unitCode;
+								}
+								if(newPickslipData.deliveryQuan.unitCode.IsInitial()){
+									newPickslipData.deliveryQuan.unitCode = "EA";
+								}
+							}
+							var LotNoFromJSON = JsonResultInside.KeyValue.Where(n=>n.Key == "value"+"["+i.ToString()+"].LotNo");
+							if(!LotNoFromJSON.GetFirst().IsInitial()){
+								newPickslipData.batchNo = LotNoFromJSON.GetFirst().Value;
+							}
+
+							var ShippingDateFromJSON = JsonResultInside.KeyValue.Where(n=>n.Key == "value"+"["+i.ToString()+"].ShippingDate");
+							if(!ShippingDateFromJSON.GetFirst().IsInitial()){
+								if(ShippingDateFromJSON.GetFirst().Value != "null"){
+									var DateTime = ABSL:DateTime.ParseFromString(ShippingDateFromJSON.GetFirst().Value);
+									if(!DateTime.IsInitial())
+									{
+										var DateTimeStr = DateTime.content.ToString();
+										var DateStr = DateTimeStr.Substring(0, DateTimeStr.Find("T"));
+										var shippdate = ABSL:Date.ParseFromString(DateStr);
+										newPickslipData.deliveryDate = shippdate;
+									}
+								}
+								//	Date.deliveryDate = ShippingDateFromJSON.GetFirst().Value.
+							}
+						}
+					}
+					this.PickSlipData.Create(newPickslipData);
+					i = i + 1;
+				}
+			}
+		}
+	}
+
+}

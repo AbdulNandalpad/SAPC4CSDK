@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?><UXComponent xmlns="http://www.sap.com/a1s/cd/oberon/uxcomponent-1.0" xmlns:base="http://www.sap.com/a1s/cd/oberon/base-1.0" xmlns:uxc="http://www.sap.com/a1s/cd/oberon/uxcontroller-1.0" xmlns:uxv="http://www.sap.com/a1s/cd/oberon/uxview-1.0" xmlns:mashup="http://www.sap.com/a1s/cd/oberon/uxmashup-1.0" AuthorizationClassificationCode="ReuseComponent" componentType="embedded" id="00163e7b-6014-1ed9-b8ec-87b48fd6fb8e" modelVersion="1.0"><base:PropertyBag id="00163e7b-6014-1ee9-b8ee-05f05c72c5b9"><base:Property id="00163e7b-6014-1ee9-b8ee-05f05c72e5b9" name="MashupIdXpraTimestamp" value="2019-09-30T09:25:29.054759Z"/></base:PropertyBag><uxc:Interface id="00163e7b-6014-1ed9-b8ec-87b48fd71b8e"><uxc:RequiredAssemblies id="00163e7b-6014-1ed9-b8ec-87b48fd73b8e"><uxc:Assembly id="00163e7b-6014-1ed9-b8ec-87b48fd75b8e" value="../addins/sapLSUIMashupPanes.dll"/></uxc:RequiredAssemblies><uxc:InPorts id="00163e7b-6014-1ed9-b8ec-87b48fd77b8e"><uxc:InPort id="00163e7b-6014-1ed9-b8ec-87b48fd79b8e" name="PortType_In"><uxc:Parameter id="00163e7b-6014-1ed9-b8ec-87b48fd7bb8e" name="ObjectID"><uxc:Description id="00163e7b-6014-1ed9-b8ec-87b48fd7db8e"/></uxc:Parameter><uxc:Parameter id="00163e7b-6014-1ed9-b8ec-87b48fd7fb8e" name="FetchSalesQuoteDataResponse"><uxc:Description id="00163e7b-6014-1ed9-b8ec-87b48fd81b8e"/></uxc:Parameter><uxc:Parameter id="00163e7b-6014-1ed9-b8ec-87b48fd83b8e" name="CustomerID"><uxc:Description id="00163e7b-6014-1ed9-b8ec-87b48fd85b8e"/></uxc:Parameter><uxc:Parameter id="00163e7b-6014-1ed9-b8ec-87b48fd87b8e" name="FetchSalesQuoteData"><uxc:Description id="00163e7b-6014-1ed9-b8ec-87b48fd89b8e"/></uxc:Parameter><uxc:Parameter id="00163e7b-6014-1ed9-b8ec-87b48fd8bb8e" name="MashupURL"><uxc:Description id="00163e7b-6014-1ed9-b8ec-87b48fd8db8e"/></uxc:Parameter></uxc:InPort><uxc:InPort id="00163e7b-6014-1ed9-b8ec-87b48fd8fb8e" name="Render_Result_In" portTypePackage="Render_Result" portTypeReference="/SAP_BYD_TF/Mashups/internal_porttype_package.uicomponent"><uxc:Parameter bind="/Root/$MashupResult" id="00163e7b-6014-1ed9-b8ec-87b48fd91b8e" name="$MashupResult"><uxc:Description fallbackValue="for mashup result rendering" fallbackValueType="string" id="00163e7b-6014-1ed9-b8ec-87b48fd93b8e"/></uxc:Parameter><uxc:Parameter bind="/Root/$MashupViewStyle" id="00163e7b-6014-1ed9-b8ec-87b48fd95b8e" name="$MashupViewStyle"><uxc:Description fallbackValue="for mashup dynamic writeback" fallbackValueType="string" id="00163e7b-6014-1ed9-b8ec-87b48fd97b8e"/></uxc:Parameter></uxc:InPort></uxc:InPorts><uxc:OutPorts id="00163e7b-6014-1ed9-b8ec-87b48fd99b8e"><uxc:OutPort id="00163e7b-6014-1ed9-b8ec-87b48fd9bb8e" name="OutPort_Out"><uxc:Parameter id="00163e7b-6014-1ed9-b8ec-87b48fd9db8e" name="SalesQuoteCalculatedResults"><uxc:Description id="00163e7b-6014-1ed9-b8ec-87b48fd9fb8e"/></uxc:Parameter><uxc:Parameter id="00163e7b-6014-1ed9-b8ec-87b48fda1b8e" name="SalesQuoteRefreshCalculatedResults"><uxc:Description id="00163e7b-6014-1ed9-b8ec-87b48fda3b8e"/></uxc:Parameter><uxc:Parameter id="00163e7b-6014-1ed9-b8ec-87b48fda5b8e" name="FetchSalesQuoteDataRequest"><uxc:Description id="00163e7b-6014-1ed9-b8ec-87b48fda7b8e"/></uxc:Parameter><uxc:Parameter id="00163e7b-6014-1ed9-b8ec-87b48fda9b8e" name="SalesQuoteWasChanged"><uxc:Description id="00163e7b-6014-1ed9-b8ec-87b48fdabb8e"/></uxc:Parameter></uxc:OutPort></uxc:OutPorts></uxc:Interface><uxc:Implementation id="00163e7b-6014-1ed9-b8ec-87b48fdadb8e"><uxc:DataModel id="00163e7b-6014-1ed9-b8ec-87b48fdafb8e" name="root"><uxc:DataField id="00163e7b-6014-1ed9-b8ec-87b48fdb1b8e" name="$MashupResult" type="string"/></uxc:DataModel><uxc:EventHandlers/><uxc:Queries/><uxc:DefaultSets/><uxc:MashupModel id="00163e7b-6014-1ed9-b8ec-87b48fdb3b8e"><mashup:StableAnchor release="FP4.0" type="MashupModelAnchor" xrepPath="/SAP_BYD_UI_FLEX/STABLE_ANCHORS/MashupModelAnchor/00163e2b1e731ed78ef3053e6c3399ca.uianchor"><TargetFile xmlns="http://www.sap.com/a1s/cd/oberon/uimodelchange-1.0" xrepPath="/Y1WQ4AMSY_MAIN/SRC/Mashups/Pipes/PM00005.MC.uimashup"/></mashup:StableAnchor><mashup:Services id="00163e7b-6014-1ed9-b8ec-87b48fdb5b8e"/><mashup:Pipes id="00163e7b-6014-1ed9-b8ec-87b48fdb7b8e"><mashup:CustomPipe createdBy="K8X2G5ZADJ6" createdOn="2017-05-29T20:54:00Z" id="00163e7b-6014-1ed9-b8ec-87b48fdb9b8e" isActive="true" isManageable="true" isModifiable="true" isRemovable="true" lastChangedBy="K8X2G5ZADLD" lastChangedOn="2019-09-26T14:42:50Z" mashupCategory="/Y1WQ4AMSY_MAIN/PriceFx.PB" mashupType="Html_Mashup" name="Y1WQ4AMSY_MAIN/PM00005" pipeType="CustomPipe" semanticCategory="" serviceProvider="" sourcePlug="PortType_In" targetPlug="OutPort_Out"><mashup:DisplayName fallbackValueType="string" id="00163e7b-6014-1ed9-b8ec-87b48fdbbb8e" textPoolId="displayName"/><mashup:Description fallbackValueType="string" id="00163e7b-6014-1ed9-b8ec-87b48fdbdb8e" textPoolId="description"/><mashup:Metadata id="00163e7b-6014-1ed9-b8ec-87b48fdbfb8e" name="gadgetSource" value="PGh0bWw+CjxoZWFkPgogIDx0aXRsZT5QcmljZSBmKHgpIFF1b3RlIENvbmZpZ3VyYXRvcjwvdGl0bGU+CiAgPG1ldGEgbmFtZT0ndmlld3BvcnQnIGNvbnRlbnQ9J2luaXRpYWwtc2NhbGU9MS4wLCB1c2VyLXNjYWxhYmxlPSBubyc+CiAgPG1ldGEgY2hhcnNldD0ndXRmLTgnPgogIDxzY3JpcHQ+CiAgICB2YXIgZmV0Y2hTYWxlc1F1b3RlRGF0YSA9IG51bGw7CiAgICB2YXIgcXVvdGVJZCA9IG51bGw7CiAgICB2YXIgY3VzdG9tZXJJZCA9IG51bGw7CiAgICB2YXIgcmVmcmVzaFVJT25Db250ZXh0VXBkYXRlID0gdHJ1ZTsKCiAgICBkb2N1bWVudC5hZGRFdmVudExpc3RlbmVyKCAnRE9NQ29udGVudExvYWRlZCcsIGZ1bmN0aW9uICgpIHsKICAgICAgdmFyIHNyYyA9IHNhcC5ieWQudWkubWFzaHVwLmNvbnRleHQuaW5wb3J0Lk1hc2h1cFVSTDsKICAgICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ByaWNlZngtbWFzaHVwLWZyYW1lJykuc2V0QXR0cmlidXRlKCdzcmMnLCBzcmMpOwogICAgfSwgZmFsc2UgKTsKCiAgICBmdW5jdGlvbiB1cGRhdGVTYWxlc1F1b3RlRGF0YShkYXRhKSB7CiAgICAgIGNvbnNvbGUubG9nKCd1cGRhdGluZyBzYWxlc1F1b3RlRGF0YScpOwogICAgICBjb25zb2xlLmxvZyhkYXRhKTsKCiAgICAgIHNhcC5ieWQudWkubWFzaHVwLmZpcmVSZXN1bHRVcGRhdGUoewogICAgICAgICdTYWxlc1F1b3RlQ2FsY3VsYXRlZFJlc3VsdHMnOiBkYXRhLAogICAgICAgICdTYWxlc1F1b3RlUmVmcmVzaENhbGN1bGF0ZWRSZXN1bHRzJzogdHJ1ZSwKICAgICAgICAnU2FsZXNRdW90ZVdhc0NoYW5nZWQnOiBmYWxzZQogICAgICB9KTsKICAgIH0KCiAgICBmdW5jdGlvbiBmZXRjaFNhbGVzUXVvdGVEYXRhRnJvbUM0QygpIHsKICAgICAgY29uc29sZS5sb2coJ2Fza2luZyBmb3IgZGF0YScpOwoKICAgICAgc2FwLmJ5ZC51aS5tYXNodXAuZmlyZVJlc3VsdFVwZGF0ZSh7CiAgICAgICAgJ0ZldGNoU2FsZXNRdW90ZURhdGFSZXF1ZXN0JzogdHJ1ZQogICAgICB9KTsKCiAgICB9OwoKICAgIGZ1bmN0aW9uIHBmeFF1b3RlV2FzQ2hhbmdlZCgpIHsKCiAgICAgIGNvbnNvbGUubG9nKCdQZnggUXVvdGUgV2FzIENoYW5nZWQnKTsKCiAgICAgIHNhcC5ieWQudWkubWFzaHVwLmZpcmVSZXN1bHRVcGRhdGUoewogICAgICAgICdTYWxlc1F1b3RlV2FzQ2hhbmdlZCc6IHRydWUKICAgICAgfSk7CiAgICB9CgogICAgZnVuY3Rpb24gc2VuZE1lc3NhZ2VUb01hc2h1cChtZXNzYWdlKSB7CiAgICAgIGNvbnNvbGUubG9nKCdzZW5kaW5nIG1lc3NhZ2UgdG8gbWFzaHVwIGlmcmFtZScpOwogICAgICBjb25zb2xlLmxvZyhtZXNzYWdlKTsKICAgICAgY29uc3QgaWZyYW1lID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ByaWNlZngtbWFzaHVwLWZyYW1lJyk7CiAgICAgIGlmcmFtZS5jb250ZW50V2luZG93LnBvc3RNZXNzYWdlKG1lc3NhZ2UsICcqJyk7CiAgICB9OwoKICAgIHNhcC5ieWQudWkubWFzaHVwLm9uQ29udGV4dFVwZGF0ZSA9IGZ1bmN0aW9uKCkgewogICAgICB2YXIgY3R4ID0gc2FwLmJ5ZC51aS5tYXNodXAuY29udGV4dDsKICAgICAgY29uc29sZS5sb2coJ1JlY2VpdmVkIENvbnRleHQgVXBkYXRlZCBmcm9tIFNBUCBDNEMnKTsKICAgICAgY29uc29sZS5sb2coY3R4KTsKCiAgICAgIGlmIChyZWZyZXNoVUlPbkNvbnRleHRVcGRhdGU9PT10cnVlKSB7CgogICAgICAgIHZhciBmZXRjaFNhbGVzUXVvdGVEYXRhUmVzcG9uc2UgPSBzYXAuYnlkLnVpLm1hc2h1cC5jb250ZXh0LmlucG9ydC5GZXRjaFNhbGVzUXVvdGVEYXRhUmVzcG9uc2U7CiAgICAgICAgcXVvdGVJZCA9IHNhcC5ieWQudWkubWFzaHVwLmNvbnRleHQuaW5wb3J0Lk9iamVjdElEOwogICAgICAgIGN1c3RvbWVySWQgPSBzYXAuYnlkLnVpLm1hc2h1cC5jb250ZXh0LmlucG9ydC5DdXN0b21lcklEOwogICAgICAgIGZldGNoU2FsZXNRdW90ZURhdGEgPSBzYXAuYnlkLnVpLm1hc2h1cC5jb250ZXh0LmlucG9ydC5GZXRjaFNhbGVzUXVvdGVEYXRhOwoJCXZhciB1c2VybWFpbCA9IHNhcC5ieWQudWkubWFzaHVwLmNvbnRleHQuc3lzdGVtLkVtcGxveWVlVXNlck5hbWUgKyAiQHRyZWxsZWJvcmcuY29tIjsKICAgICAgICBjb25zdCBsYW5ndWFnZSA9IHNhcC5ieWQudWkubWFzaHVwLmNvbnRleHQuc3lzdGVtLkxvZ29uTGFuZ3VhZ2U7CgogICAgICAgIGNvbnNvbGUubG9nKCdGZXRjaFNhbGVzUXVvdGVEYXRhUmVzcG9uc2UgdmFsdWUgaXMgJyArIGZldGNoU2FsZXNRdW90ZURhdGFSZXNwb25zZSk7CgogICAgICAgIGlmIChmZXRjaFNhbGVzUXVvdGVEYXRhUmVzcG9uc2UgPT09ICdYJykgewogICAgICAgICAgY29uc29sZS5sb2coJ1JlbG9hZCBvZiBtYXNodXAgaXMgbmVlZGVkICcgKyBmZXRjaFNhbGVzUXVvdGVEYXRhKTsKICAgICAgICAgIGNvbnN0IG1lc3NhZ2UgPSB7IHF1b3RlSWQ6IHF1b3RlSWQsIGN1c3RvbWVySWQ6IGN1c3RvbWVySWQsIGRhdGE6IGZldGNoU2FsZXNRdW90ZURhdGEsIGxhbmd1YWdlOiBsYW5ndWFnZSwgdXNlcklEOnVzZXJtYWlsIH07CiAgICAgICAgICBzZW5kTWVzc2FnZVRvTWFzaHVwKG1lc3NhZ2UpOwogICAgICAgIH0KCiAgICAgIH0gZWxzZSB7CiAgICAgICAgY29uc29sZS5sb2coJ1NraXBwaW5nIHJlZnJlc2ggdWkgYmVjYXVzZSBpdCBpcyBub3QgbmVlZGVkJyk7CiAgICAgIH0KCiAgICB9OwoKICAgIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdtZXNzYWdlJywgZnVuY3Rpb24gKGV2ZW50KSB7CgogICAgICBjb25zb2xlLmxvZygnUmVjZWl2ZWQgZXZlbnQgZnJvbSBjaGlsZCB3aW5kb3cnKTsKICAgICAgY29uc29sZS5sb2coZXZlbnQpOwoKICAgICAgaWYgKGV2ZW50LmRhdGEubWVzc2FnZSA9PT0gJ2ZldGNoU2FsZXNRdW90ZURhdGEnKSB7CiAgICAgICAgcmVmcmVzaFVJT25Db250ZXh0VXBkYXRlID0gdHJ1ZTsKICAgICAgICB0aGlzLmZldGNoU2FsZXNRdW90ZURhdGFGcm9tQzRDKCk7CiAgICAgIH0gZWxzZSBpZiAoZXZlbnQuZGF0YS5tZXNzYWdlID09PSAndXBkYXRlU2FsZXNRdW90ZURhdGEnKSB7CiAgICAgICAgcmVmcmVzaFVJT25Db250ZXh0VXBkYXRlID0gZmFsc2U7CiAgICAgICAgdGhpcy51cGRhdGVTYWxlc1F1b3RlRGF0YShldmVudC5kYXRhLmRhdGEpOwogICAgICB9IGVsc2UgaWYgKGV2ZW50LmRhdGEubWVzc2FnZSA9PT0gJ3BmeFF1b3RlV2FzQ2hhbmdlZCcpIHsKICAgICAgICByZWZyZXNoVUlPbkNvbnRleHRVcGRhdGUgPSBmYWxzZTsKICAgICAgICB0aGlzLnBmeFF1b3RlV2FzQ2hhbmdlZCgpOwogICAgICB9IGVsc2UgaWYgKGV2ZW50LmRhdGEubWVzc2FnZSA9PT0gJ3NldFdpbmRvd1NpemUnKSB7CiAgICAgICAgY29uc3QgaWZyYW1lID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ByaWNlZngtbWFzaHVwLWZyYW1lJyk7CiAgICAgICAgaWZyYW1lLmhlaWdodCA9IGV2ZW50LmRhdGEuaGVpZ2h0OwogICAgICB9CgoKICAgIH0sIGZhbHNlKTsKICA8L3NjcmlwdD4KPC9oZWFkPgo8Ym9keT4KPGlmcmFtZSBoZWlnaHQ9IjgwMCIgd2lkdGg9IjEwMCUiIGZyYW1lYm9yZGVyPSIwIiBpZD0icHJpY2VmeC1tYXNodXAtZnJhbWUiIHN0eWxlPSJib3JkZXI6IG5vbmU7IGhlaWdodDogMTAwJTsgd2lkdGg6IDEwMCU7IHBvc2l0aW9uOiBhYnNvbHV0ZTsgdG9wOiAwcHg7IGxlZnQ6IDBweDsiPjwvaWZyYW1lPjwvYm9keT4KPC9odG1sPgo="/><mashup:Metadata id="00163e7b-6014-1ed9-b8ec-87b48fdc1b8e" name="widgetType" value="Advanced"/><mashup:Code><mashup:Source>&lt;![CDATA[&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;Price f(x) Quote Configurator&lt;/title&gt;
+  &lt;meta name=&apos;viewport&apos; content=&apos;initial-scale=1.0, user-scalable= no&apos;&gt;
+  &lt;meta charset=&apos;utf-8&apos;&gt;
+  &lt;script&gt;
+    var fetchSalesQuoteData = null;
+    var quoteId = null;
+    var customerId = null;
+    var refreshUIOnContextUpdate = true;
+
+    document.addEventListener( &apos;DOMContentLoaded&apos;, function () {
+      var src = sap.byd.ui.mashup.context.inport.MashupURL;
+      document.getElementById(&apos;pricefx-mashup-frame&apos;).setAttribute(&apos;src&apos;, src);
+    }, false );
+
+    function updateSalesQuoteData(data) {
+      console.log(&apos;updating salesQuoteData&apos;);
+      console.log(data);
+
+      sap.byd.ui.mashup.fireResultUpdate({
+        &apos;SalesQuoteCalculatedResults&apos;: data,
+        &apos;SalesQuoteRefreshCalculatedResults&apos;: true,
+        &apos;SalesQuoteWasChanged&apos;: false
+      });
+    }
+
+    function fetchSalesQuoteDataFromC4C() {
+      console.log(&apos;asking for data&apos;);
+
+      sap.byd.ui.mashup.fireResultUpdate({
+        &apos;FetchSalesQuoteDataRequest&apos;: true
+      });
+
+    };
+
+    function pfxQuoteWasChanged() {
+
+      console.log(&apos;Pfx Quote Was Changed&apos;);
+
+      sap.byd.ui.mashup.fireResultUpdate({
+        &apos;SalesQuoteWasChanged&apos;: true
+      });
+    }
+
+    function sendMessageToMashup(message) {
+      console.log(&apos;sending message to mashup iframe&apos;);
+      console.log(message);
+      const iframe = document.getElementById(&apos;pricefx-mashup-frame&apos;);
+      iframe.contentWindow.postMessage(message, &apos;*&apos;);
+    };
+
+    sap.byd.ui.mashup.onContextUpdate = function() {
+      var ctx = sap.byd.ui.mashup.context;
+      console.log(&apos;Received Context Updated from SAP C4C&apos;);
+      console.log(ctx);
+
+      if (refreshUIOnContextUpdate===true) {
+
+        var fetchSalesQuoteDataResponse = sap.byd.ui.mashup.context.inport.FetchSalesQuoteDataResponse;
+        quoteId = sap.byd.ui.mashup.context.inport.ObjectID;
+        customerId = sap.byd.ui.mashup.context.inport.CustomerID;
+        fetchSalesQuoteData = sap.byd.ui.mashup.context.inport.FetchSalesQuoteData;
+		var usermail = sap.byd.ui.mashup.context.system.EmployeeUserName + &quot;@trelleborg.com&quot;;
+        const language = sap.byd.ui.mashup.context.system.LogonLanguage;
+
+        console.log(&apos;FetchSalesQuoteDataResponse value is &apos; + fetchSalesQuoteDataResponse);
+
+        if (fetchSalesQuoteDataResponse === &apos;X&apos;) {
+          console.log(&apos;Reload of mashup is needed &apos; + fetchSalesQuoteData);
+          const message = { quoteId: quoteId, customerId: customerId, data: fetchSalesQuoteData, language: language, userID:usermail };
+          sendMessageToMashup(message);
+        }
+
+      } else {
+        console.log(&apos;Skipping refresh ui because it is not needed&apos;);
+      }
+
+    };
+
+    window.addEventListener(&apos;message&apos;, function (event) {
+
+      console.log(&apos;Received event from child window&apos;);
+      console.log(event);
+
+      if (event.data.message === &apos;fetchSalesQuoteData&apos;) {
+        refreshUIOnContextUpdate = true;
+        this.fetchSalesQuoteDataFromC4C();
+      } else if (event.data.message === &apos;updateSalesQuoteData&apos;) {
+        refreshUIOnContextUpdate = false;
+        this.updateSalesQuoteData(event.data.data);
+      } else if (event.data.message === &apos;pfxQuoteWasChanged&apos;) {
+        refreshUIOnContextUpdate = false;
+        this.pfxQuoteWasChanged();
+      } else if (event.data.message === &apos;setWindowSize&apos;) {
+        const iframe = document.getElementById(&apos;pricefx-mashup-frame&apos;);
+        iframe.height = event.data.height;
+      }
+
+
+    }, false);
+  &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;iframe height=&quot;800&quot; width=&quot;100%&quot; frameborder=&quot;0&quot; id=&quot;pricefx-mashup-frame&quot; style=&quot;border: none; height: 100%; width: 100%; position: absolute; top: 0px; left: 0px;&quot;&gt;&lt;/iframe&gt;&lt;/body&gt;
+&lt;/html&gt;
+]]&gt;</mashup:Source></mashup:Code></mashup:CustomPipe></mashup:Pipes><mashup:Views id="00163e7b-6014-1ed9-b8ec-87b48fdc3b8e" refreshOnInPortFired="true" refreshOnViewLoaded="true" style="inScreen"/></uxc:MashupModel><uxc:ModelChanges/><uxc:FieldTransformations/><uxc:ControllerImplementationPoints/><uxc:VirtualAssociations/></uxc:Implementation><Tags/><UXView id="00163e7b-6014-1ed9-b8ec-87b48fdc5b8e" patternType="embedded"><uxv:ViewContainerRegion id="00163e7b-6014-1ed9-b8ec-87b48fdc7b8e"><uxv:View columns="1" id="00163e7b-6014-1ed9-b8ec-87b48fdc9b8e" rows="1" transparent="true"><uxv:PaneContainer id="00163e7b-6014-1ed9-b8ec-87b48fdcbb8e"><uxv:CustomPane assemblyName="../addins/sapLSUIMashupPanes.dll" fixedHeight="800" id="00163e7b-6014-1ed9-b8ec-87b48fdcdb8e" jsTypeName="sap.client.controls.core.MashupHTMLContainer" typeName="SAP.BYD.LS.UI.Mashup.Panes.CustomPanes.CustomJavascriptMashupPane"/></uxv:PaneContainer></uxv:View></uxv:ViewContainerRegion></UXView><TextPool><base:TextBlock currentLanguage="true" language="EN" masterLanguage="true"><base:TextPoolEntry id="00163e7b-6014-1ed9-b8ec-87b48fdcfb8e" textCategory="YDES" textUuid="description"/><base:TextPoolEntry id="00163e7b-6014-1ed9-b8ec-87b48fdd1b8e" text="PfxQuoteConfigurator" textCategory="XTIT" textUuid="displayName"/></base:TextBlock></TextPool><Messages/><MessageMappings/></UXComponent>

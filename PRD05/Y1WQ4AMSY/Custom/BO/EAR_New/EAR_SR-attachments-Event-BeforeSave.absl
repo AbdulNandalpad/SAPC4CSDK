@@ -1,0 +1,141 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: attachments
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PDI.Utilities;
+import AP.PDI.bo;
+
+var HttpMethod = "POST";
+var HttpResource;
+//var HttpResource = "http/uploadfiletosharepoint";
+var ContentType = "application/json";
+var URLParameter : collectionof NameAndValue;
+var HeaderParams : collectionof NameAndValue;
+var headerParam : NameAndValue;
+var URLParameterEntry : NameAndValue;
+var FinalPayload : String;
+var cmnt : String;
+var http;
+var HeaderParameter : collectionof NameAndValue;  
+var headpar : NameAndValue;
+var Body;
+
+
+var ScenarioName = "FetchDeliveries_S4_CSD";
+var ServiceName = "PostAtchmntsToSharePoint";
+
+
+var System;
+var clientID;
+var clientSecret;
+var tenantID;
+var baseURL;
+var siteName;
+var userID;
+var userPassword;
+var Auth;
+var ws_result;
+var sharefPath;
+var inpfolderNam;
+
+var ConfigQry = CONFIG.QueryByElements;
+var ConfigPrm = ConfigQry.CreateSelectionParams();
+if (Context.IsProductionTenant())
+	ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "CP", "RDMS_SP_*");
+else
+	ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "CP", "RDMS_Q_SP_*");
+var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+var Noatchmnt = false;
+
+foreach (var param in ConfigRst)
+{
+	var paramid;
+	if (Context.IsProductionTenant())
+	{
+		paramid = param.PARAM.content;
+	}
+	else
+	{
+		paramid = param.PARAM.content.Replace("RDMS_Q_SP_", "RDMS_SP_");
+	}
+	switch (paramid)
+	{
+		case ("RDMS_SP_CLNT_ID")
+		{clientID = param.VALUE; }
+		case ("RDMS_SP_CLNT_SCRT")
+		{clientSecret = param.VALUE; }
+		case ("RDMS_SP_TENANT_ID")
+		{tenantID = param.VALUE; }
+		case ("RDMS_SP_BASE_URL")
+		{baseURL = param.VALUE; }
+		case ("RDMS_SP_SITE_NAME")
+		{siteName = param.VALUE; }
+		case ("RDMS_SP_USER_ID")
+		{userID = param.VALUE; }
+		case ("RDMS_SP_USER_PWD")
+		{userPassword = param.VALUE; }
+		case ("RDMS_SP_PATH")
+		{sharefPath = param.VALUE; }
+	}
+}
+var EARRoot = this.ToRoot;
+var folderNam = EARRoot.SPLink.content;
+
+if (EARRoot.Attachments.IsSet() && EARRoot.Attachments.DocumentList.Count() > 0)
+{
+	HttpResource = "/uploadfiletosharepoint/";
+	inpfolderNam = folderNam + "/Input/";
+
+	var Atch = EARRoot.Attachments.DocumentList.OrderByDescending(d => d.SystemAdministrativeData.CreationDateTime).GetFirst();
+
+	if (Atch.IsSet() && Atch.SystemAdministrativeData.CreationDateTime == Atch.SystemAdministrativeData.LastChangeDateTime)
+	{
+		var mimTyp = Atch.MIMECode;
+		var filNam = Atch.Name.Replace(" ", "");
+		var binAtch = Atch.FileContent.BinaryObject.content;
+		//var bin = Binary.ParseFromString(binAtch);
+		var base64Atch = Binary.ToBase64String(binAtch);
+
+
+		Body = "{\"mimeTypeName\"" + ":\"" + mimTyp + "\"," +
+						   "\"fileName\"" + ":\"" + filNam + "\"," +
+						   "\"folderName\"" + ":\"" + inpfolderNam + "\"," +
+						   "\"binaryAttachment\"" + ":\"" + base64Atch + "\"," +
+						   "\"clientId\"" + ":\"" + clientID + "\"," +
+						   "\"clientSecret\"" + ":\"" + clientSecret + "\"," +
+						   "\"tenantId\"" + ":\"" + tenantID + "\"," +
+						   "\"sharePointBaseUrl\"" + ":\"" + baseURL + "\"," +
+						   "\"siteName\"" + ":\"" + siteName + 
+						   "\"}";
+
+		ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, HttpResource, 
+														   URLParameter, HeaderParameter, ContentType, Body);
+		base64Atch.Clear();
+	}
+
+}
+
+if (ws_result.Code.StartsWith("2"))
+{
+	var Result : JsonArrayLength;
+	var keys : collectionof LANGUAGEINDEPENDENT_Text;
+	var key;
+	key = "documentLink";
+	keys.Add(key);
+	var JSONResult = Json.ParseKeyValues(keys, ws_result.Content);
+}
+
+

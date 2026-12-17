@@ -1,0 +1,1286 @@
+<?xml version='1.0' encoding='UTF-8'?><wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="http://tss.com/ia/item/service" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:ns1="http://schemas.xmlsoap.org/soap/http" name="ItemService" targetNamespace="http://tss.com/ia/item/service">
+  <wsdl:types>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:tss.com/ia/item/model" elementFormDefault="qualified" targetNamespace="urn:tss.com/ia/item/model" version="1.0">
+
+  <xs:complexType name="WarehouseCodeList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="warehouseCodeList" nillable="true" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CustomerKey">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="customerNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="originOfData" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Status">
+    <xs:sequence>
+      <xs:element name="statusCode" type="xs:string"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="faultMessage" nillable="true" type="tns:FaultMessage"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="FaultMessage">
+    <xs:sequence>
+      <xs:element name="faultMessage" type="xs:string"/>
+      <xs:element name="faultCode" type="xs:string"/>
+      <xs:element name="faultActor" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="itemList" nillable="true" type="tns:Item"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Item">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="originOfData" type="xs:string"/>
+      <xs:element minOccurs="0" name="itemNumbers" type="tns:ItemNumbers"/>
+      <xs:element minOccurs="0" name="itemDrawing" type="tns:ItemDrawing"/>
+      <xs:element minOccurs="0" name="description1" type="xs:string"/>
+      <xs:element minOccurs="0" name="description2" type="xs:string"/>
+      <xs:element minOccurs="0" name="dimensions" type="tns:ItemDimensions"/>
+      <xs:element minOccurs="0" name="materialCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="weight" type="tns:Weight"/>
+      <xs:element minOccurs="0" name="primaryUOM" type="tns:UnitOfMeasure"/>
+      <xs:element minOccurs="0" name="itemClassCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="isIntegrated" type="xs:boolean"/>
+      <xs:element minOccurs="0" name="warehouses" type="tns:WarehouseItemList"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="itemFlashMessage" nillable="true" type="tns:ItemFlashMessage"/>
+      <xs:element minOccurs="0" name="countryCode" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemNumbers">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="shortNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="tssArticleNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="oldArticleNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="supplierNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="customerItemNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="manufacturingNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="itemMainGroup" type="tns:ItemGroup"/>
+      <xs:element minOccurs="0" name="itemSubGroup" type="tns:ItemGroup"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemGroup">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="code" type="xs:string"/>
+      <xs:element minOccurs="0" name="description" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemDrawing">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="drawingNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="drawingType" type="xs:string"/>
+      <xs:element minOccurs="0" name="drawingCreationDate" type="xs:date"/>
+      <xs:element minOccurs="0" name="drawingRevision" type="xs:string"/>
+      <xs:element minOccurs="0" name="drawingRevisionDate" type="xs:date"/>
+      <xs:element minOccurs="0" name="drawingOwner" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemDimensions">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="insideDiameter" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="outsideDiameter" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="thickness" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="width" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="itemLength" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="uom" type="tns:UnitOfMeasure"/>
+      <xs:element minOccurs="0" name="dimensionType" type="xs:string"/>
+      <xs:element minOccurs="0" name="dimensionText" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="UnitOfMeasure">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="code" type="xs:string"/>
+      <xs:element minOccurs="0" name="name" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Weight">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="value" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="uom" type="tns:UnitOfMeasure"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="WarehouseItemList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="warehouseItems" nillable="true" type="tns:WarehouseItem"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="WarehouseItem">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="warehouse" type="tns:WarehouseCompany"/>
+      <xs:element minOccurs="0" name="stockClass" type="tns:StockClass"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="itemQuantites" nillable="true" type="tns:StockItemQuantities"/>
+      <xs:element minOccurs="0" name="leadTimeCumulative" type="xs:int"/>
+      <xs:element minOccurs="0" name="weight" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="spu" type="tns:SPU"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="supplier" nillable="true" type="tns:Supplier"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="WarehouseCompany">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="code" type="xs:string"/>
+      <xs:element minOccurs="0" name="name" type="xs:string"/>
+      <xs:element minOccurs="0" name="company" type="tns:Company"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Company">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="code" type="xs:string"/>
+      <xs:element minOccurs="0" name="name" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="StockClass">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="code" type="xs:string"/>
+      <xs:element minOccurs="0" name="description" type="xs:string"/>
+      <xs:element minOccurs="0" name="group" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="StockItemQuantities">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="quantityAvailable" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityOnHand" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityOnBackOrder" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityOnPurchaseOrder" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityOnWorkOrderReceipt" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityOnStockOrder1" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityOnStockOrder2" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityOnPurchaseOrder1" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityOnHardCommit" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityOnSoftCommit" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityOnFutureCommit" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityOnWorkOrderSoftCommit" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityOnWorkOrderHardCommit" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityInTransit" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityInInspection" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityOnLoanToManufacturing" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityInbound" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="quantityOutbound" type="xs:decimal"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="SPU">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="smallSPU" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="largeSPU" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="noSPUConfirmed" type="xs:boolean"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Supplier">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="number" type="xs:string"/>
+      <xs:element minOccurs="0" name="name" type="xs:string"/>
+      <xs:element minOccurs="0" name="internalLogisticCenter" type="xs:string"/>
+      <xs:element minOccurs="0" name="internalLogisticCenterName" type="xs:string"/>
+      <xs:element minOccurs="0" name="internalLogisticCenterNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="primary" type="xs:boolean"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemFlashMessage">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="code" type="xs:string"/>
+      <xs:element minOccurs="0" name="description" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="WarehouseItemWithStockQtyList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="warehouseItemWithStockQtyList" nillable="true" type="tns:WarehouseItemWithStockQty"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="WarehouseItemWithStockQty">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="warehouse" type="tns:Warehouse"/>
+      <xs:element minOccurs="0" name="stockClass" type="tns:StockClass"/>
+      <xs:element minOccurs="0" name="stockQuantities" type="tns:StockItemQuantities"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Warehouse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="code" type="xs:string"/>
+      <xs:element minOccurs="0" name="name" type="xs:string"/>
+      <xs:element minOccurs="0" name="isPreferred" type="xs:boolean"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemWarehouseList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" name="itemWarehouse" type="tns:ItemWarehouse"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemWarehouse">
+    <xs:sequence>
+      <xs:element name="tssArticleNumber" type="xs:string"/>
+      <xs:element name="warehouseCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="quantity" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemCostList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="itemCost" nillable="true" type="tns:ItemCost"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemCost">
+    <xs:sequence>
+      <xs:element name="tssArticleNumber" type="xs:string"/>
+      <xs:element name="cost" type="tns:Cost"/>
+      <xs:element name="quantity" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Cost">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="cost" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="freight" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="duty" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="obselence" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="currency" type="tns:Currency"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="Currency">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="code" type="xs:string"/>
+      <xs:element minOccurs="0" name="name" type="xs:string"/>
+      <xs:element minOccurs="0" name="sign" type="xs:string"/>
+      <xs:element minOccurs="0" name="fractionalUnit" type="xs:string"/>
+      <xs:element minOccurs="0" name="numberToBasic" type="xs:int"/>
+      <xs:element minOccurs="0" name="id" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemKitComponentList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="itemKitComonent" nillable="true" type="tns:ItemKitComponent"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemKitComponent">
+    <xs:sequence>
+      <xs:element name="tssArticleNumber" type="xs:string"/>
+      <xs:element name="itemShortNumber" type="xs:int"/>
+      <xs:element minOccurs="0" name="quantity" type="xs:string"/>
+      <xs:element minOccurs="0" name="usage" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemKey">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="tssArticleNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="originOfData" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="TSSArticleNumberList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="tssArticleNumber" nillable="true" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemAvailabilityList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="itemAvailability" nillable="true" type="tns:ItemAvailability"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemAvailability">
+    <xs:sequence>
+      <xs:element name="tssArticleNumber" type="xs:string"/>
+      <xs:element name="quantityAvailable" type="xs:decimal"/>
+      <xs:element name="leadTime" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemNumberCompliance">
+    <xs:all>
+      <xs:element minOccurs="0" name="complianceLevelNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="complianceLevelDescription" type="xs:string"/>
+      <xs:element minOccurs="0" name="complianceBlockNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="complianceBlockDescription" type="xs:string"/>
+      <xs:element minOccurs="0" name="compoundComplianceLevelNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="compoundComplianceLevelDescription" type="xs:string"/>
+    </xs:all>
+  </xs:complexType>
+
+  <xs:complexType name="ItemDetails">
+    <xs:sequence/>
+  </xs:complexType>
+
+  <xs:complexType name="ItemWithWarehouseStockQty">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="itemKey" type="tns:ItemKey"/>
+      <xs:element minOccurs="0" name="warehouseItemWithStockQtyList" type="tns:WarehouseItemWithStockQtyList"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="itemWithWarehouseStockQtyList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="itemWithWarehouseStockQty" nillable="true" type="tns:ItemWithWarehouseStockQty"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="CostList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="itemCosts" nillable="true" type="tns:Cost"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:simpleType name="StatusCode">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Success"/>
+      <xs:enumeration value="Failed"/>
+      <xs:enumeration value="PartialSuccess"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ItemDrawingOwner">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="TSS Drawing"/>
+      <xs:enumeration value="Customer"/>
+      <xs:enumeration value="Vendor"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+</xs:schema>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://tss.com/ia/item/service" xmlns:ns2="http://schemas.microsoft.com/ado/2007/08/dataservices" xmlns:ns1="urn:tss.com/ia/item/model" attributeFormDefault="unqualified" elementFormDefault="unqualified" targetNamespace="http://tss.com/ia/item/service" version="1.0">
+  <xs:import namespace="urn:tss.com/ia/item/model"/>
+  <xs:import namespace="http://schemas.microsoft.com/ado/2007/08/dataservices"/>
+  <xs:element name="generateTSSArticleNo" type="tns:generateTSSArticleNo"/>
+  <xs:element name="generateTSSArticleNoResponse" type="tns:generateTSSArticleNoResponse"/>
+  <xs:element name="getBlanketOrderQty" type="tns:getBlanketOrderQty"/>
+  <xs:element name="getBlanketOrderQtyResponse" type="tns:getBlanketOrderQtyResponse"/>
+  <xs:element name="getCustomerItemRef" type="tns:getCustomerItemRef"/>
+  <xs:element name="getCustomerItemRefResponse" type="tns:getCustomerItemRefResponse"/>
+  <xs:element name="getItem" type="tns:getItem"/>
+  <xs:element name="getItemAvailability" type="tns:getItemAvailability"/>
+  <xs:element name="getItemAvailabilityResponse" type="tns:getItemAvailabilityResponse"/>
+  <xs:element name="getItemListAvailabilityByWarehouse" type="tns:getItemListAvailabilityByWarehouse"/>
+  <xs:element name="getItemListAvailabilityByWarehouseResponse" type="tns:getItemListAvailabilityByWarehouseResponse"/>
+  <xs:element name="getItemMatricDetail" type="tns:getItemMatricDetail"/>
+  <xs:element name="getItemMatricDetailResponse" type="tns:getItemMatricDetailResponse"/>
+  <xs:element name="getItemMilitaryInfo" type="tns:getItemMilitaryInfo"/>
+  <xs:element name="getItemMilitaryInfoResponse" type="tns:getItemMilitaryInfoResponse"/>
+  <xs:element name="getItemResponse" type="tns:getItemResponse"/>
+  <xs:element name="getKitComponents" type="tns:getKitComponents"/>
+  <xs:element name="getKitComponentsResponse" type="tns:getKitComponentsResponse"/>
+  <xs:element name="getListItemCosts" type="tns:getListItemCosts"/>
+  <xs:element name="getListItemCostsNonMTS" type="tns:getListItemCostsNonMTS"/>
+  <xs:element name="getListItemCostsNonMTSResponse" type="tns:getListItemCostsNonMTSResponse"/>
+  <xs:element name="getListItemCostsResponse" type="tns:getListItemCostsResponse"/>
+  <xs:element name="getObsoleteItemInfo" type="tns:getObsoleteItemInfo"/>
+  <xs:element name="getObsoleteItemInfoResponse" type="tns:getObsoleteItemInfoResponse"/>
+  <xs:element name="getS4MaterialNumber" type="tns:getS4MaterialNumber"/>
+  <xs:element name="getS4MaterialNumberResponse" type="tns:getS4MaterialNumberResponse"/>
+  <xs:element name="getTSSArticleNumber" type="tns:getTSSArticleNumber"/>
+  <xs:element name="getTSSArticleNumberResponse" type="tns:getTSSArticleNumberResponse"/>
+  <xs:element name="searchItem" type="tns:searchItem"/>
+  <xs:element name="searchItemResponse" type="tns:searchItemResponse"/>
+  <xs:element name="searchItemSMA" type="tns:searchItemSMA"/>
+  <xs:element name="searchItemSMAResponse" type="tns:searchItemSMAResponse"/>
+  <xs:element name="validateTSSArticleNumber" type="tns:validateTSSArticleNumber"/>
+  <xs:element name="validateTSSArticleNumberResponse" type="tns:validateTSSArticleNumberResponse"/>
+  <xs:complexType name="searchItem">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:SearchItemRequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="SearchItemRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element name="searchBy" type="tns:searchBy"/>
+      <xs:element name="searchExpression" type="xs:string"/>
+      <xs:element minOccurs="0" name="originOfData" type="xs:string"/>
+      <xs:element minOccurs="0" name="warehouseCodeList" type="ns1:WarehouseCodeList"/>
+      <xs:element name="isIntegrated" type="xs:boolean"/>
+      <xs:element minOccurs="0" name="customerKey" type="ns1:CustomerKey"/>
+      <xs:element minOccurs="0" name="customerItemNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="pageIndex" type="xs:int"/>
+      <xs:element minOccurs="0" name="pageSize" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="searchItemResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:SearchItemResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="SearchItemResponse">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="items" type="ns1:ItemList"/>
+      <xs:element name="itemCount" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getItemAvailability">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetItemAvailabilityRequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetItemAvailabilityRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element minOccurs="0" name="originOfData" type="xs:string"/>
+      <xs:element name="tssArticleNumber" type="xs:string"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="warehouseCodeList" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getItemAvailabilityResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetItemAvailabilityResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetItemAvailabilityResponse">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="warehouseItemWithStockQtyList" type="ns1:WarehouseItemWithStockQtyList"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getListItemCostsNonMTS">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetListItemCostsRequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetListItemCostsRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element name="itemWarehouseList" type="ns1:ItemWarehouseList"/>
+      <xs:element minOccurs="0" name="originOfData" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getListItemCostsNonMTSResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetListItemCostsResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetListItemCostsResponse">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="itemCostList" type="ns1:ItemCostList"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getS4MaterialNumber">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetS4MaterialNumberReq"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetS4MaterialNumberReq">
+    <xs:sequence>
+      <xs:element name="tssArticleNumber" type="xs:string"/>
+      <xs:element name="originOfData" type="xs:string"/>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getS4MaterialNumberResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetS4MaterialNumberRes"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetS4MaterialNumberRes">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="s4MaterialNumber" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getBlanketOrderQty">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetBlanketOrderQtyRequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetBlanketOrderQtyRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element name="customerNumber" type="xs:string"/>
+      <xs:element name="originOfData" type="xs:string"/>
+      <xs:element name="itemNumber" type="xs:string"/>
+      <xs:element name="blanketNumber" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getBlanketOrderQtyResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetBlanketOrderQtyResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetBlanketOrderQtyResponse">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="blanketQty" type="xs:decimal"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getKitComponents">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetKitComponentsRequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetKitComponentsRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element name="originOfData" type="xs:string"/>
+      <xs:element name="tssArticleNumber" type="xs:string"/>
+      <xs:element name="warehouseCode" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getKitComponentsResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetKitComponentsResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetKitComponentsResponse">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="kitComponentList" type="ns1:ItemKitComponentList"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getListItemCosts">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetListItemCostsRequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getListItemCostsResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetListItemCostsResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="searchItemSMA">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:SearchItemSMARequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="SearchItemSMARequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element name="searchExpression" type="xs:string"/>
+      <xs:element minOccurs="0" name="customerNumber" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="searchItemSMAResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:SearchItemSMAResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="SearchItemSMAResponse">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="items" nillable="true" type="tns:itemSMA"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="itemSMA">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="customerItemNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="description2" type="xs:string"/>
+      <xs:element minOccurs="0" name="itemShortNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="tssArticleNumber" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getItem">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetItemRequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetItemRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element name="itemKey" type="ns1:ItemKey"/>
+      <xs:element minOccurs="0" name="customerNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="warehouseCode" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getItemResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetItemResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetItemResponse">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="item" type="ns1:Item"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getItemListAvailabilityByWarehouse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetItemListAvailabilityByWarehouseRequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetItemListAvailabilityByWarehouseRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element name="originOfData" type="xs:string"/>
+      <xs:element minOccurs="0" name="warehouseCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="tssArticleNumberList" type="ns1:TSSArticleNumberList"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getItemListAvailabilityByWarehouseResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetItemListAvailabilityByWarehouseResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetItemListAvailabilityByWarehouseResponse">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="itemAvailabilityList" type="ns1:ItemAvailabilityList"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getItemMatricDetail">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetItemMatricDetailRequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetItemMatricDetailRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element name="itemNumber" type="xs:string"/>
+      <xs:element name="unitCode" type="xs:string"/>
+      <xs:element name="insideDiameter" type="xs:int"/>
+      <xs:element name="outsideDiameter" type="xs:int"/>
+      <xs:element name="length" type="xs:int"/>
+      <xs:element name="thickness" type="xs:int"/>
+      <xs:element name="width" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getItemMatricDetailResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetItemMatricDetailResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetItemMatricDetailResponse">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="flag" type="xs:int"/>
+      <xs:element minOccurs="0" name="insideDiameterCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="outsideDiameterCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="lengthCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="thicknessCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="widthCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="weightCalculated" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getCustomerItemRef">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetCustomerItemRefRequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetCustomerItemRefRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element name="customerNumber" type="xs:string"/>
+      <xs:element name="originOfData" type="xs:string"/>
+      <xs:element minOccurs="0" name="itemNumber" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getCustomerItemRefResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetCustomerItemRefResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetCustomerItemRefResponse">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="customerItemRef" nillable="true" type="tns:CustomerItemRefDetails"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="CustomerItemRefDetails">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="customerNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="originOfData" type="xs:string"/>
+      <xs:element minOccurs="0" name="itemNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="itemLongNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="custItemNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="itemDescription" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getObsoleteItemInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetObsoleteItemInfoRequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetObsoleteItemInfoRequest">
+    <xs:sequence>
+      <xs:element name="originOfData" type="xs:string"/>
+      <xs:element name="articleNo" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getObsoleteItemInfoResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetObsoleteItemInfoResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetObsoleteItemInfoResponse">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="productCategory" type="xs:string"/>
+      <xs:element minOccurs="0" name="materialName" type="xs:string"/>
+      <xs:element minOccurs="0" name="materialType" type="xs:string"/>
+      <xs:element minOccurs="0" name="qualityCharacteristic" type="xs:string"/>
+      <xs:element minOccurs="0" name="dimensionUnit" type="xs:string"/>
+      <xs:element minOccurs="0" name="customerApproval" type="xs:string"/>
+      <xs:element minOccurs="0" name="institutionalApproval" type="xs:string"/>
+      <xs:element minOccurs="0" name="insideDiameter" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="outsideDiameter" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="thickness" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="width" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="length" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="materialCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="color" type="xs:string"/>
+      <xs:element minOccurs="0" name="hardness" type="xs:string"/>
+      <xs:element minOccurs="0" name="hardnessValue" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="weight" type="xs:decimal"/>
+      <xs:element minOccurs="0" name="weightUnit" type="xs:string"/>
+      <xs:element minOccurs="0" name="compoundCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="militaryUse" type="xs:boolean"/>
+      <xs:element minOccurs="0" name="natoCode" type="xs:boolean"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getItemMilitaryInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetItemMilitaryInfoRequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetItemMilitaryInfoRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element name="originOfData" type="xs:string"/>
+      <xs:element minOccurs="0" name="warehouseCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="tssArticleNumber" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getItemMilitaryInfoResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetItemMilitaryInfoResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetItemMilitaryInfoResponse">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="itemMilitaryInfoList" type="ns2:ItemMilitaryInfoList"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="validateTSSArticleNumber">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:ValidateTSSArticleNumberRequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="ValidateTSSArticleNumberRequest">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element name="tssArticleNumber" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="validateTSSArticleNumberResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:ValidateTSSArticleNumberResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="ValidateTSSArticleNumberResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="itemNumberCompliance" type="ns1:ItemNumberCompliance"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getTSSArticleNumber">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GetTSSArticleNumberReq"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetTSSArticleNumberReq">
+    <xs:sequence>
+      <xs:element name="materialID" type="xs:string"/>
+      <xs:element name="originOfData" type="xs:string"/>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getTSSArticleNumberResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GetTSSArticleNumberRes"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GetTSSArticleNumberRes">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="tssArticleNumber" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="generateTSSArticleNo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="request" type="tns:GenerateTSSArticleNoRequest"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GenerateTSSArticleNoRequest">
+    <xs:sequence>
+      <xs:element name="originOfData" type="xs:string"/>
+      <xs:element name="extUserId" type="xs:string"/>
+      <xs:element name="extApp" type="xs:string"/>
+      <xs:element name="numberRange" type="xs:string"/>
+      <xs:element name="objectId" type="xs:string"/>
+      <xs:element name="quantity" type="xs:int"/>
+      <xs:element minOccurs="0" name="ignoreBuffer" type="xs:string"/>
+      <xs:element minOccurs="0" name="subObject" type="xs:string"/>
+      <xs:element minOccurs="0" name="toYear" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="generateTSSArticleNoResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="response" type="tns:GenerateTSSArticleNoResponse"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GenerateTSSArticleNoResponse">
+    <xs:sequence>
+      <xs:element name="status" type="ns1:Status"/>
+      <xs:element minOccurs="0" name="startNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="nextNumber" type="xs:string"/>
+      <xs:element minOccurs="0" name="quantity" type="xs:string"/>
+      <xs:element minOccurs="0" name="returnCode" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:simpleType name="searchBy">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="TSSARTICLE_NUMBER"/>
+      <xs:enumeration value="ITEM_SHORT_NUMBER"/>
+      <xs:enumeration value="DESCRIPTION"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://schemas.microsoft.com/ado/2007/08/dataservices" elementFormDefault="qualified" targetNamespace="http://schemas.microsoft.com/ado/2007/08/dataservices" version="1.0">
+
+  <xs:complexType name="ItemMilitaryInfoList">
+    <xs:sequence>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="itemMilitaryInfos" type="tns:ItemMilitaryInfo"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ItemMilitaryInfo">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="legalRegulation" type="xs:string"/>
+      <xs:element minOccurs="0" name="validFrom" type="xs:anySimpleType"/>
+      <xs:element minOccurs="0" name="validTo" type="xs:anySimpleType"/>
+      <xs:element minOccurs="0" name="controlClass" type="xs:string"/>
+      <xs:element minOccurs="0" name="controlGrouping" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+</xs:schema>
+  </wsdl:types>
+  <wsdl:message name="getS4MaterialNumberResponse">
+    <wsdl:part element="tns:getS4MaterialNumberResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getTSSArticleNumberResponse">
+    <wsdl:part element="tns:getTSSArticleNumberResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getBlanketOrderQty">
+    <wsdl:part element="tns:getBlanketOrderQty" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getKitComponents">
+    <wsdl:part element="tns:getKitComponents" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="searchItemSMAResponse">
+    <wsdl:part element="tns:searchItemSMAResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="generateTSSArticleNoResponse">
+    <wsdl:part element="tns:generateTSSArticleNoResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getItem">
+    <wsdl:part element="tns:getItem" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getItemListAvailabilityByWarehouse">
+    <wsdl:part element="tns:getItemListAvailabilityByWarehouse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getItemMilitaryInfoResponse">
+    <wsdl:part element="tns:getItemMilitaryInfoResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getBlanketOrderQtyResponse">
+    <wsdl:part element="tns:getBlanketOrderQtyResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="validateTSSArticleNumberResponse">
+    <wsdl:part element="tns:validateTSSArticleNumberResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getCustomerItemRef">
+    <wsdl:part element="tns:getCustomerItemRef" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getItemMilitaryInfo">
+    <wsdl:part element="tns:getItemMilitaryInfo" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="validateTSSArticleNumber">
+    <wsdl:part element="tns:validateTSSArticleNumber" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="searchItemResponse">
+    <wsdl:part element="tns:searchItemResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getListItemCostsResponse">
+    <wsdl:part element="tns:getListItemCostsResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getItemAvailabilityResponse">
+    <wsdl:part element="tns:getItemAvailabilityResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getObsoleteItemInfoResponse">
+    <wsdl:part element="tns:getObsoleteItemInfoResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getTSSArticleNumber">
+    <wsdl:part element="tns:getTSSArticleNumber" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="searchItem">
+    <wsdl:part element="tns:searchItem" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getItemAvailability">
+    <wsdl:part element="tns:getItemAvailability" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getListItemCostsNonMTS">
+    <wsdl:part element="tns:getListItemCostsNonMTS" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getS4MaterialNumber">
+    <wsdl:part element="tns:getS4MaterialNumber" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getKitComponentsResponse">
+    <wsdl:part element="tns:getKitComponentsResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getListItemCosts">
+    <wsdl:part element="tns:getListItemCosts" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getItemListAvailabilityByWarehouseResponse">
+    <wsdl:part element="tns:getItemListAvailabilityByWarehouseResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getItemResponse">
+    <wsdl:part element="tns:getItemResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="searchItemSMA">
+    <wsdl:part element="tns:searchItemSMA" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getCustomerItemRefResponse">
+    <wsdl:part element="tns:getCustomerItemRefResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getItemMatricDetail">
+    <wsdl:part element="tns:getItemMatricDetail" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getItemMatricDetailResponse">
+    <wsdl:part element="tns:getItemMatricDetailResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getObsoleteItemInfo">
+    <wsdl:part element="tns:getObsoleteItemInfo" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getListItemCostsNonMTSResponse">
+    <wsdl:part element="tns:getListItemCostsNonMTSResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="generateTSSArticleNo">
+    <wsdl:part element="tns:generateTSSArticleNo" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="ItemService">
+    <wsdl:operation name="searchItem">
+      <wsdl:input message="tns:searchItem" name="searchItem">
+    </wsdl:input>
+      <wsdl:output message="tns:searchItemResponse" name="searchItemResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getItemAvailability">
+      <wsdl:input message="tns:getItemAvailability" name="getItemAvailability">
+    </wsdl:input>
+      <wsdl:output message="tns:getItemAvailabilityResponse" name="getItemAvailabilityResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getListItemCostsNonMTS">
+      <wsdl:input message="tns:getListItemCostsNonMTS" name="getListItemCostsNonMTS">
+    </wsdl:input>
+      <wsdl:output message="tns:getListItemCostsNonMTSResponse" name="getListItemCostsNonMTSResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getS4MaterialNumber">
+      <wsdl:input message="tns:getS4MaterialNumber" name="getS4MaterialNumber">
+    </wsdl:input>
+      <wsdl:output message="tns:getS4MaterialNumberResponse" name="getS4MaterialNumberResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getBlanketOrderQty">
+      <wsdl:input message="tns:getBlanketOrderQty" name="getBlanketOrderQty">
+    </wsdl:input>
+      <wsdl:output message="tns:getBlanketOrderQtyResponse" name="getBlanketOrderQtyResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getKitComponents">
+      <wsdl:input message="tns:getKitComponents" name="getKitComponents">
+    </wsdl:input>
+      <wsdl:output message="tns:getKitComponentsResponse" name="getKitComponentsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getListItemCosts">
+      <wsdl:input message="tns:getListItemCosts" name="getListItemCosts">
+    </wsdl:input>
+      <wsdl:output message="tns:getListItemCostsResponse" name="getListItemCostsResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="searchItemSMA">
+      <wsdl:input message="tns:searchItemSMA" name="searchItemSMA">
+    </wsdl:input>
+      <wsdl:output message="tns:searchItemSMAResponse" name="searchItemSMAResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getItem">
+      <wsdl:input message="tns:getItem" name="getItem">
+    </wsdl:input>
+      <wsdl:output message="tns:getItemResponse" name="getItemResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getItemListAvailabilityByWarehouse">
+      <wsdl:input message="tns:getItemListAvailabilityByWarehouse" name="getItemListAvailabilityByWarehouse">
+    </wsdl:input>
+      <wsdl:output message="tns:getItemListAvailabilityByWarehouseResponse" name="getItemListAvailabilityByWarehouseResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getItemMatricDetail">
+      <wsdl:input message="tns:getItemMatricDetail" name="getItemMatricDetail">
+    </wsdl:input>
+      <wsdl:output message="tns:getItemMatricDetailResponse" name="getItemMatricDetailResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getCustomerItemRef">
+      <wsdl:input message="tns:getCustomerItemRef" name="getCustomerItemRef">
+    </wsdl:input>
+      <wsdl:output message="tns:getCustomerItemRefResponse" name="getCustomerItemRefResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getObsoleteItemInfo">
+      <wsdl:input message="tns:getObsoleteItemInfo" name="getObsoleteItemInfo">
+    </wsdl:input>
+      <wsdl:output message="tns:getObsoleteItemInfoResponse" name="getObsoleteItemInfoResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getItemMilitaryInfo">
+      <wsdl:input message="tns:getItemMilitaryInfo" name="getItemMilitaryInfo">
+    </wsdl:input>
+      <wsdl:output message="tns:getItemMilitaryInfoResponse" name="getItemMilitaryInfoResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="validateTSSArticleNumber">
+      <wsdl:input message="tns:validateTSSArticleNumber" name="validateTSSArticleNumber">
+    </wsdl:input>
+      <wsdl:output message="tns:validateTSSArticleNumberResponse" name="validateTSSArticleNumberResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getTSSArticleNumber">
+      <wsdl:input message="tns:getTSSArticleNumber" name="getTSSArticleNumber">
+    </wsdl:input>
+      <wsdl:output message="tns:getTSSArticleNumberResponse" name="getTSSArticleNumberResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="generateTSSArticleNo">
+      <wsdl:input message="tns:generateTSSArticleNo" name="generateTSSArticleNo">
+    </wsdl:input>
+      <wsdl:output message="tns:generateTSSArticleNoResponse" name="generateTSSArticleNoResponse">
+    </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="ItemServiceSoapBinding" type="tns:ItemService">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="searchItem">
+      <soap:operation soapAction="searchItem" style="document"/>
+      <wsdl:input name="searchItem">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="searchItemResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getItemAvailability">
+      <soap:operation soapAction="getItemAvailability" style="document"/>
+      <wsdl:input name="getItemAvailability">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getItemAvailabilityResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getListItemCostsNonMTS">
+      <soap:operation soapAction="getListItemCostsNonMTS" style="document"/>
+      <wsdl:input name="getListItemCostsNonMTS">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getListItemCostsNonMTSResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getS4MaterialNumber">
+      <soap:operation soapAction="getS4MaterialNumber" style="document"/>
+      <wsdl:input name="getS4MaterialNumber">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getS4MaterialNumberResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getBlanketOrderQty">
+      <soap:operation soapAction="getBlanketOrderQty" style="document"/>
+      <wsdl:input name="getBlanketOrderQty">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getBlanketOrderQtyResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getKitComponents">
+      <soap:operation soapAction="getKitComponents" style="document"/>
+      <wsdl:input name="getKitComponents">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getKitComponentsResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getListItemCosts">
+      <soap:operation soapAction="getListItemCosts" style="document"/>
+      <wsdl:input name="getListItemCosts">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getListItemCostsResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="searchItemSMA">
+      <soap:operation soapAction="searchItem" style="document"/>
+      <wsdl:input name="searchItemSMA">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="searchItemSMAResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getItem">
+      <soap:operation soapAction="getItem" style="document"/>
+      <wsdl:input name="getItem">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getItemResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getItemListAvailabilityByWarehouse">
+      <soap:operation soapAction="getItemListAvailabilityByWarehouse" style="document"/>
+      <wsdl:input name="getItemListAvailabilityByWarehouse">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getItemListAvailabilityByWarehouseResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getItemMatricDetail">
+      <soap:operation soapAction="getItemMatricDetail" style="document"/>
+      <wsdl:input name="getItemMatricDetail">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getItemMatricDetailResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getCustomerItemRef">
+      <soap:operation soapAction="getCustomerItemRef" style="document"/>
+      <wsdl:input name="getCustomerItemRef">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getCustomerItemRefResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getObsoleteItemInfo">
+      <soap:operation soapAction="getObsoleteItemInfo" style="document"/>
+      <wsdl:input name="getObsoleteItemInfo">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getObsoleteItemInfoResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getItemMilitaryInfo">
+      <soap:operation soapAction="getItemMilitaryInfo" style="document"/>
+      <wsdl:input name="getItemMilitaryInfo">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getItemMilitaryInfoResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="validateTSSArticleNumber">
+      <soap:operation soapAction="validateTSSArticleNumber" style="document"/>
+      <wsdl:input name="validateTSSArticleNumber">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="validateTSSArticleNumberResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="getTSSArticleNumber">
+      <soap:operation soapAction="getTSSArticleNumber" style="document"/>
+      <wsdl:input name="getTSSArticleNumber">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getTSSArticleNumberResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="generateTSSArticleNo">
+      <soap:operation soapAction="generateTSSArticleNo" style="document"/>
+      <wsdl:input name="generateTSSArticleNo">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="generateTSSArticleNoResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="ItemService">
+    <wsdl:port binding="tns:ItemServiceSoapBinding" name="ItemServicePort">
+      <soap:address location="http://tssstresb100:8080/TSS.IA.Item/services/soap"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

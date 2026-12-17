@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-16"?>
+<FormTemplateGroup xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" Title="RFQ Form Group" BusinessArea="PDI" GroupCode="Y1WQ4AMSY_P4U">
+  <ReferenceBO ESRName="RFQ">
+    <ProxyName>Y1WQ4AMSY_RFQ9DAF747611AED9D0</ProxyName>
+    <Namespace>http://0001086552-one-off.sap.com/Y1WQ4AMSY_</Namespace>
+  </ReferenceBO>
+  <BackendPrinting>false</BackendPrinting>
+</FormTemplateGroup>

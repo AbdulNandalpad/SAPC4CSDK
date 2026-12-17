@@ -1,0 +1,121 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: BusinessPartner
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+
+Development request :
+JIRA 2408 : Copying Sales Org from Account to Contact 
+*/
+// **** Dev : Dhruvin.Mehta , JIRA : 2408 ****//
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartnerRelationship.Global;
+import AP.FO.BusinessPartner.Global;
+var CPCommon;
+var test;
+var Buscharac = this.CurrentBusinessCharacters.GetFirst();
+if (Buscharac.IsSet())
+{
+	if (Buscharac.ContactPersonIndicator.ToString() == "X") //We need to run this logic only for Contact Person
+	{
+		if (this.CurrentCommon.GetFirst().SalesOrganisationID.IsInitial()) //Now this should be changed only when associated account has a changed value only for the first time it should save sales org id
+		{
+			if (this.CurrentDefaultIsContactPersonFor.GetFirst().IsSet())
+			//if(this.DefaultHasContactPersonBusinessPartnerRelationship.FirstBusinessPartner.CurrentCommon.GetFirst().IsSet())
+			{
+				var ContactBP = this.CurrentDefaultIsContactPersonFor.GetFirst();
+				if (ContactBP.BusinessPartnerRelationship.IsSet())
+				{
+					var CntactBP = ContactBP.BusinessPartnerRelationship;
+					if (CntactBP.FirstBusinessPartner.IsSet())
+					{
+						if (CntactBP.FirstBusinessPartner.CurrentCommon.IsSet())
+						{
+							var SalesOrg = CntactBP.FirstBusinessPartner.CurrentCommon.SalesOrganisationID;
+							this.CurrentCommon.GetFirst().SalesOrganisationID = CntactBP.FirstBusinessPartner.CurrentCommon.SalesOrganisationID;
+							this.CurrentCommon.GetFirst().SALESTERRITORYDETCODE = CntactBP.FirstBusinessPartner.CurrentCommon.SALESTERRITORYDETCODE;
+							this.CurrentCommon.GetFirst().AccountTypeUI = CntactBP.FirstBusinessPartner.CurrentCommon.AccountTypeUI;
+							
+						}
+					}
+				}
+			}
+		}
+		/// Check if new assignment happened
+		// var ContactBPDB = this.CurrentDefaultIsContactPersonFor.GetFromDB().GetFirst();// First check in DB
+		// var ContactBP = this.CurrentDefaultIsContactPersonFor.GetFirst(); // Current
+		// if( ContactBPDB.RelationshipBusinessPartnerInternalID != ContactBP.BusinessPartnerRelationship.FirstBusinessPartner.InternalID)
+		// {
+		//	var xyz = ContactBPDB.RelationshipBusinessPartnerInternalID;
+		//	var pqr = ContactBP.BusinessPartnerRelationship.FirstBusinessPartner.InternalID;
+		//	this.CurrentCommon.GetFirst().AccountChanged = "SYNCHING";
+		// }
+	}
+}
+
+// **** Dev : Dhruvin.Mehta , JIRA : 2408 ****//|
+
+
+//Copy job title to custom field for India requirement to print job title on FORM.
+var CDCP = this.CurrentDefaultIsContactPersonFor;
+
+if (CDCP.Count() > 0)
+{
+	var BRP = CDCP.BusinessPartnerRelationship;
+	if (BRP.Count() > 0)
+	{
+		var Cp = BRP.ContactPerson;
+		if (Cp.Count() > 0)
+		{
+			var CDWP = Cp.ContactPersonWorkplaceAddressInformation;
+			if (CDWP.Count() > 0)
+			{
+				var CPWA = CDWP.ContactPersonWorkplaceAddress;
+				if (CPWA.Count() > 0)
+				{
+					if(this.Count() == 2)//mostly lead conversion
+					{
+					foreach(var THIS in this){
+							if(CPWA.Count() > 0){
+								if(THIS.CurrentCommon.IsSet()){
+									if(CPWA.DefaultEMail.Count() > 0){
+									THIS.CurrentCommon.ZContact_Marketo = CPWA.DefaultEMail.GetFirst().URI;
+									}
+								}
+							}
+						}
+					}else{ //Trust in god that there are no multiple relationships 
+					    if(CPWA.DefaultEMail.Count() > 0)
+						this.CurrentCommon.GetFirst().ZContact_Marketo = CPWA.DefaultEMail.GetFirst().URI;
+					}
+					var DWR = CPWA.DefaultWorkplaceRepresentation;
+					if (DWR.Count() > 0)
+					{
+						var FTN = DWR.GetFirst().FunctionalTitleName;
+						this.CurrentCommon.GetFirst().ZContact_JobTitle_KUT = FTN;
+						
+					}
+				}
+			}
+		}
+	}
+}
+
+// CRM-4760 Copy the Account ABC Classification to Contact
+if (this.IsContactPersonFor.Count() > 0)
+{
+	var Acnt = this.IsContactPersonFor.GetFirst().RelationshipBusinessPartner;
+	var clsfc = Acnt.CurrentCommon.Zabc_classfication_mkting;
+	this.CurrentCommon.GetFirst().Zabc_classfication_mkting = clsfc;
+}

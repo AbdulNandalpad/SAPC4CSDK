@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MassDataRunObject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://sap.com/ByD/PDI/MassDataRunObjectDefinition">
+  <MdroEsrNameSpace xmlns="">http://0001086552-one-off.sap.com/Y1WQ4AMSY_</MdroEsrNameSpace>
+  <MdroEsrName xmlns="">ClearAll</MdroEsrName>
+  <MdroPrxName xmlns="">Y1WQ4AMSY_CLLL237A478A171C910E</MdroPrxName>
+  <ParallelProcessing xmlns="">X</ParallelProcessing>
+  <ApplicationLogDetailLevelCode xmlns="">5</ApplicationLogDetailLevelCode>
+  <ApplicationLogRetentionTimeCode xmlns="">P1D</ApplicationLogRetentionTimeCode>
+  <AccessControlledBoList xmlns="">
+    <AccessControlledBo>
+      <ActionEntity>
+        <BoEsrNameSpace>http://0001086552-one-off.sap.com/Y1WQ4AMSY_</BoEsrNameSpace>
+        <BoEsrName>OriginOfData</BoEsrName>
+        <BoPrxName>Y1WQ4AMSY_ORTA0FEFF9E9CC72675F</BoPrxName>
+        <BoEsrNodeName>Root</BoEsrNodeName>
+        <BoPrxNodeName>ROOT4F903855210031B0</BoPrxNodeName>
+        <BoEsrEntityName>Delete</BoEsrEntityName>
+        <BoPrxEntityName>DELETEAF3FBB10745ED52C</BoPrxEntityName>
+      </ActionEntity>
+      <ActionPath>\TO_PARENT</ActionPath>
+      <QueryEntity>
+        <BoEsrNameSpace>http://0001086552-one-off.sap.com/Y1WQ4AMSY_</BoEsrNameSpace>
+        <BoEsrName>OriginOfData</BoEsrName>
+        <BoPrxName>Y1WQ4AMSY_ORTA0FEFF9E9CC72675F</BoPrxName>
+        <BoEsrNodeName>ClearAll</BoEsrNodeName>
+        <BoPrxNodeName>CLEARALL237A478A171C910E</BoPrxNodeName>
+        <BoEsrEntityName>QueryByElements</BoEsrEntityName>
+        <BoPrxEntityName>QUERY_BY_ELEMENTS</BoPrxEntityName>
+      </QueryEntity>
+      <QueryParameterList>
+        <QueryParameter>
+          <QueryEsrParameterName>MaterialID/content</QueryEsrParameterName>
+          <QueryPrxParameterName>MATERIROOT38E442A72D0F087B-CONTENT</QueryPrxParameterName>
+          <QueryPrxParameterDataType>APC_S_PRODUCT_INTERNAL_ID</QueryPrxParameterDataType>
+          <QueryPrxParentParameterDataType>APC_S_PRODUCT_INTERNAL_ID</QueryPrxParentParameterDataType>
+          <MdroEsrNodeName>SelectByMaterialIDContent</MdroEsrNodeName>
+          <MdroPrxNodeName>SEL_BY_MANT08A9D4B3953AD684</MdroPrxNodeName>
+        </QueryParameter>
+      </QueryParameterList>
+    </AccessControlledBo>
+  </AccessControlledBoList>
+</MassDataRunObject>

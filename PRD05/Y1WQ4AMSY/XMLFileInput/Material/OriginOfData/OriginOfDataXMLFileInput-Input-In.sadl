@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" xmlns:pdi="http://sap.com/xi/AP/PDI" date="20170616" time="122816" uuid="FA163E099B901FD1B8A1F0A56FDED6DA" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="UI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_ORTA0FEFF9E9CC72675F/ass:ROOT4F903855210031B0" type="BusinessObjectNode" pdi:mdrsBinding="OriginOfData.Root" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_ORTA0FEFF9E9CC72675F" dataSource="DS" maxEditMode="EX" pdi:mdrsName="OriginOfData.Root">
+      <sadl:attribute name="MATERIALIDAA0BD3506BE2C13C" binding="MATERIALIDAA0BD3506BE2C13C" pdi:mdrsName="MaterialID" />
+      <sadl:structure name="ORIGINFDATA0FEFF9E9CC72675F" binding="ass:ORIGINFDATA0FEFF9E9CC72675F" maxEditMode="EX" pdi:mdrsName="OriginOfData">
+        <sadl:attribute name="SAP_UUID" binding="SAP_UUID" pdi:mdrsName="SAP_UUID" />
+        <sadl:attribute name="ORIGINFDATA0FEFF9E9CC72675F" binding="ORIGINFDATA0FEFF9E9CC72675F" pdi:mdrsName="OriginOfData" />
+        <sadl:attribute name="ORIGINATAIDAEA87B50344093F2" binding="ORIGINATAIDAEA87B50344093F2" pdi:mdrsName="OriginOfDataID" />
+        <sadl:attribute name="SHORTNUMBER795D012EE68DF0FA" binding="SHORTNUMBER795D012EE68DF0FA" pdi:mdrsName="ShortNumber" />
+        <sadl:attribute name="WRK_OR_ITEM71C8553CA9CCEBEE" binding="WRK_OR_ITEM71C8553CA9CCEBEE" pdi:mdrsName="Wrk_Ord_Item" />
+        <sadl:attribute name="STOCK_TYPE55AF3DEF4D839041" binding="STOCK_TYPE55AF3DEF4D839041" pdi:mdrsName="Stock_Type" />
+        <sadl:attribute name="OB_REA_CODE96E8B4CAE4114DAC" binding="OB_REA_CODE96E8B4CAE4114DAC" pdi:mdrsName="Ob_Reason_Code" />
+        <sadl:attribute name="COM_CODE2CA011B37D6AF068" binding="COM_CODE2CA011B37D6AF068" pdi:mdrsName="Com_Code" />
+        <sadl:attribute name="BASEMETCODE42F6C0D7A070009C" binding="BASEMETCODE42F6C0D7A070009C" pdi:mdrsName="BaseMeasureUnitCode" />
+        <sadl:structure name="WAREHOUSEBD594F3EFCC079CC" binding="ass:WAREHOUSEBD594F3EFCC079CC" maxEditMode="EX" pdi:mdrsName="Warehouse">
+          <sadl:attribute name="WAREHOUSEBD594F3EFCC079CC" binding="WAREHOUSEBD594F3EFCC079CC" pdi:mdrsName="Warehouse" />
+          <sadl:attribute name="WAREHOUSEIDF6ABBAAB213AF5B9" binding="WAREHOUSEIDF6ABBAAB213AF5B9" pdi:mdrsName="WarehouseID" />
+          <sadl:attribute name="PREFERHOUSE759C7F6D2D8CB664" binding="PREFERHOUSE759C7F6D2D8CB664" pdi:mdrsName="PreferredWarehouse" />
+          <sadl:attribute name="STOCKCLASSC5ED96C18F21CCF0" binding="STOCKCLASSC5ED96C18F21CCF0" pdi:mdrsName="StockClass" />
+          <sadl:attribute name="QUANTILABLEE894BDBD5CEE6433" binding="QUANTILABLEE894BDBD5CEE6433" pdi:mdrsName="QuantityAvailable" />
+          <sadl:attribute name="QUANTINHAND09634EAB0E2BD727" binding="QUANTINHAND09634EAB0E2BD727" pdi:mdrsName="QuantityOnHand" />
+          <sadl:attribute name="LEADTIMEEC0E9A71517EB051" binding="LEADTIMEEC0E9A71517EB051" pdi:mdrsName="LeadTime" />
+          <sadl:attribute name="COUNTRY_WH665A408EBF2B3F6A" binding="COUNTRY_WH665A408EBF2B3F6A" pdi:mdrsName="Country_WH" />
+        </sadl:structure>
+        <sadl:structure name="SUPPLIER6970F4E8433D8195" binding="ass:SUPPLIER6970F4E8433D8195" maxEditMode="EX" pdi:mdrsName="Supplier">
+          <sadl:attribute name="SUPPLIER6970F4E8433D8195" binding="SUPPLIER6970F4E8433D8195" pdi:mdrsName="Supplier" />
+          <sadl:attribute name="GLOBALRCODE6F2AB9FE9C204A47" binding="GLOBALRCODE6F2AB9FE9C204A47" pdi:mdrsName="GlobalSupplierCode" />
+          <sadl:attribute name="SUPPLIRNAME9635B9178CD97F2C" binding="SUPPLIRNAME9635B9178CD97F2C" pdi:mdrsName="SupplierName" />
+          <sadl:attribute name="EXTERNALID317946D5DB4645A8" binding="EXTERNALID317946D5DB4645A8" pdi:mdrsName="ExternalID" />
+          <sadl:attribute name="LEAD_TIMECC4B5B142E746895" binding="LEAD_TIMECC4B5B142E746895" pdi:mdrsName="Lead_Time" />
+          <sadl:attribute name="ORIGINATAIDAEA87B50344093F2" binding="ORIGINATAIDAEA87B50344093F2" pdi:mdrsName="OriginOfDataID" />
+          <sadl:attribute name="CAVITIES7BFC14574EC929F7" binding="CAVITIES7BFC14574EC929F7" pdi:mdrsName="Cavities" />
+          <sadl:attribute name="PRIOPRCTIONE27D3EC461D87ED7" binding="PRIOPRCTIONE27D3EC461D87ED7" pdi:mdrsName="PrioProduction" />
+          <sadl:attribute name="MOQ4BE65734DEA64C09" binding="MOQ4BE65734DEA64C09" pdi:mdrsName="MOQ" />
+          <sadl:attribute name="MOV_PE_LINEBD8C2C7B601A07D5" binding="MOV_PE_LINEBD8C2C7B601A07D5" pdi:mdrsName="MOV_Per_Line" />
+          <sadl:attribute name="MOV_BLANKET3CA5445A010B97B9" binding="MOV_BLANKET3CA5445A010B97B9" pdi:mdrsName="MOV_Blanket" />
+          <sadl:attribute name="MOV_CAL_OFF9FB4025CC3A386C1" binding="MOV_CAL_OFF9FB4025CC3A386C1" pdi:mdrsName="MOV_Call_Off" />
+          <sadl:attribute name="CURRENCY0E25AEDF0D90E8A8" binding="CURRENCY0E25AEDF0D90E8A8" pdi:mdrsName="Currency" />
+          <sadl:attribute name="ADMININ_FEE02230493CF35574C" binding="ADMININ_FEE02230493CF35574C" pdi:mdrsName="Administration_Fee" />
+          <sadl:attribute name="SETUP_FEECB9293A3601CC1D6" binding="SETUP_FEECB9293A3601CC1D6" pdi:mdrsName="Setup_Fee" />
+          <sadl:attribute name="VARIAB_UNITFB1A60173EC31AB3" binding="VARIAB_UNITFB1A60173EC31AB3" pdi:mdrsName="Variable_Fee_Per_Unit" />
+          <sadl:attribute name="QUANTI_UNIT5DB438CA436C73B8" binding="QUANTI_UNIT5DB438CA436C73B8" pdi:mdrsName="Quantity_Per_Unit" />
+          <sadl:attribute name="LINK_TCTIONC549A34852AE64E1" binding="LINK_TCTIONC549A34852AE64E1" pdi:mdrsName="Link_to_WorkInstruction" />
+          <sadl:attribute name="DEFAULPLIER9F7C3576355438C8" binding="DEFAULPLIER9F7C3576355438C8" pdi:mdrsName="DefaultSupplier" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

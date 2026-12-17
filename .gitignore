@@ -1,0 +1,11 @@
+# Visual Studio / SAP C4C SDK per-user state
+*.suo
+*.user
+bin/
+obj/
+.vs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp

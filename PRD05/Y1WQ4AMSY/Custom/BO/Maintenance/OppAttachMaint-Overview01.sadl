@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20250331" time="201417" uuid="81C13465A4F24103A29781F41B059774" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="QUERY" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_OPNT39F83ABF14490FBB/ass:ROOT4F903855210031B0" type="BusinessObjectNode" d2p1:mdrsBinding="OppAttachMaint.Root" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_OPNT39F83ABF14490FBB" dataSource="DS" d3p1:mdrsName="OppAttachMaint.Root" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="Y1WQ4AMSY_OPOT869B53CFD4CF4A2E" binding="OPPORTID108450B9AEF82C31-CONTENT" d3p1:mdrsName="OpportId/content" />
+      <sadl:attribute name="Y1WQ4AMSY_PROT3FEE89C657FCF9E1" binding="PRODUCTIVE22E2CE8ECE335F0F" d3p1:mdrsName="productive" />
+      <sadl:attribute name="Y1WQ4AMSY_UPOTA4F6F74ECF0E56F5" binding="UPDATEPPTYS7BBEEAFE13F19886" d3p1:mdrsName="UpdateConglomaratetoOpptys" />
+    </sadl:structure>
+  </sadl:resultSet>
+  <sadl:query bo="Y1WQ4AMSY_OPNT39F83ABF14490FBB" name="QUERY_BY_ELEMENTS" node="OVERVIEW01FD6765E04180CBFE" type="ESI_QUERY">
+    <sadl:inputStructure>
+      <sadl:inputParameter name="OPPORTROOTD18C6DF2C874BE74-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_OPOT869B53CFD4CF4A2E" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="PRODUCROOT1B8508975EAC861A">
+        <sadl:attribute binding="Y1WQ4AMSY_PROT3FEE89C657FCF9E1" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="UPDATEROOTBE158005403DC5FE">
+        <sadl:attribute binding="Y1WQ4AMSY_UPOTA4F6F74ECF0E56F5" />
+      </sadl:inputParameter>
+    </sadl:inputStructure>
+    <sadl:outputStructure>
+      <sadl:attribute name="OPPORTROOTD18C6DF2C874BE74-CONTENT" binding="Y1WQ4AMSY_OPOT869B53CFD4CF4A2E" />
+      <sadl:attribute name="PRODUCROOT1B8508975EAC861A" binding="Y1WQ4AMSY_PROT3FEE89C657FCF9E1" />
+      <sadl:attribute name="UPDATEROOTBE158005403DC5FE" binding="Y1WQ4AMSY_UPOTA4F6F74ECF0E56F5" />
+    </sadl:outputStructure>
+  </sadl:query>
+</sadl:definition>

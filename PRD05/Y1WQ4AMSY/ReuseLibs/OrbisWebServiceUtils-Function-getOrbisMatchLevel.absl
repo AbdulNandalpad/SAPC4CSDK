@@ -1,0 +1,11 @@
+﻿import ABSL;
+
+var result : DataType::OrbisMatchLevelCode;
+//
+//switch (orbisResultHint) {
+	//case "SelectedCandidate"	{ result = OrbisMatchLevelCode.CO_SELECTED; }
+	//case "PotentialCandidate"	{ result = OrbisMatchLevelCode.CO_POTENTIAL; }
+	//case "UnlikelyCandidate"	{ result = OrbisMatchLevelCode.CO_UNLIKELY; }
+	//default						{ result = OrbisMatchLevelCode.CO_UNLIKELY; }
+//}
+return result;

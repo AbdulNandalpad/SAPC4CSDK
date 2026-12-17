@@ -1,0 +1,105 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: rfqForward 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+
+var Supplier;
+if (this.GetFirst().RFQType.content != "SRFQ")
+{
+	var checkLayout = this.GetFirst().ZLayoutOppt_SDK;
+	var checkProd = this.GetFirst().Item.Where(n => n.MainItemRouting == true).GetFirst().ProductID.content;
+	if (this.GetFirst().ZLayoutOppt_SDK != "HM") 
+	{
+	
+		if (this.GetFirst().MainRFQSupplier.IsSet())
+		{
+			if (this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("E_") ||
+			   this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("P_") ||
+			   this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("A_") ||
+			   this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("O_") ||
+			   this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("H_") ||
+			    this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("U_") ||
+				this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("S_") ||
+			   this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("R_") ||
+				this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros() == "1021659")
+			{
+				this.GetFirst().ExternalUserStatusCode.content = "Z103";
+				this.GetFirst().RFQStatus.content = "Z103";
+				this.GetFirst().SystemStatus = "I1003";
+			}
+		}
+	}
+
+	if (this.GetFirst().ZLayoutOppt_SDK == "HM") 
+	{
+		if (this.GetFirst().Item.Where(n => n.MainItemRouting == true).GetFirst().ProductID.content != "CUSTOM_PROD")
+		{
+			if (this.GetFirst().MainRFQSupplier.IsSet())
+			{
+			if (this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("E_") ||
+			   this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("P_") ||
+			   this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("A_") ||
+			   this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("O_") ||
+			   this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("H_") ||
+			    this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("U_") ||
+				this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("S_") ||
+			   this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.StartsWith("R_") ||
+					this.GetFirst().MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros() == "1021659")
+				{
+					this.GetFirst().ExternalUserStatusCode.content = "Z103";
+					this.GetFirst().RFQStatus.content = "Z103";
+					this.GetFirst().SystemStatus = "I1003";
+				}
+			}
+		}
+	}
+	// If GS is not found
+	if (this.GetFirst().ExternalUserStatusCode.content != "Z103")
+	{
+		this.GetFirst().ExternalUserStatusCode.content = "Z102";
+		this.GetFirst().RFQStatus.content = "Z102";
+		this.GetFirst().SystemStatus = "I1003";
+	}
+}else{
+	if (this.GetFirst().RFQType.content == "SRFQ")
+	{
+		if (this.GetFirst().ExternalUserStatusCode.content == "Z92") // If it is InPross ServicePLUS
+		{
+			this.GetFirst().ExternalUserStatusCode.content = "Z102";
+			this.GetFirst().RFQStatus.content = "Z102";
+			this.GetFirst().SystemStatus = "I1003";	
+		}
+		else{
+			this.GetFirst().ExternalUserStatusCode.content = "Z92";
+			this.GetFirst().RFQStatus.content = "Z92";
+			this.GetFirst().SystemStatus = "I1003";	
+		}
+	}
+}
+// If Rfq Is sent from Clarification needed to provided, copy data from oppi prod
+if(this.GetFromDB().GetFirst().ExternalUserStatusCode.content == "Z104")
+{
+	if(this.GetFirst().ExternalUserStatusCode.content  == "Z102"|| this.GetFirst().ExternalUserStatusCode.content  == "Z103")
+	{
+		foreach(var item in this.GetFirst().Item)
+		{
+		    var RFQRoot = this.GetFirst();
+		    if(!RFQRoot.ParentQuoteIDRoot.IsInitial())
+			item.updateFromQuoteProduct();
+			else if(!RFQRoot.ParentOpportunityID.IsInitial())
+			item.updateFromOpportunityProduct();
+		}
+	}
+} 

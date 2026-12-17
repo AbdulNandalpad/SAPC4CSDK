@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QueryDefinition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://sap.com/xi/BASIS/Global">
+  <ProxyName xmlns="">Y1WQ4AMSY_4ZXIF4DE4V45TT</ProxyName>
+  <QueryDefintionXrepPath xmlns="">/Y1WQ4AMSY_MAIN/SRC/DataSource/ZOpp_Attachments.sadl</QueryDefintionXrepPath>
+  <Description xmlns="">ZOpportunity Attachments</Description>
+  <AnalyticalQueryIndicator xmlns="">true</AnalyticalQueryIndicator>
+  <SensitiveQueryIndicator xmlns="">false</SensitiveQueryIndicator>
+  <LanguageCode xmlns="">EN</LanguageCode>
+  <ParentNodeProxyName xmlns="">Y1WQ4AMSY_C5C032699C120E15F</ParentNodeProxyName>
+  <BOProxyName xmlns="">OPPORTUNITY</BOProxyName>
+  <LogReferenceFields xmlns="">false</LogReferenceFields>
+  <MdavAnnotationElements xmlns="">
+    <ProxyName>Y1WQ4AMSY_XQ9OEPGHS0QZOV</ProxyName>
+    <UiText>
+      <ProxyName>ZOPP_AUITEXT7C8F242573D88778</ProxyName>
+      <ShortText>ZOpp_Attachments</ShortText>
+      <ColumnHeaderText>ZOpp_Attachments</ColumnHeaderText>
+      <ToolTipText>ZOpp_Attachments</ToolTipText>
+      <HelpText>ZOpportunity Attachments</HelpText>
+    </UiText>
+    <AccessControlListIndicator>true</AccessControlListIndicator>
+    <Reference>
+      <ReferenceAllowed>false</ReferenceAllowed>
+    </Reference>
+    <ViewElementElements>
+      <ProxyName>ZATTACATTACHC785B6E3282BF25B</ProxyName>
+      <QueryDefinitionElementProxyName>ZATTACATTACHC785B6E3282BF25B</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>ZATTACATTACHC785B6E3282BF25B</ProxyName>
+        <ShortText>ZAttachFile</ShortText>
+        <ColumnHeaderText>ZAttachFile</ColumnHeaderText>
+        <ToolTipText>ZAttachFile</ToolTipText>
+        <HelpText>ZAttachFile</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>ZATTACATTACH58096377E0B5ECEA</ProxyName>
+      <QueryDefinitionElementProxyName>ZATTACATTACH58096377E0B5ECEA</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>2</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>ZATTACATTACH58096377E0B5ECEA</ProxyName>
+        <ShortText>ZAttachCnt</ShortText>
+        <ColumnHeaderText>ZAttachCnt</ColumnHeaderText>
+        <ToolTipText>ZAttachCnt</ToolTipText>
+        <HelpText>ZAttachCnt</HelpText>
+      </UiText>
+      <KeyFigure>
+        <AggregationTypeCode>1</AggregationTypeCode>
+        <DateKeyFigure>false</DateKeyFigure>
+      </KeyFigure>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>ZATTACATTACH3988804C923F8DB3</ProxyName>
+      <QueryDefinitionElementProxyName>ZATTACATTACH3988804C923F8DB3</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>ZATTACATTACH3988804C923F8DB3</ProxyName>
+        <ShortText>ZAttachType</ShortText>
+        <ColumnHeaderText>ZAttachType</ColumnHeaderText>
+        <ToolTipText>ZAttachType</ToolTipText>
+        <HelpText>ZAttachType</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>IDCONTATTACHF697F9C91877E507</ProxyName>
+      <QueryDefinitionElementProxyName>IDCONTATTACHF697F9C91877E507</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>IDCONTATTACHF697F9C91877E507</ProxyName>
+        <ShortText>ID</ShortText>
+        <ColumnHeaderText>ID</ColumnHeaderText>
+        <ToolTipText>ID</ToolTipText>
+        <HelpText>ID</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>true</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+  </MdavAnnotationElements>
+</QueryDefinition>

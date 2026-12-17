@@ -1,0 +1,147 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: TestInfo
+		Action: AddSpecs 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+/*
+NOOC	No of Cycles
+PRSP	Pressure P
+SPED	Speed (Velocity)
+TEMP	Temperature
+RNTM	Runtime t
+STRK	Stroke Length 
+PSTN	Piston Diameter
+DFLC	Deflection
+TSDR	Test duration
+MDUM	Medium 
+LKGD	Leakage type
+RODD	Rod Diameter
+REVS	Revolution speed
+SHFD	Shaft Diameter
+*/
+import ABSL;
+
+var Specs : collectionof elementsof ESR.TestInfo.Specifications;
+var Spec : elementsof ESR.TestInfo.Specifications;
+
+var Adtnls : collectionof elementsof ESR.TestInfo.AdtnlDets;
+var Adtnl : elementsof ESR.TestInfo.AdtnlDets;
+
+var IsSpltest = false;
+var SvcTyp = this.SvcTyp.content;
+var MsrGrp = this.MeasurementType;
+var MsrTyp = this.MsrmntTyp.content;
+var MatTyp = this.ToRoot.MaterialType;
+if (MsrTyp.StartsWith("SP"))
+	IsSpltest = true;
+
+
+if (SvcTyp == "TCT")
+{
+
+
+
+	switch (MsrGrp)
+	{
+		case ("ROD")
+		{
+			if (IsSpltest)
+			{
+				Spec.spec = "NOOC"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "PRSP"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "SPED"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "TEMP"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "RNTM"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "STRK"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "RODD"; Specs.Add(Spec); Spec.Clear();	
+			}
+
+			Adtnl.Sysele = "PRIM"; Adtnl.MatType = MatTyp; Adtnl.AddtnlProdID.content = this.ToRoot.PrdID.content; Adtnls.Add(Adtnl); Adtnl.Clear();
+			Adtnl.Sysele = "SCND"; Adtnl.MatType = MatTyp; Adtnls.Add(Adtnl); Adtnl.Clear();
+			Adtnl.Sysele = "SCRP"; Adtnl.MatType = MatTyp; Adtnls.Add(Adtnl); Adtnl.Clear();
+		}
+		case ("PST")
+		{
+			if (IsSpltest)
+			{
+				Spec.spec = "NOOC"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "PRSP"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "SPED"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "TEMP"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "RNTM"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "STRK"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "PSTN"; Specs.Add(Spec); Spec.Clear();
+			}
+
+			Adtnl.Sysele = "PRIM"; Adtnl.MatType = MatTyp; Adtnl.AddtnlProdID.content = this.ToRoot.PrdID.content; Adtnls.Add(Adtnl); Adtnl.Clear();
+			Adtnl.Sysele = "SCND"; Adtnl.MatType = MatTyp; Adtnls.Add(Adtnl); Adtnl.Clear();
+		}
+		case ("ROT")
+		{
+			if (IsSpltest)
+			{
+				Spec.spec = "RNTM"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "REVS"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "PRSP"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "TEMP"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "SHFD"; Specs.Add(Spec); Spec.Clear();
+			}
+
+			Adtnl.Sysele = "PRIM"; Adtnl.MatType = MatTyp; Adtnl.AddtnlProdID.content = this.ToRoot.PrdID.content; Adtnls.Add(Adtnl); Adtnl.Clear();
+
+		
+		}
+		case ("SCR")
+		{
+			if (IsSpltest)
+			{
+				Spec.spec = "NOOC"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "PRSP"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "SPED"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "TEMP"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "RNTM"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "STRK"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "PSTN"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "DFLC"; Specs.Add(Spec); Spec.Clear();	
+			}
+
+			Adtnl.Sysele = "SCRP"; Adtnl.MatType = MatTyp; Adtnl.AddtnlProdID.content = this.ToRoot.PrdID.content; Adtnls.Add(Adtnl); Adtnl.Clear();
+		}
+		case ("OTH")
+		{
+			if (MsrTyp == "GAST")
+			{
+				Spec.spec = "TEMP"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "PRSP"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "TSDR"; Specs.Add(Spec); Spec.Clear();
+			}
+			else if (MsrTyp == "LKGT")
+			{
+				Spec.spec = "TEMP"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "PRSP"; Specs.Add(Spec); Spec.Clear();
+				//Spec.spec = "MDUM"; Specs.Add(Spec); Spec.Clear();
+				Spec.spec = "TSDR"; Specs.Add(Spec); Spec.Clear();
+				//Spec.spec = "LKGD"; Specs.Add(Spec); Spec.Clear();
+			}
+
+
+			Adtnl.Sysele = "PRIM"; Adtnl.MatType = MatTyp; Adtnl.AddtnlProdID.content = this.ToRoot.PrdID.content; Adtnls.Add(Adtnl); Adtnl.Clear();
+
+		}
+	}
+	if (Specs.Count() > 0 && this.Specifications.Count() == 0)
+	{
+		this.Specifications.CreateMass(Specs);
+	}
+	if (Adtnls.Count() > 0 && this.AdtnlDets.Count() == 0)
+	{
+		this.AdtnlDets.CreateMass(Adtnls);
+	}
+}

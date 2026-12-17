@@ -1,0 +1,28 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: Submit 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.PlatinumEngineering;
+//Submit to R&D
+
+this.OnSubmitFlag = true;
+
+if (this.SendEmailFlag == false)
+{
+	this.SendEmail(); 
+}
+
+if (this.ZPlantID.StartsWith("TSSRD"))	
+	this.createJIRA();
+
+this.OnSubmitFlag = false;

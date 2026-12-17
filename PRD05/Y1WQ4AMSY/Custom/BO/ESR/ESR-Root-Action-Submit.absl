@@ -1,0 +1,310 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: Root
+		Action: Submit 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.BusinessPartner.Global;
+
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area = "OpportunityAndESRItems";
+var LangCode = Context.GetCurrentUserLanguage();
+var Error = SeverityCode.CO_E;
+var Warning = SeverityCode.CO_W;
+var AttachmentExists;
+var Owner;
+var Sale : elementsof this.SalesAndServiceBusinessArea;
+
+//Enable the below flag when SUBMIT is clicked
+this.SubmitFlag = true;
+var BusSeg = this.BusSegt;
+var Continent = this.Continent;
+var ConfFlag = this.Confidential;
+var CntryCode = this.CntryCode;
+var AppCode = this.AppCode;		
+
+if (this.ServiceType.content.Matches("001") || this.ServiceType.content.Matches("002"))
+{		
+	if (this.Confidential == false)
+	{
+		//Assign the status as "UnAssiged" on submit of a form
+		this.UStatus.content = "10";
+		//Assign R&D team 
+		this.RDUnit = "Global R&D";
+
+		if (this.ServiceType.content.Matches("002"))//Finite Element Analysis
+		{
+
+			var Assign = ESRASSIGN.QueryByElements;
+			var AssignParam = Assign.CreateSelectionParams();
+			if (!AppCode.IsInitial())
+			{
+				AssignParam.Clear();
+				AssignParam.Add(Assign.APPCODE.content, "I", "EQ", AppCode.content);
+				AssignParam.Add(Assign.RDUNIT, "I", "EQ", Continent);
+				var AssignResult = Assign.Execute(AssignParam);
+				if (AssignResult.GetFirst().IsSet())
+				{
+					var Rec = AssignResult.TEXT.GetFirst().RECIPIENTS;
+					this.Owner = Rec.content;
+					this.OwnerFlag = true;
+					this.IsRequestor = true;				
+				}
+			}
+			//Continent
+			if (this.Owner.IsInitial())
+			{ 
+				AssignParam.Clear();
+				AssignParam.Add(Assign.BUSSEG.content, "I", "EQ", BusSeg.content);
+				AssignParam.Add(Assign.RDUNIT, "I", "EQ", Continent);
+				AssignParam.Add(Assign.CONFDL, "I", "EQ", ConfFlag);
+				var AssignResult = Assign.Execute(AssignParam);
+				if (AssignResult.GetFirst().IsSet())
+				{
+
+					var Rec = AssignResult.TEXT.GetFirst().RECIPIENTS;
+					this.Owner = Rec.content;
+					this.OwnerFlag = true;
+					this.IsRequestor = true;
+				}
+			}
+
+		}
+		else if (this.ServiceType.content.Matches("001"))//Drawing Request Form
+		{
+			var Assign = DRAWASSIGN.QueryByElements;
+			var AssignParam = Assign.CreateSelectionParams();
+			var AssignResult;
+			AssignParam.Clear();
+			AssignParam.Add(Assign.COUNTRY, "I", "EQ", CntryCode);
+			AssignParam.Add(Assign.BUSSEG.content, "I", "EQ", BusSeg.content);
+			AssignParam.Add(Assign.CONTINENT, "I", "EQ", Continent);
+			AssignParam.Add(Assign.CONFDL, "I", "EQ", ConfFlag);
+			AssignResult = Assign.Execute(AssignParam);
+			if (AssignResult.GetFirst().IsSet())
+			{
+				var Rec = AssignResult.TEXT.GetFirst().RECIPIENTS;
+				this.Owner = Rec.content;
+				this.OwnerFlag = true;
+				this.IsRequestor = true;
+			}
+			if (this.Owner.IsInitial())
+			{
+				AssignParam.Clear();
+				AssignParam.Add(Assign.BUSSEG.content, "I", "EQ", BusSeg.content);
+				AssignParam.Add(Assign.CONTINENT, "I", "EQ", Continent);
+				AssignParam.Add(Assign.CONFDL, "I", "EQ", ConfFlag);
+				AssignResult = Assign.Execute(AssignParam);
+				if (AssignResult.GetFirst().IsSet())
+				{
+					var Rec = AssignResult.TEXT.GetFirst().RECIPIENTS;
+					this.Owner = Rec.content;
+					this.OwnerFlag = true;
+					this.IsRequestor = true;
+				}
+			}
+		}
+
+	}
+	else
+	{	
+		//Assign R&D team 
+		this.RDUnit = "Global R&D";
+		//Drawing Creation Form
+		if (this.ServiceType.content.Matches("001") || this.ServiceType.content.Matches("ML") || this.ServiceType.content.Matches("TTC") || this.ServiceType.content.Matches("TTP"))//Drawing Request Form
+		{
+			var Assign = DRAWASSIGN.QueryByElements;
+			var AssignParam = Assign.CreateSelectionParams();
+			var AssignResult;
+			AssignParam.Clear();
+			AssignParam.Add(Assign.COUNTRY, "I", "EQ", CntryCode);
+			AssignParam.Add(Assign.BUSSEG.content, "I", "EQ", BusSeg.content);
+			AssignParam.Add(Assign.CONTINENT, "I", "EQ", Continent);
+			AssignParam.Add(Assign.CONFDL, "I", "EQ", ConfFlag);
+			AssignResult = Assign.Execute(AssignParam);
+			if (AssignResult.GetFirst().IsSet())
+			{
+				var Rec = AssignResult.TEXT.GetFirst().RECIPIENTS;
+				this.Owner = Rec.content;
+				this.OwnerFlag = true;
+				this.IsRequestor = true;
+			}
+			if (this.Owner.IsInitial())
+			{
+				AssignParam.Clear();
+				AssignParam.Add(Assign.BUSSEG.content, "I", "EQ", BusSeg.content);
+				AssignParam.Add(Assign.CONTINENT, "I", "EQ", Continent);
+				AssignParam.Add(Assign.CONFDL, "I", "EQ", ConfFlag);
+				AssignResult = Assign.Execute(AssignParam);
+				if (AssignResult.GetFirst().IsSet())
+				{
+					var Rec = AssignResult.TEXT.GetFirst().RECIPIENTS;
+					this.Owner = Rec.content;
+					this.OwnerFlag = true;
+					this.IsRequestor = true;
+				}
+			}
+		}
+		//FEA Form
+		else//Finite Element Analysis
+		{
+
+			var Assign = ESRASSIGN.QueryByElements;
+			var AssignParam = Assign.CreateSelectionParams();
+			if (!AppCode.IsInitial())
+			{
+				var AssignResult;
+				AssignParam.Clear();
+				AssignParam.Add(Assign.CONTINENT.content, "I", "EQ", CntryCode);
+				AssignParam.Add(Assign.RDUNIT, "I", "EQ", Continent);
+				AssignParam.Add(Assign.APPCODE.content, "I", "EQ", AppCode.content);
+				AssignResult = Assign.Execute(AssignParam);
+				if (AssignResult.GetFirst().IsSet())
+				{
+
+					var Rec = AssignResult.TEXT.GetFirst().RECIPIENTS;
+					this.Owner = Rec.content;
+					this.OwnerFlag = true;	
+					this.IsRequestor = true;
+				}
+
+				if (this.Owner.IsInitial())
+				{
+					AssignParam.Clear();
+					AssignParam.Add(Assign.APPCODE.content, "I", "EQ", AppCode.content);
+					AssignParam.Add(Assign.RDUNIT, "I", "EQ", Continent);
+					AssignResult = Assign.Execute(AssignParam);
+					if (AssignResult.GetFirst().IsSet())
+					{
+
+						var Rec = AssignResult.TEXT.GetFirst().RECIPIENTS;
+						this.Owner = Rec.content;
+						this.OwnerFlag = true;	
+						this.IsRequestor = true;
+					}
+				}
+			}
+					
+			if ((this.Owner.IsInitial()) && (!CntryCode.IsInitial()))
+			{
+				AssignParam.Clear();
+				AssignParam.Add(Assign.BUSSEG.content, "I", "EQ", BusSeg.content);
+				AssignParam.Add(Assign.RDUNIT, "I", "EQ", Continent);
+				AssignParam.Add(Assign.CONTINENT.content, "I", "EQ", CntryCode);
+				AssignParam.Add(Assign.CONFDL, "I", "EQ", ConfFlag);
+
+				var AsignRes = Assign.Execute(AssignParam);
+				if (AsignRes.GetFirst().IsSet())
+				{
+					var Rec = AsignRes.TEXT.GetFirst().RECIPIENTS;
+					this.Owner = Rec.content;//"8000000120";
+					this.OwnerFlag = true; this.IsRequestor = true;
+				}
+			            
+			}
+
+			if (this.Owner.IsInitial())
+			{ 
+				AssignParam.Clear();
+				AssignParam.Add(Assign.BUSSEG.content, "I", "EQ", BusSeg.content);
+				AssignParam.Add(Assign.RDUNIT, "I", "EQ", Continent);
+				AssignParam.Add(Assign.CONFDL, "I", "EQ", ConfFlag);
+				var AssignResult = Assign.Execute(AssignParam);
+				if (AssignResult.GetFirst().IsSet())
+				{
+					var Rec = AssignResult.TEXT.GetFirst().RECIPIENTS;
+					this.Owner = Rec.content;//"8000000120";
+					this.OwnerFlag = true;
+					this.IsRequestor = true;
+				}
+			}
+
+		}
+	}
+}
+else  // All RDMS Request Forms
+{
+	var RDMSRoutQry = RDMS_Routing.QueryByElements;
+	var RDMSRoutParam = RDMSRoutQry.CreateSelectionParams();
+	RDMSRoutParam.Add(RDMSRoutQry.ServiceType.content, "I", "EQ", this.ServiceType.content);
+	RDMSRoutParam.Add(RDMSRoutQry.location.content, "I", "EQ", this.location.content);
+
+	var RDMSRoutResult = RDMSRoutQry.Execute(RDMSRoutParam);
+	if (RDMSRoutResult.Count() > 0)
+	{
+		var RDMSRout = RDMSRoutResult.GetFirst();
+		//	if (this.Confidential)
+		//	{
+		this.Owner = RDMSRout.ZConfOwner;
+		this.OwnerFlag = true;
+		this.IsRequestor = true;
+		//	}
+
+	}
+
+}
+
+if (!this.Owner.IsInitial())
+{
+	//Assign the status as "Assiged" on add of a OWNER
+	this.UStatus.content = "03";
+	this.Status1.content = "02";
+
+	// Determine Owner Sales Org before Pushing it to JIRA
+	var BusPar = BusinessPartner.Retrieve(this.Owner);
+
+	if (!this.SalesAndServiceBusinessArea.IsSet())
+	{
+		this.SalesAndServiceBusinessArea.Create(Sale);
+	}
+	if (this.SalesAndServiceBusinessArea.IsSet())
+	{
+		if (BusPar.IsSet())
+		{
+			var bpuuid = BusPar.UUID;
+			var org = LogonUser.SalesOrg(bpuuid);
+			this.SalesAndServiceBusinessArea.OwnerSalesOrg = org;
+		}
+	}
+}
+else if (this.ServiceType.content == "TTC")
+{
+	//Assign the status as "Assiged" for TTC after Submission
+	this.UStatus.content = "03";
+	this.Status1.content = "02";
+}
+else
+{
+	this.UStatus.content = "10";
+}
+
+this.OnSubmitFlag = true;
+if (this.UStatus.content == "03" || this.UStatus.content == "10")
+{
+	this.createJIRA();
+}
+
+
+//When submitted to R&D , fill in the Date field
+if (!this.ExpectedProcessingDatePeriod.IsSet())
+{ 
+	this.ExpectedProcessingDatePeriod.Create();
+}
+if (this.ExpectedProcessingDatePeriod.IsSet() && this.ExpectedProcessingDatePeriod.CompletedDate.IsInitial()) 
+{
+	this.ExpectedProcessingDatePeriod.CompletedDate = Context.GetCurrentSystemDate(); 
+}
+this.OnSubmitFlag = false;

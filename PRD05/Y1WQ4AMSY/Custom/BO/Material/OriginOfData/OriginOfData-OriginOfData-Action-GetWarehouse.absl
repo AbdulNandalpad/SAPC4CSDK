@@ -1,0 +1,209 @@
+﻿/*
+    Add your SAP Business ByDesign scripting language implementation for:
+        Business Object: OriginOfData
+        Node: OriginOfData
+        Action: GetWarehouse 
+        
+    Note: 
+      - To access the elements of the business object node, 
+        use path expressions, for example, this.<element name>. 
+      - To use code completion, press CTRL+J. 
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.ProductDataMaintenance.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import AP.PC.IdentityManagement.Global;
+
+this.RetrieveWarehouse = true;
+
+//var Req : Library::MaterialAPI.Request;
+
+var Req : Library::MaterialAPI.getItemAvailability.Request;
+
+var MatID  = this.ToRoot.MaterialID;
+var MatDesc : Material.Description.Description.content;
+//Req.itemKey.tssArticleNumber = MatID.content;
+//Req.itemKey.originOfData     = this.OriginOfDataID.content;
+
+//var whele : Library::MaterialAPI.getItem.Request.warehouseItems.warehouses;
+/* WSO2 Migration*/
+
+// ======================================================================
+// 1) STANDARD PATH (NON SAP/SME) – EXISTING LOGIC (UNCHANGED)
+// ======================================================================
+if (!(this.OriginOfDataID.content == "SAP" || this.OriginOfDataID.content == "SME")) {
+
+    Req.parameters.request.tssArticleNumber  = MatID.content;
+    Req.parameters.request.originOfData      = this.OriginOfDataID.content;
+
+    var Ident : Identity = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+    Req.parameters.request.requestorId       = Ident.ID.content;
+
+    var whele : Library::MaterialAPI.getItemAvailability.Request.parameters.request.warehouseCodeList;
+    foreach (var wh in this.Warehouse) {
+        whele.Clear();
+        whele = wh.WarehouseID.RemoveLeadingZeros();
+        //Req.warehouseItems.warehouses.Add(whele);
+        Req.parameters.request.warehouseCodeList.Add(whele);
+    }
+
+    var Mat : Material = Material.Retrieve(MatID);
+    if (Mat.IsSet()) {
+        var MatLang = Mat.Description.Where(n => n.Description.languageCode == Context.GetCurrentUserLanguage()).GetFirst();
+        if (MatLang.IsSet()) {
+            MatDesc = MatLang.Description.content;
+        }
+    }
+
+    var Res = Library::MaterialAPI.getItemAvailability(Req, "", "MaterialWarehouse");
+
+    //if (Res.status.statusCode == "Success") {
+    if (Res.parameters.response.status.statusCode == "Success") {
+    //  foreach (var whRst in Res.item.warehouseItems) {
+        foreach (var whRst in Res.parameters.response.warehouseItemWithStockQtyList.warehouseItemWithStockQtyList) {
+            foreach (var whCur in this.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == whRst.warehouse.code)) {
+                //  whCur.StockClass                = whRst.stockClass.group;
+                //  whCur.StockClass                = whRst.stockClass.group;
+                //  var quan                        = whRst.stockItem.GetFirst().quantities;
+                //  whCur.QuantityAvailable.content = quan.quantityAvailable;
+                //  whCur.QuantityOnHand.content    = quan.quantityOnHand;
+                whCur.QuantityAvailable.content = whRst.stockQuantities.quantityAvailable;
+                whCur.QuantityOnHand.content    = whRst.stockQuantities.quantityOnHand;
+                //  whCur.LeadTime                  = whRst.leadTimeCumulative.ToString();
+            }
+        }
+
+        var APP_AREA   = "OriginOfData";
+        var LANG_CODE  = Context.GetCurrentUserLanguage();
+        var locMsg     : elementsof BusinessObject::LocalizedMessage;
+        var params     : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+        var defaultMsg = "Latest Stock retrieved for &1 and OOD &2";
+
+        params.Clear();
+        params.Add(MatID.content);
+        params.Add(this.OriginOfDataID.content);
+        locMsg = LocalizedMessageUtils.getMessage(APP_AREA, 1, LANG_CODE, params, defaultMsg, SeverityCode.CO_S);
+        raise MsgException.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+    }
+
+}
+// ======================================================================
+// 2) NEW PATH FOR SAP / SME – getItemListAvailabilityByWarehouse
+// ======================================================================
+else {
+
+    // Use new endpoint for ALL warehouses present
+    // Payload per call:
+    // {
+    //   "originOfData": "SAP" | "SME",
+    //   "warehouseCode": "<warehouse>",
+    //   "tssArticleNumberList": { "tssArticleNumber": [ "<MatID>" ] },
+    //   "requestorId": "<current identity>"
+    // }
+
+    var IdentSAP = "X_WSO2_READ";
+
+    foreach (var whNew in this.Warehouse) {
+
+        var ListReq : Library::MaterialAPI.getItemListAvailabilityByWarehouse.Request;
+
+        ListReq.parameters.request.originOfData  = this.OriginOfDataID.content;
+        ListReq.parameters.request.warehouseCode = whNew.WarehouseID.RemoveLeadingZeros();
+        ListReq.parameters.request.requestorId   = IdentSAP;
+
+        ListReq.parameters.request.tssArticleNumberList.tssArticleNumber.Clear();
+        ListReq.parameters.request.tssArticleNumberList.tssArticleNumber.Add(MatID.content);
+
+        var ListRes = Library::MaterialAPI.getItemListAvailabilityByWarehouse(ListReq, "", "MaterialWarehouse");
+
+        if (ListRes.parameters.response.status.statusCode == "SUCCESS"
+         || ListRes.parameters.response.status.statusCode == "Success") {
+
+            foreach (var itemAvail in ListRes.parameters.response.itemAvailabilityList.itemAvailability) {
+
+                if (itemAvail.tssArticleNumber == MatID.content) {
+
+                    // New mapping for SAP/SME:
+                    // QuantityOnHand = quantityAvailable
+                    whNew.QuantityAvailable.content = itemAvail.quantityAvailable;
+                    whNew.QuantityOnHand.content    = itemAvail.quantityAvailable;
+
+                    // Lead time → dedicated field
+                    whNew.LeadTime = itemAvail.leadTime.ToString();
+                }
+            }
+        }
+    }
+
+    // Same success message style as standard path
+    var APP_AREA_SAP   = "OriginOfData";
+    var LANG_CODE_SAP  = Context.GetCurrentUserLanguage();
+    var locMsg_SAP     : elementsof BusinessObject::LocalizedMessage;
+    var params_SAP     : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+    var defaultMsg_SAP = "Latest Stock retrieved for &1 and OOD &2";
+
+    params_SAP.Clear();
+    params_SAP.Add(MatID.content);
+    params_SAP.Add(this.OriginOfDataID.content);
+    locMsg_SAP = LocalizedMessageUtils.getMessage(APP_AREA_SAP, 1, LANG_CODE_SAP, params_SAP, defaultMsg_SAP, SeverityCode.CO_S);
+    raise MsgException.Create(locMsg_SAP.MsgSeverity.ToUpperCase(), locMsg_SAP.MsgText);
+}
+
+// ======================================================================
+// 3) Customer item reference refresh – EXISTING LOGIC (UNCHANGED)
+// ======================================================================
+
+var OIMQry = ObjectIdentifierMapping.QueryByElements;
+var OIMPrm = OIMQry.CreateSelectionParams();
+var OIMRst;
+
+var CusQry = Customer.QueryByIdentification;
+var CusPrm = CusQry.CreateSelectionParams();
+var CusRst;
+
+var ComSysQry = CommunicationSystem.QueryByElements;
+var ComSysPrm = ComSysQry.CreateSelectionParams();
+var ComSysRst;
+
+foreach (var custitm in this.CustomerItem) {
+
+    var sysid = custitm.ToParent.OriginOfDataID.content; 
+
+    ComSysPrm.Clear();
+    ComSysPrm.Add(ComSysQry.ID.content, "I", "EQ", sysid);
+    ComSysRst = ComSysQry.Execute(ComSysPrm);
+
+    OIMPrm.Clear();
+    OIMPrm.Add(OIMQry.LocalObjectNodeReference.ObjectTypeCode.content, "I", "EQ", "147");
+    OIMPrm.Add(OIMQry.RemoteIdentifierDefiningSchemeCode, "I", "EQ", "918");
+    OIMPrm.Add(OIMQry.RemoteObjectID.content, "I", "EQ", custitm.ExternalID.content);
+
+    if (ComSysRst.Count() > 0) {
+        if (ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().IsSet()) {
+            OIMPrm.Add(
+                OIMQry.RemoteBusinessSystemUUID.content,
+                "I",
+                "EQ",
+                ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content
+            );
+        }
+    }
+
+    OIMRst = OIMQry.ExecuteDataOnly(OIMPrm);
+    OIMRst = OIMQry.ExecuteDataOnly(OIMPrm);
+
+    if (!OIMRst.Count().IsInitial()) {
+        CusPrm.Clear();
+        CusPrm.Add(CusQry.UUID.content, "I", "EQ", OIMRst.GetFirst().LocalObjectNodeReference.UUID.content);
+        CusRst = CusQry.Execute(CusPrm);
+        if (!CusRst.Count().IsInitial()) {
+            custitm.Customer = CusRst.GetFirst();
+        }
+        CusRst.Clear();
+    }
+    OIMRst.Clear();
+}

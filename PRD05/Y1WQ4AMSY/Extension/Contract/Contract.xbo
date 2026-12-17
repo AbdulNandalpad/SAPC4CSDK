@@ -1,0 +1,28 @@
+﻿import AP.Common.GDT;
+import AP.CRM.Global;
+
+
+
+[Extension] businessobject AP.CRM.Global:Contract raises Msg{
+		message Msg text "&1" : LANGUAGEINDEPENDENT_Text;
+        [Label("Confidential")]		    element ZConfdntial						: Indicator;
+		[Label("Confidential")]		    element ZFinalAgreeementAdded			: Indicator;
+		[Scenario (ContractExtension)] [Label("Doxis UUID")]		    element DoxixUUID						: UUID;
+		//[Label("Doxis Link to Object")] element DoxixURL						: Text
+		action redetParties;
+
+   		node CoveredObject {
+   	    } 
+    
+   		node Item {
+   	   
+      		node ItemEntitledProduct {
+      	    } 
+       
+      		node ItemCoveredObject {
+      	    } 
+
+        } 
+     
+  
+}

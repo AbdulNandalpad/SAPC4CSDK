@@ -1,0 +1,91 @@
+﻿import ABSL;
+import AP.Common.GDT as APC;
+import AP.CRM.Global;
+
+var result	: DataType::DecimalValue;
+var quote	= CustomerQuote.Retrieve(quoteUUID);
+
+// Check if quote exist
+if (!quote.IsSet()) { return result; }
+
+// Groupping the quote items, where each group consist of the item and all its associated alternative items
+var groupedItems				: collectionof CustomerQuote.Item;
+var processedParentItemUUIDs	: collectionof DataType::UUID;
+var priceBreaks					: collectionof CustomerQuote.Item.PriceBreak;
+var itemMargin					: DecimalValue;
+var minItemGroupMarginPercents	: collectionof DecimalValue;
+var minItemGroupMarginPercentsWhole	: collectionof DecimalValue;
+var itemGroupCount				: IntegerValue = 0;
+var ExternalMargin;
+var ExternalMarginCurrencyCode;
+var ExternalMarginPercent;
+
+foreach (var item in quote.Item.Where(n=>n.ProcessingTypeCode == "ZSMP" || n.ProcessingTypeCode == "ZSRV" || n.ProcessingTypeCode == "ZTOL")) 
+
+//foreach (var item in quote.Item)
+{
+
+	// Check if item was not already processed
+	var wasItemGroupProcessed = processedParentItemUUIDs.Where(el=>(item.AlternativeToItemUUID.IsInitial() && el.content == item.UUID.content)
+															   || (!item.AlternativeToItemUUID.IsInitial() && el.content == item.AlternativeToItemUUID.content)).Count() > 0;
+	if (wasItemGroupProcessed) continue;
+	
+	// Mark parent item UUID as processed
+	if (item.AlternativeToItemUUID.IsInitial()) processedParentItemUUIDs.Add(item.UUID);
+	else processedParentItemUUIDs.Add(item.AlternativeToItemUUID);
+	// Match the items which belong to a group (master item with all associated alternative items)
+	groupedItems = quote.Item.Where(el=>(item.AlternativeToItemUUID.IsInitial() && (el.UUID.content == item.UUID.content || el.AlternativeToItemUUID.content == item.UUID.content))
+									|| (!item.AlternativeToItemUUID.IsInitial() && (el.UUID.content == item.AlternativeToItemUUID.content || el.AlternativeToItemUUID.content == item.AlternativeToItemUUID.content)));
+
+	itemGroupCount = itemGroupCount + 1;
+	minItemGroupMarginPercents.Clear();
+	// Process all grouped items and get minim Approval Maring % value per group (parent item and all assocaited alternative items)
+	foreach (var gItem in groupedItems) {
+		var parentID = gItem.ID;
+		minItemGroupMarginPercents.Add(gItem.ZItemMarginPercent);
+		minItemGroupMarginPercentsWhole.Add(gItem.ZItemMarginPercent);
+		itemMargin.Clear();
+		priceBreaks = gItem.PriceBreak;
+		// Normal Pricebreak
+		if (priceBreaks.Count() > 0) {
+			// priceBreak = priceBreaks.OrderBy(p => p.MarginPercent).GetFirst(); // For some reason throws dump
+			var minPriceBreakMarginPercent = priceBreaks.GetFirst().MarginPercent;
+			foreach (var pb in priceBreaks) { if (pb.MarginPercent < minPriceBreakMarginPercent) minPriceBreakMarginPercent = pb.MarginPercent; }
+			itemMargin = minPriceBreakMarginPercent;
+		}
+		else { 
+			// get the list of all PB from 
+			 itemMargin = gItem.ZItemMarginPercent;
+		}
+		// Quick Quote Pricebreak -0 No need to add this below code since in margin Alternatives are taken into consideration and ZPRB will be an alternative to the main product.
+		/*var qqPBs = quote.Item.Where(itm=>(itm.AlternativeToItemID == parentID && itm.ProcessingTypeCode == "ZPRB"));
+			if( qqPBs.Count() > 0 ){
+			foreach(var qqPB in qqPBs){
+					//maxItemValues.Add(qqPB.ItemTotalValues.NetAmount.content);
+					itemMargin = qqPB.ZItemMarginPercent;
+				}
+			}else{	 itemMargin = gItem.ZItemMarginPercent;}*/
+
+		// Keep the min margin percent from the items group
+		minItemGroupMarginPercents.Add(itemMargin);
+		minItemGroupMarginPercentsWhole.Add(itemMargin);
+	}
+	// Get the min margin percent from the items group
+	var minItemGroupMarginPercent = minItemGroupMarginPercents.OrderBy(el => el).GetFirst();
+	result = result + minItemGroupMarginPercent;
+}
+
+if (itemGroupCount > 0) result = result / itemGroupCount;
+var sOrg = quote.SalesAndServiceBusinessArea.SalesOrganisationID;
+if(sOrg == "TSSEURAUTOHUB" || sOrg == "TSSCHINA" || sOrg == "TSSHONGKONG"){ //China added for CRM-5049
+	if(quote.BUS_SEG_CDE == "AUT" || 
+	  (sOrg == "TSSCHINA" && quote.BUS_SEG_CDE == "IND") ||
+	  (sOrg == "TSSHONGKONG" && quote.BUS_SEG_CDE == "IND")) {
+	if(minItemGroupMarginPercentsWhole.Count() > 0){
+		var minItemGroupMarginPercentWhole = minItemGroupMarginPercentsWhole.OrderBy(el => el).GetFirst();
+		result = minItemGroupMarginPercentWhole;
+		}
+	}
+}
+
+return result;

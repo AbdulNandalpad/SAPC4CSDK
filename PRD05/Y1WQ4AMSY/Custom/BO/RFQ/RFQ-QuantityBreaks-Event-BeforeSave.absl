@@ -1,0 +1,42 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: QuantityBreaks
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+var item = this.ToParent;
+
+if(item.GetFirst().QuantityBreaks.Count() > 0){
+	var QBs = item.GetFirst().QuantityBreaks.Where(n=>n.BaseQuantity.content <= item.GetFirst().Quantity.content);
+	if(QBs.Count() > 0){
+	var QB = QBs.OrderBy(n=>n.BaseQuantity.content).GetLast();
+	if(QB.IsSet()){
+		item.GetFirst().CostAmount.content = QB.Cost.content;
+		item.GetFirst().CostUnit.content = QB.PriceUnit.content;
+		item.GetFirst().CostUnit.unitCode = QB.PriceUnit.unitCode;
+		if(item.GetFirst().CostUnit.IsInitial()){
+			item.GetFirst().CostUnit.content = 1;
+			item.GetFirst().CostUnit.unitCode = item.GetFirst().Quantity.unitCode;
+		}
+		item.GetFirst().CostAmount.currencyCode = QB.Cost.currencyCode;
+		item.GetFirst().SupplierLeadTime = QB.SupplierLeadTime;
+		item.GetFirst().Lead_Time =  CalculationLib.calcToWeekText(item.GetFirst().SupplierLeadTime.RoundToString(0));
+		item.GetFirst().SupplierERPID = QB.SupplierERPID;
+		item.GetFirst().Coo = QB.Coo;
+		if(item.GetFirst().Lead_Time > "0" ){
+		}
+		}
+	}
+}

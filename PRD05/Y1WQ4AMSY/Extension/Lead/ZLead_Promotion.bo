@@ -1,0 +1,19 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.CRM.Global;
+businessobject ZLead_Promotion raises MSG_Global{
+message MSG_Global text "&1":LANGUAGEINDEPENDENT_EXTENDED_Text;
+[AlternativeKey] [Label("Lead ID")] element ZLeadID:BusinessTransactionDocumentID;
+element ZLeadName:LANGUAGEINDEPENDENT_MEDIUM_Name;
+element ZFistName:LANGUAGEINDEPENDENT_MEDIUM_Name;
+element ZLastName:LANGUAGEINDEPENDENT_MEDIUM_Name;
+element ZCompany:LANGUAGEINDEPENDENT_MEDIUM_Name;
+element ZSource:CustomerTransactionDocumentDataOriginTypeCode;
+element ZQualification:LeadQualificationLevelCode;
+element ZStatus:LANGUAGEINDEPENDENT_MEDIUM_Name;
+node zpromotions[0,n] raises MSG_Global{
+ [Label("Promotion ID")] element ZPromotionID:BusinessTransactionDocumentID;
+ [Label("Promotion Name")] element ZPromotionName:SHORT_Description;
+ association toPromotion to Promotion;
+ association toLead to LeanLead;
+}
+}

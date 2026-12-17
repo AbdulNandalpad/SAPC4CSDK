@@ -1,0 +1,27 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.PDI.bo;
+businessobject RDMS_Routing {
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+
+		[AlternativeKey]			[Label("ID")]						            element ZID			   :BusinessTransactionDocumentID;
+		                            [Label("Service Type")]			                element ServiceType	   :SERVICETYPECode;	
+									[Label("Location")]                             element location       :RD_LOCATIONCode;
+									[Label("Non-Confidential Email")]	            element ZEmail	       :String;
+									[Label("Confidential Owner")]		            element ZConfOwner	   :BusinessPartnerInternalID;
+									[Label("Additional Non-Confidential Email")]	element ZAddNConfEmail :String;
+									[Label("Confidential Email")]		            element ZConfEmail	   :String;
+									[Label("Additional Confidential Email")]		element ZAddConfEmail  :String;
+									[Label("Additional Confidential Owner")]		element ZAddConfOwner  :BusinessPartnerInternalID;
+									[Label("Additional Confidential Owners")]		element ZAddConfs	   :String;
+									[Label("Additional Non-Confidential Owner")]	element ZAddNConfOwner :BusinessPartnerInternalID;
+}

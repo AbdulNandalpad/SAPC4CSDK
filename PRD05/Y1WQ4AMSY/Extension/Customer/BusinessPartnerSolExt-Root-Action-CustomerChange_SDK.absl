@@ -1,0 +1,64 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: BusinessPartnerSolutionExtensions
+		Node: Root
+		Action: CustomerChange_SDK 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.IdentityManagement.Global;
+ 
+var cust = Customer.Retrieve(this.BusinessPartnerUUID);
+var ReqParam_MDG		: MDG.Z_MDG_BP_C4C_CR_NO.Request;
+var respMDG;
+var CRIDOhne0;
+if (cust.IsSet())
+{
+	/* Open CR Validation */
+	ReqParam_MDG.IV_C4CID = cust.InternalID.RemoveLeadingZeros();
+	respMDG = MDG.Z_MDG_BP_C4C_CR_NO(ReqParam_MDG,"","MDGCS");
+	if (respMDG.CommunicationFault.MaximumLogItemSeverityCode != "3") {
+		if(!respMDG.EV_CRID.IsInitial()){
+			CRIDOhne0 = Numeric.ParseFromString(respMDG.EV_CRID);
+			if(CRIDOhne0 > 0){
+			var string = "An Open CR " + CRIDOhne0.RoundToString(0) + " already exist for C4C Account " +  ReqParam_MDG.IV_C4CID;
+			raise MsgException.Create("E", string);
+			}
+		}
+	}
+if(respMDG.EV_CRID.IsInitial() || CRIDOhne0 == 0){
+	if (cust.SalesArrangement.Count().IsInitial()) raise MsgException.Create("E", "Please maintain a Sales Organization and trigger the request again");
+		else{
+		var currRole = cust.CustomerRole.RoleCode;
+	
+		if(currRole.content == "ZCRMCC"){
+			this.CustRole_EXT.content = "ZCRMCC";
+			this.SendSAP_SDK_EXT = true;
+			cust.CurrentCommon.SendSAP_C2C_SDK = true;
+			cust.CustomerRole.RoleCode.content = "ZCRMCC";
+			raise MsgException.Create("I", "You have requested the Change,Kindly save & wait for the E-mail from Master Data System");
+		}
+
+		if( currRole.content == "CRM000" || currRole.content == "ZCRM02" || currRole.content == "ZCRM04"){ // If customer is prospect
+			this.CustRole_EXT.content = "ZCRMCC";
+			this.SendSAP_SDK_EXT = true;
+			cust.CurrentCommon.SendSAP_C2C_SDK = true;
+			cust.CustomerRole.RoleCode.content = "ZCRMCC";
+			raise MsgException.Create("I", "You have requested the Change,Kindly save & wait for the E-mail from Master Data System");
+	
+		}
+	
+		var Ident : Identity	=  Identity.Retrieve(Context.GetCurrentIdentityUUID());
+		if (Ident.IsSet()) {
+			cust.CurrentCommon.requestorId = Ident.ID.content + "@trelleborg.com";
+			}
+		}
+	}
+}

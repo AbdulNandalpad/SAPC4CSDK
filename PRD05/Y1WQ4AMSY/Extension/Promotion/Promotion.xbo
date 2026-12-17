@@ -1,0 +1,9 @@
+﻿import AP.Common.GDT;
+import AP.CRM.Global;
+import AP.PDI.bo;
+[Extension] businessobject AP.CRM.Global:Promotion raises Msg {
+		message Msg text "&1" : LANGUAGEINDEPENDENT_Text;
+		element zraiserror:String;
+[Transient]   element ZBusinessSeg_text	: LANGUAGEINDEPENDENT_EXTENDED_Text;	
+element ZBSeg_text	: LANGUAGEINDEPENDENT_EXTENDED_Text;	
+}

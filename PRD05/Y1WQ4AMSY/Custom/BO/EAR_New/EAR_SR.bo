@@ -1,0 +1,561 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.Common.Global;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global as party;
+import AP.FO.Address.Global;
+import AP.PDI.bo;
+import AP.PC.ActivityManagement.Global;
+
+ [WithAdministrativeData(IncludeSubnodes)] [ChangeHistory] businessobject EAR_SR raises Msg {
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+		message Msg text "&1" : LANGUAGEINDEPENDENT_Text; 
+		
+//Request Infos
+		[AlternativeKey]
+		[Label("EAR ID")]					element ID		       : BusinessTransactionDocumentID;
+		[Label("RFQ ID")]					element RFQID		   : BusinessTransactionDocumentID;
+		[Label("EAR ID Revisio")]			element EARID		   : BusinessTransactionDocumentID;
+		[Label("Name")]						element Name	       : LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("C4C EAR UUID")]		        element EARUUID		   : UUID;
+		[Label("OBS Service Type")]			element SerType	       : RDSERTYPESCode;
+		[Label("Old Service Type")]			element OldSerType	   : LANGUAGEINDEPENDENT_MEDIUM_Name;
+		[Label("Service Type")]				element RDSer	       : RDSERCode;
+
+		[Label("EAR ReRoute")]		         element ZRoute         : Indicator;
+		[Label("Owner Disp")]		         element ZOwnerFlg      : Indicator;
+		[Label("Obs-New Design Location")]	 element ZDesignOrgID   : OrganisationalCentreID;
+		[Label("Obs-Old Design Location")]	 element ZDesOrgOld     : OrganisationalCentreID;
+		[Label("New Design Location")]	     element ZDesignID      : NEWROUTECode;
+		[Label("Old Design Location")]	     element ZLocOldPlnt     : NEWROUTECode;
+		[Label("New Design Location Text")]	 element ZDesignName    : LANGUAGEINDEPENDENT_EXTENDED_Name;
+
+	    [Label("Service Type Text")]		element ZSerName	   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Status Text")]	            element ZStatus		   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("User Status Text")]         element ZUStatus	   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Customer Service Level Text")]  element ZCSLevel   : LANGUAGEINDEPENDENT_EXTENDED_Name; 
+        [Label("Market Segment Text")]		    element ZMarkeSeg  : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Confidential Level Text")]	    element ZConLevel  : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Application Code Text")]        element ZApCode    : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Business Segment Text")]	    element ZBusSeg	   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Reason For Rejection Text")]	element ZSpringT   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Enquiry Type Text")]			element ZEnquiry   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Proposal Type Text")]			element ZProposal  : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Priority Text")]				element ZPrio	   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Material Type Text")]			element ZMatText   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Material Family Text")]			element ZFamily    : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Additional outputs Requsted")]  element ZOutReqT   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Unit Of Outputs Text")]         element ZDimOutT   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Lifetime Customer Project Text")]	   element ZLifeTime : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Initial Sample Text")]	               element ZInitialSample : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Cleanliness Text")]					   element ZClean	      : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Quality Char Text")]				   element ZQuality		  : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	//[Transient]		[Label("Medical device class Text")]		   element ZDevice		  : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Critical Req Text")]				   element ZCritical	  : LANGUAGEINDEPENDENT_EXTENDED_Name;
+
+	    [Label("System Type Text")]			           element ZSysTypeTxt	  : LANGUAGEINDEPENDENT_MEDIUM_Name;
+	    [Label("Bear Type Text")]			           element ZBTxt	      : LANGUAGEINDEPENDENT_MEDIUM_Name;
+        [Label("Motion Type Text")]					   element ZMotioTxt      : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Pressure Type Text")]                  element ZPTxt          : LANGUAGEINDEPENDENT_MEDIUM_Name;
+	    [Label("Load Type Text")]                      element ZLTxt          : LANGUAGEINDEPENDENT_MEDIUM_Name;
+	    [Label("Pressure Direction")]	     	       element ZPDTxt	      : LANGUAGEINDEPENDENT_MEDIUM_Name;
+
+	    [Label("Fluid Txt")]	     	               element ZFluidTxt	  : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Gland type Txt")]		               element ZGTxt          : LANGUAGEINDEPENDENT_EXTENDED_Text; 
+	    [Label("Install Txt")]	                       element ZInstallTxt    : LANGUAGEINDEPENDENT_EXTENDED_Text;
+	    [Label("Shaft Txt")]	                       element ZShaftTxt      : LANGUAGEINDEPENDENT_EXTENDED_Text;
+	    [Label("Direction Txt")]	                   element ZDirectTxt     : LANGUAGEINDEPENDENT_MEDIUM_Name;
+	    [Label("Orientation  Txt")]	                   element ZOrientTxt     : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		//[Label("Imp Req Text")]			                element ZImpReqTxt    : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Target Transfer Cost Flag")]		   element ZTargetFlg     : Indicator;
+
+
+		[Label("Start Date")]				element StartDate	   : Date;
+		[Label("End Date")]					element EndDate		   : Date;
+		[Label("Completed On")]	            element CompletedDate  : Date;
+		[Label("Requested Due Date")]       element DueDate		   : Date;
+		[Label("Promised Due Date")]        element PromDueDate	   : Date;
+		[Label("Status1")]	                element Status1		   : ESRSTATUSCode;
+		[Label("User Status")]              element UStatus		   : ESRUSTATUSCode;
+		[Label("Req Org Name")]				element ROrgName	   : LANGUAGEINDEPENDENT_MEDIUM_Name;
+		[Label("Req Org ID")]				element ROrgID		   : OrganisationalCentreID;
+		[Label("Requestor Name")]		    element RequestorName  : LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Requestor")]				element Requestor	   : BusinessPartnerInternalID;
+		[Label("RequestorUUID")]			element ReqtUUID       : UUID;
+		[Label("OwnnerUUID")]				element OwnerUUID      : UUID;
+//Assignment Info
+		[Label("RD Unit")]		            element RDUnit		   : LANGUAGEINDEPENDENT_MEDIUM_Name;	
+		[Label("Owner Sales Org  ID")]		element OwnerOrgID	   : OrganisationalCentreID;
+		[Label("Owner Sales Org Name")]		element OwnerOrgName   : LANGUAGEINDEPENDENT_MEDIUM_Name;
+		[Label("Owner")]					element Owner		   : BusinessPartnerInternalID;
+		[Label("Owner Name")]				element OwnerName	   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Technical Feasibility Performed")]           element TechPerfm    :  Indicator ;
+		[Label("Manufacturing Feasibility Check Performed")] element ManfactPerfm :  Indicator ;
+		[Label("Document Type Flag")]		                 element DocTypeCheck : Indicator ;
+        [DependentObject(AttachmentFolder)] node    Attachments;
+//Customer Infos
+		[Label("Account")]			        element Account		    : BusinessPartnerInternalID;
+		[Label("Account Name")]			    element AccountName	    : LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("External ID")]		        element ExternalID   	: BusinessPartnerInternalID;
+		[Label("Customer Service Level")]   element CSLevel	        : CustomerABCClassificationCode;
+		[Label("Platform")]			        element Platform		: LANGUAGEINDEPENDENT_EXTENDED_Name;
+        [Label("Market Segment")]		    element MarketSeg		: MARKSEGCode;
+		[Label("Confidential")]		        element Confidential	: Indicator ;
+		[Label("Obs - Confidential Level")]	    element ConfLevel	    : CONFLEVELCode;
+		[Label("Obs - Service Type")]		    element ServiceType	    : SERVICETYPECode;
+		[Label("Application Code")]         element AppCode		    : FEAPLICATIONCode;
+		[Label("Obs-Business Segment")]	    element BusSegt	        : BUSINESSEGCode;
+		[Label("Business Segment")]	        element BusSeg	        : BUSINESSSEGMENTCode;
+		[Label("Country Code")]			    element CntryCode		: CountryCode;
+		[Label("Currency")]		            element Currency		: CurrencyCode;
+//Product Info
+		[Label("Product ID")]				element ItemID			: BusinessTransactionDocumentItemID;
+		[Label("Product Name")]				element ItemDescr		: SHORT_Description;
+		[Label("Product IDD")]				element PrdID			: NOCONVERSION_ProductID;
+		[Label("Estimated peak turnover")]  element EstimAmount		: Amount;
+		[Label("Reason For Rejection")]	    element Spring			: SPRINGCode;
+		[Label("Plant ID")]					element ZPlantID	    :ID;
+		[Label("Plant Flag Roundtrip")]		element ZPlantFlag	    :Indicator;
+		[Label("Plant Name")]				element ZPlantName	    :LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Confidential Email")]		element ConfEmailID	    :String;
+		[Label("Non-Confidential Email")]	element NonConfEmail	:String;
+
+		[Label("Old Plant ")]				element ZOldPlant	    :ID;
+		[Label("Value Add Flag")]		    element ZAddFlag	    :Indicator;
+		[Label("Seal Flag")]		        element ZSealFlag	    :Indicator;
+		[Label("Bearing Flag ")]			element ZBearFlag	    :Indicator;
+		[Label("Airframe Flag ")]			element ZFrameFlag	    :Indicator;
+		[Label("Copy Initial Save")]		element ZCopySave	    :Indicator;
+
+		[Label("Additional Non-Confidential Email")]	element ZAddNConfEmail	     :String;
+		[Label("Additional Confidential Email")]		element ZAddConfEmail		 :String;
+		[Label("Additional Confidential Owner")]		element ZAddConfOwner	     : BusinessPartnerInternalID;
+		[Label("Additional Non-Confidential Owner")]	element ZAddNConfOwner       : BusinessPartnerInternalID;
+
+		[Label("Continent")]				element ZContinent      :SMCCONTINENTCode;	
+		[Label("Region")]				    element ZRegion         :EARREGIONCode;	
+		[Label("Notes")]	 		        element NewNote		    : String;
+		[Label("Lot Size")]					element LotSize			: Quantity;  //CRM-4729
+		[Transient] [Label ("On Submit")]   element OnSubmitFlag    : Indicator;
+
+		//Start of RDMS Fields
+		[Label("Market Segment Group ")]            element MktSegGrpCode  : MrktSegGrp_SDKCode;
+		[Label("Complaint")]                        element CmplntNo       : BusinessTransactionDocumentID;
+		[Label("CAQ Number")]                       element CAQNo          : LANGUAGEINDEPENDENT_SHORT_Name;
+		[Label("External Publication")]             element ExtPubl        : Extrnl_PblctnCode;
+		[Label("Project Type")]                     element projtyp        : RD_PROJ_TYPCode;
+		[Label("Project SubType")]                  element projsubtyp     : PROJ_SUBTYPECode;
+		[Label("Opportunity Level")]                element OpptyLvl       : Opptylvl_SDKCode;
+		[Label("Sharepoint Link")]                  element SPLink         : URI;	
+
+		[ChangeHistory] [SeparatelyLockable] node EARAtlassianAPI[0,1]
+		{
+			[Label("JIRA ID")]		    element ID			  : ID;
+			[Label("JIRA Key")]		    element JIRAKEY		  : ID;
+			[Label("JIRA self")]	    element self          : URI;
+			[Label("R&D Status​")]	    element JIRAStatus	  : JIRAStatusCode;
+			[Label("Resolution")]       element resolution    : JIRA_RSLUTNCode;
+            [Label("R&D Owner")]        element RDOwner       : LANGUAGEINDEPENDENT_EXTENDED_Name;
+			[Label("Last R&D Comment")] element LastRDComment : String;
+		}
+
+		[ChangeHistory] node FoodIndustry[0,1]
+		{
+		    [Label("Food Application")]             element FoodApl       : Indicator;
+			[Label("Food equipment")]               element FoodEquip     : FoodEquipCode;
+			[Label("Seal/Part purpose & location")] element SealLoc       : LANGUAGEINDEPENDENT_EXTENDED_Text; 
+			[Label("Hygienic Design")]              element HygnDsgn      : Hygnc_DsgnCode;
+			[Label("Cleaning/sterilization media")] element ClngMda       : CLNG_MEDIACode;
+			[Label("Food type")]                    element FoodTyp       : FoodTypeCode;
+			[Label("Food type description")]        element FoodDesc      : FOODTYP_DESCCode;
+			[Label("Food type description")]        element SplFoodDesc   : LANGUAGEINDEPENDENT_EXTENDED_Text; 
+			[Label("Seal/Part  food contact")]      element FoodCntct     : Indicator;
+			[Label("Food contact duration")]        element FoodCntctDur  : DurationCode;
+			[Label("Food contact temperature")]     element FoodCntctTemp : FoodCntctTempCode;
+			[Label("Food contact compliance")]      element FoodCntctCmpl : FoodCntctCmplncCode;
+			[Label("Obselete")]                     element OthrCmpl      : LANGUAGEINDEPENDENT_SHORT_Name;
+			[Label("Other compliance certificate")] element OthrCmplLng   : LANGUAGEINDEPENDENT_LONG_Name;
+		}
+
+		//End of RDMS Fields
+
+
+		[WithAdministrativeData] node notes[0,n]{
+		[Label("Note ID")]					element Noteid			: ID;
+		[Label("ESR ID")]					element ESRID	    	: BusinessTransactionDocumentID;
+		[Label("Notes2")]					element HistryNote		: String;
+		[Label("Changed By")]				element ChangedBy		: UUID;	
+		[Label("Changed On")]               element CompareChange   : String;
+		[Transient]							element visible			: Indicator ;
+		[Transient]							element NoteDisp    	: Indicator ;
+		action CheckAuth;}
+
+		[ChangeHistory] node attachments[0,n]{
+		[Label("File Name")]			    element ZfileName		: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Document Type")]			element ZDocType		: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Created On")]			    element ZCreateOn	    : Date;
+		[Label("Created By")]			    element ZCreateBy		: LANGUAGEINDEPENDENT_EXTENDED_Name;}
+//EAR Details 
+		[Label("Priority")]					element SealType		: SEALTYPECode;
+											element OldSeal			: SEALTYPECode;
+		[Label("Military Flag")]			element MilFlag			: Indicator;
+		[Label("Mil Mandatory Flag")]		element MilMandFlag		: Indicator;
+		[Label("Enquiry Type")]				element Enquiry		    : ENQUIRYCode;
+		[Label("Proposal Type")]			element Proposal		: PROPOSALCode;
+//Military information
+		[Label("End User Component")]		element EndUse			: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("End Use")]					element EndUsee			: String;
+		[Label("End User")]					element EndUser			: String;
+		[Label("Aero Flag")]				element AeroFlag		: Indicator;
+		[Label("HM Flag")]				    element HMFlag		    : Indicator;
+
+		[Label("License exists")]			element License			: LICENSECode;
+		[Transient]							element ITARFlag		: Indicator ;
+		[Label("ML Control Group")]	        element ControlGroup    : String;
+		[Label("ECCN Tech Data")]           element ECCNTech	    : String;
+		[Label("ECCN Solution Part")]	    element ECCNSolution	: String;
+		[Label("US Tech Data")]	            element USTech			: String;
+		[Label("US Solution Part")]	        element USSolution		: String;
+
+//Project Infos
+
+		[Label("Equipment")]		        element ProjBackNote    : String;
+		[Label("Project Purpose")]	        element ProjPurpose     : String;
+		[Label("Component")]                element ReqSolution     : String;
+		[Label("Project Number")]	        element ProjNum         : String;
+		[Label("Customer Part Number")]  	element CstPartNum      : String;
+		[Label("Customer Drawing Number")]	element CustDrawNum     : String;
+		[Label("Product Description")]	    element ProdDescr       : String;
+		[Label("Project Comments")]	        element ProjNote        : String;
+//Document Reference
+		node DocumentRef
+		{
+		[Label("Document reference")]		 element DocRef			: String;
+		[Label("Material Recommendation")]	 element ZMat			: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Teamcenter Reference Link")] element ZUrl			: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		}
+ //Outputs
+		[Label("Inspection Drawing")]		element InstDra		: Indicator;
+		[Label("Installation Drawing")]		element InstaDraw	: Indicator;
+		[Label("Sales Drawing")]			element SalesDra	: Indicator;
+		[Label("Prototype Drawing")]		element ProtDraw	: Indicator;
+		[Label("Other Outputs")]		    element OutOth		: Indicator;
+
+		[Label("Make-to-Print Analysis")]     element Print		: Indicator;
+		[Label("Material Recommendation")]    element MatRec	: Indicator; 
+		[Label("Reverse Engineering Report")] element RevRep	: Indicator;
+
+		[Label("ZMM flg")]				    element zmflg		: Indicator;
+		[Label("Zinch flg")]		        element ziflg		: Indicator;
+
+		node Platformm [0,n] {
+		[Label("OBS-Platform")]				element Plat		: OUTDIMCode;//used for Platform
+		[Label("Platform")]					element Platformm	: PLATFORMMCode;
+		[Label("Platform Text")]			element ZPlatTxt	: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("ID")]					    element EARID	    : ID;
+		}
+	
+		[Label("Obs-Dimension outputs")]	element OutDim		: OUTDIMCode;//used for Platform
+		
+		[Label("Dim outs")]					element DimOut		: DIMOUTCode;
+		[Label("Outputs requested")]		element OutReq		: OUTREQCode;
+		[Label("Other Outputs")]			element OthOut		: String;
+
+		node Outputs[0,n] {
+		[Label("Additional Outputs requested")]	element OutReq		: OUTREQCode;
+		[Label("Outputs requested Text")]	    element TxtReq	: String;
+		[Label("Output Description")]			element OthOut		: String;}
+
+//Series Production
+
+		
+		[Label("Lifetime Customer Project")]	   element ProductLifetimeCode : ProductLifetimeCode;
+		[Label("Expected annual quantity")]        element ExpectedQuantity : Quantity;	
+		[Label("Estimated peak turnover")]		   element ItemAmount       : Amount;
+		//[Label("Currency")]		                   element Currency		   : CurrencyCode;
+		[Label("Customer considerations")]         element CustConsider     : String;
+//Requirements
+		[Label("Material Certification")]	              element MaterialCert     : String;
+		[Label("Critical requirements")]				  element Requirement      : String;
+		[Label("HM Project Subtype")]	                  element InitialSamp	   : SAMPLECode;
+		[Label("Initial Sample")]	                      element InitialSampling  : INITSAMPCode;
+		[Label("Obs-Cleanliness")]						  element Cleanliness	   : CLEANCode;
+		[Label("Cleanliness")]							  element ReqClean	       : CLEANNESSCode;
+		[Label("Quality char code")]					  element Qualitychar	   : QUALITYCode;
+		[Label("Medical device class")]					  element DeviceClass      : String;
+		[Label("Critical Req")]							  element CriReq		   : CREQCode;
+		[Label("Critical Flag")]						  element CriFlg		   : Indicator;
+		[Label("System Type")]							  element SysType		   : STYPECode;
+		//[Label("Description of Requirement ")]	          element ReqDesc          : String;
+		node Requirements[0,n]{
+		[Label("Name")]									  element ReqOthers		   : REQNAMECode;
+		[Label("Imp Req Text")]			  element ZImpReq   	   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Description")]							  element ReqDesc		   : String;}
+		
+		[Label("FEA Required")]							  element FEAReq		   : Indicator;
+//Components List - Obsolete --Hence used for "critical and important performance requirements "
+		node ComponentList [0,n]{
+		 [Label("Component Description")]				 element CompName		   : String;
+		 [Label("Component Name")]						 element CompNamee		   : CNAMECode;
+		 [Label("Surface Finish")]		                 element SurFinish	       : String;
+		 [Label("Material")]				             element CompMaterial      : String;
+		 [Label("Machining Type")]	                     element MachiningType     : String;
+		 [Label("Type for part")]		                 element CompPart	       : COMPPARTCode;
+		 [Label("Units")]		                         element CompUnits         : COMPUNITSCode;
+		 [Label("Surface Treatment")]                    element Roughness         : String;
+		 [Label("Hardness")]                             element Hardness          : String;
+		 [Label("Surface Names")]		                 element ZSurfName         : ZSURFCode ;
+		 [Label("Surface Finish Units")]		         element ZSurfUnit         : ZSURUNITCode ;
+		 [Label("Hardness Units")]		                 element ZHardUnit         : ZHARDUNITCode ;
+		                                                 element CompFlag	       : Indicator;
+														 
+		[Label("Surface Name Txt")]		                 element ZSurfTxt         : LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Component Name Txt")]					 element ZCompTxt		  : LANGUAGEINDEPENDENT_MEDIUM_Name;
+		[Label("Surface Finish Unit Txt")]		         element ZSurfUTxt        : LANGUAGEINDEPENDENT_MEDIUM_Name ;
+		[Label("Hardness Unit Txt")]		             element ZHardUTxt        : LANGUAGEINDEPENDENT_MEDIUM_Name ;							 
+														 
+														 }
+//Dimensions
+		[Label("Obs-Units of Dimensions")]				element DimUnit		        : DIMUNITCode;
+		[Label("Dimension UOM")]						element ItemDimensionUnit	: MeasureUnitCode;
+		[Label("Inside Diameter")]						element In_Diam		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Outside Diameter")]						element Out_Diam	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+//Dimensions as string
+		[Label("Thickness")]							element Thick	    : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Width")]								element Widthh		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+	    [Label("Length")]								element Lenth		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Article Group Code")]					element ProductCategoryInternalID		: ProductCategoryInternalID;
+
+		[Label("Product Category Query")]				element ZPrdCatgry						:String;
+		[Label("Market Segment Query")]			        element ZMarkSegmntQuery				:String;
+		[Label("Product Main Code Query")]				element ZPrdMainCodeQuery				:String;
+		[Label("Application Code")]						element AppCodeQuery					:String;
+		[Label("Enquiry Query")]						element EnquiryQuery					:String;
+
+		[Label("Temp Article")]							element ArticleID						: ProductCategoryInternalID;
+		[Label("Article Group Description")]			element ProductCategoryDescription		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Material Type")]				     	element MaterialType					: MATERIALTYPECode;
+		[Label("Material Type Query")]				    element ZMatType					    : String;
+		[Label("Material Code")]					    element Mat_Code						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Product Main Code")]					element MainCode						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Product Code Description")]				element MainDesc						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Main Code  Flag")]						element MainFlag						: Indicator;
+		[Label("Material Family-Obs")]					element ZMatFam							: MATFAMILYCode;
+		[Label("Material Family")]						element ZMaterFam						: MATERFAMCode;
+		//Obsolete
+		[Label("Obs-Thickness")]						element Thickness	: DecimalValue;
+		[Label("Obs-Width")]							element Width		: DecimalValue;
+	    [Label("Obs-Length")]							element Length		: DecimalValue;	
+		[Label("Add Dimension")]						element DimFlag		: Indicator;
+
+		[Label("Enquiry1")]						        element EnqFlg1		: Indicator;
+		[Label("Enquiry2")]						        element EnqFlg2		: Indicator;
+														element OwnerFlag	: Indicator;
+														element SpringFlag	: Indicator;
+														element WaitFlag	: Indicator;
+														element SendEmailFlag : Indicator;
+		node Dimensions [0,n]{
+		[Label("Dimension Name")]					    element DimName		: String;
+		[Label("Dimension")]						    element DimNumm		: String;
+		[Label("Dimension Converted Value")]			element DimNum		: DecimalValue;
+		[Label("- Tolerances")]						    element MinValue    : String;
+		[Label("+ Tolerances")]						    element MaxValue    : String;
+		[Label("Dimension Units")]                      element DimUnit	    : DIMUNITCode;}
+//Operating Conditions
+
+		[Label("Motion type")]							element Motio	    : MOTIONCode;
+		[Label("Pressure Type")]                        element Pressure	: PRESSURECode;
+
+		node Operatingconditions [0,n]{
+		[Label("Parameters")]							element ApplParam    : APPLPARAMCode;
+		[Label("Requested Value")]						element ReqValue     : String;
+		[Label("Min Value")]						    element MinValue     : String;
+		[Label("Max Value")]						    element MaxValue     : String;
+		[Label("oBS-Units")]							element ApplUnits    : APPLUNITSCode;
+		[Label("ParameterUnits")]						element AppUnits     : APPUNITSCode;
+														element OperatorFlag : Indicator = true; 
+														
+		[Label("Param Txt")]	     	element ZParamTxt	 : LANGUAGEINDEPENDENT_EXTENDED_Name; 
+	    [Label("Units Txt")]	     	element ZUnitsTxt	 : LANGUAGEINDEPENDENT_MEDIUM_Name;												
+														
+														
+														}
+		node OPOthers [0,n]
+				{
+					[Label("Name of condition")]		element CondName     : String;
+					[Label("Description of condition")]	element CondDesc     : String;
+				}
+//R&D Fields
+		[Label("Internal Project")]					element IntProject		: ID;	
+		[Label("Internal Reference")]				element IntReference	: ID;
+		
+// Business Transaction Document Reference
+		node BusinessTransactionDocumentReference [0,n] {
+		element BusinessTransactionDocumentReference				: BusinessTransactionDocumentReference;
+		element BusinessTransactionDocumentRelationshipRoleCode     : BusinessTransactionDocumentRelationshipRoleCode;
+		element ProcessingTypeCode					                : BusinessTransactionDocumentProcessingTypeCode;
+		element RefType												: LANGUAGEINDEPENDENT_MEDIUM_Text;
+		association Opportunity [0,1]			                    to Opportunity;}
+		[Label("Opportunity ID")]	element OpportunityID	        : BusinessTransactionDocumentID;
+		[Label("Opportunity Name")]	element OpptName	            : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		association ReferenceDocument [0,1] to BusinessTransactionDocumentReference valuation (BusinessTransactionDocumentRelationshipRoleCode == "1");
+
+
+// Party
+		node Party [0,n]
+			 {
+			element MainIndicator			: Indicator;
+			element PartyKey				: PartyKey;
+			element PartyUUID				: UUID;
+			element RoleCategoryCode		: PartyRoleCategoryCode;
+			element RoleCode				: PartyRoleCode;
+			
+			association AddressSnapshot [0,1]		to AddressSnapshot	using UUID;
+			association Party [0,1]					to party:Party		using UUID;
+			}
+			association RequestorParty		  [0,1] to Party;
+			association RDTeamParty			  [0,1] to Party;
+			association MainEmployeeResponsibleParty [0,1] to Party ;
+			association ProsPart [0,1]  to Party valuation (RoleCategoryCode == "31");
+			association ProspectParty [0,1] to Party;
+		
+			association MainEmployee [0,1] to Party     valuation (RoleCategoryCode == "39");
+		//Available Current Solutions
+		[Label("Available Solution")]				element SolFlag : Indicator;
+		[Label("Solution Material ")]				element DimName	: String;
+		node SolLink [0,n]
+				{
+		            [Label("C4C EAR ID")]		    element EARID	: ID;
+					[Label("C4C EAR UUID")]		    element EARUUID	: UUID;
+					[Label("C4C EAR Name")]			element Name	: LANGUAGEINDEPENDENT_EXTENDED_Name;
+					[Label("Legacy EAR ID")]		element LEARID	: ID;
+					[Label("Document reference")]	element DocRef	: String;
+					[Label("Previous Sol Desc")]	element PreDesc : String;
+
+				}
+
+		[Label("Consistency Status")]		    element EARConsistent : Indicator;
+	   	[RelevantForAccessControl]	association ToOpportunitty	to Opportunity;
+		action CheckConsistency;
+		[Label("Version Display")]				element VersionFlag     :  Indicator;
+		[Label("Version")]						element EARVersion	    : ID;
+												element ReferenceID		: BusinessTransactionDocumentID;
+												element ConsistencyFlag	: Indicator;
+		[Label("Group ID")]						element GroupID			: ID;
+		[Transient]								element ConsistentMes	: Indicator;	
+		node Version [0,n] {
+						[Label("Version")]		element EARVersion   :  ID;
+						[Label("EAR ID")]		element EARID	     :  BusinessTransactionDocumentID;
+						[Label("EAR Desc")]		element EARDesc	     :  LANGUAGEINDEPENDENT_EXTENDED_Name;
+						[Label("Group ID")]		element GroupID      :  ID;
+						[Label("Status")]		element EARStatus    :  ESRSTATUSCode;	
+						[Label("Status Text")]	element ZStatusTxt   : LANGUAGEINDEPENDENT_EXTENDED_Name;									
+						[Label("Start Date")]	element EARDate      :  Date;
+					 }
+
+		//EAR Checklist2 - To make other fields as Mandatory based on these fields By R&D 
+		[Label("Material Certification Flag")]  element CertFlg      :  Indicator;
+		[Label("Initial Sample Flag")]			element SampFlag     :  Indicator;
+		[Label("Quality Characteristic Flag")]  element CharFlg      :  Indicator;
+		[Label("Cleanliness Flag")]				element CleanFlg     :  Indicator;
+
+		[Label("Motion Flag")]                  element MotioFlg     :  Indicator;
+		[Label("Pressure Flag")]                element PresFlg      :  Indicator;
+
+		//Feedback Changes
+		[Label("Gland Flag")]		            element ZGlaFlag      : Indicator;
+		[Label("Direction Of Rotation Flag")]	element ZROTFlag      : Indicator;
+		[Label("Install Direction Flag")]	    element ZINDFlag      : Indicator;
+		[Label("Orientation Flag")]		        element ZORIFlag      : Indicator;
+		[Label("Shaft Flag")]		            element ZSHAFlag      : Indicator;
+		[Label("Load Flag")]			        element ZFlagLoad	  : Indicator;
+		[Label("Fluid/Media Flag")]	            element ZMediaFlag	  : Indicator;
+		[Label("Fluid/Media Visc Flag")]	    element ZViscFlag	  : Indicator;
+		[Label("Pressure Direction Flag")]	    element ZPDirFlag	  : Indicator;
+		[Label("Fluid/Media Level Flag")]	    element ZFLAGMediaL	  : Indicator;
+        [Label("System Type Flag")]		        element ZFlagSyType	  : Indicator;
+
+		[Label("ConsitentPlant")]			    element ZConPlant	    :Indicator;
+		[Label("PlantVisible")]			        element ZPlantDisp	    :Indicator;
+		[Label("inch")]							element Zinch	        :Indicator;
+		[Label("Owner Mandatory Flag")]			element ZOwnMandat	    :Indicator;
+		[Label("mm")]							element Zmm	            :Indicator;
+		[Label("Export Control Comments")]	    element Comments	    :String;
+		[Label("ConfDimensionFlg")]			    element ZConfDim	    :Indicator;
+		[Label("Target Transfer Cost")] 		element TargetAmount	: Amount;
+		[Label("oBS")]							element LifeProj		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Fluid/Media")]	                element ZFLMedia	    :String;
+		[Label("Fluid/Media Viscosity")]	    element ZFLVisc	        :String;
+		[Label("Confidential")]		            element ZConf       	: ZCONFCode ;
+		[Label("Confidential Level")]	        element ZConfLevel	    : ZCONLEVELCode;
+		[Label("EAR Forms")]					element ZRDFORM			: ZRDFORMCode;
+		[Label("EAR Solutions")]				element ZSOL			: EARSOLCode;
+		[Label("Custom Product Sub Forms")]		element ZSubForm	    : ZSUBFORMCode;
+		[Label("Pressure Direction")]	     	element ZPresDirect	    : ZDIRECTCode;
+		[Label("Fluid/Media Level")]	        element ZFMedia	        :ZFMEDIACode;
+		
+		[Label("Gland type")]		            element ZGland       	: ZGLANDCode ;
+		[Label("Direction Of Rotation")]		element ZROTATE       	: ZROTATECode ;
+		[Label("Install Direction")]		    element ZINSTALD       	: ZINSTALLCode ;
+		[Label("Orientation")]		            element ZORIENT      	: ZORIENTCode ;
+		[Label("Shaft Type")]		            element ZSHAFT        	: ZSHAFTCode ;
+
+		[Label("Bearing Type")]                 element ZBear			:ZBEARCode;
+		[Label("Load Type")]					element ZLoad			:ZLOADCode;
+		[Label("Most Critical Aspect")]			element ZAspect			:ZASPECTCode;
+
+		[Label("Airframe Type")]				element FrameType		: FRAMECode;
+		[Label("Retention Method")]				element Retention		: String;
+		[Label("Fire Test")]					element FireTest		: FIRECode;
+		[Label("Fire Test Comment")]		    element FireComment		: String;
+
+		node Locations [0,n] {
+								[Label("Plant ID")]					element ZPlantID	 :ID;
+								[Label("Plant Name")]			    element ZPlantName	 :LANGUAGEINDEPENDENT_EXTENDED_Name;
+								[Label("Non-Confidential Email")]	element ZEmail	     :String;
+								[Label("Confidential Email")]		element ZConfEmail	 :String;
+								action PickLoc;
+							 }
+
+		action Copy;
+		action NewVersion;
+		action Delete;
+		action EARDelete;
+		action Complete;//Complete by R&D-OwnerFlg = true and should not be visible to requester
+		action Reject;//Decline by R&D-OwnerFlg = true and should not be visible to requester
+		action Close;
+		action Submit;//Submit to R&D-Consistency = true and should not be visible to designer
+		action SubmitR;//Submit Back to R&D-OwnerFlg = true && status = waiting for the inforation and should not be visible to designer
+		action SendEmail;
+		action EARRoute;
+		action EAROwner;
+		action EARParams;
+		action QuanConv;
+		action Preview;
+		action ChangeInch;
+		action Changemm;
+		action ZMilFlag;
+		action ClearOwner;
+		action ReRoute;
+		action PickLocation;
+		action ExtractData;
+		action OpptDetails;
+		action XlsUpload;
+		action DelteChilds;
+		action AddFoodParams;
+		action CreateRFQ;
+		action createJIRA;
+		action updateJIRACmnt;
+		action PostAtchmntsSharepoint;    // RDMS Post Attachments to Sharepoint
+		action updateSPLinkToJIRA;        // RDMS update back the Sharepoint folder URL to JIRA
+}

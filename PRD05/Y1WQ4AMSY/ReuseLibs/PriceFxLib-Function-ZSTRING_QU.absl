@@ -1,0 +1,27 @@
+﻿import ABSL;
+import AP.Common.GDT;
+
+var result		: collectionof DataType::LANGUAGEINDEPENDENT_EXTENDED_Text;
+var con			= STRING_QU_RE + SPLIT_QU_RE;
+var len			= con.Length();
+var split_pos;
+var loop_var	= 0;
+var string_pos	= 0;
+var loc_split	= SPLIT_QU_RE;
+var sub_str_len;
+var sub_string;
+
+while (len >= loop_var) {
+	if (len == string_pos) break;
+	split_pos = con.Find(loc_split, string_pos);
+
+	if (loop_var > 0) sub_str_len = split_pos - string_pos;
+	else sub_str_len = split_pos;
+
+	sub_string = con.Substring(string_pos, sub_str_len);
+	result.Add(sub_string);
+	string_pos = split_pos + 1;
+	loop_var = loop_var + sub_str_len;
+}
+
+return result;

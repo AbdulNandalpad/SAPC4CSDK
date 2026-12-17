@@ -1,0 +1,186 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ServiceRequest
+		Node: Root
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, that.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - that script file is mass-enabled, i.e. the keyword "that" 
+	    refers to a collection of node instances.
+	  - The solution uses that script if:
+		- the value of any field in the node in which that script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import AP.PC.IdentityManagement.Global;
+
+foreach (var that in this)
+{
+	if (that.CreditDebitValue.currencyCode.IsInitial())
+	{
+		var cur = "";
+		if (that.BuyerParty.IsSet())
+		{
+			if (that.BuyerParty.Party.Customer.IsSet())
+			{
+				if (that.BuyerParty.Party.Customer.SalesArrangement.GetFirst().PricingTerms.IsSet())
+				{
+					cur = that.BuyerParty.Party.Customer.SalesArrangement.GetFirst().PricingTerms.CurrencyCode;
+					that.CreditDebitValue.currencyCode = cur;
+				}
+			}
+		}
+	}
+}
+// Poppulating credit / debit value currenct
+
+//Start of Logic for status update - SalesCompleted
+foreach (var res1 in this)
+{
+    // 1) Recalculate the 3-field flag
+    if ( (res1.CreditDebitNoteType == "101" || res1.CreditDebitNoteType == "131"
+          || res1.CreditDebitNoteType == "111" || res1.CreditDebitNoteType == "141")
+         && res1.CreditDebitValue.content > 0
+         && !res1.ReasonCode.IsInitial() )
+    {
+        res1.ZFlag4salescompleted = true;
+    }
+    else
+    {
+        res1.ZFlag4salescompleted = false;
+    }
+
+    var apprStatus = res1.Status.ApprovalStatusCode;
+    var isApprovedOrNotNeeded = (apprStatus == "2" || apprStatus == "4");
+
+    // a) Auto-SET Y1 only if finance status is still empty
+    if (res1.FinanceApprovalStatus.IsInitial()
+        && res1.ZSubmittedForapproval == true       
+        && res1.ZFlag4salescompleted == true
+        && isApprovedOrNotNeeded 
+		&& res1.Status.ApprovalStatusCode != "3")
+    {
+        res1.FinanceApprovalStatus = "Y1";          // system suggestion: Sales completed
+    }
+
+    // b) Auto-CLEAR Y1 only if it was system set and conditions no longer hold
+    if (res1.FinanceApprovalStatus == "Y1"
+        && (!res1.ZFlag4salescompleted || !isApprovedOrNotNeeded))
+    {
+      // res1.FinanceApprovalStatus.Clear();
+    }
+}
+
+//Change of Complaint type -> Update supplier for Direct shipment complaints
+
+foreach (var res in this)
+{
+
+	if (res.TypeofComplaint == "3")
+
+	{
+
+		var mat = res.ServiceReferenceObject.Material_V1.GetFirst();
+		var dataorigin;
+		var matid;
+		var mattemp;
+		var sp;
+		var CurrSupplier = res.Party.Where(n => n.RoleCode == "29").GetFirst();
+		if (!CurrSupplier.IsSet())
+		{
+			var bp = res.BuyerParty;
+			if (bp.IsSet())
+			{
+				var cust = bp.Customer;
+				if (cust.IsSet())
+				{
+					var doim = cust.DefaultObjectIdentifierMapping;
+					if (doim.IsSet())
+					{
+						var cs = doim.CommunicationSystemParticipatingBusinessSystem;
+						if (cs.IsSet())
+						{
+							dataorigin = cs.ID.content;
+							if (mat.IsSet())
+							{
+								matid = mat.InternalID.content.RemoveLeadingZeros();
+								var query_sup = OriginOfData.QueryByElements;
+								var resultData_sup;
+								var selectionParams_sup = query_sup.CreateSelectionParams();
+								selectionParams_sup.Add(query_sup.MaterialID.content, "I", "EQ", matid);
+								resultData_sup = query_sup.Execute(selectionParams_sup).GetFirst();
+								if (resultData_sup.IsSet())
+								{
+									var ood = resultData_sup.OriginOfData.Where(n => n.OriginOfDataID.content == dataorigin).GetFirst();
+									if (!ood.IsSet())
+									{
+										var party = res.Party.Where(n => n.RoleCode == "29").GetFirst();
+										if (party.IsSet())
+										{
+											res.Party.Where(n => n.RoleCode == "29").Delete();
+											//locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Supplier not found, No Email has been sent. You can add supplier manually", Error);
+											//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+										}
+
+									}
+									if (ood.IsSet())
+									{
+										var check_pary = res.Party.Where(n => n.RoleCode == "29").GetFirst();
+										var wh = ood.Supplier.GetFirst();
+										sp = wh.GlobalSupplierCode.RemoveLeadingZeros();
+										if (check_pary.IsSet())
+										{
+											if (sp.StartsWith("P_") || sp.StartsWith("A_") || sp.StartsWith("E_") || sp.StartsWith("H_") ||
+											sp.StartsWith("M_") || sp.StartsWith("O_") || sp.StartsWith("D_") || sp.StartsWith("R_") || sp.StartsWith("S_") || sp.StartsWith("U_"))
+											{
+												check_pary.PartyKey.PartyID.content = sp;
+											}
+											else
+											{
+												res.Party.Where(n => n.RoleCode == "29").Delete();
+												//locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Supplier Found is not a Group supplier, please check", Error);
+												//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+											}
+										}
+										else
+										{	
+											if (!check_pary.IsSet() && !sp.IsInitial())
+											{
+												if (sp.StartsWith("P_") || sp.StartsWith("A_") || sp.StartsWith("E_") || sp.StartsWith("H_") ||
+											sp.StartsWith("M_") || sp.StartsWith("O_") || sp.StartsWith("D_") || sp.StartsWith("R_") || sp.StartsWith("S_") || sp.StartsWith("U_"))
+												{
+													//Creating the instance of involve party
+													var ele_sp : elementsof ServiceRequest.Party;
+													ele_sp.RoleCode = "29";
+													ele_sp.PartyKey.PartyID.content = sp;
+													res.Party.Create(ele_sp);
+													ele_sp.Clear();
+												}
+												else
+												{
+												
+													//locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Supplier not found, No Email has been sent. You can add supplier manually", Error);
+													//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+												}
+											}
+										
+										}
+										
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+

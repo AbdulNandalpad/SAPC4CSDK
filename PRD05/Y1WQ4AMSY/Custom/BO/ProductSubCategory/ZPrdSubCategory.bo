@@ -1,0 +1,14 @@
+﻿import AP.Common.GDT as apCommonGDT;
+
+businessobject ZPrdSubCategory {
+
+       [AlternativeKey]		[Label("ID")]							element ZID:ID;	   
+							[Label("ProductCategoryID")]			element ZProdID:ID;
+							
+
+
+		node SubCategory [0,n]	{
+									[Label("SubProductCategoryID")] element SubcategoryIDL1:ID;
+									[Label("SubProductCategoryDesc")] element SubcategoryIDL1Desc:LANGUAGEINDEPENDENT_EXTENDED_Text;
+								}
+}

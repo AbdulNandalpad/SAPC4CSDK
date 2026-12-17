@@ -1,0 +1,16 @@
+﻿import ABSL;
+import AP.PDI.bo;
+
+var result : DataType::String;
+var stringTo = FORMATTEDTEXT;
+
+if(!stringTo.IsInitial()){
+	var strinWithoutTags = stringTo.ReplaceRegex("<[^>]*>","");
+	result = strinWithoutTags;
+	if( strinWithoutTags.Contains("&nbsp")){
+		var final = strinWithoutTags.ReplaceRegex("&nbsp;","");
+		result = final;
+	}
+}
+
+return result;

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MassDataRunObject xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://sap.com/ByD/PDI/MassDataRunObjectDefinition">
+  <MdroEsrNameSpace xmlns="">http://0001086552-one-off.sap.com/Y1WQ4AMSY_</MdroEsrNameSpace>
+  <MdroEsrName xmlns="">Cntrct_Prty_Redet</MdroEsrName>
+  <MdroPrxName xmlns="">Y1WQ4AMSY_CNET9A58D730CB7CBF9D</MdroPrxName>
+  <ParallelProcessing xmlns="">X</ParallelProcessing>
+  <ApplicationLogDetailLevelCode xmlns="">7</ApplicationLogDetailLevelCode>
+  <ApplicationLogRetentionTimeCode xmlns="">P1M</ApplicationLogRetentionTimeCode>
+  <AccessControlledBoList xmlns="">
+    <AccessControlledBo>
+      <ActionEntity>
+        <BoEsrNameSpace>http://0001086552-one-off.sap.com/Y1WQ4AMSY_</BoEsrNameSpace>
+        <BoEsrName>ContractParty_Redet</BoEsrName>
+        <BoPrxName>Y1WQ4AMSY_COET671E579D20249F8C</BoPrxName>
+        <BoEsrNodeName>Root</BoEsrNodeName>
+        <BoPrxNodeName>ROOT4F903855210031B0</BoPrxNodeName>
+        <BoEsrEntityName>redet_Parties</BoEsrEntityName>
+        <BoPrxEntityName>REDET_RTIESD7D9277CAE290FA5</BoPrxEntityName>
+      </ActionEntity>
+      <ActionPath>\TO_PARENT</ActionPath>
+      <QueryEntity>
+        <BoEsrNameSpace>http://0001086552-one-off.sap.com/Y1WQ4AMSY_</BoEsrNameSpace>
+        <BoEsrName>ContractParty_Redet</BoEsrName>
+        <BoPrxName>Y1WQ4AMSY_COET671E579D20249F8C</BoPrxName>
+        <BoEsrNodeName>Overview</BoEsrNodeName>
+        <BoPrxNodeName>OVERVIEW5B14AECB3494A624</BoPrxNodeName>
+        <BoEsrEntityName>QueryByElements</BoEsrEntityName>
+        <BoPrxEntityName>QUERY_BY_ELEMENTS</BoPrxEntityName>
+      </QueryEntity>
+      <QueryParameterList>
+        <QueryParameter>
+          <QueryEsrParameterName>productive</QueryEsrParameterName>
+          <QueryPrxParameterName>PRODUCROOT1B8508975EAC861A</QueryPrxParameterName>
+          <QueryPrxParameterDataType>APC_V_LANGUAGEINDEP_SHORT_NAME</QueryPrxParameterDataType>
+          <MdroEsrNodeName>SelectByproductive</MdroEsrNodeName>
+          <MdroPrxNodeName>SEL_BY_PRVE9289E34C5BB803E5</MdroPrxNodeName>
+        </QueryParameter>
+      </QueryParameterList>
+    </AccessControlledBo>
+  </AccessControlledBoList>
+</MassDataRunObject>

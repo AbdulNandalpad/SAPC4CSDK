@@ -1,0 +1,86 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Root
+		Action: SendRFQEmail 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.ActivityManagement.Global; 
+import AP.PlatinumEngineering as Platinum;
+/*
+var elActivityRoot : elementsof Activity;
+var instActivity;
+var elActivityParty : elementsof Activity.Party;
+// Activity: define text collection
+var elActivityTxtCollTxt : elementsof Activity.TextCollection.Text;
+var elActivityTxtCollTxtCntnt : elementsof Activity.TextCollection.Text.TextContent;
+var instActivityTxtColl;
+var instActivityTxtCollTxt;
+elActivityRoot.TypeCode="39";
+elActivityRoot.SubjectName="C'mon Lets create the best RFQ Email from Coding";
+instActivity = Activity.Create(elActivityRoot);
+
+//MessageFromParty will be automatically set from your session but if from some reason is not set then you have to set/change it by yourself with REAL employee name from your system
+if (! instActivity.MessageFromParty.IsSet()) {
+//real employee from your system defined by ID, Name or Email:
+elActivityParty.PartyName = "Dhruvin Mehta"; 
+instActivity.MessageFromParty.Create(elActivityParty);
+}
+
+//MessageFromParty will be automatically set from your session but if from some reason is not set then you have to set/change it by yourself with REAL employee name from your system
+if (! instActivity.EmployeeResponsibleParty.IsSet()) {
+//real employee from your system defined by ID, Name or Email:
+elActivityParty.PartyName = "Shweta Kulkarni"; 
+instActivity.EmployeeResponsibleParty.Create(elActivityParty);
+}
+
+//message sent to
+elActivityParty.PartyName = "shweta.kulkarni@trelleborg.com";
+instActivity.MessageToParty.Create(elActivityParty);
+//Assotiation to Contact
+elActivityParty.PartyName = "Lisa Maier";
+instActivity.ContactParty.Create(elActivityParty);
+elActivityParty.PartyName = "Atlas Copco Airpower1";
+instActivity.ActivityParty.Create (elActivityParty);
+instActivityTxtColl = instActivity.TextCollection.Create();
+
+elActivityTxtCollTxt.TypeCode.content = "10002";
+instActivityTxtCollTxt = instActivityTxtColl.Text.Create(elActivityTxtCollTxt);
+
+
+var text1 =  "<html><head></head><body><div>Dear colleagues, <br><br>";
+var text2 = "Please process RFQ : <a href=\"https://my324496-sso.crm.ondemand.com//sap/byd/nav?bo=COD_OPPORTUNITY_THINGTYPE&nav_mode=TI&param.Key=" + this.UUID.content.ToString() + "\">" + this.ID.RemoveLeadingZeros().content + "</a>" + " which was assigned to you as a supplier in the C4C system.";
+var text3 = "<br> Below are the details, <br> <table border=1 width=400> <tr> <td> Subject: </td> <td>" + this.Name.content +"Test1 </td> </tr>";
+var text4 = "<tr><td>Article Number</td><td>" + this.Item.GetFirst().ItemProduct.ProductKey.ProductID.content +"</td> </tr>";
+var text5 = "<tr><td>Type</td><td>" + this.Item.GetFirst().ItemProduct.ProductKey.ProductID.content +"</td> </tr>";
+var text6 = "<tr><td>Compound</td><td>" + this.Item.GetFirst().ItemProduct.ProductKey.ProductID.content +"</td> </tr>";
+var text7 = "<tr><td>Quantity</td><td>" + this.Item.GetFirst().ItemProduct.ProductKey.ProductID.content +"</td> </tr>";
+var text8 = "<tr><td>Marketing Company/Sales org</td><td>" + this.Item.GetFirst().ItemProduct.ProductKey.ProductID.content +"</td> </tr>";
+var text9 = "<tr><td>Market segment code</td><td>" + this.Item.GetFirst().ItemProduct.ProductKey.ProductID.content +"</td> </tr>";
+var text10 = "<tr><td>Requester</td><td>" + this.Item.GetFirst().ItemProduct.ProductKey.ProductID.content +"</td> </tr>";
+var text11 = "<tr><td>Customernumber</td><td>" + this.Item.GetFirst().ItemProduct.ProductKey.ProductID.content +"</td> </tr>";
+var text12 = "<tr><td>Customername</td><td>" + this.Item.GetFirst().ItemProduct.ProductKey.ProductID.content +"</td> </tr>";
+var text13 = "<tr><td>Customerclassification</td><td>" + this.Item.GetFirst().ItemProduct.ProductKey.ProductID.content +"</td> </tr>";
+var text14 = "<tr><td>Priority</td><td>" + this.Item.GetFirst().ItemProduct.ProductKey.ProductID.content +"</td> </tr>";
+var text15 = "<tr><td>Dimension 1: Diameter</td><td>" + this.Item.GetFirst().ItemProduct.ProductKey.ProductID.content +"</td> </tr>";
+var text16 = "<tr><td>Dimension 2: W</td><td>" + this.Item.GetFirst().ItemProduct.ProductKey.ProductID.content +"</td> </tr>";
+var text17 = "<tr><td>Dimension 3: T</td><td>" + this.Item.GetFirst().ItemProduct.ProductKey.ProductID.content +"</td> </tr>";
+var text99 = "</table> <br> Thanks, <br>" + elActivityParty.PartyName +"</div> </body> </html>";
+
+elActivityTxtCollTxtCntnt.Text.content = text1 + text2 + text3+text4 + text5 + text6 +text7 + text8 + text9 +text10 + text11 + text12 +text13 + text14 + text15 +text16 + text17 + text99;
+instActivityTxtCollTxt.TextContent.Create(elActivityTxtCollTxtCntnt);
+//send messag
+instActivity.Send();
+*/

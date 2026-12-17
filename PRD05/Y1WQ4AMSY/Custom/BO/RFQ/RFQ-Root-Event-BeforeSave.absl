@@ -1,0 +1,2861 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*|-------------------------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User			| Short description
+*|-------------------------------------------------------------------------------------
+*| 1.00    | 2022-03-19    | Dhruvin.Mehta	| Set up RFQ On Creation, Trigger Data Replication and Routing.
+*|-------------------------------------------------------------------------------------
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.Common.GDT;
+import AP.FO.BusinessPartnerRelationship.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.PlatinumEngineering;
+import AP.PDI.bo;
+import AP.PDI.Utilities;
+import AP.IS.DateAndTime.Global;
+import AP.FO.ServiceLevelObjective.Global;
+
+var NewParty : elementsof RFQ.Party;
+var NewSalesTeam : elementsof RFQ.SalesTeam;
+var BusPar : BusinessPartner;
+var BusParSalesTeam : BusinessPartner;
+var AccountParty = this.ProsPart;
+var MainRFQSupplier = this.MainRFQSupplier;
+var Owner = this.MainEmployeeResponsible;
+var RFQRequestorParty;
+var InsOppt;
+var QueryID;
+var ParamID;
+var ResultID;
+var CreationDateTime = this.SAP_SystemAdministrativeData.CreationDateTime;
+var LastChangeDateTime = this.SAP_SystemAdministrativeData.LastChangeDateTime;
+var thisFromDB = this.GetFromDB();
+var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+// We dont need to run through the Code if mass updating the RFQs
+if (Ident.ID.content == "TSS.INTEGRATION")
+{
+	if (!this.ToCustomer.IsSet())
+	{
+		this.fillAccountAssociation();
+	}
+	if(this.GetFromDB().SupplierUUID.content == this.SupplierUUID.content){
+		this.isSupplierChanged = false;
+	}
+
+	if (this.NPDRFQ == true)
+	{
+		this.newPSassigned = false;
+		var SalesTeamPricing = this.SalesTeam.Where(n => n.RoleCode == "ZPRFQ");
+		var i = 0;
+		foreach (var PSTeam in SalesTeamPricing)
+		{	
+			var checkifChanges = this.SalesTeam.GetFromDB().Where(n => n.RoleCode == "ZPRFQ" && n.PartyKey.PartyID.content == PSTeam.PartyKey.PartyID.content);// Check if we have any one where it was not in DB
+			if (checkifChanges.Count() == 1)
+			{
+				var test = "was there already";
+				continue;
+			}
+			else
+			{
+				if (checkifChanges.Count() == 0)
+				{
+					i = i + 1;
+					this.newPSassigned = true;
+					if (i == 1)
+					{
+						this.NewPricingSplUUID1 = PSTeam.PartyUUID;
+					}
+					if (i == 2)
+					{
+						this.NewPricingSplUUID2 = PSTeam.PartyUUID;
+					}
+					if (i == 3)
+					{
+						this.NewPricingSplUUID3 = PSTeam.PartyUUID;
+					}
+					if (i == 4)
+					{
+						this.NewPricingSplUUID4 = PSTeam.PartyUUID;
+					}
+					if (i == 5)
+					{
+						this.NewPricingSplUUID5 = PSTeam.PartyUUID;
+					}
+					var test = "wasnt there";// So we need to send a mail to that person
+
+				}
+			}
+		}
+	}
+	return;
+}
+
+if (!this.ToCustomer.IsSet())
+{
+	this.fillAccountAssociation();
+}
+
+// Set up RFQ On Creation, Trigger Data Replication and Routing.
+if (CreationDateTime == LastChangeDateTime)
+{
+	
+	//if (this.RFQDueDate.IsInitial())
+	//{
+	//if (!this.RFQInquiryDate.IsInitial())
+	//{
+	//if (this.ItemCategory == "101")
+	//{	
+	//var AddDayDuration = Library::Duration.ParseFromString("P1D");
+	////DateTimeUtilities.
+	//this.RFQDueDate = this.RFQInquiryDate.AddDuration(AddDayDuration);
+	//}
+	//
+	//if (this.ItemCategory == "111")
+	//{	
+	//var AddDayDuration = Library::Duration.ParseFromString("P2D");
+	//this.RFQDueDate = this.RFQInquiryDate.AddDuration(AddDayDuration);
+	//}
+	//
+	//
+	//if (this.ItemCategory == "121")
+	//{	
+	//var AddDayDuration = Library::Duration.ParseFromString("P4D");
+	//this.RFQDueDate = this.RFQInquiryDate.AddDuration(AddDayDuration);
+	//}
+	//
+	//if (this.ItemCategory == "131")
+	//{	
+	//var AddDayDuration = Library::Duration.ParseFromString("P10D");
+	//this.RFQDueDate = this.RFQInquiryDate.AddDuration(AddDayDuration);
+	//}
+	//if(this.RFQDueDate.IsInitial()){
+	//var AddDayDuration = Library::Duration.ParseFromString("P4D");
+	//this.RFQDueDate = this.RFQInquiryDate.AddDuration(AddDayDuration);
+	//}
+	//}
+	//}
+	// Setting up RFQ - Opportunity Link
+	if (!this.ParentOpportunityID.IsInitial())
+	{
+		QueryID = Opportunity.QueryByElements;
+		ParamID = QueryID.CreateSelectionParams();
+		ParamID.Add(QueryID.ID.content, "I", "EQ", this.ParentOpportunityID.content);
+		ResultID = QueryID.Execute(ParamID);
+		if (ResultID.GetFirst().IsSet())
+		{
+			foreach (InsOppt in ResultID)
+			{
+				this.ToOpportunitty = InsOppt;
+			}
+		}
+	}
+	if (!this.ParentQuoteIDRoot.IsInitial())
+	{
+		var QuoteQueryID = CustomerQuote.QueryByElements;
+		var QuoteParamID = QuoteQueryID.CreateSelectionParams();
+		QuoteParamID.Add(QuoteQueryID.ID.content, "I", "EQ", this.ParentQuoteIDRoot.content);
+		var QuoteResultID = QuoteQueryID.Execute(QuoteParamID);
+		if (QuoteResultID.GetFirst().IsSet())
+		{
+			foreach (var InstQuote in QuoteResultID)
+			{
+				this.ToQuote = InstQuote;
+			}
+		}
+		this.FromQuote = true;
+	}
+	else
+	{
+		this.FromOpportunity = true;
+	}
+	if (this.ToOpportunitty.IsSet() || this.ToQuote.IsSet())
+	{
+		this.Consistent = "3";
+	}
+	else
+	{
+		this.Consistent = "2";
+	}
+	// End of Setting up RFQ - Opportunity Link
+	var dynamicVar;
+	if (!this.dynamicPDF.IsSet())
+	{
+		dynamicVar = this.dynamicPDF.Create();
+	}
+	else
+	{
+		dynamicVar = this.dynamicPDF;
+	}
+	if (dynamicVar.IsSet())
+	{
+		this.dynamicPDF.AttachmentAppendix = true;
+		this.dynamicPDF.ForecastDetails = true;
+		this.dynamicPDF.InquiryDetails = true;
+		this.dynamicPDF.ProductDetails = true;
+		this.dynamicPDF.MaterialDetails = true;
+		this.dynamicPDF.QualityDetails = true;
+		this.dynamicPDF.RFQHeaderNotes = true;
+		this.dynamicPDF.RFQFooterNotes = true;
+		this.dynamicPDF.RFQAttachmentAppendix = true;
+		this.dynamicPDF.Productdimensions = true;
+		this.dynamicPDF.UsageInformation = true;
+		this.dynamicPDF.PackageInformation = true;
+
+	}
+
+	// Setting up Prospect party association Thiis is only readonly association, We would not need to change Customer. 
+	if (!this.Account.IsInitial())
+	{
+		if (!this.ProsPart.IsSet())
+		{
+			NewParty.Clear();
+			NewParty.MainIndicator = true;
+			NewParty.PartyKey.PartyID.content = this.Account.AddLeadingZeros();
+			NewParty.PartyKey.PartyTypeCode = "159";
+			NewParty.RoleCategoryCode = "31";
+			NewParty.RoleCode = "31";
+			NewParty.DeleteAllowed = false;
+			BusPar = BusinessPartner.Retrieve(this.Account);
+			if (BusPar.IsSet())
+			{
+				NewParty.PartyUUID = BusPar.UUID;
+				AccountParty = this.ProsPart.Create(NewParty); 
+			}
+		}
+		if (AccountParty.IsSet())
+		{
+			if (this.Account.AddLeadingZeros() != AccountParty.PartyKey.PartyID.content)
+			{
+				AccountParty.PartyKey.PartyID.content = this.Account.AddLeadingZeros();
+				BusPar = BusinessPartner.Retrieve(this.Account);
+				if (BusPar.IsSet()) { AccountParty.PartyUUID = BusPar.UUID; }
+			}
+			AccountParty.Party = Party.Retrieve(AccountParty.PartyUUID);
+		}
+		if (AccountParty.Party.IsSet())
+		{
+			if (AccountParty.Party.Customer.IsSet())
+			{
+				var Cust = AccountParty.Party.Customer;
+				AccountParty.AddressSnapshot = Cust.AddressSnapshot;
+				var CurrCom = Cust.CurrentCommon;
+				if (this.AccountName.IsInitial())
+				{
+					if (CurrCom.Name.GetFirst().IsSet())
+					{
+						var CurrCm = CurrCom.Name.GetFirst();
+						this.AccountName = CurrCm.BusinessPartnerFormattedName;
+					}
+		
+				}
+			}
+		}
+		
+	}
+	// End of Setting up Prospect party association Thiis is only readonly association, We would not need to change Customer. 
+	// Start of Setting up of Intial NPD Team from configuration
+	var ConfigQryNPD = CONFIG.QueryByElements;
+	var ConfigPrmNPD = ConfigQryNPD.CreateSelectionParams();
+	ConfigPrmNPD.Add(ConfigQryNPD.CONFIGCode.content, "I", "CP", "NPD*TEAM*");
+	var NewNPDTeamMember : elementsof RFQ.NPDTeam;
+	var ConfigRstNPD = ConfigQryNPD.ExecuteDataOnly(ConfigPrmNPD);
+	if (ConfigRstNPD.Count() > 0)
+	{
+		foreach (var TeamMember in ConfigRstNPD)
+		{
+			NewNPDTeamMember.Clear();
+			NewNPDTeamMember.DeleteAllowed = true;
+			NewNPDTeamMember.MainIndicator = true;
+			NewNPDTeamMember.PartyKey.PartyID.content = TeamMember.VALUE;
+			NewNPDTeamMember.RoleCode = "ZPRFQ";
+			//BusParSalesTeam = Bu
+			// Fetch Business Partner From Employee ID
+			
+			
+			var queryBP = BusinessPartner.QueryByIdentification;
+			// 2. Selection
+			var selectionParams = queryBP.CreateSelectionParams();
+			selectionParams.Add(queryBP.InternalID, "I", "EQ", TeamMember.VALUE.Trim());
+			// Result
+			var resultDataBP = queryBP.ExecuteDataOnly(selectionParams);
+			if (resultDataBP.Count() > 0)
+			{
+				var NewNPDTeam = this.NPDTeam.Create(NewNPDTeamMember);
+				if (NewNPDTeam.IsSet())
+				{
+					BusParSalesTeam = BusinessPartner.Retrieve(resultDataBP.GetFirst().UUID);
+					if (BusParSalesTeam.IsSet())
+					{
+						NewNPDTeam.Party = Party.Retrieve(BusParSalesTeam.UUID);
+						NewNPDTeam.AddressSnapshot = NewNPDTeam.Party.BusinessPartner.AddressSnapshot;
+					}
+				}
+			}
+		}
+	}
+
+	// Start of setting up Service Plus Team
+	var ConfigQrySP = CONFIG.QueryByElements;
+	var ConfigPrmSP = ConfigQrySP.CreateSelectionParams();
+	if (this.OOD_Routing.content == "SME")
+	{
+		ConfigPrmSP.Add(ConfigQrySP.CONFIGCode.content, "I", "CP", "SERVICE*PLUS*TEAM*SME*");
+	}
+	if (this.OOD_Routing.content == "SMA")
+	{
+		ConfigPrmSP.Add(ConfigQrySP.CONFIGCode.content, "I", "CP", "SERVICE*PLUS*TEAM*SMA*");
+	}
+	var NewSPTeamMember : elementsof RFQ.SPTeam;
+	var ConfigRstSP = ConfigQrySP.ExecuteDataOnly(ConfigPrmSP);
+	if (ConfigRstSP.Count() > 0)
+	{
+		foreach (var TeamMember in ConfigRstSP)
+		{
+			NewSPTeamMember.Clear();
+			NewSPTeamMember.DeleteAllowed = true;
+			NewSPTeamMember.MainIndicator = true;
+			NewSPTeamMember.PartyKey.PartyID.content = TeamMember.VALUE;
+			NewSPTeamMember.RoleCode = "ZSPLU";
+			//BusParSalesTeam = Bu
+			// Fetch Business Partner From Employee ID
+			
+			
+			var queryBP = BusinessPartner.QueryByIdentification;
+			// 2. Selection
+			var selectionParams = queryBP.CreateSelectionParams();
+			selectionParams.Add(queryBP.InternalID, "I", "EQ", TeamMember.VALUE.Trim());
+			// Result
+			var resultDataBP = queryBP.ExecuteDataOnly(selectionParams);
+			if (resultDataBP.Count() > 0)
+			{
+				var NewSPTeam = this.SPTeam.Create(NewSPTeamMember);
+				if (NewSPTeam.IsSet())
+				{
+					BusParSalesTeam = BusinessPartner.Retrieve(resultDataBP.GetFirst().UUID);
+					if (BusParSalesTeam.IsSet())
+					{
+						NewSPTeam.Party = Party.Retrieve(BusParSalesTeam.UUID);
+						NewSPTeam.AddressSnapshot = NewSPTeam.Party.BusinessPartner.AddressSnapshot;
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		ConfigQrySP = CONFIG.QueryByElements;
+		ConfigPrmSP = ConfigQrySP.CreateSelectionParams();
+		ConfigPrmSP.Add(ConfigQrySP.CONFIGCode.content, "I", "CP", "SERVICE*PLUS*TEAM*");
+		ConfigRstSP = ConfigQrySP.ExecuteDataOnly(ConfigPrmSP);
+		if (ConfigRstSP.Count() > 0)
+		{
+			foreach (var TeamMember in ConfigRstSP)
+			{
+				NewSPTeamMember.Clear();
+				NewSPTeamMember.DeleteAllowed = true;
+				NewSPTeamMember.MainIndicator = true;
+				NewSPTeamMember.PartyKey.PartyID.content = TeamMember.VALUE;
+				NewSPTeamMember.RoleCode = "ZSPLU";
+				//BusParSalesTeam = Bu
+				// Fetch Business Partner From Employee ID
+			
+			
+				var queryBP = BusinessPartner.QueryByIdentification;
+				// 2. Selection
+				var selectionParams = queryBP.CreateSelectionParams();
+				selectionParams.Add(queryBP.InternalID, "I", "EQ", TeamMember.VALUE.Trim());
+				// Result
+				var resultDataBP = queryBP.ExecuteDataOnly(selectionParams);
+				if (resultDataBP.Count() > 0)
+				{
+					var NewSPTeam = this.SPTeam.Create(NewSPTeamMember);
+					if (NewSPTeam.IsSet())
+					{
+						BusParSalesTeam = BusinessPartner.Retrieve(resultDataBP.GetFirst().UUID);
+						if (BusParSalesTeam.IsSet())
+						{
+							NewSPTeam.Party = Party.Retrieve(BusParSalesTeam.UUID);
+							NewSPTeam.AddressSnapshot = NewSPTeam.Party.BusinessPartner.AddressSnapshot;
+						}
+					}
+				}
+			}
+		}
+	}
+	// Setting up RFQ Requestor party association This is only readonly association, We would not need to change Customer. 
+
+	// End of Setting up RFQ Requestor party  association Thiis is only readonly association, We would not need to change Customer. 
+	if (this.ToOpportunitty.IsSet() && !this.ToQuote.IsSet())
+	{
+		var MainOpp = this.ToOpportunitty;
+		var RFQItem : elementsof this.Item;
+		var temp = 0;
+		var groupedItems;
+		if (!this.ParentOpportunityItemIDs.IsInitial())
+		{
+			groupedItems = StringFunctions.ZSTRING_QU(this.ParentOpportunityItemIDs, ",");
+		}
+		foreach (var groupedItem in groupedItems)
+		{
+			foreach (var itm in MainOpp.Item.Where(n => n.ID == groupedItem))
+			{
+				temp = temp + 10;
+				RFQItem.ItemID = temp;
+				RFQItem.ParentOpportunityItemID = itm.ID;
+				RFQItem.ZProductBuyerID = itm.ZProductBuyerID;
+				RFQItem.ProductDescription.content = itm.PROD_DESC;
+				RFQItem.AnnualRequalification = itm.AnnualRequalification;
+				RFQItem.AnnulaVolumHMQ = itm.AnnulaVolumHMQ;
+				RFQItem.APIRelatedQ = itm.APIRelatedQ;
+				RFQItem.AnnulaVolumHMQ = itm.AnnulaVolumHMQ; // CHECK
+				RFQItem.ApplicationHM = itm.ApplicationHM;
+				RFQItem.Compliance = itm.Compliance;
+				RFQItem.AdditinalInfoSampling = itm.AdditinalInfoSampling;
+				RFQItem.AdditinalInfoSerialQuantity = itm.AdditinalInfoSerialQuantity;
+				RFQItem.RDCQ = itm.RDCQ;
+				if (!RFQItem.RDCQ.IsInitial())
+				{
+					if (RFQItem.RDCQ == "01")
+					{
+						this.RDC_Indicator = true;
+					}
+				}
+				RFQItem.BioPQ = itm.BioPQ;
+				RFQItem.CapabilitiesHM = itm.CapabilitiesHM;
+				RFQItem.Cleanliness = itm.Cleanliness;
+				RFQItem.CleanlinessDesc = itm.CleanlinessDesc;
+				RFQItem.CleanroomManufacturing = itm.CleanroomManufacturing;
+				RFQItem.CleanroomNeeded = itm.CleanroomNeeded;
+				RFQItem.CleanroomClassification = itm.CleanroomClassification;
+				RFQItem.CostUnit.content = 1;
+				RFQItem.CostUnit.unitCode = itm.Quantity.unitCode;
+				RFQItem.CustomerApproval = itm.CustomerApproval;
+				RFQItem.DesignLocked = itm.DesignLocked;
+				RFQItem.ExpectedAnnualQuantity = itm.ExpectedAnnualQuantity;
+				RFQItem.ExpectedMaxAnnualQuantity = itm.ExpectedMaxAnnualQuantity;
+				RFQItem.FDAClassification = itm.FDAClassification;
+				RFQItem.FDADeviceClass = itm.FDADeviceClass;
+				RFQItem.FinalSterilizationRequired = itm.FinalSterilizationRequired;
+				RFQItem.FinishedMedicalDeviceQ = itm.FinishedMedicalDeviceQ;
+				RFQItem.GMPIndicator = itm.GMPIndicator;
+				RFQItem.ImplemantableDevice = itm.ImplemantableDevice;
+				RFQItem.In_Diam = itm.In_Diam;
+				RFQItem.InitialSampling = itm.InitialSampling;
+				RFQItem.InstitutionalApproval = itm.InstitutionalApproval;
+				RFQItem.ItemDimensionUnit = itm.ItemDimensionUnit;
+				RFQItem.ItemIDCustom.content = itm.ItemID;
+				RFQItem.Length = itm.Length;
+				RFQItem.LotSize = itm.LotSize;
+				RFQItem.MachineComponentsQ = itm.MachineComponentsQ;
+				RFQItem.Mat_Code = itm.Mat_Code;
+				RFQItem.MaterialHM = itm.MaterialHM;
+				RFQItem.MaterialType = itm.MaterialType;
+				RFQItem.MaterialTypeDesc = itm.MaterialType.GetDescription();
+				RFQItem.Military = itm.Military;
+				RFQItem.NATO = itm.NATO;
+				RFQItem.Out_Diam = itm.Out_Diam;
+				RFQItem.PackagingRequirment = itm.PackagingRequirment;
+				RFQItem.ProcessHM = itm.ProcessHM;
+				RFQItem.ProductHM = itm.ProductHM;
+				if (RFQItem.ProductHM == "IS")
+				{
+					this.IS_Indicator = true;
+				}
+				RFQItem.ProductCategoryInternalID = itm.ProductCategoryInternalID;
+				RFQItem.ProductCategoryDescription = itm.ProductCategoryDescription;
+				RFQItem.ProductID = itm.ItemProduct.ProductKey.ProductID;
+				RFQItem.ProductionStartDate = itm.ProductionStartDate;
+				RFQItem.ProdLifeCycle = itm.ProdLifeCycle;
+				RFQItem.ProdLifeCycleAdddesc = itm.ProdLifeCycleAdddesc;
+				RFQItem.ProductLifetime = itm.ProductLifetime;
+				RFQItem.ProductLifetimeCode = itm.ProductLifetimeCode;
+				RFQItem.QualCh = itm.QualCh;
+				RFQItem.Quantity = itm.Quantity;
+				RFQItem.QuoteTypeHM = itm.QuoteTypeHM;
+				RFQItem.RFQRequiredByDueDate = itm.RFQRequiredByDueDate;
+				RFQItem.RequestedSupplierLevel = itm.RequestedSupplierLevel;
+				RFQItem.SafetyRelevant = itm.SafetyRelevant;
+				RFQItem.SampleQuantity = itm.SampleQuantity;
+				RFQItem.Shore = itm.Shore;
+				RFQItem.Thickness = itm.Thickness;
+				RFQItem.ToolingDesc = itm.ToolingDesc;
+				RFQItem.Width = itm.Width;
+				RFQItem.ESR_ID = itm.ESR_ID;
+				RFQItem.PrototypeDate = itm.PrototypeDate;
+				RFQItem.PrototypeQuantity = itm.PrototypeQuantity;
+				RFQItem.ProductSubCategoryInternalID = itm.ProductSubCategoryInternalID;
+				RFQItem.ProductSubCategoryDescription = itm.ProductSubCategoryDescription; 
+				// ServicePLUS Fields
+				RFQItem.ServicePlusRelavance = itm.ServicePlusRelavance; 
+				RFQItem.ConsultationRequired = itm.ConsultationRequired;
+				RFQItem.FlexcoatDerivate = itm.FlexcoatDerivate;	
+				RFQItem.SealglideDerivate = itm.SealglideDerivate;	
+				RFQItem.HandlingAid = itm.HandlingAid;			 
+				RFQItem.AdditionalInfoSurface = itm.AdditionalInfoSurface;
+				RFQItem.ProductMarking = itm.ProductMarking;		
+				RFQItem.ColorForMarking = itm.ColorForMarking;		
+				RFQItem.ContentForMarking = itm.ContentForMarking;	
+				RFQItem.PositionForMarking = itm.PositionForMarking;	
+				RFQItem.ReasonForMarking = itm.ReasonForMarking;	
+				RFQItem.AdditionalInfoSP = itm.AdditionalInfoSP;	
+				RFQItem.DeliverySolution = itm.DeliverySolution;     
+				RFQItem.AddInfoSurface = itm.AddInfoSurface;  	
+				RFQItem.OptyItmUUID.content = itm.UUID.content;
+				RFQItem.Fcast_Supplier = itm.Fcast_Supplier;
+				RFQItem.Packaging_Options = itm.Packaging_Options;
+				RFQItem.TypeofBag = itm.TypeofBag;
+				RFQItem.LabelType = itm.LabelType;
+				RFQItem.Custom_SP = itm.Custom_SP;
+				RFQItem.Bulk = itm.Bulk;
+				RFQItem.Standard_Pack = itm.Standard_Pack;
+				RFQItem.Individual_Bagging = itm.Individual_Bagging;
+				if (itm.ItemProduct.IsSet() && itm.ItemProduct.MaterialV1.IsSet() &&
+				   itm.ItemProduct.MaterialV1.ObjectIdentifierMapping.Count() > 0)
+				{
+					RFQItem.ProductExternalID.content = itm.ItemProduct.MaterialV1.ObjectIdentifierMapping.GetFirst().RemoteObjectID.content;
+				}
+				if (RFQItem.ParentOpportunityItemID.RemoveLeadingZeros() == this.ParentOpportunityItemID.RemoveLeadingZeros())
+				{
+					RFQItem.MainItemRouting = true;
+					this.RFQExtMaterial_text = RFQItem.ProductExternalID.content;
+					// We have to update the Main Product Data to be visible for HM
+					var thisMainItem : elementsof RFQ.MainItem;
+					thisMainItem.ItemID = temp;
+					thisMainItem.ParentOpportunityItemID = itm.ID;
+					
+					//thisMainItem.ProductID = itm.ItemProduct.ProductKey.ProductID;
+					//thisMainItem.ItemIDCustom = itm.ItemID.To
+					//thisMainItem.ProductExternalID  =  itm.ProductExternalID ;
+					//thisMainItem.SupplierMATNR =  itm.SupplierMATNR;
+					//thisMainItem.ProductDescription = itm.PROD_DESC;
+					thisMainItem.ZProductBuyerID = itm.ZProductBuyerID;
+					thisMainItem.Quantity = itm.Quantity;
+					thisMainItem.ItemCost = itm.ItemCost;
+					thisMainItem.CostAmount = itm.CostAmount;
+					//thisMainItem.CostUnit  =  itm.CostUnit ;
+					//thisMainItem.Lead_Time =  itm.Lead_Time;
+					thisMainItem.ProductCategoryInternalID = itm.ProductCategoryInternalID;
+					thisMainItem.ProductCategoryDescription = itm.ProductCategoryDescription;
+					thisMainItem.ProductSubCategoryInternalID = itm.ProductSubCategoryInternalID;
+					thisMainItem.ProductSubCategoryDescription = itm.ProductSubCategoryDescription;
+					thisMainItem.Mat_Code = itm.Mat_Code;
+					thisMainItem.MaterialType = itm.MaterialType;
+					thisMainItem.MaterialTypeDesc = itm.MaterialType.GetDescription();
+					thisMainItem.Shore = itm.Shore;
+					thisMainItem.QualCh = itm.QualCh;
+					thisMainItem.Military = itm.Military;
+					thisMainItem.NATO = itm.NATO;
+					thisMainItem.CustomerApproval = itm.CustomerApproval;
+					thisMainItem.InstitutionalApproval = itm.InstitutionalApproval;
+					thisMainItem.SafetyRelevant = itm.SafetyRelevant;
+					thisMainItem.RequestedSupplierLevel = itm.RequestedSupplierLevel;
+					thisMainItem.GMPIndicator = itm.GMPIndicator;
+					thisMainItem.ItemDimensionUnit = itm.ItemDimensionUnit;
+					//thisMainItem.In_Diam =  itm.In_Diam;
+					//thisMainItem.Out_Diam =  itm.Out_Diam;
+					//thisMainItem.Thickness =  itm.Thickness;
+					//thisMainItem.Width =  itm.Width;
+					//thisMainItem.Length =  itm.Length;
+					thisMainItem.LotSize = itm.LotSize;
+					thisMainItem.ExpectedAnnualQuantity = itm.ExpectedAnnualQuantity;
+					thisMainItem.InitialSampling = itm.InitialSampling;
+					thisMainItem.SampleQuantity = itm.SampleQuantity;
+					thisMainItem.AnnualRequalification = itm.AnnualRequalification;
+					thisMainItem.Cleanliness = itm.Cleanliness;
+					thisMainItem.ProductionStartDate = itm.ProductionStartDate;
+					thisMainItem.CleanroomNeeded = itm.CleanroomNeeded;
+					thisMainItem.ProductLifetime = itm.ProductLifetime;
+					thisMainItem.ProductLifetimeCode = itm.ProductLifetimeCode;
+					thisMainItem.RDCQ = itm.RDCQ;
+					thisMainItem.BioPQ = itm.BioPQ;
+					thisMainItem.APIRelatedQ = itm.APIRelatedQ;
+					thisMainItem.FinishedMedicalDeviceQ = itm.FinishedMedicalDeviceQ;
+					thisMainItem.MachineComponentsQ = itm.MachineComponentsQ;
+					thisMainItem.ProcessHM = itm.ProcessHM;
+					thisMainItem.AnnulaVolumHMQ = itm.AnnulaVolumHMQ;
+					thisMainItem.MaterialHM = itm.MaterialHM;
+					thisMainItem.CapabilitiesHM = itm.CapabilitiesHM;
+					thisMainItem.QuoteTypeHM = itm.QuoteTypeHM;
+					thisMainItem.FDAClassification = itm.FDAClassification;
+					thisMainItem.FDADeviceClass = itm.FDADeviceClass;
+					thisMainItem.FinalSterilizationRequired = itm.FinalSterilizationRequired;
+					thisMainItem.ImplemantableDevice = itm.ImplemantableDevice;
+					thisMainItem.PackagingRequirment = itm.PackagingRequirment;
+					thisMainItem.DesignLocked = itm.DesignLocked;
+					thisMainItem.CleanroomManufacturing = itm.CleanroomManufacturing;
+					thisMainItem.ToolingRequired = itm.ToolingRequired;
+					thisMainItem.ToolingDesc = itm.ToolingDesc;
+					thisMainItem.CleanlinessDesc = itm.CleanlinessDesc;
+					thisMainItem.Compliance = itm.Compliance;
+					thisMainItem.RFQRequiredByDueDate = itm.RFQRequiredByDueDate;
+					thisMainItem.ProdLifeCycleAdddesc = itm.ProdLifeCycleAdddesc;
+					thisMainItem.ProdLifeCycle = itm.ProdLifeCycle;
+					thisMainItem.CleanroomClassification = itm.CleanroomClassification;
+					thisMainItem.CleanroomManufacturingind = itm.CleanroomManufacturingind;
+					thisMainItem.ApplicationHM = itm.ApplicationHM;
+					thisMainItem.ProductHM = itm.ProductHM;
+					thisMainItem.DescHM = itm.DescHM;
+					this.MainItem.Create(thisMainItem);
+				}
+				RFQItem.Fcast_Supl_ind = itm.Fcast_Supl_ind;
+				if (RFQItem.Fcast_Supl_ind == true)
+				{
+					if (this.Supplier.IsInitial())
+					{ this.Supplier = itm.Fcast_Supplier.content; }
+				}
+					
+				if (itm.ItemTextCollection.IsSet())
+				{
+					if (itm.ItemTextCollection.Text.Count() > 0)
+					{
+						if (itm.ItemTextCollection.Text.GetFirst().TextContent.IsSet())
+						{
+							RFQItem.ItemNote = itm.ItemTextCollection.Text.GetFirst().TextContent.Text.content;
+							if (RFQItem.ParentOpportunityItemID.RemoveLeadingZeros() == this.ParentOpportunityItemID.RemoveLeadingZeros())
+							{
+								this.NewNote = itm.ItemTextCollection.Text.GetFirst().TextContent.Text.content;
+							}
+						}
+					}
+				}
+				var newProd = this.Item.Create(RFQItem);
+				RFQItem.Clear();
+				// Start of EAR->RFQ
+				if (!this.EARID.IsInitial())
+				{
+					this.readFromEAR();
+				}
+				//End of EAR->RFQ
+				var ESR : elementsof RFQ.Item.ESRItems;
+				var EAR : elementsof RFQ.Item.EARItems;
+				if (itm.ESRItems.Count() > 0)
+				{
+					foreach (var esrfrommain in itm.ESRItems)
+					{
+						ESR.Clear();
+						ESR.ESR_ID = esrfrommain.ESR_ID;
+						ESR.ESR_Name = esrfrommain.ESR_Name;
+						ESR.ESR_version = esrfrommain.ESR_version;
+						ESR.ESRStatus = esrfrommain.ESRStatus;
+						newProd.ESRItems.Create(ESR);
+					}
+				}
+				if (itm.EARItems.Count() > 0)
+				{
+					foreach (var earfrommain in itm.EARItems)
+					{
+						EAR.Clear();
+						EAR.EAR_Name = earfrommain.EAR_Name;
+						EAR.EAR_Ver = earfrommain.EAR_Ver;
+						EAR.EARID = earfrommain.EARID;
+						EAR.EARSer = earfrommain.EARSer;
+						EAR.EARStatus = earfrommain.EARStatus;
+						newProd.EARItems.Create(EAR);
+					}
+				}
+				var ForecastCollection : elementsof RFQ.Item.Forecast;
+				if (itm.Forecast.Count() > 0)
+				{
+					foreach (var OppFCItem in itm.Forecast)
+					{
+						ForecastCollection.Fcast_Cost = OppFCItem.Fcast_Cost;
+						ForecastCollection.Fcast_Date = OppFCItem.Fcast_Date;
+						ForecastCollection.Fcast_Quantity = OppFCItem.Fcast_Quantity;
+						ForecastCollection.Fcast_Yeart = OppFCItem.Fcast_Yeart;
+						newProd.Forecast.Create(ForecastCollection);
+					}
+				}
+			}
+		}
+		// Set up intial status 
+		if (this.oldRFQID.IsInitial())
+		{
+			this.ExternalUserStatusCode.content = "Z1";
+			this.RFQStatus.content = "Z1";
+			this.SystemStatus = "I1002";
+		
+
+			// Copy Partner Functions from Parent Opportunity, Since this is only one time we got to do it in Create 
+			// Check if the Oppi has any inside sales
+	
+			foreach (var MainOppSalesParty in MainOpp.SalesTeamParty)
+			{
+				NewSalesTeam.Clear();
+				NewSalesTeam.DeleteAllowed = true;
+				NewSalesTeam.MainIndicator = MainOppSalesParty.MainIndicator;
+				NewSalesTeam.PartyKey.PartyID = MainOppSalesParty.PartyKey.PartyID;
+				NewSalesTeam.RoleCode = MainOppSalesParty.RoleCode;
+				if (this.OOD_Routing.content == "IN")
+				{
+					var ZInssCount = MainOpp.SalesTeamParty.Where(n => n.RoleCode == "ZINSS").Count();
+					if (ZInssCount > 0 && MainOppSalesParty.RoleCode == "39")
+					{
+						continue;
+					}
+					if (ZInssCount > 0 && MainOppSalesParty.RoleCode == "ZINSS")
+					{
+						NewSalesTeam.PartyUUID = MainOppSalesParty.PartyUUID;
+						var NewSalesTeamParty = this.SalesTeam.Create(NewSalesTeam);
+						if (NewSalesTeamParty.IsSet())
+						{
+							BusParSalesTeam = BusinessPartner.Retrieve(NewSalesTeam.PartyUUID);
+							if (BusParSalesTeam.IsSet())
+							{
+								NewSalesTeamParty.Party = Party.Retrieve(BusParSalesTeam.UUID);
+								if (NewSalesTeamParty.IsSet()) NewSalesTeamParty.AddressSnapshot = NewSalesTeamParty.Party.BusinessPartner.AddressSnapshot;
+							}
+						}
+						NewSalesTeam.RoleCode = "39";
+					}
+				}
+				if (NewSalesTeam.RoleCode != "ZSPLU")
+				{
+					if (NewSalesTeam.RoleCode != "213")
+					{
+						NewSalesTeam.PartyUUID = MainOppSalesParty.PartyUUID;
+						var NewSalesTeamParty = this.SalesTeam.Create(NewSalesTeam);
+						if (NewSalesTeamParty.IsSet())
+						{
+							BusParSalesTeam = BusinessPartner.Retrieve(NewSalesTeam.PartyUUID);
+							if (BusParSalesTeam.IsSet())
+							{
+								NewSalesTeamParty.Party = Party.Retrieve(BusParSalesTeam.UUID);
+								if (NewSalesTeamParty.IsSet()) NewSalesTeamParty.AddressSnapshot = NewSalesTeamParty.Party.BusinessPartner.AddressSnapshot;
+							}
+						}
+					}
+				}
+			}
+			// Determine RFQ Requestor based on Current User
+			//		var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+			if (Ident.IsSet())
+			{
+				var userbpuuid = Ident.BusinessPartnerUUID;
+				var UserBusPar = BusinessPartner.Retrieve(userbpuuid);
+				if (UserBusPar.IsSet())
+				{ 
+					this.Requestor = UserBusPar.InternalID;
+					if (!this.RFQRequestor.IsSet())
+					{
+						NewSalesTeam.Clear();
+						NewSalesTeam.MainIndicator = true;
+						NewSalesTeam.PartyKey.PartyID.content = this.Requestor.AddLeadingZeros();
+						NewSalesTeam.PartyKey.PartyTypeCode = "167";
+						NewSalesTeam.RoleCategoryCode = "46";
+						NewSalesTeam.RoleCode = "ZRFQR";
+						NewSalesTeam.DeleteAllowed = false;
+						BusPar = BusinessPartner.Retrieve(this.Requestor);
+
+						if (BusPar.IsSet())
+						{
+							NewSalesTeam.PartyUUID = BusPar.UUID;
+							this.ReqtUUID = BusPar.UUID;
+							RFQRequestorParty = this.RFQRequestor.Create(NewSalesTeam);
+						}
+						if (RFQRequestorParty.IsSet())
+						{
+							RFQRequestorParty.AddressSnapshot = BusPar.AddressSnapshot;
+							RFQRequestorParty.Party = Party.Retrieve(NewSalesTeam.PartyUUID);
+							if (RFQRequestorParty.AddressSnapshot.IsSet())
+							{
+								if (RFQRequestorParty.AddressSnapshot.DisplayNameSuitableForLogonLanguage.IsSet())
+								{
+									var Display = RFQRequestorParty.AddressSnapshot.DisplayNameSuitableForLogonLanguage;
+									this.RequestorName = Display.FormattedName.content;
+									this.CreatedBy = this.RequestorName;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	
+		// Get the Routing Supplier coming from Main Oppi or Routing.
+		// Run the Routing here -> Routing should only run on creation.
+		if (this.oldRFQID.IsInitial())
+		{
+			if (this.ZLayoutOppt_SDK == "HM")
+			{
+				this.rfqRouting_HM();
+				if (this.IndustrialRouting == true)
+				{
+					this.rfqRouting(); 
+				}
+			}
+			else
+			{
+				this.rfqRouting();
+			}
+		}
+	}
+	// Added for Enabling RFQ from QUote
+	else if (this.ToQuote.IsSet())
+	{
+		this.readFromQuote();
+	}
+
+	//End of Routing 
+	if (!this.Supplier.IsInitial())
+	{ // This must be coming from Routing or Main Oppi which ran Routing!  
+		if (!this.MainRFQSupplier.IsSet())
+		{
+			NewParty.Clear();
+			NewParty.MainIndicator = true;
+			NewParty.PartyKey.PartyID.content = this.Supplier;
+			NewParty.PartyKey.PartyTypeCode = "147";
+			NewParty.RoleCategoryCode = "29";
+			NewParty.RoleCode = "29";
+			NewParty.DeleteAllowed = false;
+			BusPar = BusinessPartner.Retrieve(this.Supplier);
+			if (BusPar.IsSet())
+			{
+				NewParty.PartyUUID = BusPar.UUID;
+				MainRFQSupplier = this.MainRFQSupplier.Create(NewParty); 
+			}
+		}
+		if (MainRFQSupplier.IsSet())
+		{
+			if (this.Supplier != MainRFQSupplier.PartyKey.PartyID.content)
+			{
+				MainRFQSupplier.PartyKey.PartyID.content = this.Supplier;
+				BusPar = BusinessPartner.Retrieve(this.Supplier);
+				if (BusPar.IsSet()) { MainRFQSupplier.PartyUUID = BusPar.UUID; }
+			}
+			MainRFQSupplier.Party = Party.Retrieve(MainRFQSupplier.PartyUUID);
+		}
+		if (MainRFQSupplier.Party.IsSet())
+		{
+			if (MainRFQSupplier.Party.Customer.IsSet())
+			{
+				var Supp = MainRFQSupplier.Party.Customer;
+				MainRFQSupplier.AddressSnapshot = Supp.AddressSnapshot;
+				var CurrCom = Supp.CurrentCommon;
+				if (this.SupplierName.IsInitial())
+				{
+					if (CurrCom.Name.GetFirst().IsSet())
+					{
+						var CurrCm = CurrCom.Name.GetFirst();
+						this.SupplierName = CurrCm.BusinessPartnerFormattedName;
+					}
+		
+				}
+				this.SupplierType = CurrCom.SupplierType;
+			}
+		}	
+		if (MainRFQSupplier.IsSet())
+		{
+			var Cust = Customer.Retrieve(MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros());
+			if (Cust.IsSet())
+			{
+				var PtyTmpl : elementsof RFQ.SalesTeam;
+				var PtyRole = "ZPRFQ";
+				foreach (var emp in Cust.CurrentEmployeeResponsible.Where(n => n.PartyRoleCode == PtyRole))
+				{
+					if (this.Party.Where(n => n.RoleCode == PtyRole && n.PartyUUID.content == emp.EmployeeUUID.content).Count().IsInitial())
+					{
+						PtyTmpl.Clear();
+						PtyTmpl.MainIndicator = emp.DefaultIndicator;
+						var Employee = emp.Employee;
+						if (Employee.IsSet())
+						{
+							var BusPar1 = Employee.BusinessPartnerSolutionExtensions;
+							if (BusPar1.IsSet())
+							{
+								PtyTmpl.PartyKey.PartyID.content = BusPar1.BusinessPartner.InternalID.RemoveLeadingZeros();
+								PtyTmpl.PartyUUID = BusPar1.BusinessPartner.UUID;
+								PtyTmpl.DeleteAllowed = true;
+								PtyTmpl.RoleCode = PtyRole;
+								if (this.ZLayoutOppt_SDK != "HM") // && this.Item.Where(n => n.MainItemRouting == true).GetFirst().ProductID.content != "CUSTOM_PROD")
+								{
+									var PtyCreated = this.SalesTeam.Create(PtyTmpl);
+									PtyCreated.Party = Party.Retrieve(BusPar1.BusinessPartner.UUID);
+									PtyCreated.AddressSnapshot = PtyCreated.Party.BusinessPartner.AddressSnapshot;
+								}
+								else
+								{
+									if (this.Item.Where(n => n.MainItemRouting == true).GetFirst().ProductID.content != "CUSTOM_PROD")
+									{
+										var PtyCreated = this.SalesTeam.Create(PtyTmpl);
+										PtyCreated.Party = Party.Retrieve(BusPar1.BusinessPartner.UUID);
+										PtyCreated.AddressSnapshot = PtyCreated.Party.BusinessPartner.AddressSnapshot;
+									}
+								}
+							}
+						}
+					}
+				}
+				
+			}
+		}
+	}
+	else
+	{
+		if (this.Supplier.IsInitial())
+		{
+			this.RfQRouted = "003";
+		}
+	}
+	// Marking RFQ as NPD RFQ 
+	if (this.ZLayoutOppt_SDK == "HM") //&& this.Item.Where(n => n.MainItemRouting == true).GetFirst().ProductID.content == "CUSTOM_PROD")
+	{
+		this.NPDRFQ = true;
+	}
+	else
+	{
+		this.NPDRFQ = false;
+	}
+	// If RfQ requires RDC we need RDC associate in RFQ
+	if (this.RDC_Indicator == true)
+	{
+		var PtyTmpl : elementsof RFQ.SalesTeam;
+		var PtyRole = "ZPRFQ";
+		var ConfigQry = CONFIG.QueryByElements;
+		var ConfigPrm = ConfigQry.CreateSelectionParams();
+		ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "CP", "RDC*PS*");
+		var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+		if (ConfigRst.Count() > 0)
+		{
+			foreach (var ConfigRstSingle in ConfigRst)
+			{
+				var query = BusinessPartner.QueryByIdentification;
+				var selectionParams = query.CreateSelectionParams();
+				// Set the ID of the Business Partner you want to retrieve
+				selectionParams.Add(query.InternalID, "I", "EQ", ConfigRstSingle.VALUE);
+				// Execute the query and return only the UUID
+				var resultData = query.ExecuteDataOnly(selectionParams);
+				if (resultData.Count() > 0)
+				{
+					var businessPartnerUUID = resultData.GetFirst().UUID;
+					var BPInternalID = resultData.GetFirst().InternalID.RemoveLeadingZeros();
+					PtyTmpl.PartyKey.PartyID.content = BPInternalID;
+					PtyTmpl.PartyUUID = businessPartnerUUID;
+					PtyTmpl.RoleCode = PtyRole;
+					PtyTmpl.DeleteAllowed = true;
+					var PtyCreated = this.SalesTeam.Create(PtyTmpl);
+					PtyCreated.Party = Party.Retrieve(businessPartnerUUID);
+					PtyCreated.AddressSnapshot = PtyCreated.Party.BusinessPartner.AddressSnapshot;
+				}
+			}
+		}
+	}
+
+}// Logic we want to run only on Change
+else
+{		//Change on RFQ Lets check Due Date
+		
+}
+// End of Set up RFQ On Creation, Trigger Data Replication and Routing. //->Starting line 30.
+// If there is only one supplier we need to make it main
+var allSuppliers = this.Party.Where(n=>n.RoleCode == "29");
+if(allSuppliers.Count() == 1){
+	foreach(var supp in  allSuppliers){
+		supp.MainIndicator = true;
+	}
+}
+
+//Deleting Pricing specialists based on deleted supplier
+var DelPty : PartyID.content;
+//if(this.oldRFQID.IsInitial()){
+while (!this.DeleteParty.IsInitial())
+{
+	var PosE = this.DeleteParty.Find(",");
+	DelPty.Clear();
+	if (!this.DeleteParty.IsInitial())
+	{
+		if (PosE > 0) { DelPty = this.DeleteParty.Substring(0, PosE); }
+		else { DelPty = this.DeleteParty; }
+	}
+	//var Pty = this.SalesTeam.Where(n => n.RoleCode == "ZPRFQ" && n.PartyKey.PartyID.content.RemoveLeadingZeros() == DelPty).GetFirst();
+	//if (Pty.IsSet()) Pty.Delete();
+	foreach (var Pty in this.SalesTeam.Where(n => n.RoleCode == "ZPRFQ" && n.PartyKey.PartyID.content.RemoveLeadingZeros() == DelPty))
+	{
+		if (Pty.IsSet()) Pty.Delete();
+	}
+
+	if (!this.DeleteParty.IsInitial())
+	{
+		this.DeleteParty = this.DeleteParty.TrimLeft(DelPty);
+		this.DeleteParty = this.DeleteParty.TrimLeft(",");
+	}
+}
+this.DeleteParty.Clear();
+//}
+// Status Change based on change performed 
+var currentUserRoles = Context.GetAssignedBusinessRoles();
+var hmRole = currentUserRoles.BusinessRoles.Where(n => n.content == "Z_SCM_REP" || n.content == "Z_SCM_REP_RESTRICTED");
+if (hmRole.Count() > 0)
+{
+	if (CreationDateTime != LastChangeDateTime) //Some one who is not sales, is saving after creation happened.
+	{
+		//Fetch Current User 
+		//var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+		if (Ident.IsSet())
+		{
+			if (Ident.Person.IsSet() && Ident.ID.content != "TSS.INTEGRATION")
+			{
+				// Setting Status based on Category purchaser or Supplier is there
+				if (this.ExternalUserStatusCode.content == "Z1" || this.ExternalUserStatusCode.content == "Z102")
+				{
+					if (this.MainRFQSupplier.IsSet())
+					{
+						if (this.ZLayoutOppt_SDK != "HM") //&& this.Item.Where(n => n.MainItemRouting == true).GetFirst().ProductID.content != "CUSTOM_PROD")
+						{	
+							if (!this.MainRFQSupplier.PartyKey.PartyID.IsInitial())
+							{
+								if (this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("E_") ||
+								   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("P_") ||
+								   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("A_") ||
+								   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("O_") ||
+								   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("H_") ||
+								   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("R_") ||
+								   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("U_") ||
+								   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("S_") ||
+								   this.MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros() == "1021659")
+								{
+									if (this.RFQType.content != "SRFQ")
+									{
+										this.ExternalUserStatusCode.content = "Z103";
+										this.RFQStatus.content = "Z103";
+										this.SystemStatus = "I1003";
+									}
+								}
+							}
+						}
+						else
+						{
+							if (this.Item.Where(n => n.MainItemRouting == true).GetFirst().ProductID.content != "CUSTOM_PROD")
+							{
+								if (!this.MainRFQSupplier.PartyKey.PartyID.IsInitial())
+								{
+									if (this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("E_") ||
+									   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("P_") ||
+									   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("A_") ||
+									   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("O_") ||
+									   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("H_") ||
+									   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("R_") ||
+									   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("U_") ||
+									   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("S_") ||
+									   this.MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros() == "1021659")
+									{
+										if (this.RFQType.content != "SRFQ")
+										{
+											this.ExternalUserStatusCode.content = "Z103";
+											this.RFQStatus.content = "Z103";
+											this.SystemStatus = "I1003";
+										}
+									}
+								}
+							}
+						}
+					}
+					if (this.ExternalUserStatusCode.content == "Z1")
+					{
+						//if(this.MainCategoryPurchaser.IsSet()){
+						//	if(this.MainCategoryPurchaser.PartyKey.PartyID.IsInitial()){
+						if (this.RFQType.content != "SRFQ")
+						{
+							this.ExternalUserStatusCode.content = "Z102";
+							this.RFQStatus.content = "Z102";
+							this.SystemStatus = "I1003";
+						}
+						//	}
+						//	}
+					}
+				}
+			}
+		}
+	}
+}
+// Check the Current state of Assignment or Un-Assignment
+//if(this.oldRFQID.IsInitial()){
+this.checkAssignment();
+
+// Add new note to the notes history
+if (!this.NewNote.IsInitial())
+{
+	var text : elementsof this.notes;
+	//text.Noteid = "ID1"; 
+	text.HistryNote = this.NewNote;
+	//var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+	if (Ident.IsSet())
+	{
+		var bpuuid = Ident.BusinessPartnerUUID;
+		text.ChangedBy = bpuuid;
+		var ChangingParty = Party.Retrieve(bpuuid);
+		if (ChangingParty.IsSet())
+		{
+			text.ChangedByName = ChangingParty.CurrentName.PartyFormattedName;
+		}
+		text.ChangedOn2 = Context.GetCurrentSystemDateTime().ConvertTimeZone("CET");
+	}
+	var createdNote = this.notes.Create(text);
+	this.NewNote.Clear();
+}
+//}
+// Check the E quote
+if (this.uploadEquote == true)
+{
+	//	this.uploadEquoteRFQ();
+	this.uploadEquoteRFQImproved();
+}
+//End of Checking E-Quote
+// Updating Parent Opportunity 
+// Main Opportunity Line item RFQ Status, Line item Supplier 
+
+if (this.ToOpportunitty.IsSet() && !this.ToQuote.IsSet())
+{
+	if (this.RFQType.content == "PRFQ")
+	{
+		var groupedItems;
+		if (!this.ParentOpportunityItemIDs.IsInitial())
+		{
+			groupedItems = StringFunctions.ZSTRING_QU(this.ParentOpportunityItemIDs, ",");
+		}
+		foreach (var groupedItem in groupedItems)
+		{
+			foreach (var mainOppItem in this.ToOpportunitty.Item.Where(n => n.ID == groupedItem))
+			{
+				if (mainOppItem.Custom_RFQ_ID.content.RemoveLeadingZeros() != this.ID.content.RemoveLeadingZeros())
+				{// Check if The Opportunity product line is disassociated
+					// than delete the line from RFQ 
+					var gettheItemTest = this.Item.Where(el => el.ParentOpportunityItemID == groupedItem).GetFirst();
+					if (!groupedItem.IsInitial())
+					{
+						if (this.oldRFQID.IsInitial())
+						{
+							this.Item.Where(el => el.ParentOpportunityItemID == groupedItem).GetFirst().Delete();
+							var updatedParentOppItems = this.ParentOpportunityItemIDs.ReplaceRegex(groupedItem, "");
+							updatedParentOppItems = updatedParentOppItems.ReplaceRegex(",,", ",");
+							this.ParentOpportunityItemIDs = updatedParentOppItems;
+						}
+					}
+				}
+				else
+				{
+					mainOppItem.RFQ_Status = this.RFQStatus.GetDescription();
+					// We need add cost to Opportunity Product
+					// atm we will add without mapping current item opp item = opp item
+					// Send Cost only if RFQ is Confirmed
+					if (this.RFQStatus.content == "Z5" && thisFromDB.RFQStatus.content != "Z5")
+					{
+						var item1 = this.Item.Where(n => n.ParentOpportunityItemID == mainOppItem.ID).GetFirst();
+						//if (!this.Item.Where(n => n.ParentOpportunityItemID == mainOppItem.ID).GetFirst().CostAmount.content.IsInitial())
+						//{			
+						mainOppItem.CostAmount.content = this.Item.Where(n => n.ParentOpportunityItemID == mainOppItem.ID).GetFirst().CostAmount.content;
+						mainOppItem.CostAmount.currencyCode = this.Item.Where(n => n.ParentOpportunityItemID == mainOppItem.ID).GetFirst().CostAmount.currencyCode;
+						mainOppItem.ZCostUnit_KUT = this.Item.Where(n => n.ParentOpportunityItemID == mainOppItem.ID).GetFirst().CostUnit;
+						mainOppItem.SuppExtID =  this.Item.Where(n => n.ParentOpportunityItemID == mainOppItem.ID).GetFirst().SupplierERPID;
+						//}
+					}
+					if (this.MainRFQSupplier.IsSet())
+					{
+						mainOppItem.Fcast_Supplier.content = this.MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros();
+						if(mainOppItem.SuppExtID.IsInitial()){
+							// Get External ID based on OOD
+
+								var query = Customer.QueryByIdentification;
+								var resultData;
+								// 2. Selection
+								var selectionParams = query.CreateSelectionParams();
+								selectionParams.Add(query.InternalID, "I", "EQ", this.MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros());
+								// Result
+								resultData = query.Execute(selectionParams).GetFirst();
+								if (resultData.IsSet())
+								{
+									// Fetch SAP Business System 
+
+									var queryforRS = CommunicationSystem.ParticipatingBusinessSystem.QueryByElements;
+									// 2. Selection
+									var selectionParamsRS = queryforRS.CreateSelectionParams();
+									selectionParamsRS.Add(queryforRS.ID.content, "I", "EQ", this.OOD_Routing.content);
+									// Result
+									var resultDataRS = queryforRS.ExecuteDataOnly(selectionParamsRS);
+									if (resultDataRS.Count() > 0)
+									{
+										var SAPUUID1 = resultDataRS.GetFirst();
+										var SUUID = SAPUUID1.UUID;
+										var obj = resultData.ObjectIdentifierMapping.Where(o => o.RemoteIdentifierDefiningSchemeCode == "918" && o.RemoteBusinessSystemUUID.content == SUUID.content);
+										if (obj.Count() > 0)
+										{
+											mainOppItem.SuppExtID = obj.GetFirst().RemoteObjectID.content;
+										}
+										else if (resultData.ObjectIdentifierMapping.Count() > 0)
+										{
+											mainOppItem.SuppExtID = resultData.ObjectIdentifierMapping.GetFirst().RemoteObjectID.content;
+										}
+									}
+	
+							}
+							//mainOppItem.SuppExtID = this.MainRFQSupplier.Party.
+						}
+
+						//mainOppItem.Fcast_SuplText = this.MainRFQSupplier.Party.CurrentName.PartyFormattedName.content;
+					}
+				}
+			}
+		}
+	}
+	if (this.RFQType.content == "SRFQ")
+	{
+		var groupedItems;
+		if (!this.ParentOpportunityItemIDs.IsInitial())
+		{
+			groupedItems = StringFunctions.ZSTRING_QU(this.ParentOpportunityItemIDs, ",");
+		}
+		foreach (var groupedItem in groupedItems)
+		{
+			foreach (var mainOppItem in this.ToOpportunitty.Item.Where(n => n.ID == groupedItem))
+			{
+				if (mainOppItem.RFQ_ID_SP.content.RemoveLeadingZeros() != this.ID.content.RemoveLeadingZeros())
+				{
+					var gettheItemTest = this.Item.Where(el => el.ParentOpportunityItemID == groupedItem).GetFirst();
+					if (!groupedItem.IsInitial())
+					{
+						if (this.oldRFQID.IsInitial())
+						{
+							this.Item.Where(el => el.ParentOpportunityItemID == groupedItem).GetFirst().Delete();
+							var updatedParentOppItems = this.ParentOpportunityItemIDs.ReplaceRegex(groupedItem, "");
+							updatedParentOppItems = updatedParentOppItems.ReplaceRegex(",,", ",");
+							this.ParentOpportunityItemIDs = updatedParentOppItems;
+						}
+					}
+				}
+				else
+				{
+					mainOppItem.RFQ_Status_SP = this.RFQStatus.GetDescription();
+					mainOppItem.ServiceRFQStatus = this.RFQStatus.GetDescription();
+				}
+			}
+		}
+	}
+}
+//Start Of Quote to RFQ
+else if (this.ToQuote.IsSet())
+{
+	if (this.RFQType.content == "PRFQ")
+	{
+		var groupedItems;
+		if (!this.ParentQuoteIDItemIDsRoot.IsInitial())
+		{
+			groupedItems = StringFunctions.ZSTRING_QU(this.ParentQuoteIDItemIDsRoot, ",");
+		}
+		foreach (var groupedItem in groupedItems)
+		{
+			foreach (var mainQutItem in this.ToQuote.Item.Where(n => n.ID == groupedItem))
+			{
+				if (mainQutItem.RFQ_ID.content.RemoveLeadingZeros() != this.ID.content.RemoveLeadingZeros())
+				{// Check if The Opportunity product line is disassociated
+					// than delete the line from RFQ 
+					var gettheItemTest = this.Item.Where(el => el.ParentQuoteItemID == groupedItem).GetFirst();
+					if (!groupedItem.IsInitial())
+					{
+						if (this.oldRFQID.IsInitial())
+						{
+							this.Item.Where(el => el.ParentQuoteItemID == groupedItem).GetFirst().Delete();
+							var updatedParentQutItems = this.ParentQuoteIDItemIDsRoot.ReplaceRegex(groupedItem, "");
+							updatedParentQutItems = updatedParentQutItems.ReplaceRegex(",,", ",");
+							this.ParentQuoteIDItemIDsRoot = updatedParentQutItems;
+						}
+					}
+				}
+				else
+				{
+					mainQutItem.RFQ_Status = this.RFQStatus.GetDescription();
+					// We need add cost to Quote Product
+					// atm we will add without mapping current item opp item = opp item
+					var item1 = this.Item.Where(n => n.ParentQuoteItemID == mainQutItem.ID).GetFirst();
+					if (this.RFQStatus.content == "Z5" && thisFromDB.RFQStatus.content != "Z5")
+					{
+						mainQutItem.CostAmount.content = this.Item.Where(n => n.ParentQuoteItemID == mainQutItem.ID).GetFirst().CostAmount.content;
+						mainQutItem.CostAmount.currencyCode = this.Item.Where(n => n.ParentQuoteItemID == mainQutItem.ID).GetFirst().CostAmount.currencyCode;
+						if(this.Item.Where(n => n.ParentOpportunityItemID == mainQutItem.ID).Count() > 0)
+						mainQutItem.SuppExtID =  this.Item.Where(n => n.ParentOpportunityItemID == mainQutItem.ID).GetFirst().SupplierERPID;
+					}
+					if (this.MainRFQSupplier.IsSet())
+					{
+						mainQutItem.Fcast_Supplier.content = this.MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros();
+						//mainOppItem.Fcast_SuplText = this.MainRFQSupplier.Party.CurrentName.PartyFormattedName.content;
+						//if(mainQutItem.SuppExtID.IsInitial()){
+							// Get External ID based on OOD
+
+								var query = Customer.QueryByIdentification;
+								var resultData;
+								// 2. Selection
+								var selectionParams = query.CreateSelectionParams();
+								selectionParams.Add(query.InternalID, "I", "EQ", this.MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros());
+								// Result
+								resultData = query.Execute(selectionParams).GetFirst();
+								if (resultData.IsSet())
+								{
+									// Fetch SAP Business System 
+
+									var queryforRS = CommunicationSystem.ParticipatingBusinessSystem.QueryByElements;
+									// 2. Selection
+									var selectionParamsRS = queryforRS.CreateSelectionParams();
+									selectionParamsRS.Add(queryforRS.ID.content, "I", "EQ", this.OOD_Routing.content);
+									// Result
+									var resultDataRS = queryforRS.ExecuteDataOnly(selectionParamsRS);
+									if (resultDataRS.Count() > 0)
+									{
+										var SAPUUID1 = resultDataRS.GetFirst();
+										var SUUID = SAPUUID1.UUID;
+										var obj = resultData.ObjectIdentifierMapping.Where(o => o.RemoteIdentifierDefiningSchemeCode == "918" && o.RemoteBusinessSystemUUID.content == SUUID.content);
+										if (obj.Count() > 0)
+										{
+											mainQutItem.SuppExtID = obj.GetFirst().RemoteObjectID.content;
+										}
+										else if (resultData.ObjectIdentifierMapping.Count() > 0)
+										{
+											mainQutItem.SuppExtID = resultData.ObjectIdentifierMapping.GetFirst().RemoteObjectID.content;
+										}
+									}
+	
+							//}
+							//mainOppItem.SuppExtID = this.MainRFQSupplier.Party.
+						}
+
+					}
+				}
+			}
+		}
+	}
+
+}
+//End Of Quote to RFQ
+// Add Supplier party on header level involved parties Above code some how adds on party level from Oppi so no need to manully do it here
+if (this.ToOpportunitty.IsSet())
+{	// Lets all get the Contact person jobtitle which is very complex in OData
+	if (this.ToOpportunitty.ProspectParty.MainPartyContactParty.IsSet())
+	{
+		if (this.ToOpportunitty.ProspectParty.MainPartyContactParty.BusinessPartner.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.IsSet())
+		{
+			if (this.ToOpportunitty.ProspectParty.MainPartyContactParty.BusinessPartner.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.IsSet())
+			{
+				if (this.ToOpportunitty.ProspectParty.MainPartyContactParty.BusinessPartner.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.DefaultWorkplaceRepresentation.IsSet())
+				{
+					this.ContactJobtitile = this.ToOpportunitty.ProspectParty.MainPartyContactParty.BusinessPartner.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.DefaultWorkplaceRepresentation.FunctionalTitleName;
+				}
+			}
+		}
+	}
+	// Poppulate Email Transient Fields so we can mail with all the Information
+	this.RFQMaterial_text.Clear();
+	this.RFQProductCateg.Clear();
+	this.RFQMatType_text.Clear();
+	this.RFQMaterialcode_text.Clear();
+	this.RFQMaterialQuan_text.Clear();
+	this.RFQMaterialInsideDia_text.Clear();
+	this.RFQMaterialWidth_text.Clear();
+	this.RFQMaterialThickness_text.Clear();
+	this.RFQMaterialLength_text.Clear();
+	this.RFQProductShore.Clear();
+	this.RFQLotSize.Clear();
+	foreach (var itm in this.Item.Where(n => n.MainItemRouting == true))
+	{
+		if (itm.ProductID.content == "CUSTOM_PROD")
+		{
+			if (itm.ItemIDCustom.content.IsInitial())
+			{
+				this.RFQMaterial_text = "CUSTOM_PROD " + itm.ProductDescription.content;
+			}
+			else
+			{
+				this.RFQMaterial_text = itm.ItemIDCustom.content + " " + itm.ProductDescription.content;
+			}
+		}
+		else
+		{
+			this.RFQMaterial_text = itm.ProductID.content;
+		}	
+
+		this.RFQProductCateg = itm.ProductCategoryInternalID + " - " + itm.ProductCategoryDescription; 
+	
+		this.RFQMatType_text = itm.MaterialType.content; 
+		if (this.RFQMatType_text.IsInitial()) { this.RFQMatType_text = "-"; }
+
+		this.RFQMaterialcode_text = itm.Mat_Code; 
+		if (this.RFQMaterialcode_text.IsInitial()) { this.RFQMaterialcode_text = "-"; }
+
+		this.RFQMaterialQuan_text = itm.ExpectedAnnualQuantity.content.RoundToString(0) + " " + itm.ExpectedAnnualQuantity.unitCode.GetDescription();
+		
+		if (!itm.In_Diam.IsInitial())
+		{
+			this.RFQMaterialInsideDia_text = "Inside Dia: " + itm.In_Diam.RoundToString(2); if (!itm.Out_Diam.IsInitial()) { this.RFQMaterialInsideDia_text = this.RFQMaterialInsideDia_text + "," + "OutSide Dia: " + itm.Out_Diam.RoundToString(2); }
+		}
+		else
+		{
+			if (!itm.Out_Diam.IsInitial()) { this.RFQMaterialInsideDia_text = "OutSide Dia: " + itm.Out_Diam.RoundToString(2); }
+		}
+		if (itm.In_Diam.IsInitial() && itm.Out_Diam.IsInitial()) { this.RFQMaterialInsideDia_text = "-"; }
+		if (!itm.Width.IsInitial()) { this.RFQMaterialWidth_text = itm.Width.ToString(); }
+		else { this.RFQMaterialWidth_text = "-"; }
+		if (!itm.Thickness.IsInitial()) { this.RFQMaterialThickness_text = itm.Thickness.ToString(); }
+		else { this.RFQMaterialThickness_text = "-"; }
+		if (!itm.Length.IsInitial()) { this.RFQMaterialLength_text = itm.Length.ToString(); }
+		else { this.RFQMaterialLength_text = "-"; }
+		if (!itm.Shore.IsInitial()) { this.RFQProductShore = itm.Shore; }
+		else { this.RFQProductShore = "-"; }
+		if (!itm.LotSize.content.IsInitial()) { this.RFQLotSize = itm.LotSize.content.RoundToString(0) + " " + itm.LotSize.unitCode.GetDescription(); }
+		// We need to get the Forecasting out from this
+		var OppiItem = this.ToOpportunitty.Item.Where(n => n.ID.RemoveLeadingZeros() == itm.ParentOpportunityItemID.RemoveLeadingZeros()).GetFirst();
+		if (OppiItem.IsSet())
+		{
+			this.Year1Quan = OppiItem.ExpectedAnnualQuantity;
+			this.Year2Quan = OppiItem.ForecastYear2Quan;
+			this.Year3uan = OppiItem.ForecastYear3Quan;
+			this.Year4Quan = OppiItem.ForecastYear4Quan;
+			this.Year5Quan = OppiItem.ForecastYear5Quan;
+		}
+	}
+	this.RFQtextpreview.Clear();
+	this.RFQAlltextpreview.Clear();
+	if (this.notes.Count() > 0)
+	{
+		foreach (var txt in this.notes)
+		{
+			if (!txt.HistryNote.IsInitial())
+			{
+				if (!txt.ChangedByName.IsInitial())
+				{
+					this.RFQAlltextpreview = this.RFQAlltextpreview +  "\r\nNote From: " + txt.ChangedByName.content + "\r\n"; //"<br><strong>Note From: " + txt.ChangedByName.content + "</strong> <br>";
+				}
+					this.RFQAlltextpreview = this.RFQAlltextpreview + "\r\n" + txt.HistryNote;		//this.RFQAlltextpreview = this.RFQAlltextpreview + "<br>" + txt.HistryNote.Replace("\n", "<br>");	
+				}
+		}
+		var getLatestNote = this.notes.OrderByDescending(n => n.ChangedOn2.content).GetFirst();
+		if (getLatestNote.IsSet())
+		{
+			this.RFQtextpreview = "<br><strong>Note From: " + getLatestNote.ChangedByName.content + "</strong> <br>";
+			this.RFQtextpreview = this.RFQtextpreview + "<br>" + getLatestNote.HistryNote.Replace("\n", "<br>");
+		}
+	}
+}
+// Adding Last Changed by Name because OWL is Stupid
+this.LastChangedByName = this.SAP_LastChangeIdentity.FormattedName;
+if (this.CreatedBy.IsInitial()) { this.CreatedBy = this.SAP_CreationIdentity.FormattedName; }
+// End of Poppulating Email Transient Fields so we can mail with all the Information
+
+
+var Listofattachment : elementsof RFQ.ListofAttachments;
+// Check Count of attachments
+var count = this.Attachments.DocumentList.Count();
+if (count > 0)
+{
+	this.NoOfAttachments = count;
+	foreach (var atc in this.Attachments.DocumentList)
+	{
+		//check if this attachment file exist in list of attachments
+		var getuuidattc = this.ListofAttachments.Where(n => n.UUID.content == atc.UUID.content).GetFirst();
+		if (getuuidattc.IsSet())
+		{
+		}
+		else
+		{
+			Listofattachment.fileName = atc.Name;
+			Listofattachment.UUID = atc.UUID;
+			this.ListofAttachments.Create(Listofattachment);
+		}
+		//Listofattachment.mimeType = attchments.MIMECod;	//attchments.UU
+	}
+}
+else
+{
+	this.NoOfAttachments.Clear();
+	this.ListofAttachments.Delete();
+} 
+// now lets check if List needs cleansing
+if (this.ListofAttachments.Count() > 0)
+{
+	foreach (var listatc in this.ListofAttachments)
+	{
+		if (this.Attachments.DocumentList.Where(n => n.UUID.content == listatc.UUID.content).Count() > 0)
+		{
+		}
+		else
+		{
+			listatc.Delete();
+		}
+	}
+}
+
+
+
+// use Quan Break
+//foreach(var QB in this.Item.GetFirst().QuantityBreaks.OrderBy(n=>n.BaseQuantity.content)){
+foreach (var item in this.Item)
+{
+	if (this.RDC_Indicator == false)
+	{
+		item.RDCQ = "00";
+	}
+	if (this.RDC_Indicator == true)
+	{
+		item.RDCQ = "01";
+	}
+	if (item.QuantityBreaks.Count() > 0)
+	{
+		var QBs = item.QuantityBreaks.Where(n => n.BaseQuantity.content <= item.Quantity.content);
+		if (QBs.Count() > 0)
+		{
+			var QB = QBs.OrderBy(n => n.BaseQuantity.content).GetLast();
+			if (QB.IsSet())
+			{
+				item.CostAmount.content = QB.Cost.content;
+				item.CostAmount.currencyCode = QB.Cost.currencyCode;
+				item.SupplierLeadTime = QB.SupplierLeadTime;
+				item.Lead_Time =  CalculationLib.calcToWeekText(item.SupplierLeadTime.RoundToString(0));
+				item.SupplierERPID = QB.SupplierERPID;
+			}
+		}
+	}
+
+	// Item Cost
+	if (!item.CostAmount.IsInitial())
+	{
+		item.ItemCost.currencyCode = item.CostAmount.currencyCode;
+		item.ItemCost.content = item.Quantity.content * item.CostAmount.content;
+		if (item.CostUnit.content > 0)
+		{
+			item.ItemCost.content = item.ItemCost.content / item.CostUnit.content;
+		}
+	}
+}
+
+// Check Count of Products
+count = this.Item.Count();
+if (count > 0)
+{
+	this.NoOfProducts = count;
+}
+else
+{
+	this.NoOfProducts.Clear();
+}
+
+
+// Update UUID fields for mails
+if (MainRFQSupplier.IsSet())
+{
+	if (this.SupplierUUID.content != MainRFQSupplier.PartyUUID.content)
+	{
+		this.SupplierUUID = MainRFQSupplier.PartyUUID;
+		this.Supplier = MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros();
+		if (MainRFQSupplier.AddressSnapshot.IsSet())
+		{
+			if (MainRFQSupplier.AddressSnapshot.DisplayName.Count() > 0)
+			{
+				if (MainRFQSupplier.AddressSnapshot.DisplayName.GetFirst().IsSet())
+				{
+					this.SupplierName = MainRFQSupplier.AddressSnapshot.DisplayName.GetFirst().FormattedName.content;
+				}
+			}
+		}
+		if (CreationDateTime != LastChangeDateTime) // We dont want this flag for Create
+		{
+			this.isSupplierChanged = true;
+		}
+	}
+	else
+	{
+		this.isSupplierChanged = false;
+	}
+}
+
+if (!this.GetObjectNodeReference().IsInitial())
+{
+	if (this.UUID.IsInitial())
+	{
+		this.UUID = this.GetObjectNodeReference().UUID; 
+	}
+}
+
+if (this.ReqtUUID.IsInitial())
+{
+	if (RFQRequestorParty.IsSet())
+	{
+		this.ReqtUUID = RFQRequestorParty.PartyUUID;
+	}
+	else
+	{
+		foreach (var empResp in this.SalesTeam.Where(n => n.RoleCode == "ZRFQR" && n.MainIndicator == true))
+		{
+			this.ReqtUUID = empResp.PartyUUID;
+		}
+	}
+}
+
+if (this.MainCategoryPurchaser.IsSet())
+{
+	if (this.CategoryPurchaserUUID.content != this.MainCategoryPurchaser.PartyUUID.content)
+	{
+		this.CategoryPurchaserUUID = this.MainCategoryPurchaser.PartyUUID;
+		var employeeParty = Employee.Retrieve(this.CategoryPurchaserUUID);
+		if (this.MainCategoryPurchaser.Party.IsSet())
+		{
+			this.CategoryPurchaserName = this.MainCategoryPurchaser.Party.CurrentName.PartyFormattedName.content;
+			if (employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.Count() > 0)
+			{
+				if (employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.Count() > 0)
+				{
+					this.CategoryPurchaserEmail.content = employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.GetFirst().URI.content;
+				}
+				if (employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultMobilePhone.Count() > 0)
+				{
+					this.CategoryPurchaserTel = employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultMobilePhone.GetFirst().FormattedNumberDescription;
+				}
+				if (this.CategoryPurchaserTel.IsInitial())
+				{
+					if (employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultConventionalPhone.Count() > 0)
+					{
+						this.CategoryPurchaserTel = employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultConventionalPhone.GetFirst().FormattedNumberDescription;
+					}
+				}
+			}
+		}
+	}
+	else
+	{
+		if (this.MainCategoryPurchaser.Party.IsSet())
+		{
+			this.CategoryPurchaserName = this.MainCategoryPurchaser.Party.CurrentName.PartyFormattedName.content;
+			var employeeParty = Employee.Retrieve(this.CategoryPurchaserUUID);
+
+			if (employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.Count() > 0)
+			{
+				if (employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.Count() > 0)
+				{
+					this.CategoryPurchaserEmail.content = employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.GetFirst().URI.content;
+				}
+				if (employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultMobilePhone.Count() > 0)
+				{
+					this.CategoryPurchaserTel = employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultMobilePhone.GetFirst().FormattedNumberDescription;
+				}
+				if (this.CategoryPurchaserTel.IsInitial())
+				{
+					if (employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultConventionalPhone.Count() > 0)
+					{
+						this.CategoryPurchaserTel = employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultConventionalPhone.GetFirst().FormattedNumberDescription;
+					}
+				}
+			}
+		}
+	}
+}
+else
+{
+	foreach (var empResp in this.SalesTeam.Where(n => n.RoleCode == "ZCATPURCH" && n.MainIndicator == true))
+	{
+		this.CategoryPurchaser = empResp.PartyKey.PartyID.content.RemoveLeadingZeros();
+		this.CategoryPurchaserName = empResp.Party.CurrentName.PartyFormattedName.content;
+		this.CategoryPurchaserUUID = empResp.PartyUUID;
+		var employeeParty = Employee.Retrieve(this.CategoryPurchaserUUID);
+
+		if (employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.Count() > 0)
+		{
+			if (employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.Count() > 0)
+			{
+				this.CategoryPurchaserEmail.content = employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.GetFirst().URI.content;
+			}
+			if (employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultMobilePhone.Count() > 0)
+			{
+				this.CategoryPurchaserTel = employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultMobilePhone.GetFirst().FormattedNumberDescription;
+			}
+			if (this.CategoryPurchaserTel.IsInitial())
+			{
+				if (employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultConventionalPhone.Count() > 0)
+				{
+					this.CategoryPurchaserTel = employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultConventionalPhone.GetFirst().FormattedNumberDescription;
+				}
+			}
+		}
+	}
+}
+
+
+// Set up Owner - Main Employee Resp. somehow valuation not working hence writing below logic
+foreach (var empResp in this.SalesTeam.Where(n => n.RoleCode == "39" && n.MainIndicator == true))
+{
+	this.Owner = empResp.PartyKey.PartyID.content.RemoveLeadingZeros();
+	if (empResp.Party.IsSet())
+	{
+		this.OwnerName = empResp.Party.CurrentName.PartyFormattedName.content;
+	}
+	this.OwnerUUID = empResp.PartyUUID;
+	 
+}
+var i = 0;
+this.PricingSpecialitsUUIDs.Delete();
+var PricSplsUUID : elementsof RFQ.PricingSpecialitsUUIDs;
+foreach (var empResp in this.SalesTeam.Where(n => n.RoleCode == "ZPRFQ"))
+{ //&& n.MainIndicator == true)){
+	i = i + 1;
+	PricSplsUUID.PartyUUID = empResp.PartyUUID;
+	this.PricingSpecialitsUUIDs.Create(PricSplsUUID);
+	if (empResp.MainIndicator == true)
+	{
+		this.MainPricingSplUUID = PricSplsUUID.PartyUUID;
+	}
+	if (this.MainPricingSplUUID.IsInitial())
+	{
+		var ConfigQry = CONFIG.QueryByElements;
+		var ConfigPrm = ConfigQry.CreateSelectionParams();
+		ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "DUMMY_CP");
+		var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+		var BP = BusinessPartner.Retrieve(ConfigRst.GetFirst().VALUE);
+		this.MainPricingSplUUID = BP.UUID;
+	}
+	if (i == 1)
+	{
+		this.PricingSplUUID1 = empResp.PartyUUID;
+	}
+	if (i == 2)
+	{
+		this.PricingSplUUID2 = empResp.PartyUUID;
+	}
+	if (i == 3)
+	{
+		this.PricingSplUUID3 = empResp.PartyUUID;
+	}
+	if (i == 4)
+	{
+		this.PricingSplUUID4 = empResp.PartyUUID;
+	}
+	if (i == 5)
+	{
+		this.PricingSplUUID5 = empResp.PartyUUID;
+	}
+}
+
+
+
+if (thisFromDB.ExternalUserStatusCode.content == "Z9")
+{ // Update on Supplier on vacation
+	this.rfqForward();
+}
+// Set up Status change and Supplier assignment tracking 
+var StatusChange : elementsof RFQ.StatusChangesTracking;
+if (thisFromDB.IsInitial())
+{
+	StatusChange.ChangedBy = this.SAP_LastChangeIdentity.UUID;
+	StatusChange.ChangedByName.content = this.LastChangedByName;
+	
+	/*with daylight savings OFF
+	StatusChange.ChangedOn = this.SAP_SystemAdministrativeData.LastChangeDateTime.ConvertToLocalDateTime();
+	var test1 = StatusChange.ChangedOn.content.ToString();
+	var test3 = this.RFQRecievedManual_Local.timeZoneCode;
+	var test4 = LocalDateTime.ParseFromString(test1 + " " + test3);
+	var test6 = test4.ConvertToGlobalDateTime();
+	var test5 = test4.ConvertTimeZone("UTC");
+
+	//StatusChange.ChangedOnUTC = StatusChange.ChangedOn.ConvertTimeZone("UTC");
+	StatusChange.ChangedOnUTC = test5;
+	*/
+	//StatusChange.ChangedOn = this.SAP_SystemAdministrativeData.LastChangeDateTime.ConvertToLocalDateTime();
+	StatusChange.ChangedOnUTC = Context.GetCurrentSystemDateTime().ConvertTimeZone("UTC");
+	StatusChange.ChangedOn = this.SAP_SystemAdministrativeData.LastChangeDateTime.ConvertToLocalDateTime();
+	StatusChange.ChangedOn_date =  this.SAP_SystemAdministrativeData.LastChangeDateTime.ConvertToDate();
+	StatusChange.newStaus = this.ExternalUserStatusCode;
+	StatusChange.newStatusDesc = this.RFQStatus.GetDescription();
+	StatusChange.SupplierAssignedNEW = this.Supplier;
+	this.StatusChangesTracking.Create(StatusChange);
+	this.RFQStatus_Desc = this.RFQStatus.GetDescription();
+	this.CreatedOn_date = this.SAP_SystemAdministrativeData.CreationDateTime.ConvertToDate();
+}
+else
+{
+	if (this.ExternalUserStatusCode.content != thisFromDB.ExternalUserStatusCode.content || this.Supplier != thisFromDB.Supplier)
+	{
+		StatusChange.ChangedBy = this.SAP_LastChangeIdentity.UUID;
+		StatusChange.ChangedByName.content = this.LastChangedByName;
+		/* with daylight savings OFF
+		StatusChange.ChangedOn = this.SAP_SystemAdministrativeData.LastChangeDateTime.ConvertToLocalDateTime();
+		var test1 = StatusChange.ChangedOn.content.ToString();
+		var test3 = this.RFQRecievedManual_Local.timeZoneCode;
+		var test4 = LocalDateTime.ParseFromString(test1 + " " + test3);
+		var test6 = test4.ConvertToGlobalDateTime();
+		var test5 = test4.ConvertTimeZone("UTC");
+
+		//StatusChange.ChangedOnUTC = StatusChange.ChangedOn.ConvertTimeZone("UTC");
+		StatusChange.ChangedOnUTC = test5;
+		*/
+		//StatusChange.ChangedOn = this.SAP_SystemAdministrativeData.LastChangeDateTime.ConvertToLocalDateTime();
+		StatusChange.ChangedOnUTC = Context.GetCurrentSystemDateTime().ConvertTimeZone("UTC");
+		StatusChange.ChangedOn = this.SAP_SystemAdministrativeData.LastChangeDateTime.ConvertToLocalDateTime();
+		StatusChange.ChangedOn_date =  this.SAP_SystemAdministrativeData.LastChangeDateTime.ConvertToDate();
+
+		StatusChange.newStaus = this.ExternalUserStatusCode;
+		StatusChange.newStatusDesc = this.RFQStatus.GetDescription();
+		StatusChange.oldStatus = thisFromDB.ExternalUserStatusCode;
+		StatusChange.oldstatusDesc = thisFromDB.RFQStatus.GetDescription();
+		StatusChange.SupplierAssignedNEW = this.Supplier;
+		StatusChange.SupplierAssignedOLD = thisFromDB.Supplier;
+		this.StatusChangesTracking.Create(StatusChange);
+		this.RFQStatus_Desc = this.RFQStatus.GetDescription();
+		if (this.ExternalUserStatusCode.content == "Z5" || this.ExternalUserStatusCode.content == "Z6")
+		{
+			this.RFQConfirmedOn_ClosedDate = this.SAP_SystemAdministrativeData.LastChangeDateTime.ConvertToDate();
+		}
+		else
+		{
+			this.RFQConfirmedOn_ClosedDate.Clear();
+		}
+	}
+}
+this.ChangedOn_date = this.SAP_SystemAdministrativeData.LastChangeDateTime.ConvertToDate();
+if (this.ToOpportunitty.IsSet() && !this.ToQuote.IsSet())
+{
+	if (this.ToOpportunitty.SalesAndServiceBusinessArea.IsSet())
+	{
+		this.OrgID = this.ToOpportunitty.SalesAndServiceBusinessArea.SalesOrganisationID;
+		if (this.ToOpportunitty.SalesAndServiceBusinessArea.SalesOrganisationV1.IsSet())
+		{
+			if (this.ToOpportunitty.SalesAndServiceBusinessArea.SalesOrganisationV1.NameAndAddress.Count() > 0)
+			{
+				if (this.ToOpportunitty.SalesAndServiceBusinessArea.SalesOrganisationV1.NameAndAddress.GetFirst().IsSet())
+				{
+					this.OrgName = this.ToOpportunitty.SalesAndServiceBusinessArea.SalesOrganisationV1.NameAndAddress.GetFirst().Name;
+				}
+			}
+		}
+		this.TerrID = this.ToOpportunitty.SalesAndServiceBusinessArea.SalesTerritoryID;
+		if (this.ToOpportunitty.SalesAndServiceBusinessArea.SalesTerritory.IsSet())
+		{
+			this.TerrName = this.ToOpportunitty.SalesAndServiceBusinessArea.SalesTerritory.Name;
+		}
+	}
+}
+else if (this.ToQuote.IsSet())
+{
+	if (this.ToQuote.SalesAndServiceBusinessArea.IsSet())
+	{
+		this.OrgID = this.ToQuote.SalesAndServiceBusinessArea.SalesOrganisationID;
+		if (this.ToQuote.SalesAndServiceBusinessArea.SalesOrganisation_V1.IsSet())
+		{
+			if (this.ToQuote.SalesAndServiceBusinessArea.SalesOrganisation_V1.NameAndAddress.Count() > 0)
+			{
+				if (this.ToQuote.SalesAndServiceBusinessArea.SalesOrganisation_V1.NameAndAddress.GetFirst().IsSet())
+				{
+					this.OrgName = this.ToQuote.SalesAndServiceBusinessArea.SalesOrganisation_V1.NameAndAddress.GetFirst().Name;
+				}
+			}
+		}
+		this.TerrID = this.ToQuote.SalesAndServiceBusinessArea.SalesTerritoryID;
+		/*
+		if (this.ToQuote.SalesAndServiceBusinessArea.  .IsSet())
+		{
+			this.TerrName = this.ToQuote.SalesAndServiceBusinessArea.SalesTerritory.Name;
+		}
+		*/
+	}
+}
+
+// Poppulating Dummy UUIDs
+
+var ConfigQry = CONFIG.QueryByElements;
+var ConfigPrm = ConfigQry.CreateSelectionParams();
+ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "DUMMY_CP");
+var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+var BP = BusinessPartner.Retrieve(ConfigRst.GetFirst().VALUE);
+var ZcountPS = this.SalesTeam.Where(n => n.RoleCode == "ZPRFQ" && n.MainIndicator == true);
+if (ZcountPS.Count() == 0)
+{
+	this.PricingSplUUID1 = BP.UUID;
+	this.PricingSplUUID2 = BP.UUID;
+	this.PricingSplUUID3 = BP.UUID;
+	this.PricingSplUUID4 = BP.UUID;
+	this.PricingSplUUID5 = BP.UUID;
+}
+else { }
+//this.MainPricingSplUUID = BP.UUID;
+if (this.PricingSplUUID1.IsInitial())
+{
+	this.PricingSplUUID1 = BP.UUID;
+}
+if (this.PricingSplUUID2.IsInitial())
+{
+	this.PricingSplUUID2 = BP.UUID;
+}
+if (this.PricingSplUUID3.IsInitial())
+{
+	this.PricingSplUUID3 = BP.UUID;
+}
+if (this.PricingSplUUID4.IsInitial())
+{
+	this.PricingSplUUID4 = BP.UUID;
+}
+if (this.PricingSplUUID5.IsInitial())
+{
+	this.PricingSplUUID5 = BP.UUID;
+}
+
+
+ConfigQry = CONFIG.QueryByElements;
+ConfigPrm = ConfigQry.CreateSelectionParams();
+ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "DUMMY_CP");
+ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+BP = BusinessPartner.Retrieve(ConfigRst.GetFirst().VALUE);
+var ZcountSP = this.SalesTeam.Where(n => n.RoleCode == "ZSPLU" && n.MainIndicator == true);
+if (ZcountSP.Count() == 0)
+{
+	this.ServicePLUSUUID1 = BP.UUID;
+	this.ServicePLUSUUID2 = BP.UUID;
+	this.ServicePLUSUUID3 = BP.UUID;
+	this.ServicePLUSUUID4 = BP.UUID;
+	this.ServicePLUSUUID5 = BP.UUID;
+}
+else { }
+//this.MainPricingSplUUID = BP.UUID;
+if (this.ServicePLUSUUID1.IsInitial())
+{
+	this.ServicePLUSUUID1 = BP.UUID;
+}
+if (this.ServicePLUSUUID2.IsInitial())
+{
+	this.ServicePLUSUUID2 = BP.UUID;
+}
+if (this.ServicePLUSUUID3.IsInitial())
+{
+	this.ServicePLUSUUID3 = BP.UUID;
+}
+if (this.ServicePLUSUUID4.IsInitial())
+{
+	this.ServicePLUSUUID4 = BP.UUID;
+}
+if (this.ServicePLUSUUID5.IsInitial())
+{
+	this.ServicePLUSUUID5 = BP.UUID;
+}
+
+var ZcountCP = this.SalesTeam.Where(n => n.RoleCode == "ZCATPURCH" && n.MainIndicator == true);
+if (ZcountCP.Count() == 0)
+{
+	this.CategoryPurchaserUUID = BP.UUID;
+}
+
+var ZcountZINSS = this.SalesTeam.Where(n => n.RoleCode == "ZINSS" && n.MainIndicator == true);
+if (ZcountZINSS.Count() > 0)
+{
+	var insideSales = ZcountZINSS.GetFirst();
+	this.ZINSSUUID = insideSales.PartyUUID;
+	this.ZINSSNAME = insideSales.Party.CurrentName.PartyFormattedName.content;
+	
+}
+else
+{
+	this.ZINSSUUID = BP.UUID;
+}
+
+var ZcountZOUTS = this.SalesTeam.Where(n => n.RoleCode == "ZOUTS" && n.MainIndicator == true);
+if (ZcountZOUTS.Count() > 0)
+{
+	var outsideSales = ZcountZOUTS.GetFirst();
+	this.ZOUTSUUID = outsideSales.PartyUUID;
+	this.ZOUTNAME = outsideSales.Party.CurrentName.PartyFormattedName.content;
+}
+else
+{
+	this.ZOUTSUUID = BP.UUID;
+}
+
+var ZcountZAPPI = this.SalesTeam.Where(n => n.RoleCode == "ZAPPI" && n.MainIndicator == true);
+if (ZcountZAPPI.Count() > 0)
+{
+	var appliengr = ZcountZAPPI.GetFirst();
+	this.ZAPPIUUID = appliengr.PartyUUID;
+}
+else
+{
+	this.ZAPPIUUID = BP.UUID;
+}
+
+var ZcountZADDS = this.SalesTeam.Where(n => n.RoleCode == "ZADDS" && n.MainIndicator == true);
+if (ZcountZADDS.Count() > 0)
+{
+	var additional = ZcountZADDS.GetFirst();
+	this.ZADDSUUID = additional.PartyUUID;
+}
+else
+{
+	this.ZADDSUUID = BP.UUID;
+}
+if (this.SupplierUUID.IsInitial())
+{
+	this.SupplierUUID = BP.UUID;
+	this.isSupplierChanged = false;
+}
+
+
+// Checking NPD Team Member Assignment 
+foreach (var NPDmember in this.NPDTeam)
+{
+	var assignmentCheck = this.SalesTeam.Where(n => n.RoleCode == NPDmember.RoleCode && n.PartyKey.PartyID.content == NPDmember.PartyKey.PartyID.content);
+	if (assignmentCheck.Count() > 0)
+	{
+		NPDmember.DeleteAllowed = true;
+	}
+	else
+	{
+		NPDmember.DeleteAllowed = false;
+	}
+}
+
+// Checking SP Team Member Assignment
+foreach (var SPmember in this.SPTeam)
+{
+	var assignmentCheck = this.SalesTeam.Where(n => n.RoleCode == SPmember.RoleCode && n.PartyKey.PartyID.content == SPmember.PartyKey.PartyID.content);
+	if (assignmentCheck.Count() > 0)
+	{
+		SPmember.DeleteAllowed = true;
+	}
+	else
+	{
+		SPmember.DeleteAllowed = false;
+	}
+}
+// Add RDC Team membe
+ConfigRst.Clear();
+if (this.RDC_Indicator == true)
+{
+	var PtyTmpl : elementsof RFQ.SalesTeam;
+	var PtyRole = "ZPRFQ";
+	ConfigQry = CONFIG.QueryByElements;
+	ConfigPrm = ConfigQry.CreateSelectionParams();
+	ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "CP", "RDC*PS*");
+	ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+	if (ConfigRst.Count() > 0)
+	{
+		foreach (var ConfigRstSingle in ConfigRst)
+		{
+			var query = BusinessPartner.QueryByIdentification;
+			var selectionParams = query.CreateSelectionParams();
+			// Set the ID of the Business Partner you want to retrieve
+			selectionParams.Add(query.InternalID, "I", "EQ", ConfigRstSingle.VALUE);
+			// Execute the query and return only the UUID
+			var resultData = query.ExecuteDataOnly(selectionParams);
+			if (resultData.Count() > 0)
+			{
+				// First check if it is already there 
+				
+				var businessPartnerUUID = resultData.GetFirst().UUID;
+				var BPInternalID = resultData.GetFirst().InternalID.RemoveLeadingZeros();
+				var RDCParty = this.SalesTeam.Where(n => n.PartyKey.PartyID.content.RemoveLeadingZeros() == BPInternalID && n.RoleCode == "ZPRFQ");
+				if (RDCParty.Count() > 0)
+				{
+					continue;
+				}
+				PtyTmpl.PartyKey.PartyID.content = BPInternalID;
+				PtyTmpl.PartyUUID = businessPartnerUUID;
+				PtyTmpl.RoleCode = PtyRole;
+				PtyTmpl.DeleteAllowed = true;
+				var PtyCreated = this.SalesTeam.Create(PtyTmpl);
+				PtyCreated.Party = Party.Retrieve(businessPartnerUUID);
+				PtyCreated.AddressSnapshot = PtyCreated.Party.BusinessPartner.AddressSnapshot;
+			}
+		}
+	}
+}
+else
+{
+	var PtyTmpl : elementsof RFQ.SalesTeam;
+	var PtyRole = "ZPRFQ";
+	ConfigQry = CONFIG.QueryByElements;
+	ConfigPrm = ConfigQry.CreateSelectionParams();
+	ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "CP", "RDC*PS*");
+	ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+	if (ConfigRst.Count() > 0)
+	{
+		foreach (var ConfigRstSingle in ConfigRst)
+		{
+			var query = BusinessPartner.QueryByIdentification;
+			var selectionParams = query.CreateSelectionParams();
+			// Set the ID of the Business Partner you want to retrieve
+			selectionParams.Add(query.InternalID, "I", "EQ", ConfigRstSingle.VALUE);
+			// Execute the query and return only the UUID
+			var resultData = query.ExecuteDataOnly(selectionParams);
+			if (resultData.Count() > 0)
+			{
+				var BPInternalID = resultData.GetFirst().InternalID.RemoveLeadingZeros();
+				var RDCParty = this.SalesTeam.Where(n => n.PartyKey.PartyID.content.RemoveLeadingZeros() == BPInternalID && n.RoleCode == "ZPRFQ");
+				foreach (var RDCP in RDCParty)
+				{
+					RDCP.Delete();
+				}
+			}
+		}
+	}
+}
+// check if new PS is added from NPD
+if (this.NPDRFQ == true)
+{
+	this.newPSassigned = false;
+	var SalesTeamPricing = this.SalesTeam.Where(n => n.RoleCode == "ZPRFQ");
+	i = 0;
+	foreach (var PSTeam in SalesTeamPricing)
+	{	
+		var checkifChanges = this.SalesTeam.GetFromDB().Where(n => n.RoleCode == "ZPRFQ" && n.PartyKey.PartyID.content == PSTeam.PartyKey.PartyID.content);// Check if we have any one where it was not in DB
+		if (checkifChanges.Count() == 1)
+		{
+			var test = "was there already";
+			continue;
+		}
+		else
+		{
+			if (checkifChanges.Count() == 0)
+			{
+				i = i + 1;
+				this.newPSassigned = true;
+				if (i == 1)
+				{
+					this.NewPricingSplUUID1 = PSTeam.PartyUUID;
+				}
+				if (i == 2)
+				{
+					this.NewPricingSplUUID2 = PSTeam.PartyUUID;
+				}
+				if (i == 3)
+				{
+					this.NewPricingSplUUID3 = PSTeam.PartyUUID;
+				}
+				if (i == 4)
+				{
+					this.NewPricingSplUUID4 = PSTeam.PartyUUID;
+				}
+				if (i == 5)
+				{
+					this.NewPricingSplUUID5 = PSTeam.PartyUUID;
+				}
+				var test = "wasnt there";// So we need to send a mail to that person
+
+			}
+		}
+	}
+	if (this.NewPricingSplUUID1.IsInitial())
+	{
+		this.NewPricingSplUUID1 = BP.UUID;
+	}
+	if (this.NewPricingSplUUID2.IsInitial())
+	{
+		this.NewPricingSplUUID2 = BP.UUID;
+	}
+	if (this.NewPricingSplUUID3.IsInitial())
+	{
+		this.NewPricingSplUUID3 = BP.UUID;
+	}
+	if (this.NewPricingSplUUID4.IsInitial())
+	{
+		this.NewPricingSplUUID4 = BP.UUID;
+	}
+	if (this.NewPricingSplUUID5.IsInitial())
+	{
+		this.NewPricingSplUUID5 = BP.UUID;
+	}
+}
+
+// check if new SP is added from SPTeam
+if (this.RFQType.content == "SRFQ")
+{
+	this.newSPassigned = false;
+	var SalesTeamPricing = this.SalesTeam.Where(n => n.RoleCode == "ZSPLU");
+	i = 0;
+	foreach (var SPTeam in SalesTeamPricing)
+	{	
+		var checkifChanges = this.SalesTeam.GetFromDB().Where(n => n.RoleCode == "ZSPLU" && n.PartyKey.PartyID.content == SPTeam.PartyKey.PartyID.content);// Check if we have any one where it was not in DB
+		if (checkifChanges.Count() == 1)
+		{
+			var test = "was there already";
+			continue;
+		}
+		else
+		{
+			if (checkifChanges.Count() == 0)
+			{
+				i = i + 1;
+				this.newSPassigned = true;
+				if (i == 1)
+				{
+					this.NewServicePLUSUUID1 = SPTeam.PartyUUID;
+				}
+				if (i == 2)
+				{
+					this.NewServicePLUSUUID2 = SPTeam.PartyUUID;
+				}
+				if (i == 3)
+				{
+					this.NewServicePLUSUUID3 = SPTeam.PartyUUID;
+				}
+				if (i == 4)
+				{
+					this.NewServicePLUSUUID4 = SPTeam.PartyUUID;
+				}
+				if (i == 5)
+				{
+					this.NewServicePLUSUUID5 = SPTeam.PartyUUID;
+				}
+				var test = "wasnt there";// So we need to send a mail to that person
+
+			}
+		}
+	}
+	if (this.NewServicePLUSUUID1.IsInitial())
+	{
+		this.NewServicePLUSUUID1 = BP.UUID;
+	}
+	if (this.NewServicePLUSUUID2.IsInitial())
+	{
+		this.NewServicePLUSUUID2 = BP.UUID;
+	}
+	if (this.NewServicePLUSUUID3.IsInitial())
+	{
+		this.NewServicePLUSUUID3 = BP.UUID;
+	}
+	if (this.NewServicePLUSUUID4.IsInitial())
+	{
+		this.NewServicePLUSUUID4 = BP.UUID;
+	}
+	if (this.NewServicePLUSUUID5.IsInitial())
+	{
+		this.NewServicePLUSUUID5 = BP.UUID;
+	}
+}
+
+
+//if (this.ItemCategory == "101")
+//{	
+//this.RFQDueDate = this.RFQInquiryDate;
+//// Find next working day
+//var daysAdded = 0;
+//AddDayDuration = Library::Duration.ParseFromString("P1D");
+//while (daysAdded < 1)
+//{
+//this.RFQDueDate = this.RFQDueDate.AddDuration(AddDayDuration);
+//var tmp_result = this.RFQDueDate.GetWeekday();
+//if (tmp_result == 1 || tmp_result == 2 || tmp_result == 3 || tmp_result == 4 || tmp_result == 5)
+//{
+//daysAdded = daysAdded + 1;
+//}
+//}
+//}
+//if (this.ItemCategory == "111")
+//{	
+//this.RFQDueDate = this.RFQInquiryDate;
+//// Find next working day
+//var daysAdded = 0;
+//AddDayDuration = Library::Duration.ParseFromString("P1D");
+//while (daysAdded < 2)
+//{
+//this.RFQDueDate = this.RFQDueDate.AddDuration(AddDayDuration);
+//var tmp_result = this.RFQDueDate.GetWeekday();
+//if (tmp_result == 1 || tmp_result == 2 || tmp_result == 3 || tmp_result == 4 || tmp_result == 5)
+//{
+//daysAdded = daysAdded + 1;
+//}
+//}
+//}
+//if (this.ItemCategory == "121")
+//{	
+//this.RFQDueDate = this.RFQInquiryDate;
+//// Find next working day
+//var daysAdded = 0;
+//AddDayDuration = Library::Duration.ParseFromString("P1D");
+//while (daysAdded < 4)
+//{
+//this.RFQDueDate = this.RFQDueDate.AddDuration(AddDayDuration);
+//var tmp_result = this.RFQDueDate.GetWeekday();
+//if (tmp_result == 1 || tmp_result == 2 || tmp_result == 3 || tmp_result == 4 || tmp_result == 5)
+//{
+//daysAdded = daysAdded + 1;
+//}
+//}
+//}
+//
+//if (this.ItemCategory == "131")
+//{	
+//this.RFQDueDate = this.RFQInquiryDate;
+//// Find next working day
+//var daysAdded = 0;
+//AddDayDuration = Library::Duration.ParseFromString("P1D");
+//while (daysAdded < 10)
+//{
+//this.RFQDueDate = this.RFQDueDate.AddDuration(AddDayDuration);
+//var tmp_result = this.RFQDueDate.GetWeekday();
+//if (tmp_result == 1 || tmp_result == 2 || tmp_result == 3 || tmp_result == 4 || tmp_result == 5)
+//{
+//daysAdded = daysAdded + 1;
+//}
+//}
+//}
+//if (this.ItemCategory.IsInitial())
+//{	
+//this.RFQDueDate = this.RFQInquiryDate;
+//// Find next working day
+//var daysAdded = 0;
+//AddDayDuration = Library::Duration.ParseFromString("P1D");
+//while (daysAdded < 4)
+//{
+//this.RFQDueDate = this.RFQDueDate.AddDuration(AddDayDuration);
+//var tmp_result = this.RFQDueDate.GetWeekday();
+//if (tmp_result == 1 || tmp_result == 2 || tmp_result == 3 || tmp_result == 4 || tmp_result == 5)
+//{
+//daysAdded = daysAdded + 1;
+//}
+//}
+//}
+
+
+// Check if RFQ is ReOpened
+if (this.RFQStatus.content == "Z5" || this.RFQStatus.content == "Z6")
+{
+	this.RFQReopened = false;
+}
+else
+{
+	// Check if the RFQ was reopened
+	var latestStatusChangeHistory = this.StatusChangesTracking.Where(n => ((n.oldStatus.content == "Z5" || n.oldStatus.content == "Z6") && (n.newStaus.content == "Z103" || n.newStaus.content == "Z102" || n.newStaus.content == "Z104"))).OrderByDescending(n => n.ChangedOnUTC.content).GetFirst();
+	if (latestStatusChangeHistory.IsSet())
+	{
+		this.RFQReopened = true;
+	}
+	else
+	{
+		this.RFQReopened = false;
+	}
+}
+
+
+//Checking DT utility
+//var tp : TimePoint;
+//var datewithoutminus = this.RFQInquiryDate.ToString().ReplaceRegex("-", "");
+//tp.Date = Library::Date.ParseFromString(this.RFQInquiryDate.ToString());
+//tp.Time = Library::Time.ParseFromString("000001");
+//
+//// Date and Time 
+//var stringDT = datewithoutminus + "000001";
+//tp.DateTime = Library::DateTime.ParseFromString(stringDT);
+//tp.DateTime.timeZoneCode = "UTC";
+//tp.TypeCode = "5";
+//
+//var durtn = Library::Duration.ParseFromString("P10D");
+//
+//var CalID : ServiceLevelObjective.OperatingHours.WorkingDayCalendarCode;
+//CalID.content = "11";
+//var CalColl = CalID.GetAllValuesAndDescriptions();
+//
+//var NextDateTime = DateTimeUtilities.MoveTimePoint(tp, durtn, "+", CalID);
+//
+//var NextDateTime2 = NextDateTime;
+//
+
+//Move Due Date out of Weekends
+//var days = 0;
+//var end_date = ABSL:Date.ParseFromString(this.RFQDueDate.ToString());
+
+//while (start_date <= end_date)
+//{
+//var tmp_date = ABSL:Date.ParseFromString(end_date.ToString());
+//var tmp_result = tmp_date.GetWeekday();
+//
+//switch (tmp_result)
+//{
+//case 1, 2, 3, 4, 5
+//{
+//}
+//case 6, 7
+//{
+////weekend
+//if (tmp_result == 6)
+//{
+//AddDayDuration = Library::Duration.ParseFromString("P2D");
+//this.RFQDueDate = this.RFQDueDate.AddDuration(AddDayDuration);
+//}
+//if (tmp_result == 7)
+//{
+//AddDayDuration = Library::Duration.ParseFromString("P1D");
+//this.RFQDueDate = this.RFQDueDate.AddDuration(AddDayDuration);
+//}
+//}
+//
+//}
+this.ConfirmedRFQPIRnotEqual = false;
+var MainItem = this.Item.Where(n => n.MainItemRouting == true).GetFirst();
+if (MainItem.IsSet())
+{
+	if (MainItem.ProductID.content != "CUSTOM_PROD")
+	{
+		MainItem.getCostPoint();
+		//now traverse through the Cost points
+		if (MainItem.Costpoints.Count() > 0)
+		{
+			// fetch the Smallest to biggest cost point based on scaling
+			var SamallQuan = MainItem.Costpoints.OrderBy(n => n.Qunatityp.content).GetFirst();
+			var LargeQuan = MainItem.Costpoints.OrderByDescending(n => n.Qunatityp.content).GetFirst();
+			if (MainItem.Quantity.content < SamallQuan.Qunatityp.content || MainItem.Quantity.content > LargeQuan.Qunatityp.content)
+			{
+				//Send mail to CP
+				var sendmail = true;
+				this.ConfirmedRFQPIRnotEqual = true;
+			}
+			if (MainItem.ExpectedAnnualQuantity.content < SamallQuan.Qunatityp.content || MainItem.ExpectedAnnualQuantity.content > LargeQuan.Qunatityp.content)
+			{
+				// Send Mail to CP
+				var sendmail = true;
+				this.ConfirmedRFQPIRnotEqual = true;
+			}
+		}
+		else
+		{
+			this.ConfirmedRFQPIRnotEqual = true;
+		}
+	}
+}
+
+// making sure UTC Date is correct
+if (!this.RFQRecievedManual_Local.IsInitial())
+{
+	var test1 = this.RFQRecievedManual_Local.content.ToString();
+	var test3 = this.RFQRecievedManual_Local.timeZoneCode;
+	var test4 = LocalDateTime.ParseFromString(test1 + " " + test3);
+	var test6 = test4.ConvertToGlobalDateTime();
+	var test5 = test4.ConvertTimeZone("UTC");
+	this.RFQRecievedManual_UTC = test5;
+}
+if (!this.RFQSentManual_Local.IsInitial())
+{
+	//this.RFQSentManual_UTC.daylightSavingTimeIndicator = false;
+	var test1 = this.RFQSentManual_Local.content.ToString();
+	var test3 = this.RFQSentManual_Local.timeZoneCode;
+	var test4 = LocalDateTime.ParseFromString(test1 + " " + test3);
+	var test6 = test4.ConvertToGlobalDateTime();
+	var test5 = test4.ConvertTimeZone("UTC");
+	this.RFQSentManual_UTC = test5;
+}
+
+if (this.Supplier == "U_MRC" || this.Supplier == "R_MRC" || this.Supplier == "U_RNS" || this.Supplier == "S_MRC")
+{ //Plymouth, reynosa, MRC?
+	if (this.ZDateTimetoSFTP.IsInitial())
+	{
+		//Send it to SFTP
+		this.rfqSendtoAccolade();
+	}
+}
+if (this.GloabalEquoteData.Count() > 0)
+{
+	this.NoOfEqote = this.GloabalEquoteData.Count();
+}
+else
+{
+	this.NoOfEqote.Clear();
+}
+	
+// Calculate Due Date
+var AddDayDuration = Library::Duration.ParseFromString("P1D");
+
+// Due date should be on inquiry date
+
+if (!this.RFQInquiryDate.IsInitial())
+{
+
+	var HttpMethod = "POST";
+	var HttpResource = "";
+	var ContentType = "application/json";
+	var URLParameter : collectionof NameAndValue;
+	var URLParameterEntry : NameAndValue;
+	var fromDate = this.RFQInquiryDate.ToString();
+	var territoryCode = "DE";
+	
+	
+	var SOBO = BusinessPartner.Retrieve(this.OrgID);
+	if (SOBO.IsSet())
+	{
+		var SOAddCountry = SOBO.CurrentDefaultAddressInformation.Address.DefaultPostalAddressRepresentation.CountryCode;
+		territoryCode = SOAddCountry;
+	}
+	var workDayCount = "04";
+	if (this.ItemCategory == "101")
+	{
+		workDayCount = "01";
+	}
+	else if (this.ItemCategory == "111")
+	{
+		workDayCount = "02";
+	}
+
+	else if (this.ItemCategory == "121")
+	{
+		workDayCount = "04";
+	}
+
+	else if (this.ItemCategory == "131")
+	{
+		workDayCount = "10";
+	}
+	//Checking From Day
+	if (thisFromDB.ExternalUserStatusCode.content == "Z104" && this.ExternalUserStatusCode.content != "Z104")
+	{ // Sales Sent the Back now so we need to change the Due Date based on how many days Sales Used up
+		var lastSenttoSales = this.StatusChangesTracking.Where(n => n.newStaus.content == "Z104").OrderByDescending(n => n.ChangedOn_date).GetFirst();
+		if (Context.GetCurrentSystemDate() != lastSenttoSales.ChangedOn_date)
+		{
+			var numberofDaysDuration = Context.GetCurrentSystemDate().Delta(lastSenttoSales.ChangedOn_date);
+			if (!numberofDaysDuration.ConvertToDays().IsInitial())
+			{
+				var numofdays = numberofDaysDuration.ConvertToDays();
+				//Correct number of Days if they are mre then required
+				var workdatCountNum = Numeric.ParseFromString(workDayCount);
+				if (workdatCountNum > numofdays)
+				{
+					workDayCount = numofdays.RoundToString(0);
+				}
+				fromDate = this.RFQDueDate.ToString();
+			}
+		}
+	}
+	var Body = "{" + " \"fromDate\":\"" + fromDate + "\"," + "\"territoryCode\":\"" + territoryCode + "\"," + "\"workDayCount\":\"" + workDayCount + "\"" + "}";
+	var HeaderParameter : collectionof NameAndValue;
+	var ws_result = WebServiceUtilities.ExecuteRESTService("CAQDB", "ZcalculateDueDate", HttpMethod, HttpResource, URLParameter, HeaderParameter,
+					ContentType, Body);
+
+	if (!ws_result.Content.IsInitial())
+	{
+		//this.RFQDueDate = ws_result.Content;
+		var keys : collectionof LANGUAGEINDEPENDENT_Text;
+		var key;
+		key = "dueDate";
+		keys.Add(key);
+		var JSONResult : JsonResult;
+		var b = ws_result.Content;
+		JSONResult = Json.ParseKeyValues(keys, b);
+		if (!JSONResult.KeyValue.GetFirst().Value.IsInitial())
+		{
+			//this.RFQDueDate.Pars = JSONResult.KeyValue.GetFirst().Value;
+			if (!JSONResult.KeyValue.GetFirst().Value.IsInitial())
+			{
+				var parsedDate = Library::Date.ParseFromString(JSONResult.KeyValue.GetFirst().Value); // Parse the date
+				if (!parsedDate.IsInitial())
+				{
+					if (parsedDate > this.RFQDueDate)
+					{
+						this.RFQDueDate = parsedDate;
+						if (thisFromDB.ExternalUserStatusCode.content == "Z104" && this.ExternalUserStatusCode.content != "Z104")
+						{
+							if (this.RFQDueDate < Context.GetCurrentSystemDate())
+							{
+								// Current Due date is alredy behind the todays time than we have add number of days from todays date
+								fromDate = Context.GetCurrentSystemDate().ToString();
+								Body = "{" + " \"fromDate\":\"" + fromDate + "\"," + "\"territoryCode\":\"" + territoryCode + "\"," + "\"workDayCount\":\"" + workDayCount + "\"" + "}";
+								var ws_result_1more = WebServiceUtilities.ExecuteRESTService("CAQDB", "ZcalculateDueDate", HttpMethod, HttpResource, URLParameter, HeaderParameter,
+								ContentType, Body);
+								if (!ws_result_1more.Content.IsInitial())
+								{
+									var keys1more : collectionof LANGUAGEINDEPENDENT_Text;
+									var key1more;
+									key1more = "dueDate";
+									keys1more.Add(key1more);
+									var JSONResult1more : JsonResult;
+									var b1more = ws_result_1more.Content;
+									JSONResult1more = Json.ParseKeyValues(keys1more, b1more);
+		
+									if (!JSONResult1more.KeyValue.GetFirst().Value.IsInitial())
+									{
+										var parsedDate1more = Library::Date.ParseFromString(JSONResult1more.KeyValue.GetFirst().Value); // Parse the date
+										if (!parsedDate1more.IsInitial())
+										{
+											this.RFQDueDate = parsedDate1more;
+										}
+									}
+										
+								}
+
+							}
+						}
+					}
+					else
+					{
+						if (this.ItemCategory != thisFromDB.ItemCategory)
+						{
+							this.RFQDueDate = parsedDate;
+						}
+					}
+				}
+			}
+		}
+		else
+		{
+			//Req.parameters.Complaint.CreatedBy = Ident.ID.content;//usernameCAQ;
+		}
+	}
+}
+
+if (this.ExternalEmail.IsInitial())
+{
+	var query = Customer.QueryByIdentification;
+	// 2. Selection
+	var selectionParams = query.CreateSelectionParams();
+	if (!this.Supplier.IsInitial())
+	{
+		selectionParams.Add(query.InternalID, "I", "EQ", this.Supplier.RemoveLeadingZeros());
+		// Result
+		var resultData = query.Execute(selectionParams);
+		foreach (var Supplier in resultData)
+		{
+			var getContacts = Supplier.HasContactPerson;
+			foreach (var contact in getContacts)
+			{
+				if (contact.RelationshipBusinessPartner.IsSet())
+				{
+					//if (contact.RelationshipBusinessPartner.CurrentDefaultIsContactPersonFor.IsSet())
+					//{
+						var contact11 = BusinessPartner.Retrieve(contact.RelationshipBusinessPartnerInternalID);
+						var test2 = contact11.CurrentCommon;
+						//var test3 = contact.RelationshipBusinessPartner.CurrentDefaultIsContactPersonFor.Cu
+						if (contact.RelationshipBusinessPartner.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.IsSet())
+						{
+							var OOD = contact.RelationshipBusinessPartner.CurrentCommon.OOD_Routing;
+							if (OOD.Contains(this.OOD_Routing.content))
+							{
+								if (contact.RelationshipBusinessPartner.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.IsSet() &&
+								   contact.RelationshipBusinessPartner.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.IsSet() && 
+								   contact.RelationshipBusinessPartner.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.DefaultEMail.IsSet())
+								{
+									var addressinfo_email = contact.RelationshipBusinessPartner.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.DefaultEMail.URI;
+									if (!addressinfo_email.content.IsInitial())
+									{
+							  
+										this.ExternalEmail.content = this.ExternalEmail.content.Concatenate(addressinfo_email.content);
+										this.ExternalEmail.content = this.ExternalEmail.content.Concatenate(";");
+									}
+								}
+							}else{
+								if (OOD == "GLOBAL"){
+										if (contact.RelationshipBusinessPartner.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.IsSet() &&
+									   contact.RelationshipBusinessPartner.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.IsSet() && 
+									   contact.RelationshipBusinessPartner.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.DefaultEMail.IsSet())
+									{
+										var addressinfo_email = contact.RelationshipBusinessPartner.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.DefaultEMail.URI;
+										if (!addressinfo_email.content.IsInitial())
+										{
+							  
+											this.ExternalEmail.content = this.ExternalEmail.content.Concatenate(addressinfo_email.content);
+											this.ExternalEmail.content = this.ExternalEmail.content.Concatenate(";");
+										}
+									}
+								}
+							}
+						}
+				//	}
+				}
+			}
+		}
+	}
+}
+var IS_LORT : elementsof RFQ.ListofRelatedTransactions;
+var IT_LORT : collectionof RFQ.ListofRelatedTransactions;
+// Lets List down the related Docusmtns
+if (this.ListofRelatedTransactions.Count() == 0) //First time Creation 
+{
+	// If RfQ is from Opportunity
+	if (this.FromQuote == false)
+	{
+		//IS_LORT.
+		IS_LORT.ParentOpportunityID = this.ParentOpportunityID;
+		IS_LORT.OpportunityCreationDate = this.ToOpportunitty.SystemAdministrativeData.CreationDateTime.ConvertToDate(true);
+		IS_LORT.ParentOpportunityInquiryDate = this.ToOpportunitty.INQUIRYDATE;
+		IS_LORT.isMainRelatedOpportunity = true;
+		this.ListofRelatedTransactions.Create(IS_LORT);
+	}
+	if (this.FromQuote == true)
+	{
+		IS_LORT.ParentOpportunityID.content = "RfQ from Quote";
+		IS_LORT.isMainRelatedOpportunity = false;
+		IS_LORT.QuoteID = this.ToQuote.ID;
+		IS_LORT.QuoteInquiryDate = this.ToQuote.INQUIRYDATE;
+		IS_LORT.QuoteSentDate = this.ToQuote.ZOutDate;
+		IS_LORT.isMainRelatedQuote = true;
+		this.ListofRelatedTransactions.Create(IS_LORT);
+	}
+}
+//else{
+	//if (this.FromOpportunity == true)
+	//{
+		//foreach (var LORT in this.ListofRelatedTransactions)
+		//{ // Check if an Update is required
+			//LORT.isMainRelatedOpportunity = true;
+			//LORT.ParentOpportunityID = this.ParentOpportunityID;
+			//LORT.OpportunityCreationDate = this.ToOpportunitty.SystemAdministrativeData.CreationDateTime.ConvertToDate(true);
+			//LORT.ParentOpportunityInquiryDate = this.ToOpportunitty.INQUIRYDATE;
+			//Lets Find a Quote if its linked to the Opportunity // Turning it off since we have for Historical data Stefan's sequence logic
+			//if (this.ToOpportunitty.BusinessTransactionDocumentReference.Where(n => n.BusinessTransactionDocumentReference.TypeCode == "30").Count() > 0)
+			//{
+				//foreach (var subsequent in this.ToOpportunitty.BusinessTransactionDocumentReference.Where(n => n.BusinessTransactionDocumentReference.TypeCode == "30"))
+				//{
+					//// First we need to check if the Quote is already there in LORT
+					//if (this.ListofRelatedTransactions.Where(n => n.QuoteID.content == subsequent.CustomerQuote.ID.content).Count() > 0)
+					//{
+						//LORT.QuoteInquiryDate = subsequent.CustomerQuote.ZInqDate;
+						//if (LORT.QuoteInquiryDate.IsInitial())
+						//{
+							//LORT.QuoteInquiryDate = subsequent.CustomerQuote.INQUIRYDATE;
+						//}
+						//LORT.QuoteSentDate = subsequent.CustomerQuote.ZOutDate;
+						//// = IS_LORT;
+					//}
+					//else
+					//{
+						//// if not create
+						//IS_LORT.OpportunityCreationDate = this.ToOpportunitty.SystemAdministrativeData.CreationDateTime.ConvertToDate(true);
+						//IS_LORT.ParentOpportunityInquiryDate = this.ToOpportunitty.INQUIRYDATE;
+						//IS_LORT.isMainRelatedOpportunity = true;
+						//IS_LORT.ParentOpportunityID = this.ParentOpportunityID;
+						//IS_LORT.QuoteID = subsequent.CustomerQuote.ID;
+						//IS_LORT.QuoteInquiryDate = subsequent.CustomerQuote.ZInqDate;
+						//IS_LORT.QuoteSentDate = subsequent.CustomerQuote.ZOutDate;
+						//this.ListofRelatedTransactions.Create(IS_LORT);
+					//}
+				//}
+			//}
+	//	}
+	//}
+	//Below logic needs thinking
+	//if (this.FromQuote == true)
+	//{
+		//foreach (var LORT in this.ListofRelatedTransactions)
+		//{ 
+			//LORT.ParentOpportunityID.content = "RfQ from Quote";
+			//LORT.isMainRelatedOpportunity = false;
+			//LORT.QuoteID = this.ToQuote.ID;
+			//LORT.QuoteInquiryDate = this.ToQuote.INQUIRYDATE;
+			//LORT.QuoteSentDate = this.ToQuote.ZOutDate;
+			//LORT.isMainRelatedQuote = true;
+		//}
+	//}
+//}
+// We need to write the logic of linking of most relavent quote to RfQ
+//foreach (var LORT in this.ListofRelatedTransactions.OrderBy(n => n.QuoteSentDate))
+//{ 
+	//if (!LORT.QuoteSentDate.IsInitial())
+	//{
+		//if (!this.RFQConfirmedOn_ClosedDate.IsInitial())
+		//{
+			//// lets calculate days between RfQ confiemd and Quotesent on
+			//var duration = LORT.QuoteSentDate.Delta(this.RFQConfirmedOn_ClosedDate, true); //
+			//LORT.TotalDays = duration.ConvertToDays();
+		//}
+		//else
+		//{
+			//var duration = LORT.QuoteSentDate.Delta(this.CreatedOn_date, true);
+			//LORT.TotalDays = duration.ConvertToDays();
+		//}
+//
+	//}
+//}
+
+// add number of notes and number of involoved parties and sales team
+var countNotes = this.notes.Count();
+if (countNotes > 0)
+{
+	this.NoOfNotes = countNotes;
+}
+else
+{
+	this.NoOfNotes.Clear();
+}
+
+// Check Count of Products
+var countST = this.SalesTeam.Count();
+if (countST > 0)
+{
+	this.NoOfPeople = countST;
+}
+else
+{
+	this.NoOfPeople.Clear();
+}
+
+//var countST = this.IP.Count();
+var countIP = this.Party.Count();
+if (countIP > 0)
+{
+	this.NoOfIP = countIP;
+}
+else
+{
+	this.NoOfIP.Clear();
+}
+if(this.MainRFQSupplier.IsSet())
+{
+	if (this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("E_") ||
+				   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("P_") ||
+				   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("A_") ||
+				   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("O_") ||
+				   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("H_") ||
+				   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("U_") ||
+				   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("S_") ||
+				   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("R_") ||
+				  this.MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros() == "1021659")
+	{
+		this.isaGS = true;
+	}
+	else{
+		this.isaGS = false;
+	}
+}
+if(this.isaGS == true){
+	if(!this.MainRFQSupplier.IsSet()){
+		this.isaGS = false;
+	}
+}
+
+//Keep it simple
+if (Ident.ID.content != "TSS.INTEGRATION")
+{
+	this.LastChangeDateTime_New.LastChangeDateTime = Context.GetCurrentGlobalDateTime();
+	this.LastChangeDateTime_New.LastChangeIdentityUUID = Context.GetCurrentIdentityUUID();
+	this.LastChangedByName = this.SAP_LastChangeIdentity.FormattedName;
+}else{
+	this.LastChangedByName = "TSS.INTEGRATION";
+}
+if(this.GetFromDB().SupplierUUID.content == this.SupplierUUID.content){
+		this.isSupplierChanged = false;
+	}
+
+//If External Email is initial fetch it from Supplier Contacts
+if(this.ExternalEmail.IsInitial()){
+	if(this.MainRFQSupplier.IsSet()){
+		var Cust = Customer.Retrieve(MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros());
+		if(Cust.IsSet()){
+			var rel = Cust.CurrentDefaultHasContactPerson;
+				if(rel.IsSet()){
+					var RBP = rel.RelationshipBusinessPartner;
+					if(RBP.IsSet() && RBP.CurrentDefaultIsContactPersonFor.IsSet()
+					 && RBP.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.IsSet()
+					 && RBP.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.IsSet()
+					 && RBP.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.IsSet()
+					 && RBP.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.IsSet()
+					 && RBP.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.DefaultEMail.IsSet()){
+						var email = RBP.CurrentDefaultIsContactPersonFor.BusinessPartnerRelationship.ContactPerson.ContactPersonWorkplaceAddressInformation.ContactPersonWorkplaceAddress.DefaultEMail.URI.content;
+						if(!email.IsInitial()){
+							this.ExternalEmail.content = email + ";";
+						}
+					}
+				}
+			}
+		}
+	}
+

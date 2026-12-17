@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:s="http://www.w3.org/2001/XMLSchema" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="http://tempuri.org/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tm="http://microsoft.com/wsdl/mime/textMatching/" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" targetNamespace="http://tempuri.org/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <s:schema elementFormDefault="qualified" targetNamespace="http://tempuri.org/">
+      <s:element name="StartWorkflowRequest">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="requestParameters" type="tns:PTCRequestParameters" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="PTCRequestParameters">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="requestor" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="requestType" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="addressType" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="distributor" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="name" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="mailingName" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="StartWorkflowRequestResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="StartWorkflowRequestResult" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="StartWorkflowRequestAllParams">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="requestParameters" type="tns:PTCCompleteRequestParameters" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="PTCCompleteRequestParameters">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="requesterEmail" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="requestType" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="accountId" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="accountTypeUI" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="roleCode" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="companyExternalId" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="addrNbr" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="addrName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="addrNameLatin" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="addrLocName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="mailName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="addrLine1Desc" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="addrLine2Desc" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="addrLine3Desc" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="taxCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="countryCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="cityZipCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="cityName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="outSalesCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="insSalesCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="addContactCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="techSppCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="addrFlg" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="mktSegCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="applicCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="businessSegmentCode" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="congloDetCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="classCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="payTermsCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="salesTerrDetCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="locCurrencyCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="creditLimitAmt" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="minimumOrderValue" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="newAcquisition" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="incotermsCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="carrier" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="languageCde" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="partialShipment" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="state" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="StartWorkflowRequestAllParamsResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="StartWorkflowRequestAllParamsResult" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:element name="StartICAPACRequestAllParams">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="requestParameters" type="tns:C4CICApacRequestParameters" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+      <s:complexType name="C4CICApacRequestParameters">
+        <s:sequence>
+          <s:element minOccurs="0" maxOccurs="1" name="accountId" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="requesterEmail" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="companyExternalId" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="customerName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="customerLevel" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="tssItemNo" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="iUom" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="iDescription" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="iArticleGroup" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="iMaterialType" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="iUnitWeight" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="iSuppName" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="iLeadTime" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="iDwgNo" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="iRfqId" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="iPartDim" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="iBomPartNos" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="iQualityCode" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="iQuantityPerKit" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="numberOfItems" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="additonalNotifyUsers" type="s:string" />
+          <s:element minOccurs="0" maxOccurs="1" name="rfqAttachmentlink" type="s:string" />
+        </s:sequence>
+      </s:complexType>
+      <s:element name="StartICAPACRequestAllParamsResponse">
+        <s:complexType>
+          <s:sequence>
+            <s:element minOccurs="0" maxOccurs="1" name="StartICAPACRequestAllParamsResult" type="s:string" />
+          </s:sequence>
+        </s:complexType>
+      </s:element>
+    </s:schema>
+  </wsdl:types>
+  <wsdl:message name="StartWorkflowRequestSoapIn">
+    <wsdl:part name="parameters" element="tns:StartWorkflowRequest" />
+  </wsdl:message>
+  <wsdl:message name="StartWorkflowRequestSoapOut">
+    <wsdl:part name="parameters" element="tns:StartWorkflowRequestResponse" />
+  </wsdl:message>
+  <wsdl:message name="StartWorkflowRequestAllParamsSoapIn">
+    <wsdl:part name="parameters" element="tns:StartWorkflowRequestAllParams" />
+  </wsdl:message>
+  <wsdl:message name="StartWorkflowRequestAllParamsSoapOut">
+    <wsdl:part name="parameters" element="tns:StartWorkflowRequestAllParamsResponse" />
+  </wsdl:message>
+  <wsdl:message name="StartICAPACRequestAllParamsSoapIn">
+    <wsdl:part name="parameters" element="tns:StartICAPACRequestAllParams" />
+  </wsdl:message>
+  <wsdl:message name="StartICAPACRequestAllParamsSoapOut">
+    <wsdl:part name="parameters" element="tns:StartICAPACRequestAllParamsResponse" />
+  </wsdl:message>
+  <wsdl:portType name="CRMServiceSoap">
+    <wsdl:operation name="StartWorkflowRequest">
+      <wsdl:input message="tns:StartWorkflowRequestSoapIn" />
+      <wsdl:output message="tns:StartWorkflowRequestSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="StartWorkflowRequestAllParams">
+      <wsdl:input message="tns:StartWorkflowRequestAllParamsSoapIn" />
+      <wsdl:output message="tns:StartWorkflowRequestAllParamsSoapOut" />
+    </wsdl:operation>
+    <wsdl:operation name="StartICAPACRequestAllParams">
+      <wsdl:input message="tns:StartICAPACRequestAllParamsSoapIn" />
+      <wsdl:output message="tns:StartICAPACRequestAllParamsSoapOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:portType name="CRMServiceHttpGet" />
+  <wsdl:portType name="CRMServiceHttpPost" />
+  <wsdl:binding name="CRMServiceSoap" type="tns:CRMServiceSoap">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="StartWorkflowRequest">
+      <soap:operation soapAction="http://tempuri.org/StartWorkflowRequest" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="StartWorkflowRequestAllParams">
+      <soap:operation soapAction="http://tempuri.org/StartWorkflowRequestAllParams" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="StartICAPACRequestAllParams">
+      <soap:operation soapAction="http://tempuri.org/StartICAPACRequestAllParams" style="document" />
+      <wsdl:input>
+        <soap:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="CRMServiceSoap12" type="tns:CRMServiceSoap">
+    <soap12:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="StartWorkflowRequest">
+      <soap12:operation soapAction="http://tempuri.org/StartWorkflowRequest" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="StartWorkflowRequestAllParams">
+      <soap12:operation soapAction="http://tempuri.org/StartWorkflowRequestAllParams" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="StartICAPACRequestAllParams">
+      <soap12:operation soapAction="http://tempuri.org/StartICAPACRequestAllParams" style="document" />
+      <wsdl:input>
+        <soap12:body use="literal" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap12:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:binding name="CRMServiceHttpGet" type="tns:CRMServiceHttpGet">
+    <http:binding verb="GET" />
+  </wsdl:binding>
+  <wsdl:binding name="CRMServiceHttpPost" type="tns:CRMServiceHttpPost">
+    <http:binding verb="POST" />
+  </wsdl:binding>
+  <wsdl:service name="CRMService">
+    <wsdl:port name="CRMServiceSoap" binding="tns:CRMServiceSoap">
+      <soap:address location="https://corstrwkf103.corp.trelleborg.com/custom/services/crmservice.asmx" />
+    </wsdl:port>
+    <wsdl:port name="CRMServiceSoap12" binding="tns:CRMServiceSoap12">
+      <soap12:address location="https://corstrwkf103.corp.trelleborg.com/custom/services/crmservice.asmx" />
+    </wsdl:port>
+    <wsdl:port name="CRMServiceHttpGet" binding="tns:CRMServiceHttpGet">
+      <http:address location="https://corstrwkf103.corp.trelleborg.com/custom/services/crmservice.asmx" />
+    </wsdl:port>
+    <wsdl:port name="CRMServiceHttpPost" binding="tns:CRMServiceHttpPost">
+      <http:address location="https://corstrwkf103.corp.trelleborg.com/custom/services/crmservice.asmx" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

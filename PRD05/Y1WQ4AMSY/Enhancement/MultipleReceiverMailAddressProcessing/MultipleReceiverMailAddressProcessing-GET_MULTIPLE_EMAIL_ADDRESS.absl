@@ -1,0 +1,67 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Enhancement Option: MultipleReceiverMailAddressProcessing
+		Operation: GET_MULTIPLE_EMAIL_ADDRESS
+
+		Script file signature
+		----------------------------
+		Parameter: InputData of type OutputManagementBusinessTransactionDocumentId
+		Returns: EmailRecepientDataTable
+
+	Note: 
+	  - To use code completion, press CTRL+J.
+*/
+import DocumentServices.Global;
+import AP.CRM.Global;
+import AP.Common.GDT; 
+import AP.FO.BusinessPartner.Global;
+
+var result : EmailRecepientDataTable;
+//var QuoteQry	= CustomerQuote.QueryByElements;
+//var QuotePrm	= QuoteQry.CreateSelectionParams();
+//var stringinquiry : LANGUAGEINDEPENDENT_LONG_Name;
+//QuotePrm.Add(QuoteQry..content, "I", "EQ", InputData.BusinessTransactionDocumentNodeID.content);
+//var QuoteRst	= QuoteQry.Execute(QuotePrm);
+//if(
+var CustomrQuoteBO = CustomerQuote.Retrieve(InputData.BusinessTransactionDocumentNodeID);
+if(CustomrQuoteBO.IsSet()){
+	//lets find the OWner
+	var letsfindout = CustomrQuoteBO.ZInternalCC_S;
+		if(!letsfindout.IsInitial()){
+		var allParties = StringFunctions.ZSTRING_SPLIT(letsfindout, ",");
+		foreach(var tobeAddedParty in allParties){
+				var CheckifPartyisthere = CustomrQuoteBO.Party.Where(n=>n.RoleCode == tobeAddedParty);
+				if(CheckifPartyisthere.Count() > 0){
+					foreach(var currparty in CheckifPartyisthere){
+						var EmployeeAddress = currparty.AddressSnapshot.DefaultEMail.NormalisedURI;
+						 var ccEmailRecipient : EmailRecepientData;
+						 ccEmailRecipient.EmailRecepientTypeCode = "CC";
+						ccEmailRecipient.EmailUri.content = EmployeeAddress.content;
+						result.EmailData.Add(ccEmailRecipient);
+					}
+				}
+			}
+		}
+	}
+	//var EMPResp = CustomrQuoteBO.EmployeeResponsibleParty;
+//
+	//if(CustomrQuoteBO.EmployeeResponsibleParty.IsSet()){
+	//var add = CustomrQuoteBO.EmployeeResponsibleParty.AddressSnapshot;
+		//if(CustomrQuoteBO.EmployeeResponsibleParty.AddressSnapshot.IsSet()){
+			//var test1 =			   CustomrQuoteBO.EmployeeResponsibleParty.AddressSnapshot.DefaultEMail.NormalisedURI;
+			//var EmployeeAddress =  CustomrQuoteBO.EmployeeResponsibleParty.AddressSnapshot.DefaultEMail.NormalisedURI;
+			//var ccEmailRecipient : EmailRecepientData;
+			//ccEmailRecipient.EmailRecepientTypeCode = "CC";
+			//ccEmailRecipient.EmailUri.content = EmployeeAddress.content;
+			//result.EmailData.Add(ccEmailRecipient);
+		//}
+	//}
+
+//result.CustomerQuoteOutputData = InputData.CustomerQuoteOutputData;
+//var inputdat = InputData.BusinessTransactionDocumentType;
+//var ccEmailRecipient : EmailRecepientData;
+//ccEmailRecipient.EmailRecepientTypeCode = "TO";
+//ccEmailRecipient.EmailUri.content = "dhruvin.mehta@trelleborg.com";
+
+
+return result;

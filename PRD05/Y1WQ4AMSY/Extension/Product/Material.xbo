@@ -1,0 +1,39 @@
+﻿import AP.Common.GDT;
+import AP.FO.ProductDataMaintenance.Global;
+
+[Extension] businessobject AP.FO.ProductDataMaintenance.Global:Material {
+ 
+        // You must activate this business object before you can access the extension fields
+        // or messages in script files, forms, and screens.
+
+    
+   		node SupplierInformation {
+   	    } 
+    
+   		node SalesProcessInformation {
+   	    } 
+    
+   		node Common {
+			[Scenario (MaterialCommon)] [Label("Origin of Data")]				element OriginOfData	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (MaterialCommon)] [Label("Short Number")]					element ShortNumber		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Scenario (MaterialCommon)] [Label("Quality Characteristic Code")]	element QualCh			: QUALCHCode;
+			[Label("Warehouse ID")]			element Warehouse		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Label("Stocking Type")]		element Stock_Type		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			[Label("Customer Part Number")]	element CustomerItem	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+   	    } 
+    
+   		node QuantityConversion {
+   	    } 
+    
+   		node CompetitorInformation {
+   	    } 
+    
+   		node CustomerInformation {
+   	    } 
+    
+   		node OwnProduct {
+   	    } 
+    
+   		node MeasurementPointTemplate {
+   	    } 
+}

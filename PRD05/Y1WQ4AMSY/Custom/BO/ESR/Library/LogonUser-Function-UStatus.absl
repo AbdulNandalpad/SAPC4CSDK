@@ -1,0 +1,7 @@
+﻿import ABSL;
+
+
+var result : DataType::ESRUSTATUSCode;
+
+result.content = "10";
+return result;

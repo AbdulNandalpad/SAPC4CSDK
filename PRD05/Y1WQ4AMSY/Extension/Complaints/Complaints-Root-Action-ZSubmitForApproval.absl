@@ -1,0 +1,85 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ServiceRequest
+		Node: Root
+		Action: ZSubmitForApproval 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+var CmplntDB = this.GetFromDB();
+var return = true;
+if (CmplntDB.CreditDebitNoteType != this.CreditDebitNoteType ||
+   CmplntDB.CreditDebitValue.content != this.CreditDebitValue.content)
+{
+	raise Msg.Create("E", "Please Save the transaction before submission");
+	return = false;
+}
+if (this.CreditDebitNoteType.IsInitial() || this.CreditDebitValue.IsInitial())
+{
+	raise Msg.Create("E", "Please fill value for Credit/Debit Note Type or Fill the Credit/Debit Value");
+	return = false;
+}
+var BuyerP = this.SalesUnitParty;
+var BPOOD = BuyerP.Party.BusinessPartner.CurrentCommon.OOD_Routing;
+var Bseg = BuyerP.Party.BusinessPartner.CurrentCommon.BUS_SEG_CDE;
+var TypeofComp = this.TypeofComplaint;
+var CDnoteno = this.CreditDebitNoteNo;
+
+//if ((BPOOD == "SAP" || BPOOD == "SME") && TypeofComp == "1" && CDnoteno.IsInitial())
+if ((BPOOD == "SAP" || BPOOD == "SME") && 
+(BuyerP.PartyKey.PartyID.content != "TSSUK" || BuyerP.PartyKey.PartyID.content  != "TSSAEROHUBEUNORTH") && 
+CDnoteno.IsInitial())
+
+{
+	
+	raise Msg.Create("E", "Please fill credit Debit Note number before submitting for approval");
+	return = false;	
+
+}
+
+if (return == true)
+{
+	this.ZSubmittedForapproval = true;  //need this for automation of finance sales completed
+	
+	if (BuyerP.PartyKey.PartyID.content == "TSSPOLAND")
+	{
+		this.ZApprovalTrigger = true;
+	}
+	else if (this.CreditDebitNoteType == "101" || this.CreditDebitNoteType == "131")
+	{
+		this.ZApprovalTrigger = true;
+	}
+	else
+	{
+		this.ZApprovalTrigger = false;
+	}
+
+	if (this.CreditDebitNoteType == "101" || this.CreditDebitNoteType == "131")
+	{
+		this.SendtoApproval = "101";
+		//	this.SubmitForApproval();
+	}
+	else
+	{
+		this.SendtoApproval = "111";
+	}
+
+}
+else
+{
+	this.ZApprovalTrigger = false;
+	this.SendtoApproval = "111";
+} 
+//Lets see if it is withdrawn/Revision
+if (CmplntDB.Status.ApprovalStatusCode == "7" || CmplntDB.Status.ApprovalStatusCode == "6"
+  || CmplntDB.Status.ApprovalStatusCode == "4" || CmplntDB.Status.ApprovalStatusCode == "5")
+{
+	this.SubmitForApproval();
+}

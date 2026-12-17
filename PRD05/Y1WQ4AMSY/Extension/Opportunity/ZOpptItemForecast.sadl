@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20200514" time="092916" uuid="2AA1B39833774BC6B591D9C9046E9D16" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="OPPORTUNITY/ass:Y1WQ4AMSY_FBC62FF383D746D18" type="BusinessObjectNode" d2p1:mdrsBinding="Opportunity.Forecast" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="OPPORTUNITY" dataSource="DS" d3p1:mdrsName="Opportunity.Forecast" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="FCAST_RECAST16659B3E52F7FC82" binding="FCAST_NTITY81300FB6B23D1F91-UNIT_CODE" d3p1:mdrsName="Fcast_Quantity/unitCode" />
+      <sadl:attribute name="FCAST_RECAST552E016CC820C02B" binding="FCAST_NTITY81300FB6B23D1F91-CONTENT" d3p1:mdrsName="Fcast_Quantity/content" />
+      <sadl:attribute name="FCAST_RECAST8218F038E786C7D1" binding="FCAST_COSTC1DACD28D41B8F49-CURRENCY_CODE" d3p1:mdrsName="Fcast_Cost/currencyCode" />
+      <sadl:attribute name="FCAST_RECASTF8D0595B32313F56" binding="FCAST_COSTC1DACD28D41B8F49-CONTENT" d3p1:mdrsName="Fcast_Cost/content" />
+      <sadl:attribute name="FCAST_RECAST40F407F2736C29C1" binding="FCAST_DATE4BD3C80284593624" d3p1:mdrsName="Fcast_Date" />
+      <sadl:attribute name="FCAST_RECASTDFDEB280EEFD2565" binding="FCAST_YEARTE1BDCA50DE1FCBD8" d3p1:mdrsName="Fcast_Yeart" />
+      <sadl:structure name="TOPARERECAST53B674184AC68E9D" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="IDTOPARECAST84A70B287DA96145" binding="ID" d3p1:mdrsName="ID" />
+        <sadl:attribute name="DESCRIRECASTCBED7F5AF4D1BEAA" binding="DESCRIPTION-CONTENT" d3p1:mdrsName="Description/content" />
+        <sadl:attribute name="QUANTIRECAST63F5E2EDF145AEF6" binding="QUANTITY-UNIT_CODE" d3p1:mdrsName="Quantity/unitCode" />
+        <sadl:attribute name="QUANTIRECAST12F7CE25742EF195" binding="QUANTITY-CONTENT" d3p1:mdrsName="Quantity/content" />
+        <sadl:attribute name="NETAMORECAST20B1963E2CA8D170" binding="NET_AMOUNT-CURRENCY_CODE" d3p1:mdrsName="NetAmount/currencyCode" />
+        <sadl:attribute name="NETAMORECASTC89667FE5E142B8F" binding="NET_AMOUNT-CONTENT" d3p1:mdrsName="NetAmount/content" />
+        <sadl:attribute name="EXPECTRECAST76B49F26CBA9FAC1" binding="EXPECTED_NET_AMOUNT-CURRENCY_CODE" d3p1:mdrsName="ExpectedNetAmount/currencyCode" />
+        <sadl:attribute name="EXPECTRECASTD2706082E6ED2E81" binding="EXPECTED_NET_AMOUNT-CONTENT" d3p1:mdrsName="ExpectedNetAmount/content" />
+        <sadl:attribute name="EXPECTRECASTA215D76D63805C73" binding="EXPECT_REVENUE_DATE_PERIOD-START_DATE" d3p1:mdrsName="ExpectedRevenueDatePeriod/StartDate" />
+        <sadl:attribute name="EXPECTRECASTE2AC2F78775FD4AE" binding="EXPECT_REVENUE_DATE_PERIOD-END_DATE" d3p1:mdrsName="ExpectedRevenueDatePeriod/EndDate" />
+        <sadl:attribute name="UUIDCORECASTC8689736496396B2" binding="UUID-CONTENT" d3p1:mdrsName="UUID/content" />
+        <sadl:attribute name="STATUSRECAST3B5177FD80B27BF6" binding="STATUS-SALES_ORDER_REQ_STATUS_CODE" d3p1:mdrsName="Status/FollowUpSalesOrderRequestProcessingStatusCode" />
+        <sadl:attribute name="STATUSRECAST2C13E9C833D4A007" binding="STATUS-QUOTE_REQ_STATUS_CODE" d3p1:mdrsName="Status/FollowUpCustomerQuoteRequestProcessingStatusCode" />
+        <sadl:attribute name="ZNUMBERECAST01BC5A989FEC9A6F" binding="EXT-Y1WQ4AMSY_P0000E37686F7BC0" d3p1:mdrsName="ZNumberOfPicks" />
+        <sadl:attribute name="ITEMCORECAST9C6DBA3542137151" binding="EXT-Y1WQ4AMSY_P00000361CCF7526-CURRENCY_CODE" d3p1:mdrsName="ItemCost/currencyCode" />
+        <sadl:attribute name="ITEMCORECAST6FBBB478B3A62ACB" binding="EXT-Y1WQ4AMSY_P00000361CCF7526-CONTENT" d3p1:mdrsName="ItemCost/content" />
+        <sadl:attribute name="PRODUCRECASTC9E3BEB02D1E5D69" binding="EXT-Y1WQ4AMSY_P00098E90D5AEC27" d3p1:mdrsName="ProductCategoryInternalID" />
+        <sadl:attribute name="ANNUALRECAST5D80F315102D94AE" binding="EXT-Y1WQ4AMSY_P0000CE581F30887" d3p1:mdrsName="AnnualRequalification" />
+        <sadl:attribute name="CLEANRRECAST28EB60A71BB0A2F5" binding="EXT-Y1WQ4AMSY_P00074849C2EC365" d3p1:mdrsName="CleanroomNeeded" />
+        <sadl:attribute name="EXPECTRECAST3FFDCBCEF75E4050" binding="EXT-Y1WQ4AMSY_P000ADC5EA061ABC-UNIT_CODE" d3p1:mdrsName="ExpectedAnnualQuantity/unitCode" />
+        <sadl:attribute name="EXPECTRECAST439CA091C6658430" binding="EXT-Y1WQ4AMSY_P000ADC5EA061ABC-CONTENT" d3p1:mdrsName="ExpectedAnnualQuantity/content" />
+        <sadl:attribute name="LOTSIZRECAST74E846D60408F9DC" binding="EXT-Y1WQ4AMSY_P00052657BCF2743-UNIT_CODE" d3p1:mdrsName="LotSize/unitCode" />
+        <sadl:attribute name="LOTSIZRECAST493DD053C39A8296" binding="EXT-Y1WQ4AMSY_P00052657BCF2743-CONTENT" d3p1:mdrsName="LotSize/content" />
+        <sadl:attribute name="SAMPLERECAST362FBC1F5E86692C" binding="EXT-Y1WQ4AMSY_P000EF4529CDBE46-UNIT_CODE" d3p1:mdrsName="SampleQuantity/unitCode" />
+        <sadl:attribute name="SAMPLERECASTC27EC410D204C8B0" binding="EXT-Y1WQ4AMSY_P000EF4529CDBE46-CONTENT" d3p1:mdrsName="SampleQuantity/content" />
+        <sadl:attribute name="CLEANLRECASTD1D857746C35DC3A" binding="EXT-Y1WQ4AMSY_P000C123426310F8-CONTENT" d3p1:mdrsName="Cleanliness/content" />
+        <sadl:attribute name="INITIARECAST032AE61835724198" binding="EXT-Y1WQ4AMSY_P000598575C63AD9-CONTENT" d3p1:mdrsName="InitialSampling/content" />
+        <sadl:attribute name="IN_DIARECAST7A7753EE36B555FD" binding="EXT-Y1WQ4AMSY_P0006892E0162FE1" d3p1:mdrsName="In_Diam" />
+        <sadl:attribute name="MAT_CORECAST9044D5E78FDB5AD9" binding="EXT-Y1WQ4AMSY_P000FA875D42FB01" d3p1:mdrsName="Mat_Code" />
+        <sadl:attribute name="MAT_TYRECAST59FA2FA32B0D2EA0" binding="EXT-Y1WQ4AMSY_P0000C4581BD9769" d3p1:mdrsName="Mat_Type" />
+        <sadl:attribute name="OUT_DIRECAST7AB2F5F60FC17071" binding="EXT-Y1WQ4AMSY_P0009887C993197B" d3p1:mdrsName="Out_Diam" />
+        <sadl:attribute name="QCCTOPRECAST0A6C213A32DD320C" binding="EXT-Y1WQ4AMSY_P000C543B12A0C0F" d3p1:mdrsName="QCC" />
+        <sadl:attribute name="PRODUCRECAST3A1E7F950EC4F190" binding="EXT-Y1WQ4AMSY_P0003B666BBD778D" d3p1:mdrsName="ProductCategoryDescription" />
+        <sadl:attribute name="PRODUCRECAST64807002E4936598" binding="EXT-Y1WQ4AMSY_P000686599D16A6D" d3p1:mdrsName="ProductLifetime" />
+        <sadl:attribute name="PRODUCRECASTF46C71D3C25F6AB9" binding="EXT-Y1WQ4AMSY_P0003A495319773F" d3p1:mdrsName="ProductionStartDate" />
+        <sadl:attribute name="MATERIRECAST45633BFC377CE65F" binding="EXT-Y1WQ4AMSY_P0007B2E4A84AFDD-CONTENT" d3p1:mdrsName="MaterialType/content" />
+        <sadl:attribute name="LENGTHRECASTCB08E59A6AEEB669" binding="EXT-Y1WQ4AMSY_P00019743DF60782" d3p1:mdrsName="Length" />
+        <sadl:attribute name="THICKNRECAST1F229C41131CACC3" binding="EXT-Y1WQ4AMSY_P000DFFA0AD2955F" d3p1:mdrsName="Thickness" />
+        <sadl:attribute name="WIDTHTRECASTA859653E90C33EC3" binding="EXT-Y1WQ4AMSY_P000D4E2B9891296" d3p1:mdrsName="Width" />
+        <sadl:attribute name="MILITARECAST188BBC066E40080F" binding="EXT-Y1WQ4AMSY_P000C9B01E0B25B4" d3p1:mdrsName="Military" />
+        <sadl:attribute name="NATOTORECAST096A0BFF8BC37CDC" binding="EXT-Y1WQ4AMSY_P0002A872BB4B0EA" d3p1:mdrsName="NATO" />
+        <sadl:attribute name="MATERIRECASTAC8C4E0C4260B36D" binding="EXT-Y1WQ4AMSY_P0005A36BC33584E" d3p1:mdrsName="MaterialName" />
+        <sadl:attribute name="CUSTOMRECASTBA71634CFF3D0F82" binding="EXT-Y1WQ4AMSY_P00055ACFC1F3BAD" d3p1:mdrsName="CustomerApproval" />
+        <sadl:attribute name="INSTITRECASTB935DC9D69C2FE28" binding="EXT-Y1WQ4AMSY_P000B62C877CAB25" d3p1:mdrsName="InstitutionalApproval" />
+        <sadl:attribute name="SAFETYRECAST4A835190DC780F2B" binding="EXT-Y1WQ4AMSY_P0007135921E49D0" d3p1:mdrsName="SafetyRelevant" />
+        <sadl:attribute name="QUALCHRECAST86503669E25CEBD8" binding="EXT-Y1WQ4AMSY_P0008826EFFE1C64-CONTENT" d3p1:mdrsName="QualCh/content" />
+        <sadl:attribute name="PRODUCRECASTABCE09D606E97E13" binding="EXT-Y1WQ4AMSY_P0000A43A500797D" d3p1:mdrsName="ProductLifetimeCode" />
+        <sadl:attribute name="EAR_INRECASTFF47A89D284C1FF8" binding="EXT-Y1WQ4AMSY_P0002831CAC23238-CONTENT" d3p1:mdrsName="EAR_INT_ID/content" />
+        <sadl:attribute name="EAR_TYRECASTE391B949959F2C20" binding="EXT-Y1WQ4AMSY_P00084FAD32947BD" d3p1:mdrsName="EAR_TYPE" />
+        <sadl:attribute name="NAMETORECASTFEB1BE79DD03F667" binding="EXT-Y1WQ4AMSY_P000D3EEE8FEEE97" d3p1:mdrsName="Name" />
+        <sadl:attribute name="RFQ_IDRECASTCFD28A857D685B1A" binding="EXT-Y1WQ4AMSY_P000334F9D50E930-CONTENT" d3p1:mdrsName="RFQ_ID/content" />
+        <sadl:attribute name="RFQ_STRECASTCE941751B12171B1" binding="EXT-Y1WQ4AMSY_P00018BDDD58042F" d3p1:mdrsName="RFQ_Status" />
+        <sadl:attribute name="FCAST_RECASTCDB567CD70AB9E5E" binding="EXT-Y1WQ4AMSY_P00050F036E8D041-UNIT_CODE" d3p1:mdrsName="Fcast_ssq/unitCode" />
+        <sadl:attribute name="FCAST_RECAST1FEF41D289071A66" binding="EXT-Y1WQ4AMSY_P00050F036E8D041-CONTENT" d3p1:mdrsName="Fcast_ssq/content" />
+        <sadl:attribute name="FCAST_RECAST4F3893DF2BA54CBC" binding="EXT-Y1WQ4AMSY_P000356B7FA5D454-CURRENCY_CODE" d3p1:mdrsName="Fcast_ssv/currencyCode" />
+        <sadl:attribute name="FCAST_RECAST704BE015112BA856" binding="EXT-Y1WQ4AMSY_P000356B7FA5D454-CONTENT" d3p1:mdrsName="Fcast_ssv/content" />
+        <sadl:attribute name="FCAST_RECAST4CE1FC0A8822C78C" binding="EXT-Y1WQ4AMSY_P000D13EDB359F8E-CONTENT" d3p1:mdrsName="Fcast_Supplier/content" />
+        <sadl:attribute name="FCAST_RECASTFF9416C0F22473CB" binding="EXT-Y1WQ4AMSY_P0009273ED947AFB" d3p1:mdrsName="Fcast_SuplText" />
+        <sadl:attribute name="ZALTERRECASTB13E38B31AB80144" binding="EXT-Y1WQ4AMSY_P000D03613072E28" d3p1:mdrsName="ZAlternativeToItemID" />
+        <sadl:attribute name="SOPTOPRECAST1FC39889939BDA6B" binding="EXT-Y1WQ4AMSY_P00006F2EABBC0D6" d3p1:mdrsName="SOP" />
+        <sadl:structure name="ITEMPRRECASTE0F13B399D116C16" binding="ass:ITEM_PRODUCT" d3p1:mdrsName="ItemProduct">
+          <sadl:attribute name="PRODUCRECAST3622C7342211EF51" binding="PRODUCT_KEY-PRODUCT_TYPE_CODE" d3p1:mdrsName="ProductKey/ProductTypeCode" />
+          <sadl:attribute name="PRODUCRECAST45BE23A78492826D" binding="PRODUCT_KEY-PRODUCT_ID-CONTENT" d3p1:mdrsName="ProductKey/ProductID/content" />
+          <sadl:attribute name="PRODUCRECASTAF6899A8FC6A42E8" binding="PRODUCT_UUID-CONTENT" d3p1:mdrsName="ProductUUID/content" />
+          <sadl:attribute name="PRODUCRECAST225E4434EB3C4D90" binding="PRODUCT_STANDARD_ID-CONTENT" d3p1:mdrsName="ProductStandardID/content" />
+          <sadl:attribute name="PRODUCRECASTDD1A1E0BE8A0A891" binding="PRODUCT_CATEGORY_ID_KEY-PRODUCT_CATEGORY_HIERARCHY_ID-CONTENT" d3p1:mdrsName="ProductCategoryHierarchyProductCategoryIDKey/ProductCategoryHierarchyID/content" />
+          <sadl:attribute name="PRODUCRECAST8EEDB0D715E7F7AD" binding="PRODUCT_CATEGORY_ID_KEY-PRODUCT_CATEGORY_INTERNAL_ID" d3p1:mdrsName="ProductCategoryHierarchyProductCategoryIDKey/ProductCategoryInternalID" />
+        </sadl:structure>
+        <sadl:structure name="TOPARERECAST954A154956A93F6F" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+          <sadl:attribute name="IDCONTRECAST96BF29DE7D7096FF" binding="ID-CONTENT" d3p1:mdrsName="ID/content" />
+          <sadl:attribute name="SYSTEMRECAST2036EF3DE2FCFDC0" binding="SYSTEM_ADMINISTRATIVE_DATA-CREATION_DATE_TIME" d3p1:mdrsName="SystemAdministrativeData/CreationDateTime" />
+          <sadl:attribute name="SYSTEMRECAST10A8F4759BA6EE6A" binding="SYSTEM_ADMINISTRATIVE_DATA-CREATION_IDENTITY_UUID-CONTENT" d3p1:mdrsName="SystemAdministrativeData/CreationIdentityUUID/content" />
+          <sadl:attribute name="SYSTEMRECAST0425C296278847F1" binding="SYSTEM_ADMINISTRATIVE_DATA-LAST_CHANGE_DATE_TIME" d3p1:mdrsName="SystemAdministrativeData/LastChangeDateTime" />
+          <sadl:attribute name="SYSTEMRECASTF64D1F656413DB7F" binding="SYSTEM_ADMINISTRATIVE_DATA-LAST_CHANGE_IDENTITY_UUID-CONTENT" d3p1:mdrsName="SystemAdministrativeData/LastChangeIdentityUUID/content" />
+          <sadl:attribute name="TYPECORECAST78A5F70B1DA235E9" binding="TYPE_CODE" d3p1:mdrsName="TypeCode" />
+          <sadl:attribute name="PROCESRECAST2D10C006796AD685" binding="PROCESSING_TYPE_CODE" d3p1:mdrsName="ProcessingTypeCode" />
+          <sadl:attribute name="NAMELARECAST66D37642693376A2" binding="NAME-LANGUAGE_CODE" d3p1:mdrsName="Name/languageCode" />
+          <sadl:attribute name="NAMECORECAST01625EEBF01EC972" binding="NAME-CONTENT" d3p1:mdrsName="Name/content" />
+          <sadl:attribute name="PRIORIRECAST20039E0340FFF465" binding="PRIORITY_CODE" d3p1:mdrsName="PriorityCode" />
+          <sadl:attribute name="GROUPCRECAST5657F1025073C94C" binding="GROUP_CODE-CONTENT" d3p1:mdrsName="GroupCode/content" />
+          <sadl:attribute name="ORIGINRECASTAD69138E81FCB3D2" binding="ORIGIN_TYPE_CODE-CONTENT" d3p1:mdrsName="OriginTypeCode/content" />
+          <sadl:attribute name="RESULTRECAST6E821D238F0E5288" binding="RESULT_REASON_CODE-CONTENT" d3p1:mdrsName="ResultReasonCode/content" />
+          <sadl:attribute name="PROCESRECASTA5623DD2CD4B7865" binding="PROCESS_STATUS_VALID_SINCE" d3p1:mdrsName="ProcessStatusValidSinceDate" />
+          <sadl:attribute name="STATUSRECAST7577995F74C45A0E" binding="STATUS-OPP_LIFE_CYCLE_STATUS_CODE" d3p1:mdrsName="Status/LifeCycleStatusCode" />
+          <sadl:attribute name="STATUSRECAST03BA48D76429D9C0" binding="STATUS-PHASE_PRGS_EVAL_STATUS_CODE" d3p1:mdrsName="Status/PhaseProgressEvaluationStatusCode" />
+          <sadl:attribute name="STATUSRECASTAB67883C409C9A4E" binding="STATUS-CONSISTENCY_STATUS_CODE" d3p1:mdrsName="Status/ConsistencyStatusCode" />
+          <sadl:attribute name="STATUSRECASTDA7A157289C7445A" binding="STATUS-APPROVAL_STATUS_CODE" d3p1:mdrsName="Status/ApprovalStatusCode" />
+          <sadl:attribute name="STATUSRECAST923AFBDBFBB37696" binding="STATUS-INFO_LC_STATUS_CODE" d3p1:mdrsName="Status/InformationLifeCycleStatusCode" />
+          <sadl:attribute name="EXTERNRECASTC488E93ADFBA01DC" binding="EXT_USER_STATUS_CODE-CONTENT" d3p1:mdrsName="ExternalUserStatusCode/content" />
+          <sadl:attribute name="HEADERRECAST4AD947D6694BE175" binding="HEADER_REVENUE_SCHEDULE" d3p1:mdrsName="HeaderRevenueSchedule" />
+          <sadl:attribute name="CURRENRECAST8E6A80378F163F9E" binding="EXT-Y1WQ4AMSY_P0003F539C9A1A60" d3p1:mdrsName="CurrentTaskSequence" />
+          <sadl:attribute name="BUYINGRECAST0A7CE345E88A893C" binding="EXT-Y1WQ4AMSY_P000B8FB512459C7-CONTENT" d3p1:mdrsName="BuyingPhaseCode/content" />
+          <sadl:attribute name="ISBUYIRECAST8544FAEB64A05D5E" binding="EXT-Y1WQ4AMSY_P000FD6D0B2CF6BE" d3p1:mdrsName="IsBuyingPhaseVisible" />
+          <sadl:attribute name="BUYINGRECAST680C628C8EF83401" binding="EXT-Y1WQ4AMSY_P00013F1F3E8A40B-CONTENT" d3p1:mdrsName="BuyingPhase/content" />
+          <sadl:attribute name="BUYINGRECASTEF03E3A9732F0613" binding="EXT-Y1WQ4AMSY_P000FDCBEF707384-CONTENT" d3p1:mdrsName="BuyingPhaseDef/content" />
+          <sadl:attribute name="EMAILSRECASTFC76C9A60A0DD8D2" binding="EXT-Y1WQ4AMSY_P00036E402C6C00D" d3p1:mdrsName="EmailSupplier" />
+          <sadl:attribute name="ROUTEPRECAST87B89F75481D5B3F" binding="EXT-Y1WQ4AMSY_P00054E07443089C" d3p1:mdrsName="RoutePurchaser" />
+          <sadl:attribute name="ROUTESRECAST85DCA9F8AD5FC188" binding="EXT-Y1WQ4AMSY_P000EC3C9595B955" d3p1:mdrsName="RouteSupplier" />
+          <sadl:attribute name="UNASSIRECAST0A297D1E7233DF45" binding="EXT-Y1WQ4AMSY_P00037CA2A0EEE07" d3p1:mdrsName="Unassigned" />
+          <sadl:attribute name="SOURCERECAST2BB925E41A11E1BD" binding="EXT-Y1WQ4AMSY_P000D0D9B6A1B152" d3p1:mdrsName="SourceItemID" />
+          <sadl:attribute name="CURRENRECAST6D74FD9DD4455061" binding="EXT-Y1WQ4AMSY_P0002B96BF96475C" d3p1:mdrsName="CurrentDate1" />
+          <sadl:attribute name="UNASSIRECASTC011F5877683E1A7" binding="EXT-Y1WQ4AMSY_P00093F1CC436427" d3p1:mdrsName="UnassignedHistory" />
+          <sadl:attribute name="CREATERECAST3588CB088BF18742" binding="EXT-Y1WQ4AMSY_P000AC3EA2746F94" d3p1:mdrsName="CreateForm" />
+          <sadl:attribute name="ISAGSTRECAST527C82131B95A412" binding="EXT-Y1WQ4AMSY_P000426B48031F42" d3p1:mdrsName="isaGS" />
+          <sadl:attribute name="ZCONFIRECASTCE39B2DE7EA7722A" binding="EXT-Y1WQ4AMSY_P000921145A2FCB2" d3p1:mdrsName="ZConfidential" />
+          <sadl:attribute name="ZOPPORRECASTD828CED7703A3D2F" binding="EXT-Y1WQ4AMSY_P000479F5B6427C0-CONTENT" d3p1:mdrsName="ZOpportType_PDI/content" />
+          <sadl:attribute name="LEADSRRECASTC046CEF2932FDF28" binding="EXT-Y1WQ4AMSY_P00095534BFEFE44" d3p1:mdrsName="LeadSrc" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

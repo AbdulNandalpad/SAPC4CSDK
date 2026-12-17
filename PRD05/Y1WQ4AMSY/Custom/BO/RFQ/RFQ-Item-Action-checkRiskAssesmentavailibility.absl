@@ -1,0 +1,53 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Item
+		Action: checkRiskAssesmentavailibility 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.PDI.bo;
+
+var RFQRoot = this.ToParent;
+if (!RFQRoot.ToRiskAssessment.IsSet())
+{
+	var ItemUUID = this.OptyItmUUID;
+	if (ItemUUID.IsInitial())
+	{
+		var Oppty = Opportunity.Retrieve(RFQRoot.ParentOpportunityID);
+		if (Oppty.IsSet())
+		{
+			var LinkedItem = Oppty.Item.Where(i => i.ID == RFQRoot.ParentOpportunityItemID);
+			if (LinkedItem.Count() > 0)
+			{
+				var Item = LinkedItem.GetFirst();
+				//this.OptyItmUUID = Item.UUID;
+				if (Item.ProdRiskAsesmnt.IsSet())
+				{
+					if (!Item.ProdRiskAsesmnt.ToRiskAssessment.IsSet())
+					{
+						raise Msg_Item.Create("I", "Please fill the Risk Assessment details in the linked Opportunity Item level");
+					}
+				}
+				else
+				{
+					raise Msg_Item.Create("I", "Please fill the Risk Assessment details in the linked Opportunity Item level");
+				}
+			}
+		}
+	}
+	else
+	{
+	   var PRA = ProdRiskAsses.Retrieve(ItemUUID);
+	   if(!PRA.IsSet())
+	   raise Msg_Item.Create("I", "Please fill the Risk Assessment details in the linked Opportunity Item level");
+    }
+}
+

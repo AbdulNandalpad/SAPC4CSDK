@@ -1,0 +1,86 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: BusinessTransactionDocumentReference
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+
+if (this.BusinessTransactionDocumentRelationshipRoleCode == "6" && this.BusinessTransactionDocumentReference.TypeCode == "30")
+{
+	var Root = this.ToRoot;
+	Root.SendQuoteTimestamp = Context.GetCurrentGlobalDateTime();
+	Root.EnableSendQuote = false;
+}
+
+//calcualte cost amount for 100 pcs
+if (this.BusinessTransactionDocumentRelationshipRoleCode == "1")
+{
+	var Root = this.ToRoot;
+	var Oppty;
+	var Opptys = Root.OpportunityReference;
+	if (Opptys.Count() > 0)
+	{
+		Oppty = Opptys.GetFirst().Opportunity;
+	}
+	var ver = Root.VersionID.RemoveLeadingZeros();
+	var Costperpc;
+	var calcost;
+	var rund;
+	var supp;
+	var crdt = this.ToParent.SystemAdministrativeData.CreationDateTime;
+	var chdt = this.ToParent.SystemAdministrativeData.LastChangeDateTime;
+	var Itemdetail = Root.Item;
+	if (Itemdetail.Count() > 0 && ver == "1" && crdt == chdt)
+	{
+		foreach (var res in Itemdetail)
+		{
+			if (Oppty.IsSet())
+			{
+				var oppItem = Oppty.Item.Where(n => n.ID.RemoveLeadingZeros() == res.ID.RemoveLeadingZeros()).GetFirst();
+				if (oppItem.IsSet() && !oppItem.Costdesc.IsInitial())
+				{
+					// Always copy original Opportunity cost source
+					res.Cdesc = oppItem.Costdesc;
+
+					// Preserve original source description
+					if (res.Cdesc.IsInitial())
+					{
+						res.Cdesc = oppItem.Costdesc;
+					}
+				}
+			}
+
+			var optwh = res.WarehouseID;
+			var optOdID = res.OriginOfDataID;
+			var constant = 100;
+			var optcost = res.CostAmount.content;
+			var optcostunit = res.ZCostUnit_KUT.content;
+			
+
+			if (!optcostunit.IsInitial())
+			{
+				Costperpc = optcost / optcostunit;
+				calcost = Costperpc * constant;
+				//calcost = rund.RoundToString(2);
+				
+			}
+
+			if (!calcost.IsInitial())
+			{
+				res.CostAmount.content = calcost;
+			}
+		
+		}
+	}
+}
+

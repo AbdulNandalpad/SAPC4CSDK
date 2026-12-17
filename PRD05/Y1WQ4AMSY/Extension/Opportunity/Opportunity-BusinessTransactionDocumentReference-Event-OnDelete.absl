@@ -1,0 +1,49 @@
+﻿/*
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|GENERAL INFORMATION
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|------------------------------|---------------------------------------
+*|Customer:						| Trelleborg
+*|Solution Name:				| TREL_SOLUTION
+*|SAP Business Object:			| Opportunity
+*|Node:							| BusinessTransactionDocumentReference
+*|Event:						| OnDelete
+*|----------------------------------------------------------------------
+*|Short description:
+*|	Perform custom logic at deleting BusinessTransactionDocumentReference instance
+*|----------------------------------------------------------------------
+*|Where used:
+*|	When remove the task(s) or other activities which were assigned to Opportunity
+*|	
+*|----------------------------------------------------------------------
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*| CHANGE HISTORY
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|----------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User       | Name  - Company
+*|           Short description
+*|----------------------------------------------------------------------
+*| 1.00    | 2017-01-02    | dev_berezov	| A. Berezovski - IQuest
+*|           Initial version
+*|----------------------------------------------------------------------
+*/
+import ABSL;
+import AP.PC.ActivityManagement.Global;
+
+var activityTasks : collectionof Activity;
+var activityTask : Activity;
+// Filter the activities of type TASK asigned to the current Opportunity
+foreach (var btdrEl in this.ToRoot.BusinessTransactionDocumentReference.Where(n=>n.BusinessTransactionDocumentReference.TypeCode == "542")) {
+	activityTask = btdrEl.ActivityTask_V1;
+	if (activityTask.IsSet()) activityTasks.Add(btdrEl.ActivityTask_V1);
+}
+
+// Clear the current Task Sequence if all task were removed from the Opportunity
+if (activityTasks.Count().IsInitial()) this.ToRoot.CurrentTaskSequence.Clear();
+// Update the current Task Sequence (Opp Sequence Counter) to greatest used sequence rounded to next 10 multiple
+else {
+	var descTasks					= activityTasks.OrderByDescending(el => el.OppActivitySequence);
+	var greatestSequence			= descTasks.GetFirst().OppActivitySequence;
+	var newCurrentTaskSequence		= greatestSequence - greatestSequence % 10;
+	this.ToRoot.CurrentTaskSequence = newCurrentTaskSequence;
+}

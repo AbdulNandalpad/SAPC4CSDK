@@ -1,0 +1,43 @@
+﻿import ABSL;
+import AP.CRM.Global;
+import AP.PDI.bo;
+var getPID : String;
+foreach (var res in this)
+{
+	var toRoot = res.ToRoot;
+	getPID = res.ZPromotionID.content.RemoveLeadingZeros();
+	var getPromotion = Promotion.Retrieve(getPID);
+	var query = LeanLead.QueryByElements;
+	var resultData;
+	// 2. Selection
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.LeadID.content, "I", "EQ", res.ToRoot.ZLeadID.content.RemoveLeadingZeros());
+	// Result
+	resultData = query.Execute(selectionParams).GetFirst();
+	if (getPromotion.IsSet())
+	{
+		res.ZPromotionName.content = getPromotion.Name.content;
+		res.toPromotion = getPromotion;
+	}
+	if (resultData.IsSet())
+	{
+		res.toLead = resultData;
+	}
+	if (toRoot.IsSet())
+	{
+		if (resultData.Association::Lead.Name.content.Length() > 40)
+		{
+			toRoot.ZLeadName = resultData.Association::Lead.Name.content.Substring(0, 40);
+		}
+		else
+		{
+			toRoot.ZLeadName = resultData.Association::Lead.Name.content;
+		}
+		toRoot.ZCompany = resultData.Organisation.FirstLineName;
+		toRoot.ZFistName = resultData.Person.GivenName;
+		toRoot.ZLastName = resultData.Person.FamilyName;
+		toRoot.ZSource = resultData.Element::Lead.OriginTypeCode.content;
+		toRoot.ZQualification.content = resultData.Element::Lead.QualificationLevelCode.content;
+		toRoot.ZStatus = resultData.Element::Lead.UserStatusCode.GetDescription();
+	}
+}

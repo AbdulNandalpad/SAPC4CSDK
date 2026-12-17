@@ -1,0 +1,153 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Validation: OnSave 
+
+		Script file signature
+		----------------------------
+		Returns: Boolean
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script before an instance of the business object is saved to the data base.
+		It can have a return value of either true or false, which determines whether the instance of the business object is saved or not.
+		All fields in this business object are read-only and cannot be changed.
+*/
+
+import ABSL;
+import AP.Common.GDT as CGDT;
+import AP.FO.Party.Global;
+import AP.PlatinumEngineering;
+import AP.PDI.bo;
+import AP.PDI.Utilities;
+import AP.IS.DateAndTime.Global;
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var Error = SeverityCode.CO_E;
+var Warning = SeverityCode.CO_W;
+var Success = SeverityCode.CO_S;
+var LangCode = Context.GetCurrentUserLanguage();
+var area = "RFQ";
+var checkValidations : Indicator=true;
+// Validation on RFQ Confirmation
+if (this.RFQType.content == "PRFQ")
+{
+	if (this.ExternalUserStatusCode.content == "Z5")
+	{
+		var Supp = this.Party.Where(n => n.RoleCode == "29" && n.MainIndicator == true);
+
+		if (Supp.Count() == 0)
+		{ 
+			checkValidations = false;
+			raise Msg.Create("E", "Please add Supplier before RFQ is confirmed.");
+		}
+		// Raise the Error if Item Category and Evaluation is empty
+		if (this.ItemCategory.IsInitial())
+		{
+			checkValidations = false;
+			raise Msg.Create("E", "Please add Item Category before RFQ is confirmed.");
+		}
+		if (this.Evaluation.IsInitial())
+		{
+			checkValidations = false;
+			raise Msg.Create("E", "Please add Evaluation before RFQ is confirmed.");
+		}
+		if (this.SalesTeam.Where(n => n.RoleCode == "ZCATPURCH" && n.MainIndicator == true).Count() == 0)
+		{
+			//locMsg = LocalizedMessageUtils.getMessage(area, 3, LangCode, params, "Category Purchaser was not found, Please add Category Purchaser before RFQ is confirmed", Error);
+			//checkValidations = false;
+			//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		}
+		foreach (var item in this.Item)
+		{
+			// Item Cost
+			if (item.CostAmount.IsInitial())
+			{
+				if (this.ZLayoutOppt_SDK != "HM")
+				{
+					raise Msg.Create("W", "Cost is not added on Item :" + item.ItemID.RemoveLeadingZeros());
+				}
+			}
+		}
+		if(Supp.Count() > 0){
+		if ((Supp.GetFirst().PartyKey.PartyID.content.StartsWith("X_") && this.Evaluation != "SPA") && (Supp.GetFirst().PartyKey.PartyID.content.StartsWith("X_") && this.Evaluation != "RM") && (Supp.GetFirst().PartyKey.PartyID.content.StartsWith("X_") && this.Evaluation != "N"))
+		{
+			var LowestDate = ABSL:Date.ParseFromString("00010101");
+			if (this.RFQSentManual_Local.IsInitial() || this.RFQSentManual_Local.ConvertToGlobalDateTime().ConvertToDate().LessThan(LowestDate))
+			{
+				checkValidations = false;
+				raise Msg.Create("E", "Please make sure to add RFQ Sent on and RFQ Recieved on if RFQ has non TSS Supplier.");
+			}
+			else
+			{
+				if (this.RFQRecievedManual_Local.IsInitial() || this.RFQRecievedManual_Local.ConvertToGlobalDateTime().ConvertToDate().LessThan(LowestDate))
+				{
+					checkValidations = false;
+					raise Msg.Create("E", "Please make sure to add RFQ Sent on and RFQ Recieved on if RFQ has non TSS Supplier.");
+				}
+				
+			}
+		}
+		}
+
+
+	}
+	else
+	{
+		var Supp = this.Party.Where(n => n.RoleCode == "29" && n.MainIndicator == true);
+		if(Supp.Count() > 0){
+			if (Supp.GetFirst().PartyKey.PartyID.content.StartsWith("X_") && this.Evaluation != "SPA")
+			{
+				var LowestDate = ABSL:Date.ParseFromString("00010101");
+				if (this.RFQSentManual_Local.IsInitial() || this.RFQSentManual_Local.ConvertToGlobalDateTime().ConvertToDate().LessThan(LowestDate)	)
+				{
+					raise Msg.Create("W", "Please make sure to add RFQ Sent on and RFQ Recieved on if RFQ has non TSS Supplier.");
+				}
+				else
+				{
+					if (this.ExternalUserStatusCode.content != "Z2")
+					{
+						if (this.RFQRecievedManual_Local.IsInitial() || this.RFQRecievedManual_Local.ConvertToGlobalDateTime().ConvertToDate().LessThan(LowestDate))
+						{
+							raise Msg.Create("W", "Please make sure to add RFQ Sent on and RFQ Recieved on if RFQ has non TSS Supplier.");
+						}
+					}
+				}
+			}
+		}
+	}
+}
+else
+{
+	if (this.ExternalUserStatusCode.content == "Z5")
+	{
+		if (this.ItemCategory.IsInitial())
+		{
+			//locMsg = LocalizedMessageUtils.getMessage(area, 2, LangCode, params, "Please add Item Category before RFQ is confirmed", Error);
+			checkValidations = false;
+			raise Msg.Create("E", "Please add Item Category before RFQ is confirmed.");
+		}
+		if (this.Evaluation.IsInitial())
+		{
+			//locMsg = LocalizedMessageUtils.getMessage(area, 3, LangCode, params, "Please add Evaluation before RFQ is confirmed", Error);
+			checkValidations = false;
+			raise Msg.Create("E", "Please add Evaluation before RFQ is confirmed.");
+		}
+		if (this.SalesTeam.Where(n => n.RoleCode == "ZSPLU" && n.MainIndicator == true).Count() == 0)
+		{
+			checkValidations = false;
+			raise Msg.Create("E", "Please add ServicePLUS Specialist before confirming an RFQ.");
+		}
+		// If Supplier is third party than validate RFQ sent on and RFQ recieved on
+		if (this.RFQSentManual_Local.IsInitial())
+		{
+			raise Msg.Create("E", "Please make sure to add RFQ Sent on and RFQ Recieved on if RFQ has non TSS Supplier.");
+		}
+	}
+
+}
+
+return checkValidations;

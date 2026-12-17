@@ -1,0 +1,1881 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?xfa generator="AdobeLiveCycleDesigner_V11.0.9.20221102.1.37_SAP" APIVersion="3.6.22306.0"?><xdp:xdp xmlns:xdp="http://ns.adobe.com/xdp/" timeStamp="2023-11-19T18:12:16Z" uuid="09856059-14b0-41a5-bf8a-4f7d7af33e13">
+<template xmlns:xliff="urn:oasis:names:tc:xliff:document:1.1" xmlns="http://www.xfa.org/schema/xfa-template/2.8/"><tags xmlns="http://www.xfa.org/schema/xfa-xliff/1.0/"><value id="0BCD90CF-ECE5-4A71-94C3-EE0A3A03DBD1">Schockenriedstraße 1,70565 Stuttgart, Tel.:+49(0)711 7864 0</value><value id="10A5B1D7-C226-4A35-8D58-34BF9EFC1570">www.tss.trelleborg.com/de</value><value id="1291B9B0-7F44-4107-8BB1-53029682AD28"><body xmlns="http://www.w3.org/1999/xhtml" xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xmlns:xfa="http://www.xfa.org/schema/xfa-data/1.0/" xfa:APIVersion="2.7.0.0"><p style="font-size:9pt;text-decoration:none;letter-spacing:0in">Description<span style="font-size:10pt"><span style="xfa-tab-count:1">         </span></span></p></body></value><value id="1F514F1A-B58E-4E8F-A735-D6D372768422"><body xmlns="http://www.w3.org/1999/xhtml" xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xmlns:xfa="http://www.xfa.org/schema/xfa-data/1.0/"><p>Page<span style="xfa-spacerun:yes"> </span><span xfa:embed="#floatingField016235" xfa:embedMode="raw" xfa:embedType="uri"/> of<span style="xfa-spacerun:yes"> </span><span xfa:embed="#floatingField032189" xfa:embedMode="raw" xfa:embedType="uri"/></p></body></value><value id="35694A8D-4515-4953-BAB8-91379DC31351">Cleanliness</value><value id="52EBCA4E-6FB4-4F4E-B957-B0D723E4073A">Material Code </value><value id="5C9D65BD-0EE5-4F04-80A0-4D66D6EA873A">Material Type</value><value id="6AFB0A97-2CE3-4607-9D64-507AA033B939">Quality Characteristic</value><value id="6EDE36D6-AAE5-493E-9D9A-0501208EC265">TSS Article 	</value><value id="75DC6F76-BF45-4BE0-920C-CDACD671009C">Material &amp; Quality Requirements:</value><value id="8F7CA164-2912-4FE5-AF9C-2B4FF4EB05D4">Your Contact 	</value><value id="9F3D2863-68D6-488E-B904-5CAD08DA601D">Tel. </value><value id="A9DD679C-E5C7-46CA-86BB-5F46417FD161">Email	</value><value id="B1ADACA6-E624-4E92-8B2F-CD8F07100C3C">Initial Sampling</value><value id="CA87194C-5BA9-4877-860C-5DE1231481DE">RFQ </value><value id="DAADE6A8-BCD4-4ED7-97F8-6813536EC95A">Product Category</value><value id="DB24F273-9BF2-400D-B7DB-F07B57FA1162">Text Field</value><value id="EEC28102-B729-4EBB-B6EA-C838C6BE7A0A">Text Field</value><value id="F23A703D-1790-49EF-9AB0-69E100825CDF">Date</value><value id="F791739A-AC23-4AF8-B0FF-0C8FC31B764F">Trelleborg Sealing Solutions </value><value id="FFFB8588-534E-45C5-9965-DAC867B566F3">REQUEST FOR QUOTATION</value><value id="N1295-7561">Opportunity ID</value><value id="N1443-7561">Opportunity ID</value><value id="N1609-7561">Opportunity ID</value><value id="N1762-7561">Opportunity ID</value><value id="N1962-7561">Opportunity ID</value><value id="N2444-7561">Opportunity ID</value><value id="N2616-7561">Opportunity ID</value><value id="N2806-7561">Opportunity ID</value><value id="N2978-7561">Opportunity ID</value><value id="N3178-7561">Opportunity ID</value><value id="N3350-7561">Opportunity ID</value><value id="N3540-7561">Opportunity ID</value><value id="N96-1">Company Logo</value></tags>
+   
+   <?formServer defaultPDFRenderFormat acrobat9.0static?>
+   <?formServer allowRenderCaching 0?>
+   <?formServer formModel both?>
+   <subform layout="tb" locale="en_US" name="RFQForm">
+      <pageSet name="mstPageSet1">
+         <pageArea id="Page1" name="Page1">
+            <contentArea h="219.075mm" name="cntMain" w="203.2mm" x="6.35mm" y="31.75mm"/>
+            <medium long="792pt" short="612pt" stock="default"/>
+            <subform name="frmHeaderBlock" w="189.649mm" x="6.35mm" y="7mm">
+               <draw anchorType="middleCenter" h="20mm" name="pic_A1SFC_HeaderLogo" w="40.0001mm" x="98.65mm" y="10mm">
+                  <value>
+                     <image contentType="image/png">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
+SUVORK5CYII=</image>
+                  </value>
+                  <border>
+                     <edge presence="hidden"/>
+                     <corner presence="hidden" thickness="0.006in"/>
+                  </border>
+                  <ui>
+                     <imageEdit/>
+                  </ui>
+                  <assist>
+                     <toolTip xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="N96-1" xliff:rid="N96-1">Company Logo</toolTip>
+                     <speak priority="toolTip"/>
+                  </assist>
+                  <desc>
+                     <text name="embeddedHref">..\..\..\..\..\..\..\..\Backup\Desktop 16052021\Page-2-Image-3.png</text>
+                  </desc>
+               </draw>
+               <draw h="0.206028in" name="Text1" w="2.289361in" x="69.85mm" y="18.4mm">
+                  <ui>
+                     <textEdit/>
+                  </ui>
+                  <value>
+                     <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="FFFB8588-534E-45C5-9965-DAC867B566F3" xliff:rid="FFFB8588-534E-45C5-9965-DAC867B566F3">REQUEST FOR QUOTATION</text>
+                  </value>
+                  <font baselineShift="0pt" size="12pt" typeface="Arial" weight="bold">
+                     <fill>
+                        <color value="203,193,126"/>
+                     </fill>
+                  </font>
+                  <margin bottomInset="0.5mm" leftInset="0.5mm" rightInset="0.5mm" topInset="0.5mm"/>
+                  <para hAlign="center" marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                  <border>
+                     <edge presence="hidden"/>
+                     <fill/>
+                  </border>
+                  <?renderCache.bounds 162000 12000 0 0 1417 1417 0 0?>
+                  <?renderCache.textRun 21 REQUEST FOR QUOTATION 0 1417 10892 203 193 126 "Arial" 1 0 12000 ISO-8859-1?></draw>
+               <bind match="none"/>
+               <event activity="docReady" name="event__docReady" ref="$host">
+                  <script contentType="application/x-javascript"/>
+               </event>
+               <?templateDesigner expand 1?></subform>
+            <subform h="22.86mm" name="frmFooter" w="176.164mm" x="20.11mm" y="256.54mm">
+               <bind match="none"/>
+               <event activity="docReady" name="event__docReady" ref="$host">
+                  <script contentType="application/x-javascript"/>
+               </event>
+               <border>
+                  <edge/>
+                  <edge presence="hidden"/>
+                  <edge presence="hidden"/>
+                  <edge presence="hidden"/>
+                  <corner/>
+               </border>
+               <subform layout="tb" name="frm_A1SFC_FooterBlock1" w="176.164mm">
+                  <field access="readOnly" minH="4.7mm" minW="176.345mm" name="lbl_A1SFC_FooterBlock1_line1">
+                     <ui>
+                        <textEdit multiLine="1">
+                           <border presence="hidden"/>
+                           <margin/>
+                        </textEdit>
+                     </ui>
+                     <font baselineShift="0pt" size="8pt" typeface="Arial" weight="bold"/>
+                     <margin bottomInset="0.8mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                     <para hAlign="center" marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt" vAlign="middle"/>
+                     <assist>
+                        <speak disable="1"/>
+                     </assist>
+                     <caption>
+                        <value>
+                           <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/"/>
+                        </value>
+                        <para hAlign="center"/>
+                     </caption>
+                     <bind match="none"/>
+                     <event activity="docReady" name="event__docReady" ref="$host">
+                        <script contentType="application/x-javascript"/>
+                     </event>
+                     <value>
+                        <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="F791739A-AC23-4AF8-B0FF-0C8FC31B764F" xliff:rid="F791739A-AC23-4AF8-B0FF-0C8FC31B764F">Trelleborg Sealing Solutions </text>
+                     </value>
+                  </field>
+                  <field access="readOnly" minH="3.7mm" minW="176.344mm" name="lbl_A1SFC_FooterBlock1_line2">
+                     <ui>
+                        <textEdit>
+                           <border presence="hidden"/>
+                           <margin/>
+                        </textEdit>
+                     </ui>
+                     <font baselineShift="0pt" size="8pt" typeface="Arial"/>
+                     <margin bottomInset="0.8mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                     <para hAlign="center" marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt" vAlign="middle"/>
+                     <assist>
+                        <speak disable="1"/>
+                     </assist>
+                     <caption>
+                        <value>
+                           <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/"/>
+                        </value>
+                        <para hAlign="center"/>
+                     </caption>
+                     <bind match="none"/>
+                     <event activity="docReady" name="event__docReady" ref="$host">
+                        <script contentType="application/x-javascript"/>
+                     </event>
+                     <value>
+                        <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="0BCD90CF-ECE5-4A71-94C3-EE0A3A03DBD1" xliff:rid="0BCD90CF-ECE5-4A71-94C3-EE0A3A03DBD1">Schockenriedstraße 1,70565 Stuttgart, Tel.:+49(0)711 7864 0</text>
+                     </value>
+                  </field>
+                  <field access="readOnly" minH="3.7mm" minW="176.344mm" name="lbl_A1SFC_FooterBlock1_line4">
+                     <ui>
+                        <textEdit>
+                           <border presence="hidden"/>
+                           <margin/>
+                        </textEdit>
+                     </ui>
+                     <font baselineShift="0pt" size="8pt" typeface="Arial"/>
+                     <margin bottomInset="0.8mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                     <para hAlign="center" marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt" vAlign="middle"/>
+                     <assist>
+                        <speak disable="1"/>
+                     </assist>
+                     <caption>
+                        <value>
+                           <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/"/>
+                        </value>
+                        <para hAlign="center"/>
+                     </caption>
+                     <bind match="none"/>
+                     <event activity="docReady" name="event__docReady" ref="$host">
+                        <script contentType="application/x-javascript"/>
+                     </event>
+                     <value>
+                        <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="10A5B1D7-C226-4A35-8D58-34BF9EFC1570" xliff:rid="10A5B1D7-C226-4A35-8D58-34BF9EFC1570">www.tss.trelleborg.com/de</text>
+                     </value>
+                  </field>
+                  <field minH="3.7mm" minW="176.344mm" name="lbl_A1SFC_FooterBlock1_line5">
+                     <ui>
+                        <textEdit>
+                           <border presence="hidden"/>
+                           <margin/>
+                        </textEdit>
+                     </ui>
+                     <font baselineShift="0pt" size="8pt" typeface="Arial"/>
+                     <margin bottomInset="0.8mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                     <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt" vAlign="middle"/>
+                     <assist>
+                        <speak disable="1"/>
+                     </assist>
+                     <caption>
+                        <value>
+                           <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/"/>
+                        </value>
+                     </caption>
+                     <bind match="none"/>
+                     <event activity="docReady" name="event__docReady" ref="$host">
+                        <script contentType="application/x-javascript"/>
+                     </event>
+                  </field>
+                  <bind match="none"/>
+                  <field minH="3.7mm" minW="176.344mm" name="lbl_A1SFC_FooterBlock1_line6">
+                     <ui>
+                        <textEdit>
+                           <border presence="hidden"/>
+                           <margin/>
+                        </textEdit>
+                     </ui>
+                     <font baselineShift="0pt" size="8pt" typeface="Arial"/>
+                     <margin bottomInset="0.8mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                     <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt" vAlign="middle"/>
+                     <assist>
+                        <speak disable="1"/>
+                     </assist>
+                     <caption>
+                        <value>
+                           <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/"/>
+                        </value>
+                     </caption>
+                     <bind match="none"/>
+                     <event activity="docReady" name="event__docReady" ref="$host">
+                        <script contentType="application/x-javascript"/>
+                     </event>
+                  </field>
+                  <border>
+                     <edge presence="hidden"/>
+                     <corner presence="hidden"/>
+                     <corner/>
+                     <corner/>
+                     <corner/>
+                  </border>
+                  <event activity="docReady" name="event__docReady" ref="$host">
+                     <script contentType="application/x-javascript"/>
+                  </event>
+                  <?templateDesigner expand 1?></subform>
+               <?templateDesigner expand 1?></subform>
+            <field access="readOnly" h="7.5mm" id="floatingField016235" name="CurrentPage" presence="hidden" w="55mm" x="65.842mm" y="202.362mm">
+               <ui>
+                  <numericEdit>
+                     <border>
+                        <edge stroke="lowered"/>
+                     </border>
+                     <margin/>
+                  </numericEdit>
+               </ui>
+               <font typeface="Arial"/>
+               <margin bottomInset="1mm" leftInset="1mm" rightInset="1mm" topInset="1mm"/>
+               <para vAlign="middle"/>
+               <caption reserve="20mm">
+                  <para vAlign="middle"/>
+                  <value>
+                     <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="EEC28102-B729-4EBB-B6EA-C838C6BE7A0A" xliff:rid="EEC28102-B729-4EBB-B6EA-C838C6BE7A0A">Text Field</text>
+                  </value>
+               </caption>
+               <calculate override="error"/>
+               <event activity="ready" name="event__layout_ready" ref="$layout">
+                  <script contentType="application/x-javascript">this.rawValue = xfa.layout.page(this);
+</script>
+               </event>
+               <?templateDesigner floatingFieldPlaceholder #?>
+               <bind match="none"/>
+            </field>
+            <field access="readOnly" h="7.5mm" id="floatingField032189" name="PageCount" presence="hidden" w="55mm" x="65.842mm" y="202.362mm">
+               <ui>
+                  <numericEdit>
+                     <border>
+                        <edge stroke="lowered"/>
+                     </border>
+                     <margin/>
+                  </numericEdit>
+               </ui>
+               <font typeface="Arial"/>
+               <margin bottomInset="1mm" leftInset="1mm" rightInset="1mm" topInset="1mm"/>
+               <para vAlign="middle"/>
+               <caption reserve="20mm">
+                  <para vAlign="middle"/>
+                  <value>
+                     <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="DB24F273-9BF2-400D-B7DB-F07B57FA1162" xliff:rid="DB24F273-9BF2-400D-B7DB-F07B57FA1162">Text Field</text>
+                  </value>
+               </caption>
+               <calculate override="error"/>
+               <event activity="ready" name="event__layout_ready" ref="$layout">
+                  <script contentType="application/x-javascript">this.rawValue = xfa.layout.pageCount();
+</script>
+               </event>
+               <?templateDesigner floatingFieldPlaceholder ##?>
+               <bind match="none"/>
+            </field>
+            <draw name="Pages" x="177.8mm" y="252.476mm">
+               <ui>
+                  <textEdit>
+                     <margin/>
+                  </textEdit>
+               </ui>
+               <value>
+                  <exData xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" contentType="text/html" maxLength="0" xft-xliff:id="1F514F1A-B58E-4E8F-A735-D6D372768422" xliff:rid="1F514F1A-B58E-4E8F-A735-D6D372768422">
+                     <body xmlns="http://www.w3.org/1999/xhtml" xmlns:xfa="http://www.xfa.org/schema/xfa-data/1.0/"><p>Page<span style="xfa-spacerun:yes"> </span><span xfa:embed="#floatingField016235" xfa:embedMode="raw" xfa:embedType="uri"/> of<span style="xfa-spacerun:yes"> </span><span xfa:embed="#floatingField032189" xfa:embedMode="raw" xfa:embedType="uri"/></p></body>
+                  </exData>
+               </value>
+               <font typeface="Arial"/>
+               <margin bottomInset="0mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+               <para vAlign="middle"/>
+            </draw>
+            <?templateDesigner expand 1?></pageArea>
+         <?templateDesigner expand 1?></pageSet>
+      <subform name="bdyMain" w="576pt">
+         <subform name="BasicRFQDetails" w="203.242mm">
+            <bind match="none"/>
+            <subform layout="tb" name="CategoryPurchaser" w="84.136mm" x="110.911mm" y="7.28mm">
+               <bind match="none"/>
+               <field access="readOnly" minH="5mm" name="catPurchaser" w="84.023mm">
+                  <sapa1s xmlns="http://www.sap.com/a1s/cd/om/forms/config"><InfoBlockItem configurable="true" copyForCustomFields="false"><Description xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" lang="en" xft-xliff:id="N1295-7561">Opportunity ID</Description></InfoBlockItem></sapa1s>
+                  <ui>
+                     <textEdit multiLine="1">
+                        <border presence="hidden">
+                           <?templateDesigner StyleID aped0?></border>
+                        <margin/>
+                     </textEdit>
+                  </ui>
+                  <font size="9pt" typeface="Arial"/>
+                  <margin bottomInset="1.2mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                  <caption reserve="25.188mm">
+                     <font baselineShift="0pt" size="9pt" typeface="Arial"/>
+                     <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                     <value>
+                        <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="8F7CA164-2912-4FE5-AF9C-2B4FF4EB05D4" xliff:rid="8F7CA164-2912-4FE5-AF9C-2B4FF4EB05D4">Your Contact 	</text>
+                     </value>
+                  </caption>
+                  <assist>
+                     <speak priority="caption"/>
+                  </assist>
+                  <desc>
+                     <text name="Schema Annotation">&lt;ccts:RepresentationTerm xmlns:ccts="urn:un:unece:uncefact:documentation:standard:CoreComponentsTechnicalSpecification:3.0"&gt;Name&lt;/ccts:RepresentationTerm&gt;</text>
+                  </desc>
+                  <value>
+                     <text maxChars="35"/>
+                  </value>
+                  <bind match="dataRef" ref="$record.RFQ.CategoryPurchaserName"/>
+               </field>
+               <field access="readOnly" minH="5mm" name="Name" w="84.023mm">
+                  <sapa1s xmlns="http://www.sap.com/a1s/cd/om/forms/config"><InfoBlockItem configurable="true" copyForCustomFields="false"><Description xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" lang="en" xft-xliff:id="N1443-7561">Opportunity ID</Description></InfoBlockItem></sapa1s>
+                  <ui>
+                     <textEdit multiLine="1">
+                        <border presence="hidden">
+                           <?templateDesigner StyleID aped0?></border>
+                        <margin/>
+                     </textEdit>
+                  </ui>
+                  <font size="9pt" typeface="Arial"/>
+                  <margin bottomInset="1.2mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                  <caption reserve="25.165mm">
+                     <font baselineShift="0pt" size="9pt" typeface="Arial"/>
+                     <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                     <value>
+                        <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="9F3D2863-68D6-488E-B904-5CAD08DA601D" xliff:rid="9F3D2863-68D6-488E-B904-5CAD08DA601D">Tel. </text>
+                     </value>
+                  </caption>
+                  <assist>
+                     <speak priority="caption"/>
+                  </assist>
+                  <desc>
+                     <text name="Schema Annotation">&lt;ccts:RepresentationTerm xmlns:ccts="urn:un:unece:uncefact:documentation:standard:CoreComponentsTechnicalSpecification:3.0"&gt;Name&lt;/ccts:RepresentationTerm&gt;</text>
+                  </desc>
+                  <value>
+                     <text maxChars="35"/>
+                  </value>
+                  <bind match="dataRef" ref="$record.RFQ.MainCategoryPurchaser.AddressSnapshot.DefaultMobilePhone.FormattedNumberDescription"/>
+               </field>
+               <event activity="initialize" name="event__initialize">
+                  <script contentType="application/x-javascript">var salesTeamParty = xfa.record.PrintPreviewFormforOpportunity.resolveNodes("SalesTeamParty[*]");
+var ilength = salesTeamParty.length;
+var pres; 
+   var i = 0;
+    while (i &lt;= ilength ){
+	var currPartyRole = salesTeamParty.item(i).PartyRole.value;
+	if(currPartyRole == "ZCATPURCH")
+	{
+		pres = "X";
+	}
+	i++;
+}
+if(pres != "X")
+{
+	 this.presence = "hidden";
+}
+
+</script>
+               </event>
+               <keep intact="contentArea"/>
+               <field access="readOnly" minH="5mm" name="catPurchasePhone" w="84.023mm">
+                  <sapa1s xmlns="http://www.sap.com/a1s/cd/om/forms/config"><InfoBlockItem configurable="true" copyForCustomFields="false"><Description xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" lang="en" xft-xliff:id="N1609-7561">Opportunity ID</Description></InfoBlockItem></sapa1s>
+                  <ui>
+                     <textEdit multiLine="1">
+                        <border presence="hidden">
+                           <?templateDesigner StyleID aped0?></border>
+                        <margin/>
+                     </textEdit>
+                  </ui>
+                  <font size="9pt" typeface="Arial"/>
+                  <margin bottomInset="1.2mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                  <caption reserve="25.165mm">
+                     <font baselineShift="0pt" size="9pt" typeface="Arial"/>
+                     <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                     <value>
+                        <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="A9DD679C-E5C7-46CA-86BB-5F46417FD161" xliff:rid="A9DD679C-E5C7-46CA-86BB-5F46417FD161">Email	</text>
+                     </value>
+                  </caption>
+                  <assist>
+                     <speak priority="caption"/>
+                  </assist>
+                  <desc>
+                     <text name="Schema Annotation">&lt;ccts:RepresentationTerm xmlns:ccts="urn:un:unece:uncefact:documentation:standard:CoreComponentsTechnicalSpecification:3.0"&gt;Name&lt;/ccts:RepresentationTerm&gt;</text>
+                  </desc>
+                  <value>
+                     <text maxChars="35"/>
+                  </value>
+                  <bind match="dataRef" ref="$record.RFQ.MainCategoryPurchaser.AddressSnapshot.DefaultEMail.NormalisedURI"/>
+               </field>
+               <?templateDesigner expand 1?></subform>
+            <field access="readOnly" minH="5mm" name="RFQProd" w="88mm" y="7.279mm">
+               <sapa1s xmlns="http://www.sap.com/a1s/cd/om/forms/config"><InfoBlockItem configurable="true" copyForCustomFields="false"><Description xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" lang="en" xft-xliff:id="N1762-7561">Opportunity ID</Description></InfoBlockItem></sapa1s>
+               <ui>
+                  <textEdit multiLine="1">
+                     <border presence="hidden">
+                        <?templateDesigner StyleID aped0?></border>
+                     <margin/>
+                  </textEdit>
+               </ui>
+               <font typeface="Arial"/>
+               <margin bottomInset="1.2mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+               <caption reserve="35.4034mm">
+                  <font baselineShift="0pt" typeface="Arial"/>
+                  <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                  <value>
+                     <exData xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" contentType="text/html" xft-xliff:id="1291B9B0-7F44-4107-8BB1-53029682AD28" xliff:rid="1291B9B0-7F44-4107-8BB1-53029682AD28">
+                        <body xmlns="http://www.w3.org/1999/xhtml" xmlns:xfa="http://www.xfa.org/schema/xfa-data/1.0/" xfa:APIVersion="2.7.0.0"><p style="font-size:9pt;text-decoration:none;letter-spacing:0in">Description<span style="font-size:10pt"><span style="xfa-tab-count:1">         </span></span></p></body>
+                     </exData>
+                  </value>
+               </caption>
+               <assist>
+                  <speak priority="caption"/>
+               </assist>
+               <desc>
+                  <text name="Schema Annotation">&lt;ccts:RepresentationTerm xmlns:ccts="urn:un:unece:uncefact:documentation:standard:CoreComponentsTechnicalSpecification:3.0"&gt;Name&lt;/ccts:RepresentationTerm&gt;</text>
+               </desc>
+               <bind match="dataRef" ref="$record.RFQ.Name"/>
+               <value>
+                  <text maxChars="35"/>
+               </value>
+               <event activity="initialize" name="event__initialize">
+                  <script contentType="application/x-javascript">if(this.rawValue == null)
+ this.rawValue = "-";
+endif;
+ 
+
+</script>
+               </event>
+            </field>
+            <draw h="0in" name="Line1" w="203.2mm" y="5.842mm">
+               <value>
+                  <line slope="/">
+                     <edge stroke="dashed"/>
+                  </line>
+               </value>
+            </draw>
+            <field access="readOnly" minH="5mm" name="RFQID" w="88mm">
+               <sapa1s xmlns="http://www.sap.com/a1s/cd/om/forms/config"><InfoBlockItem configurable="true" copyForCustomFields="false"><Description xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" lang="en" xft-xliff:id="N1962-7561">Opportunity ID</Description></InfoBlockItem></sapa1s>
+               <ui>
+                  <textEdit multiLine="1">
+                     <border presence="hidden">
+                        <?templateDesigner StyleID aped0?></border>
+                     <margin/>
+                  </textEdit>
+               </ui>
+               <font typeface="Arial"/>
+               <margin bottomInset="1.2mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+               <caption reserve="35.402mm">
+                  <font baselineShift="0pt" typeface="Arial" weight="bold"/>
+                  <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                  <value>
+                     <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="CA87194C-5BA9-4877-860C-5DE1231481DE" xliff:rid="CA87194C-5BA9-4877-860C-5DE1231481DE">RFQ </text>
+                  </value>
+               </caption>
+               <assist>
+                  <speak priority="caption"/>
+               </assist>
+               <desc>
+                  <text name="Schema Annotation">&lt;ccts:RepresentationTerm xmlns:ccts="urn:un:unece:uncefact:documentation:standard:CoreComponentsTechnicalSpecification:3.0"&gt;Name&lt;/ccts:RepresentationTerm&gt;</text>
+               </desc>
+               <bind match="dataRef" ref="$record.RFQ.ID"/>
+               <value>
+                  <text maxChars="35"/>
+               </value>
+               <border>
+                  <edge presence="hidden"/>
+                  <fill/>
+               </border>
+               <event activity="initialize" name="event__initialize">
+                  <script contentType="application/x-javascript">
+
+var oppiType = xfa.record.PrintPreviewFormforOpportunity.resolveNodes("TypeCode[*]");
+this.rawValue = oppiType.value;
+</script>
+               </event>
+               <calculate>
+                  <script contentType="application/x-javascript">
+
+ var oppiType = PrintPreviewFormforOpportunity.bdyOpp.ItemDetail.BasicRFQDetails.TypeCode.rawValue;
+
+if(oppiType != "ZRFQ")
+{
+	this.rawValue = "XXXXXX";
+}
+</script>
+               </calculate>
+            </field>
+            <field access="readOnly" minH="5mm" name="Date" w="82.55mm" x="111.125mm">
+               <ui>
+                  <dateTimeEdit>
+                     <border presence="hidden">
+                        <?templateDesigner StyleID aped0?></border>
+                     <margin/>
+                  </dateTimeEdit>
+               </ui>
+               <font typeface="Arial"/>
+               <margin bottomInset="1.2mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+               <value>
+                  <date/>
+               </value>
+               <caption reserve="10.4204mm">
+                  <font baselineShift="0pt" typeface="Arial" weight="bold"/>
+                  <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                  <value>
+                     <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="F23A703D-1790-49EF-9AB0-69E100825CDF" xliff:rid="F23A703D-1790-49EF-9AB0-69E100825CDF">Date</text>
+                  </value>
+               </caption>
+               <assist>
+                  <speak priority="caption"/>
+               </assist>
+               <border>
+                  <edge presence="hidden"/>
+                  <fill/>
+               </border>
+               <bind match="none"/>
+               <desc>
+                  <text name="Schema Annotation">&lt;ccts:RepresentationTerm xmlns:ccts="urn:un:unece:uncefact:documentation:standard:CoreComponentsTechnicalSpecification:3.0"&gt;Name&lt;/ccts:RepresentationTerm&gt;</text>
+               </desc>
+               <event activity="ready" name="event__layout_ready" ref="$layout">
+                  <script>$.rawValue = Num2Date(Date(), "YYYY-MM-DD")
+</script>
+               </event>
+               <?templateDesigner floatingFieldPlaceholder {current date}?></field>
+            <?templateDesigner expand 1?></subform>
+         <subform layout="tb" name="ItemLevelData" y="22.225mm">
+            <bind match="none"/>
+            <subform h="27.012mm" name="LeftSide" w="203.242mm">
+               <bind match="dataRef" ref="$record.RFQ.Item[*]"/>
+               <draw h="5.2331mm" name="Text2" w="203.2mm">
+                  <ui>
+                     <textEdit/>
+                  </ui>
+                  <value>
+                     <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="75DC6F76-BF45-4BE0-920C-CDACD671009C" xliff:rid="75DC6F76-BF45-4BE0-920C-CDACD671009C">Material &amp; Quality Requirements:</text>
+                  </value>
+                  <font baselineShift="0pt" typeface="Arial" weight="bold"/>
+                  <margin bottomInset="0.5mm" leftInset="0.5mm" rightInset="0.5mm" topInset="0.5mm"/>
+                  <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                  <border>
+                     <edge presence="hidden"/>
+                     <edge presence="hidden"/>
+                     <edge stroke="dashed"/>
+                     <edge presence="hidden"/>
+                     <corner/>
+                     <corner/>
+                     <corner stroke="dashed"/>
+                     <corner/>
+                  </border>
+                  <?renderCache.bounds 573166 12000 0 0 1417 1417 0 0?>
+                  <?renderCache.textRun 32 Material & Quality Requirements: 0 1417 9313 0 0 0 "Arial" 1 0 10000 ISO-8859-1?></draw>
+               <subform layout="tb" name="MaterialReq" w="101.6mm" y="5.234mm">
+                  <bind match="none"/>
+                  <field access="readOnly" minH="5mm" name="TSSArticle" w="101.6mm">
+                     <sapa1s xmlns="http://www.sap.com/a1s/cd/om/forms/config"><InfoBlockItem configurable="true" copyForCustomFields="false"><Description xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" lang="en" xft-xliff:id="N2444-7561">Opportunity ID</Description></InfoBlockItem></sapa1s>
+                     <ui>
+                        <textEdit multiLine="1">
+                           <border presence="hidden">
+                              <?templateDesigner StyleID aped0?></border>
+                           <margin/>
+                        </textEdit>
+                     </ui>
+                     <font size="9pt" typeface="Arial"/>
+                     <margin bottomInset="1.2mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                     <caption reserve="32.3509mm">
+                        <font baselineShift="0pt" size="9pt" typeface="Arial"/>
+                        <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                        <value>
+                           <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="6EDE36D6-AAE5-493E-9D9A-0501208EC265" xliff:rid="6EDE36D6-AAE5-493E-9D9A-0501208EC265">TSS Article 	</text>
+                        </value>
+                     </caption>
+                     <assist>
+                        <speak priority="caption"/>
+                     </assist>
+                     <desc>
+                        <text name="Schema Annotation">&lt;ccts:RepresentationTerm xmlns:ccts="urn:un:unece:uncefact:documentation:standard:CoreComponentsTechnicalSpecification:3.0"&gt;Name&lt;/ccts:RepresentationTerm&gt;</text>
+                     </desc>
+                     <value>
+                        <text maxChars="35"/>
+                     </value>
+                     <bind match="dataRef" ref="$.ProductID"/>
+                     <event activity="initialize" name="event__initialize">
+                        <script contentType="application/x-javascript">
+/*var salesTeamParty = xfa.record.PrintPreviewFormforOpportunity.resolveNodes("SalesTeamParty[*]");
+var ilength = salesTeamParty.length;
+var catPurchaserPresent;
+   var i = 0;
+    while (i &lt;= ilength ){
+	var currPartyRole = salesTeamParty.item(i).PartyRole.value;
+	if(currPartyRole == "ZCATPURCH")
+	{
+		this.rawValue = salesTeamParty.item(i).FormAddress.FormattedName.value;
+		catPurchaserPresent = "X";
+	}
+	i++;
+}
+
+if(this.rawValue == null)
+ this.presence = "hidden";
+ endif;
+ 
+if(catPurchaserPresent != "X")
+ this.presence = "hidden";
+ endif;
+ */
+ 
+  
+ 
+
+</script>
+                     </event>
+                     <calculate>
+                        <script contentType="application/x-javascript">/*
+
+if(this.rawValue == null)
+ this.rawValue = "-";
+ endif;
+if(this.rawValue == null)
+ this.presence = "hidden";
+endif
+*/
+</script>
+                     </calculate>
+                  </field>
+                  <field access="readOnly" minH="5mm" name="ProdCat" w="101.6mm">
+                     <sapa1s xmlns="http://www.sap.com/a1s/cd/om/forms/config"><InfoBlockItem configurable="true" copyForCustomFields="false"><Description xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" lang="en" xft-xliff:id="N2616-7561">Opportunity ID</Description></InfoBlockItem></sapa1s>
+                     <ui>
+                        <textEdit multiLine="1">
+                           <border presence="hidden">
+                              <?templateDesigner StyleID aped0?></border>
+                           <margin/>
+                        </textEdit>
+                     </ui>
+                     <font size="9pt" typeface="Arial"/>
+                     <margin bottomInset="1.2mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                     <caption reserve="32.3509mm">
+                        <font baselineShift="0pt" size="9pt" typeface="Arial"/>
+                        <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                        <value>
+                           <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="DAADE6A8-BCD4-4ED7-97F8-6813536EC95A" xliff:rid="DAADE6A8-BCD4-4ED7-97F8-6813536EC95A">Product Category</text>
+                        </value>
+                     </caption>
+                     <assist>
+                        <speak priority="caption"/>
+                     </assist>
+                     <desc>
+                        <text name="Schema Annotation">&lt;ccts:RepresentationTerm xmlns:ccts="urn:un:unece:uncefact:documentation:standard:CoreComponentsTechnicalSpecification:3.0"&gt;Name&lt;/ccts:RepresentationTerm&gt;</text>
+                     </desc>
+                     <value>
+                        <text maxChars="35"/>
+                     </value>
+                     <bind match="dataRef" ref="$.ProductCategoryDescription"/>
+                     <event activity="initialize" name="event__initialize">
+                        <script contentType="application/x-javascript">/*var salesTeamParty = xfa.record.PrintPreviewFormforOpportunity.resolveNodes("SalesTeamParty[*]");
+var ilength = salesTeamParty.length;
+   var i = 0;
+    while (i &lt;= ilength ){
+	var currPartyRole = salesTeamParty.item(i).PartyRole.value;
+	if(currPartyRole == "ZCATPURCH")
+	{
+		this.rawValue =  salesTeamParty.item(i).FormAddress.FormattedConventionalPhoneNumberDescription.value;
+	}
+	i++;
+}
+
+if(this.rawValue == null)
+ this.rawValue = "-";
+ endif;
+*/ 
+</script>
+                     </event>
+                     <calculate>
+                        <script contentType="application/x-javascript">/*
+if(this.rawValue == null)
+ this.presence = "hidden";
+endif
+
+if(this.rawValue == null)
+ this.rawValue = "-";
+ endif;
+*/
+</script>
+                     </calculate>
+                  </field>
+                  <event activity="initialize" name="event__initialize">
+                     <script contentType="application/x-javascript">var salesTeamParty = xfa.record.PrintPreviewFormforOpportunity.resolveNodes("SalesTeamParty[*]");
+var ilength = salesTeamParty.length;
+var pres; 
+   var i = 0;
+    while (i &lt;= ilength ){
+	var currPartyRole = salesTeamParty.item(i).PartyRole.value;
+	if(currPartyRole == "ZCATPURCH")
+	{
+		pres = "X";
+	}
+	i++;
+}
+if(pres != "X")
+{
+	 this.presence = "hidden";
+}
+
+</script>
+                  </event>
+                  <keep intact="contentArea"/>
+                  <field access="readOnly" minH="5mm" name="MatType" w="101.6mm">
+                     <sapa1s xmlns="http://www.sap.com/a1s/cd/om/forms/config"><InfoBlockItem configurable="true" copyForCustomFields="false"><Description xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" lang="en" xft-xliff:id="N2806-7561">Opportunity ID</Description></InfoBlockItem></sapa1s>
+                     <ui>
+                        <textEdit multiLine="1">
+                           <border presence="hidden">
+                              <?templateDesigner StyleID aped0?></border>
+                           <margin/>
+                        </textEdit>
+                     </ui>
+                     <font size="9pt" typeface="Arial"/>
+                     <margin bottomInset="1.2mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                     <caption reserve="32.4373mm">
+                        <font baselineShift="0pt" size="9pt" typeface="Arial"/>
+                        <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                        <value>
+                           <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="5C9D65BD-0EE5-4F04-80A0-4D66D6EA873A" xliff:rid="5C9D65BD-0EE5-4F04-80A0-4D66D6EA873A">Material Type</text>
+                        </value>
+                     </caption>
+                     <assist>
+                        <speak priority="caption"/>
+                     </assist>
+                     <desc>
+                        <text name="Schema Annotation">&lt;ccts:RepresentationTerm xmlns:ccts="urn:un:unece:uncefact:documentation:standard:CoreComponentsTechnicalSpecification:3.0"&gt;Name&lt;/ccts:RepresentationTerm&gt;</text>
+                     </desc>
+                     <value>
+                        <text maxChars="35"/>
+                     </value>
+                     <bind match="dataRef" ref="$.MaterialType"/>
+                     <event activity="initialize" name="event__initialize">
+                        <script contentType="application/x-javascript">/*var salesTeamParty = xfa.record.PrintPreviewFormforOpportunity.resolveNodes("SalesTeamParty[*]");
+var ilength = salesTeamParty.length;
+   var i = 0;
+    while (i &lt;= ilength ){
+	var currPartyRole = salesTeamParty.item(i).PartyRole.value;
+	if(currPartyRole == "ZCATPURCH")
+	{
+		this.rawValue =  salesTeamParty.item(i).FormAddress.FormattedConventionalPhoneNumberDescription.value;
+	}
+	i++;
+}
+
+if(this.rawValue == null)
+ this.rawValue = "-";
+ endif;
+*/ 
+</script>
+                     </event>
+                     <calculate>
+                        <script contentType="application/x-javascript">/*
+if(this.rawValue == null)
+ this.presence = "hidden";
+endif
+
+if(this.rawValue == null)
+ this.rawValue = "-";
+ endif;
+*/
+</script>
+                     </calculate>
+                  </field>
+                  <field access="readOnly" minH="5mm" name="MatCode" w="101.6mm">
+                     <sapa1s xmlns="http://www.sap.com/a1s/cd/om/forms/config"><InfoBlockItem configurable="true" copyForCustomFields="false"><Description xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" lang="en" xft-xliff:id="N2978-7561">Opportunity ID</Description></InfoBlockItem></sapa1s>
+                     <ui>
+                        <textEdit multiLine="1">
+                           <border presence="hidden">
+                              <?templateDesigner StyleID aped0?></border>
+                           <margin/>
+                        </textEdit>
+                     </ui>
+                     <font size="9pt" typeface="Arial"/>
+                     <margin bottomInset="1.2mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                     <caption reserve="32.3509mm">
+                        <font baselineShift="0pt" size="9pt" typeface="Arial"/>
+                        <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                        <value>
+                           <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="52EBCA4E-6FB4-4F4E-B957-B0D723E4073A" xliff:rid="52EBCA4E-6FB4-4F4E-B957-B0D723E4073A">Material Code </text>
+                        </value>
+                     </caption>
+                     <assist>
+                        <speak priority="caption"/>
+                     </assist>
+                     <desc>
+                        <text name="Schema Annotation">&lt;ccts:RepresentationTerm xmlns:ccts="urn:un:unece:uncefact:documentation:standard:CoreComponentsTechnicalSpecification:3.0"&gt;Name&lt;/ccts:RepresentationTerm&gt;</text>
+                     </desc>
+                     <value>
+                        <text maxChars="35"/>
+                     </value>
+                     <bind match="dataRef" ref="$.Mat_Code"/>
+                     <event activity="initialize" name="event__initialize">
+                        <script contentType="application/x-javascript">/*var salesTeamParty = xfa.record.PrintPreviewFormforOpportunity.resolveNodes("SalesTeamParty[*]");
+var ilength = salesTeamParty.length;
+   var i = 0;
+    while (i &lt;= ilength ){
+	var currPartyRole = salesTeamParty.item(i).PartyRole.value;
+	if(currPartyRole == "ZCATPURCH")
+	{
+		this.rawValue =  salesTeamParty.item(i).FormAddress.FormattedConventionalPhoneNumberDescription.value;
+	}
+	i++;
+}
+
+if(this.rawValue == null)
+ this.rawValue = "-";
+ endif;
+*/ 
+</script>
+                     </event>
+                     <calculate>
+                        <script contentType="application/x-javascript">/*
+if(this.rawValue == null)
+ this.presence = "hidden";
+endif
+
+if(this.rawValue == null)
+ this.rawValue = "-";
+ endif;
+*/
+</script>
+                     </calculate>
+                  </field>
+                  <margin topInset="1.778mm"/>
+                  <?templateDesigner expand 1?></subform>
+               <subform h="21.27mm" name="RightSide" w="101.6mm" x="101.6mm" y="5.233mm">
+                  <bind match="none"/>
+                  <subform layout="tb" name="QualityReq" w="101.6mm">
+                     <bind match="none"/>
+                     <field access="readOnly" h="0.196861in" name="TSSArticle" w="101.6mm">
+                        <sapa1s xmlns="http://www.sap.com/a1s/cd/om/forms/config"><InfoBlockItem configurable="true" copyForCustomFields="false"><Description xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" lang="en" xft-xliff:id="N3178-7561">Opportunity ID</Description></InfoBlockItem></sapa1s>
+                        <ui>
+                           <textEdit multiLine="1">
+                              <border presence="hidden">
+                                 <?templateDesigner StyleID aped0?></border>
+                              <margin/>
+                           </textEdit>
+                        </ui>
+                        <font size="9pt" typeface="Arial"/>
+                        <margin bottomInset="1.2mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                        <caption reserve="34.6368mm">
+                           <font baselineShift="0pt" size="9pt" typeface="Arial"/>
+                           <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                           <value>
+                              <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="6AFB0A97-2CE3-4607-9D64-507AA033B939" xliff:rid="6AFB0A97-2CE3-4607-9D64-507AA033B939">Quality Characteristic</text>
+                           </value>
+                        </caption>
+                        <assist>
+                           <speak priority="caption"/>
+                        </assist>
+                        <desc>
+                           <text name="Schema Annotation">&lt;ccts:RepresentationTerm xmlns:ccts="urn:un:unece:uncefact:documentation:standard:CoreComponentsTechnicalSpecification:3.0"&gt;Name&lt;/ccts:RepresentationTerm&gt;</text>
+                        </desc>
+                        <value>
+                           <text maxChars="35"/>
+                        </value>
+                        <bind match="dataRef" ref="$.QualCh"/>
+                        <event activity="initialize" name="event__initialize">
+                           <script contentType="application/x-javascript">
+/*var salesTeamParty = xfa.record.PrintPreviewFormforOpportunity.resolveNodes("SalesTeamParty[*]");
+var ilength = salesTeamParty.length;
+var catPurchaserPresent;
+   var i = 0;
+    while (i &lt;= ilength ){
+	var currPartyRole = salesTeamParty.item(i).PartyRole.value;
+	if(currPartyRole == "ZCATPURCH")
+	{
+		this.rawValue = salesTeamParty.item(i).FormAddress.FormattedName.value;
+		catPurchaserPresent = "X";
+	}
+	i++;
+}
+
+if(this.rawValue == null)
+ this.presence = "hidden";
+ endif;
+ 
+if(catPurchaserPresent != "X")
+ this.presence = "hidden";
+ endif;
+ */
+ 
+  
+ 
+
+</script>
+                        </event>
+                        <calculate>
+                           <script contentType="application/x-javascript">/*
+
+if(this.rawValue == null)
+ this.rawValue = "-";
+ endif;
+if(this.rawValue == null)
+ this.presence = "hidden";
+endif
+*/
+</script>
+                        </calculate>
+                     </field>
+                     <field access="readOnly" minH="5mm" name="ProdCat" w="101.6mm">
+                        <sapa1s xmlns="http://www.sap.com/a1s/cd/om/forms/config"><InfoBlockItem configurable="true" copyForCustomFields="false"><Description xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" lang="en" xft-xliff:id="N3350-7561">Opportunity ID</Description></InfoBlockItem></sapa1s>
+                        <ui>
+                           <textEdit multiLine="1">
+                              <border presence="hidden">
+                                 <?templateDesigner StyleID aped0?></border>
+                              <margin/>
+                           </textEdit>
+                        </ui>
+                        <font size="9pt" typeface="Arial"/>
+                        <margin bottomInset="1.2mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                        <caption reserve="34.6368mm">
+                           <font baselineShift="0pt" size="9pt" typeface="Arial"/>
+                           <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                           <value>
+                              <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="B1ADACA6-E624-4E92-8B2F-CD8F07100C3C" xliff:rid="B1ADACA6-E624-4E92-8B2F-CD8F07100C3C">Initial Sampling</text>
+                           </value>
+                        </caption>
+                        <assist>
+                           <speak priority="caption"/>
+                        </assist>
+                        <desc>
+                           <text name="Schema Annotation">&lt;ccts:RepresentationTerm xmlns:ccts="urn:un:unece:uncefact:documentation:standard:CoreComponentsTechnicalSpecification:3.0"&gt;Name&lt;/ccts:RepresentationTerm&gt;</text>
+                        </desc>
+                        <value>
+                           <text maxChars="35"/>
+                        </value>
+                        <bind match="dataRef" ref="$.InitialSampling"/>
+                        <event activity="initialize" name="event__initialize">
+                           <script contentType="application/x-javascript">/*var salesTeamParty = xfa.record.PrintPreviewFormforOpportunity.resolveNodes("SalesTeamParty[*]");
+var ilength = salesTeamParty.length;
+   var i = 0;
+    while (i &lt;= ilength ){
+	var currPartyRole = salesTeamParty.item(i).PartyRole.value;
+	if(currPartyRole == "ZCATPURCH")
+	{
+		this.rawValue =  salesTeamParty.item(i).FormAddress.FormattedConventionalPhoneNumberDescription.value;
+	}
+	i++;
+}
+
+if(this.rawValue == null)
+ this.rawValue = "-";
+ endif;
+*/ 
+</script>
+                        </event>
+                        <calculate>
+                           <script contentType="application/x-javascript">/*
+if(this.rawValue == null)
+ this.presence = "hidden";
+endif
+
+if(this.rawValue == null)
+ this.rawValue = "-";
+ endif;
+*/
+</script>
+                        </calculate>
+                     </field>
+                     <event activity="initialize" name="event__initialize">
+                        <script contentType="application/x-javascript">var salesTeamParty = xfa.record.PrintPreviewFormforOpportunity.resolveNodes("SalesTeamParty[*]");
+var ilength = salesTeamParty.length;
+var pres; 
+   var i = 0;
+    while (i &lt;= ilength ){
+	var currPartyRole = salesTeamParty.item(i).PartyRole.value;
+	if(currPartyRole == "ZCATPURCH")
+	{
+		pres = "X";
+	}
+	i++;
+}
+if(pres != "X")
+{
+	 this.presence = "hidden";
+}
+
+</script>
+                     </event>
+                     <keep intact="contentArea"/>
+                     <field access="readOnly" minH="5mm" name="MatType" w="101.6mm">
+                        <sapa1s xmlns="http://www.sap.com/a1s/cd/om/forms/config"><InfoBlockItem configurable="true" copyForCustomFields="false"><Description xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" lang="en" xft-xliff:id="N3540-7561">Opportunity ID</Description></InfoBlockItem></sapa1s>
+                        <ui>
+                           <textEdit multiLine="1">
+                              <border presence="hidden">
+                                 <?templateDesigner StyleID aped0?></border>
+                              <margin/>
+                           </textEdit>
+                        </ui>
+                        <font size="9pt" typeface="Arial"/>
+                        <margin bottomInset="1.2mm" leftInset="0mm" rightInset="0mm" topInset="0mm"/>
+                        <caption reserve="34.6368mm">
+                           <font baselineShift="0pt" size="9pt" typeface="Arial"/>
+                           <para marginLeft="0pt" marginRight="0pt" spaceAbove="0pt" spaceBelow="0pt" textIndent="0pt"/>
+                           <value>
+                              <text xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xft-xliff:id="35694A8D-4515-4953-BAB8-91379DC31351" xliff:rid="35694A8D-4515-4953-BAB8-91379DC31351">Cleanliness</text>
+                           </value>
+                        </caption>
+                        <assist>
+                           <speak priority="caption"/>
+                        </assist>
+                        <desc>
+                           <text name="Schema Annotation">&lt;ccts:RepresentationTerm xmlns:ccts="urn:un:unece:uncefact:documentation:standard:CoreComponentsTechnicalSpecification:3.0"&gt;Name&lt;/ccts:RepresentationTerm&gt;</text>
+                        </desc>
+                        <value>
+                           <text maxChars="35"/>
+                        </value>
+                        <bind match="dataRef" ref="$.CleanlinessDesc"/>
+                        <event activity="initialize" name="event__initialize">
+                           <script contentType="application/x-javascript">/*var salesTeamParty = xfa.record.PrintPreviewFormforOpportunity.resolveNodes("SalesTeamParty[*]");
+var ilength = salesTeamParty.length;
+   var i = 0;
+    while (i &lt;= ilength ){
+	var currPartyRole = salesTeamParty.item(i).PartyRole.value;
+	if(currPartyRole == "ZCATPURCH")
+	{
+		this.rawValue =  salesTeamParty.item(i).FormAddress.FormattedConventionalPhoneNumberDescription.value;
+	}
+	i++;
+}
+
+if(this.rawValue == null)
+ this.rawValue = "-";
+ endif;
+*/ 
+</script>
+                        </event>
+                        <calculate>
+                           <script contentType="application/x-javascript">/*
+if(this.rawValue == null)
+ this.presence = "hidden";
+endif
+
+if(this.rawValue == null)
+ this.rawValue = "-";
+ endif;
+*/
+</script>
+                        </calculate>
+                     </field>
+                     <?templateDesigner expand 1?></subform>
+                  <margin topInset="1.778mm"/>
+                  <?templateDesigner expand 1?></subform>
+               <occur max="-1"/>
+               <?templateDesigner expand 1?></subform>
+            <border>
+               <edge presence="hidden"/>
+               <corner presence="hidden"/>
+            </border>
+            <?templateDesigner expand 1?></subform>
+         <border break="open">
+            <edge presence="hidden"/>
+            <corner presence="hidden"/>
+         </border>
+         <?templateDesigner expand 1?></subform>
+      <proto/>
+      <desc>
+         <text name="version">8.01.3266.1.494682.458675</text>
+      </desc>
+      <?templateDesigner Hyphenation excludeInitialCap:1, excludeAllCaps:1, wordCharCnt:7, remainCharCnt:3, pushCharCnt:3?>
+      <?templateDesigner expand 1?>
+      <?renderCache.subset "Arial" 0 0 ISO-8859-1 4 208 53 00030006000B000C000E000F0011001200130014001700180019001A001B001C001D00240026002700280029002C00300033003400360037003C004400450046004700480049004A004B004C004E004F00500051005200530055005600570058005A005B005C0089 #()+,./01456789:ACDEFIMPQSTYabcdefghiklmnoprstuwxyß?>
+      <?renderCache.subset "Arial" 1 0 ISO-8859-1 4 124 31 00030009001D0024002700280029002C00300031003200340035003600370038004400450048004A004C004F00500051005200540055005600570058005C &:ADEFIMNOQRSTUabegilmnoqrstuy?></subform>
+   <?templateDesigner Grid show:1, snap:1, units:0, color:ff8080, origin:(0,0), interval:(125000,125000)?>
+   <?originalXFAVersion http://www.xfa.org/schema/xfa-template/2.5/?>
+   <?templateDesigner DefaultLanguage FormCalc?>
+   <?templateDesigner DefaultRunAt client?>
+   <?PDFPrintOptions embedViewerPrefs 0?>
+   <?PDFPrintOptions embedPrintOnFormOpen 0?>
+   <?PDFPrintOptions scalingPrefs 0?>
+   <?PDFPrintOptions enforceScalingPrefs 0?>
+   <?PDFPrintOptions paperSource 0?>
+   <?PDFPrintOptions duplexMode 0?>
+   <?templateDesigner DefaultPreviewType print?>
+   <?templateDesigner DefaultPreviewPagination simplex?>
+   <?templateDesigner XDPPreviewFormat 19?>
+   <?templateDesigner DefaultCaptionFontSettings face:Arial;size:10;weight:normal;style:normal?>
+   <?templateDesigner DefaultValueFontSettings face:Arial;size:10;weight:normal;style:normal?>
+   <?templateDesigner SaveTaggedPDF 1?>
+   <?templateDesigner SavePDFWithEmbeddedFonts 1?>
+   <?templateDesigner FormTargetVersion 28?>
+   <?templateDesigner Zoom 108?>
+   <?templateDesigner Rulers horizontal:1, vertical:1, guidelines:1, crosshairs:0?></template>
+<config xmlns="http://www.xfa.org/schema/xci/2.8/">
+   <agent name="designer">
+      <!--  [0..n]  -->
+      <destination>pdf</destination>
+      <pdf>
+         <!--  [0..n]  -->
+         <fontInfo/>
+      </pdf>
+   </agent>
+   <present>
+      <!--  [0..n]  -->
+      <pdf>
+         <!--  [0..n]  -->
+         <version>1.7</version>
+         <adobeExtensionLevel>3</adobeExtensionLevel>
+      </pdf>
+      <common>
+         <data>
+            <xsl>
+               <uri/>
+            </xsl>
+            <outputXSL>
+               <uri/>
+            </outputXSL>
+         </data>
+      </common>
+      <xdp>
+         <packets>*</packets>
+      </xdp>
+   </present>
+</config>
+<connectionSet xmlns="http://www.xfa.org/schema/xfa-connection-set/2.8/">
+   <xsdConnection dataDescription="RFQForm" name="DataConnection">
+      <uri>.\RFQForm.xsd</uri>
+      <rootElement>RFQForm</rootElement>
+      <?templateDesigner fileDigest shaHash="Q39HcQB90DUxCPINM8Hbvf+dWDA="?></xsdConnection>
+   <?originalXFAVersion http://www.xfa.org/schema/xfa-connection-set/2.4/?></connectionSet>
+<xfa:datasets xmlns:xfa="http://www.xfa.org/schema/xfa-data/1.0/">
+   <xfa:data xfa:dataNode="dataGroup"/>
+   <dd:dataDescription xmlns:dd="http://ns.adobe.com/data-description/" dd:name="RFQForm">
+      <RFQForm>
+         <RFQ>
+            <ID schemeAgencyID="" schemeAgencySchemeAgencyID="" schemeID=""/>
+            <Name/>
+            <Account/>
+            <AccountName/>
+            <SOP/>
+            <UUID schemeAgencyID="" schemeID=""/>
+            <EstimatedPeakTurnOver currencyCode=""/>
+            <RFQInquiryDate/>
+            <CustomerInquiryDate/>
+            <BusSeg listAgencyID="" listID="" listVersionID=""/>
+            <GMPIndicator/>
+            <Consistent/>
+            <Unassigner/>
+            <Unassigned/>
+            <UnassignedHistory/>
+            <MarketSeg listAgencyID="" listID="" listVersionID=""/>
+            <RouteSupplier/>
+            <RoutePurchaser/>
+            <isaGS/>
+            <ParentOpportunityItemID/>
+            <NewNote/>
+            <SystemStatus/>
+            <ParentOpportunityID schemeAgencyID="" schemeAgencySchemeAgencyID="" schemeID=""/>
+            <ExternalUserStatusCode listID=""/>
+            <Supplier/>
+            <SupplierName/>
+            <CategoryPurchaser/>
+            <CategoryPurchaserName/>
+            <CategoryPurchaserTel/>
+            <LastChangedByName/>
+            <CreatedBy/>
+            <Evaluation/>
+            <ItemCategory/>
+            <Confidential/>
+            <SupplierLeadTime/>
+            <NoOfAttachments/>
+            <CategoryPurchaserUUID schemeAgencyID="" schemeID=""/>
+            <NoOfProducts/>
+            <Owner/>
+            <OwnerName/>
+            <CategoryPurchaserEmail schemeID=""/>
+            <RequestorName/>
+            <Requestor/>
+            <AppCode listAgencyID="" listID="" listVersionID=""/>
+            <OwnerUUID schemeAgencyID="" schemeID=""/>
+            <ReqtUUID schemeAgencyID="" schemeID=""/>
+            <DeleteParty/>
+            <SupplierTextFormatted/>
+            <CurrentUSERUUID schemeAgencyID="" schemeID=""/>
+            <CreatedOn_date/>
+            <TerrName/>
+            <RFQMaterial_text/>
+            <RFQMatType_text/>
+            <RFQMaterialcode_text/>
+            <RFQMaterialQuan_text/>
+            <RFQMktSegment_text/>
+            <RFQRequestor_text/>
+            <RFQCustClassifiction_text/>
+            <RFQMaterialInsideDia_text/>
+            <RFQMaterialWidth_text/>
+            <RFQMaterialThickness_text/>
+            <RFQMaterialLength_text/>
+            <RFQProductCateg/>
+            <RFQProductShore/>
+            <RFQLotSize/>
+            <RFQtextpreview/>
+            <RDC_Indicator/>
+            <RequestedSupplierLevel listAgencyID="" listID="" listVersionID=""/>
+            <SAP_SystemAdministrativeData>
+               <CreationDateTime/>
+               <CreationIdentityUUID schemeAgencyID="" schemeID=""/>
+               <LastChangeDateTime/>
+               <LastChangeIdentityUUID schemeAgencyID="" schemeID=""/>
+            </SAP_SystemAdministrativeData>
+            <dynamicPDF dd:minOccur="0">
+               <ProductDetails/>
+               <MaterialDetails/>
+               <QualityDetails/>
+               <InquiryDetails/>
+               <RFQHeaderNotes/>
+               <RFQFooterNotes/>
+               <RFQAttachmentAppendix/>
+               <ForecastDetails/>
+               <AttachmentAppendix/>
+            </dynamicPDF>
+            <notes dd:maxOccur="-1" dd:minOccur="0">
+               <Noteid/>
+               <HistryNote/>
+               <ChangedByName languageCode=""/>
+               <ChangedBy schemeAgencyID="" schemeID=""/>
+               <ChangedOn daylightSavingTimeIndicator="" timeZoneCode=""/>
+               <ChangedOn2 daylightSavingTimeIndicator="" timeZoneCode=""/>
+               <visible/>
+               <NoteDisp/>
+               <SAP_SystemAdministrativeData>
+                  <CreationDateTime/>
+                  <CreationIdentityUUID schemeAgencyID="" schemeID=""/>
+                  <LastChangeDateTime/>
+                  <LastChangeIdentityUUID schemeAgencyID="" schemeID=""/>
+               </SAP_SystemAdministrativeData>
+            </notes>
+            <Party dd:maxOccur="-1" dd:minOccur="0">
+               <MainIndicator/>
+               <PartyKey>
+                  <PartyTypeCode/>
+                  <PartyID schemeAgencyID="" schemeAgencySchemeAgencyID="" schemeAgencySchemeID="" schemeID=""/>
+               </PartyKey>
+               <RoleCategoryCode/>
+               <RoleCode/>
+               <PartyUUID schemeAgencyID="" schemeID=""/>
+               <DeleteAllowed/>
+            </Party>
+            <SalesTeam dd:maxOccur="-1" dd:minOccur="0">
+               <MainIndicator/>
+               <PartyKey>
+                  <PartyTypeCode/>
+                  <PartyID schemeAgencyID="" schemeAgencySchemeAgencyID="" schemeAgencySchemeID="" schemeID=""/>
+               </PartyKey>
+               <RoleCategoryCode/>
+               <RoleCode/>
+               <PartyUUID schemeAgencyID="" schemeID=""/>
+               <DeleteAllowed/>
+            </SalesTeam>
+            <StatusChangesTracking dd:maxOccur="-1" dd:minOccur="0">
+               <oldStatus listID=""/>
+               <newStaus listID=""/>
+               <ChangedBy schemeAgencyID="" schemeID=""/>
+               <ChangedByName languageCode=""/>
+               <ChangedOn daylightSavingTimeIndicator="" timeZoneCode=""/>
+            </StatusChangesTracking>
+            <Item dd:maxOccur="-1" dd:minOccur="0">
+               <ItemID/>
+               <ProductID schemeAgencyID="" schemeID=""/>
+               <ItemIDCustom languageCode=""/>
+               <ProductDescription languageCode=""/>
+               <ZProductBuyerID/>
+               <Quantity unitCode=""/>
+               <CostAmount currencyCode=""/>
+               <CostUnit unitCode=""/>
+               <Lead_Time/>
+               <ProductCategoryInternalID/>
+               <ProductCategoryDescription/>
+               <ProductSubCategoryInternalID/>
+               <ProductSubCategoryDescription/>
+               <Mat_Code/>
+               <MaterialType listAgencyID="" listID="" listVersionID=""/>
+               <Shore/>
+               <Military/>
+               <NATO/>
+               <CustomerApproval/>
+               <QualCh listAgencyID="" listID="" listVersionID=""/>
+               <InstitutionalApproval/>
+               <SafetyRelevant/>
+               <GMPIndicator/>
+               <ItemDimensionUnit/>
+               <In_Diam/>
+               <Out_Diam/>
+               <RequestedSupplierLevel listAgencyID="" listID="" listVersionID=""/>
+               <Thickness/>
+               <Width/>
+               <Length/>
+               <LotSize unitCode=""/>
+               <ExpectedAnnualQuantity unitCode=""/>
+               <InitialSampling listAgencyID="" listID="" listVersionID=""/>
+               <SampleQuantity unitCode=""/>
+               <AnnualRequalification/>
+               <ProductionStartDate/>
+               <CleanroomNeeded/>
+               <ProductLifetime/>
+               <ProductLifetimeCode/>
+               <BioPQ/>
+               <Cleanliness listAgencyID="" listID="" listVersionID=""/>
+               <APIRelatedQ/>
+               <FinishedMedicalDeviceQ/>
+               <MachineComponentsQ/>
+               <ProcessHM listAgencyID="" listID="" listVersionID=""/>
+               <FDAClassification/>
+               <FDADeviceClass/>
+               <FinalSterilizationRequired/>
+               <AnnulaVolumHMQ listAgencyID="" listID="" listVersionID=""/>
+               <ImplemantableDevice/>
+               <PackagingRequirment/>
+               <DesignLocked/>
+               <CleanroomManufacturing/>
+               <ToolingRequired/>
+               <ToolingDesc/>
+               <CleanlinessDesc/>
+               <MaterialHM listAgencyID="" listID="" listVersionID=""/>
+               <Compliance/>
+               <AdditinalInfoSampling/>
+               <AdditinalInfoSerialQuantity/>
+               <PrototypeQuantity unitCode=""/>
+               <PrototypeDate/>
+               <CapabilitiesHM listAgencyID="" listID="" listVersionID=""/>
+               <Fcast_Supl_ind/>
+               <ItemNote/>
+               <ApplicationHM/>
+               <ProductHM/>
+               <DescHM/>
+               <QuoteTypeHM listAgencyID="" listID="" listVersionID=""/>
+               <ESRItems dd:maxOccur="-1" dd:minOccur="0">
+                  <ESR_ID schemeAgencyID="" schemeAgencySchemeAgencyID="" schemeID=""/>
+                  <ESR_version schemeAgencyID="" schemeAgencySchemeAgencyID="" schemeID=""/>
+                  <ESR_Name/>
+                  <Service_TYPE listAgencyID="" listID="" listVersionID=""/>
+                  <ESRStatus listAgencyID="" listID="" listVersionID=""/>
+               </ESRItems>
+               <EARItems dd:maxOccur="-1" dd:minOccur="0">
+                  <EARID schemeAgencyID="" schemeAgencySchemeAgencyID="" schemeID=""/>
+                  <EAR_Ver schemeAgencyID="" schemeAgencySchemeAgencyID="" schemeID=""/>
+                  <EAR_Name/>
+                  <EARSer listAgencyID="" listID="" listVersionID=""/>
+                  <EARStatus listAgencyID="" listID="" listVersionID=""/>
+               </EARItems>
+               <Forecast dd:maxOccur="-1" dd:minOccur="0">
+                  <Fcast_Quantity unitCode=""/>
+                  <Fcast_Cost currencyCode=""/>
+                  <Fcast_Date/>
+                  <Fcast_Yeart/>
+               </Forecast>
+               <QuantityBreaks dd:maxOccur="-1" dd:minOccur="0">
+                  <Product schemeAgencyID="" schemeID=""/>
+                  <ProductCategoryDescription languageCode=""/>
+                  <ProductCategoryID/>
+                  <BaseQuantity unitCode=""/>
+                  <Cost currencyCode=""/>
+                  <Years/>
+                  <Supplier/>
+                  <SupplierName/>
+                  <ValidityPeriod>
+                     <IntervalBoundaryTypeCode/>
+                     <StartTimePoint>
+                        <TypeCode/>
+                        <Date/>
+                        <Time/>
+                        <DateTime daylightSavingTimeIndicator="" timeZoneCode=""/>
+                     </StartTimePoint>
+                     <EndTimePoint>
+                        <TypeCode/>
+                        <Date/>
+                        <Time/>
+                        <DateTime daylightSavingTimeIndicator="" timeZoneCode=""/>
+                     </EndTimePoint>
+                     <Duration/>
+                  </ValidityPeriod>
+                  <SupplierLeadTime/>
+                  <PriceUnit unitCode=""/>
+                  <tssOrderInformation languageCode=""/>
+               </QuantityBreaks>
+               <TextCollection dd:minOccur="0">
+                  <UUID schemeAgencyID="" schemeID=""/>
+                  <TextExistsIndicator/>
+                  <Text dd:maxOccur="-1" dd:minOccur="0">
+                     <TypeCode listAgencyID="" listAgencySchemeAgencyID="" listAgencySchemeID="" listID="" listVersionID=""/>
+                     <LanguageCode/>
+                     <InternalIndicator/>
+                     <SystemAdministrativeData>
+                        <CreationDateTime/>
+                        <CreationIdentityUUID schemeAgencyID="" schemeID=""/>
+                        <LastChangeDateTime/>
+                        <LastChangeIdentityUUID schemeAgencyID="" schemeID=""/>
+                     </SystemAdministrativeData>
+                     <TextContent dd:minOccur="0">
+                        <Text languageCode=""/>
+                        <FormattedText languageCode=""/>
+                     </TextContent>
+                     <CreationIdentity>
+                        <UUID schemeAgencyID="" schemeID=""/>
+                        <ID schemeAgencyID="" schemeAgencySchemeAgencyID="" schemeAgencySchemeID="" schemeID="" schemeVersionID=""/>
+                        <FormattedName/>
+                        <BusinessPartnerUUID schemeAgencyID="" schemeID=""/>
+                        <ValidityPeriod>
+                           <StartDate/>
+                           <EndDate/>
+                           <Duration/>
+                        </ValidityPeriod>
+                     </CreationIdentity>
+                  </Text>
+               </TextCollection>
+            </Item>
+            <SupplierTextCollection dd:minOccur="0">
+               <UUID schemeAgencyID="" schemeID=""/>
+               <TextExistsIndicator/>
+            </SupplierTextCollection>
+            <Attachments dd:minOccur="0">
+               <UUID schemeAgencyID="" schemeID=""/>
+               <SystemAdministrativeData>
+                  <CreationDateTime/>
+                  <CreationIdentityUUID schemeAgencyID="" schemeID=""/>
+                  <LastChangeDateTime/>
+                  <LastChangeIdentityUUID schemeAgencyID="" schemeID=""/>
+               </SystemAdministrativeData>
+               <AttachmentExistsIndicator/>
+               <PathName/>
+               <Document dd:maxOccur="-1" dd:minOccur="0">
+                  <MIMECode/>
+                  <PathName/>
+                  <Name/>
+                  <Description languageCode=""/>
+                  <ExternalLinkWebURI/>
+               </Document>
+            </Attachments>
+            <MainCategoryPurchaser dd:minOccur="0">
+               <MainIndicator/>
+               <PartyKey>
+                  <PartyTypeCode/>
+                  <PartyID schemeAgencyID="" schemeAgencySchemeAgencyID="" schemeAgencySchemeID="" schemeID=""/>
+               </PartyKey>
+               <AddressSnapshot dd:minOccur="0">
+                  <Name dd:maxOccur="-1" dd:minOccur="0">
+                     <Name>
+                        <FormOfAddressCode listAgencyID="" listAgencySchemeAgencyID="" listAgencySchemeID="" listID="" listVersionID=""/>
+                        <FirstLineName/>
+                        <SecondLineName/>
+                        <ThirdLineName/>
+                        <FourthLineName/>
+                     </Name>
+                  </Name>
+                  <Telephone dd:maxOccur="-1" dd:minOccur="0">
+                     <FormattedNumberDescription/>
+                     <NormalisedNumberDescription/>
+                  </Telephone>
+                  <Email dd:maxOccur="-1" dd:minOccur="0">
+                     <URI schemeID=""/>
+                     <NormalisedURI schemeID=""/>
+                  </Email>
+                  <DefaultConventionalPhone dd:minOccur="0">
+                     <FormattedNumberDescription/>
+                     <NormalisedNumberDescription/>
+                  </DefaultConventionalPhone>
+                  <DefaultMobilePhone dd:minOccur="0">
+                     <FormattedNumberDescription/>
+                     <NormalisedNumberDescription/>
+                  </DefaultMobilePhone>
+                  <DefaultEMail dd:minOccur="0">
+                     <URI schemeID=""/>
+                     <NormalisedURI schemeID=""/>
+                  </DefaultEMail>
+               </AddressSnapshot>
+            </MainCategoryPurchaser>
+            <SAP_LastChangeIdentity dd:minOccur="0">
+               <FormattedName/>
+               <Person dd:minOccur="0">
+                  <AddressInformation dd:maxOccur="-1" dd:minOccur="0">
+                     <Address>
+                        <DefaultConventionalPhone dd:minOccur="0">
+                           <FormattedNumberDescription/>
+                           <NormalisedNumberDescription/>
+                        </DefaultConventionalPhone>
+                        <DefaultEMail dd:minOccur="0">
+                           <URI schemeID=""/>
+                           <NormalisedURI schemeID=""/>
+                        </DefaultEMail>
+                        <DefaultMobilePhone dd:minOccur="0">
+                           <FormattedNumberDescription/>
+                           <NormalisedNumberDescription/>
+                        </DefaultMobilePhone>
+                     </Address>
+                  </AddressInformation>
+                  <CurrentCommon>
+                     <Name dd:maxOccur="-1">
+                        <BusinessPartnerFormattedName/>
+                     </Name>
+                  </CurrentCommon>
+               </Person>
+            </SAP_LastChangeIdentity>
+         </RFQ>
+      </RFQForm>
+   </dd:dataDescription>
+</xfa:datasets>
+<localeSet xmlns="http://www.xfa.org/schema/xfa-locale-set/2.7/">
+   <locale desc="German (Germany)" name="de_DE">
+      <calendarSymbols name="gregorian">
+         <monthNames>
+            <month>Januar</month>
+            <month>Februar</month>
+            <month>März</month>
+            <month>April</month>
+            <month>Mai</month>
+            <month>Juni</month>
+            <month>Juli</month>
+            <month>August</month>
+            <month>September</month>
+            <month>Oktober</month>
+            <month>November</month>
+            <month>Dezember</month>
+         </monthNames>
+         <monthNames abbr="1">
+            <month>Jan</month>
+            <month>Feb</month>
+            <month>Mrz</month>
+            <month>Apr</month>
+            <month>Mai</month>
+            <month>Jun</month>
+            <month>Jul</month>
+            <month>Aug</month>
+            <month>Sep</month>
+            <month>Okt</month>
+            <month>Nov</month>
+            <month>Dez</month>
+         </monthNames>
+         <dayNames>
+            <day>Sonntag</day>
+            <day>Montag</day>
+            <day>Dienstag</day>
+            <day>Mittwoch</day>
+            <day>Donnerstag</day>
+            <day>Freitag</day>
+            <day>Samstag</day>
+         </dayNames>
+         <dayNames abbr="1">
+            <day>So</day>
+            <day>Mo</day>
+            <day>Di</day>
+            <day>Mi</day>
+            <day>Do</day>
+            <day>Fr</day>
+            <day>Sa</day>
+         </dayNames>
+         <meridiemNames>
+            <meridiem>vorm.</meridiem>
+            <meridiem>nachm.</meridiem>
+         </meridiemNames>
+         <eraNames>
+            <era>v. Chr.</era>
+            <era>n. Chr.</era>
+         </eraNames>
+      </calendarSymbols>
+      <datePatterns>
+         <datePattern name="full">EEEE, D. MMMM YYYY</datePattern>
+         <datePattern name="long">D. MMMM YYYY</datePattern>
+         <datePattern name="med">DD.MM.YYYY</datePattern>
+         <datePattern name="short">DD.MM.YY</datePattern>
+      </datePatterns>
+      <timePatterns>
+         <timePattern name="full">H:MM' Uhr 'Z</timePattern>
+         <timePattern name="long">HH:MM:SS Z</timePattern>
+         <timePattern name="med">HH:MM:SS</timePattern>
+         <timePattern name="short">HH:MM</timePattern>
+      </timePatterns>
+      <dateTimeSymbols>GjMtkHmsSEDFwWahKzZ</dateTimeSymbols>
+      <numberPatterns>
+         <numberPattern name="numeric">z,zz9.zzz</numberPattern>
+         <numberPattern name="currency">z,zz9.99 $</numberPattern>
+         <numberPattern name="percent">z,zz9%</numberPattern>
+      </numberPatterns>
+      <numberSymbols>
+         <numberSymbol name="decimal">,</numberSymbol>
+         <numberSymbol name="grouping">.</numberSymbol>
+         <numberSymbol name="percent">%</numberSymbol>
+         <numberSymbol name="minus">-</numberSymbol>
+         <numberSymbol name="zero">0</numberSymbol>
+      </numberSymbols>
+      <currencySymbols>
+         <currencySymbol name="symbol">€</currencySymbol>
+         <currencySymbol name="isoname">EUR</currencySymbol>
+         <currencySymbol name="decimal">,</currencySymbol>
+      </currencySymbols>
+      <typefaces>
+         <typeface name="Myriad Pro"/>
+         <typeface name="Minion Pro"/>
+         <typeface name="Courier Std"/>
+         <typeface name="Adobe Pi Std"/>
+         <typeface name="Adobe Hebrew"/>
+         <typeface name="Adobe Arabic"/>
+         <typeface name="Adobe Thai"/>
+         <typeface name="Kozuka Gothic Pro-VI M"/>
+         <typeface name="Kozuka Mincho Pro-VI R"/>
+         <typeface name="Adobe Ming Std L"/>
+         <typeface name="Adobe Song Std L"/>
+         <typeface name="Adobe Myungjo Std M"/>
+         <typeface name="Adobe Devanagari"/>
+      </typefaces>
+   </locale>
+   <locale desc="English (United States)" name="en_US">
+      <calendarSymbols name="gregorian">
+         <monthNames>
+            <month>January</month>
+            <month>February</month>
+            <month>March</month>
+            <month>April</month>
+            <month>May</month>
+            <month>June</month>
+            <month>July</month>
+            <month>August</month>
+            <month>September</month>
+            <month>October</month>
+            <month>November</month>
+            <month>December</month>
+         </monthNames>
+         <monthNames abbr="1">
+            <month>Jan</month>
+            <month>Feb</month>
+            <month>Mar</month>
+            <month>Apr</month>
+            <month>May</month>
+            <month>Jun</month>
+            <month>Jul</month>
+            <month>Aug</month>
+            <month>Sep</month>
+            <month>Oct</month>
+            <month>Nov</month>
+            <month>Dec</month>
+         </monthNames>
+         <dayNames>
+            <day>Sunday</day>
+            <day>Monday</day>
+            <day>Tuesday</day>
+            <day>Wednesday</day>
+            <day>Thursday</day>
+            <day>Friday</day>
+            <day>Saturday</day>
+         </dayNames>
+         <dayNames abbr="1">
+            <day>Sun</day>
+            <day>Mon</day>
+            <day>Tue</day>
+            <day>Wed</day>
+            <day>Thu</day>
+            <day>Fri</day>
+            <day>Sat</day>
+         </dayNames>
+         <meridiemNames>
+            <meridiem>AM</meridiem>
+            <meridiem>PM</meridiem>
+         </meridiemNames>
+         <eraNames>
+            <era>BC</era>
+            <era>AD</era>
+         </eraNames>
+      </calendarSymbols>
+      <datePatterns>
+         <datePattern name="full">EEEE, MMMM D, YYYY</datePattern>
+         <datePattern name="long">MMMM D, YYYY</datePattern>
+         <datePattern name="med">MMM D, YYYY</datePattern>
+         <datePattern name="short">M/D/YY</datePattern>
+      </datePatterns>
+      <timePatterns>
+         <timePattern name="full">h:MM:SS A Z</timePattern>
+         <timePattern name="long">h:MM:SS A Z</timePattern>
+         <timePattern name="med">h:MM:SS A</timePattern>
+         <timePattern name="short">h:MM A</timePattern>
+      </timePatterns>
+      <dateTimeSymbols>GyMdkHmsSEDFwWahKzZ</dateTimeSymbols>
+      <numberPatterns>
+         <numberPattern name="numeric">z,zz9.zzz</numberPattern>
+         <numberPattern name="currency">$z,zz9.99|($z,zz9.99)</numberPattern>
+         <numberPattern name="percent">z,zz9%</numberPattern>
+      </numberPatterns>
+      <numberSymbols>
+         <numberSymbol name="decimal">.</numberSymbol>
+         <numberSymbol name="grouping">,</numberSymbol>
+         <numberSymbol name="percent">%</numberSymbol>
+         <numberSymbol name="minus">-</numberSymbol>
+         <numberSymbol name="zero">0</numberSymbol>
+      </numberSymbols>
+      <currencySymbols>
+         <currencySymbol name="symbol">$</currencySymbol>
+         <currencySymbol name="isoname">USD</currencySymbol>
+         <currencySymbol name="decimal">.</currencySymbol>
+      </currencySymbols>
+      <typefaces>
+         <typeface name="Myriad Pro"/>
+         <typeface name="Minion Pro"/>
+         <typeface name="Courier Std"/>
+         <typeface name="Adobe Pi Std"/>
+         <typeface name="Adobe Hebrew"/>
+         <typeface name="Adobe Arabic"/>
+         <typeface name="Adobe Thai"/>
+         <typeface name="Kozuka Gothic Pro-VI M"/>
+         <typeface name="Kozuka Mincho Pro-VI R"/>
+         <typeface name="Adobe Ming Std L"/>
+         <typeface name="Adobe Song Std L"/>
+         <typeface name="Adobe Myungjo Std M"/>
+         <typeface name="Adobe Devanagari"/>
+      </typefaces>
+   </locale>
+</localeSet>
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 5.6-c015 81.161580, 2017/12/01-01:38:21        ">
+   <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+      <rdf:Description xmlns:xft-xliff="http://www.xfa.org/schema/xfa-xliff/1.0/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:pdf="http://ns.adobe.com/pdf/1.3/" xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/" xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/" xmlns:desc="http://ns.adobe.com/xfa/promoted-desc/" rdf:about="" xft-xliff:id="N4170">
+         <xft-xliff:id>N4164</xft-xliff:id>
+         <xmp:MetadataDate>2023-11-19T18:12:16Z</xmp:MetadataDate>
+         <xmp:CreatorTool>Adobe LiveCycle Designer 11.0</xmp:CreatorTool>
+         <pdf:Producer>Adobe LiveCycle Designer 11.0</pdf:Producer>
+         <xmpMM:DocumentID>uuid:09856059-14b0-41a5-bf8a-4f7d7af33e13</xmpMM:DocumentID>
+         <pdfuaid:part>1</pdfuaid:part>
+         <desc:version rdf:parseType="Resource">
+            <rdf:value>8.01.3266.1.494682.458675</rdf:value>
+            <desc:ref>/template/subform[1]</desc:ref>
+         </desc:version>
+      </rdf:Description>
+   </rdf:RDF>
+</x:xmpmeta></xdp:xdp>

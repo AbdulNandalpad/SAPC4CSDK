@@ -1,0 +1,828 @@
+﻿/* =====================================================================
+   CustomerQuote . Item . BeforeSave         REVISED 2026-09-23
+     5  ZMassProcessing guard moved above the Identity query
+   Nothing else in this file was touched.
+   ===================================================================== */
+
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Item
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, QutItm.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - QutItm script file is mass-enabled, i.e. the keyword "QutItm" 
+	    refers to a collection of node instances.
+	  - The solution uses QutItm script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.Product.Global;
+import AP.FO.ProductDataMaintenance.Global;
+import AP.FO.BusinessPartner.Global;
+import CommunicationServicesManagement.Global;
+import AP.PlatinumEngineering;
+import AP.FO.BusinessPartnerRelationship.Global;
+import DocumentServices.Global;
+import AP.PC.IdentityManagement.Global;
+
+/* PATCH 5 - the guard was below the Identity query, so every save still
+   paid for that query before deciding to do nothing. Moved above it.    */
+var RootFastPath = this.ToParent.GetFirst();
+if (RootFastPath.IsSet() && RootFastPath.ZMassProcessing == true)
+{
+	return;
+}
+
+var logid = Context.GetCurrentIdentityUUID().content;
+
+var query_iden = Identity.QueryByElements;
+var resultData_iden;
+// 2. Selection
+var selectionParams_iden = query_iden.CreateSelectionParams();
+selectionParams_iden.Add(query_iden.UUID.content, "I", "EQ", logid.ToString());
+// Result
+resultData_iden = query_iden.ExecuteDataOnly(selectionParams_iden).GetFirst();
+if (resultData_iden.ID.content == "_C4C_DEV_ODA")
+{
+	return;
+}
+foreach (var QutItm in this)
+{
+	var Root = QutItm.ToParent;
+	var locMsg : elementsof BusinessObject::LocalizedMessage;
+	var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+	var OoDID : OriginOfData.OriginOfData.OriginOfDataID;
+	var OoDUUID : UUID;
+	//if(QutItm.ZManufacturingLocation == ""){
+	// First check if Supplier is available from Oppi
+	if (!QutItm.Fcast_Supplier.IsInitial()) // Something is available in the Supplier of product
+	{
+		var Suppcustomer = Customer.Retrieve(QutItm.Fcast_Supplier.content.RemoveLeadingZeros());
+		if (Suppcustomer.IsSet())
+		{
+			if (Suppcustomer.AddressSnapshot.IsSet())
+			{
+				// L_LCE is the supplier Fetch Price reroutes (CN/IN to SAP, SMA to SMA/SAP): do not pre-fill its country, Fetch Price fills the final supplier country
+				if (Suppcustomer.AddressSnapshot.PostalAddress.Count() > 0 && QutItm.ZManufacturingLocation.IsInitial() && Suppcustomer.InternalID.RemoveLeadingZeros() != "L_LCE")
+				{
+					QutItm.ZManufacturingLocation = Suppcustomer.AddressSnapshot.PostalAddress.GetFirst().CountryCode + "-" + Suppcustomer.AddressSnapshot.PostalAddress.GetFirst().CountryCode.GetDescription();
+				}
+			}
+			// Also Add MOV MLV
+			QutItm.Fcast_SuplText = Suppcustomer.CurrentCommon.BusinessPartnerFormattedName;
+			QutItm.Sup_MOLV = Suppcustomer.CurrentCommon.MLV_SUP;
+			QutItm.Sup_MOQ = Suppcustomer.CurrentCommon.MOQ_SUP;
+			if (QutItm.GetFromDB().Sup_MOLV != QutItm.Sup_MOLV)
+			{
+				var id = "";
+				id = QutItm.ID.RemoveLeadingZeros();
+				//raise Msg_itm.Create("S", "MOLV/MOQ is derived for line " + id + ",kindly make sure to check before creating RFQ");
+			}
+			// Fetch Supplier information from Text fragment here only
+			var TextFragQry = TextFragements.QueryByElements;
+			var TextSelPrm = TextFragQry.CreateSelectionParams();
+			TextSelPrm.Add(TextFragQry.TextPosition, "I", "EQ", "ST");
+			TextSelPrm.Add(TextFragQry.PartyID.content, "I", "EQ", Suppcustomer.InternalID.RemoveLeadingZeros());
+			var TextFragRst = TextFragQry.Execute(TextSelPrm);
+			if (TextFragRst.Count() > 0)
+			{
+				var TextFrag = TextFragRst.GetFirst();
+				if (TextFrag.TextCollection.IsSet())
+				{
+					if (TextFrag.TextCollection.Text.GetFirst().IsSet())
+					{
+						var Formattedtext = TextFrag.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+						var text = TextFrag.TextCollection.Text.GetFirst().TextContent.Text.content;
+						if (!text.IsInitial())
+						{
+							QutItm.SupplierTextFormatted = Formattedtext; // We ll use the Text Collections in Print Out! Lets use Root String Field which works better.
+						} 
+					}
+				}
+			}
+		}
+	}
+	else // if there is no Supplier on line
+	{
+		//Check if its not custom Prod
+		if (QutItm.ItemProduct.ProductKey.ProductID.content != "CUSTOM_PROD")
+		{
+			//var Mat = prod.MaterialV1;
+			var Mat = QutItm.ItemProduct.Material_V1;
+			if (Mat.IsSet())
+			{
+				var OoD : OriginOfData=OriginOfData.Retrieve(Mat.InternalID);
+				if (OoD.IsSet())
+				{
+					var UnitPtyOOD = Root.SalesUnitParty;
+					if (UnitPtyOOD.IsSet())
+					{
+						if (UnitPtyOOD.BusinessPartner.IsSet())
+						{
+							if (!UnitPtyOOD.BusinessPartner.CurrentCommon.OOD_Routing.IsInitial())
+							{
+								OoDID.content = UnitPtyOOD.BusinessPartner.CurrentCommon.OOD_Routing;
+							}
+						}
+					}
+					var CSQry = CommunicationSystem.ParticipatingBusinessSystem.QueryByElements;
+					var CSPrm = CSQry.CreateSelectionParams();
+					if (OoDID.content == "IN")
+					{
+						OoDID.content = "SME"; // Because of incorrrect data from Fourthshift india
+					}
+					if (OoDID.content == "SME")
+					{
+						OoDID.content = "SAP";
+					}
+					CSPrm.Add(CSQry.BusinessSystemID, "I", "EQ", OoDID.content);
+					var CSRst = CSQry.ExecuteDataOnly(CSPrm);
+					if (!CSRst.Count().IsInitial()) { OoDUUID = CSRst.GetFirst().UUID; }
+					var sup = OoD.OriginOfData.Where(n => n.OriginOfDataID.content == OoDID.content).Supplier.GetFirst();
+					if (sup.IsSet())
+					{
+
+
+						var GloSupCode = sup.GlobalSupplierCode;
+						var OIMQry = ObjectIdentifierMapping.QueryByElements;
+						var OIMPrm = OIMQry.CreateSelectionParams();
+						var Supplier : Customer;
+						var SupplierUUID;
+						var OIMRst;
+						var supplierMainGroupCode;
+						var TruncSMG;
+						if (!sup.GlobalSupplierCode.IsInitial()) { TruncSMG = sup.GlobalSupplierCode.RemoveLeadingZeros(); } // guard: built-in with initial parameter dumps
+						if (!TruncSMG.IsInitial() && !TruncSMG.Contains("?"))
+						{
+							if (TruncSMG.Length() > 5) { supplierMainGroupCode = TruncSMG.Substring(0, 5); } else { supplierMainGroupCode = TruncSMG; }
+						}
+						if (!supplierMainGroupCode.IsInitial())
+						{
+							Supplier = Customer.Retrieve(supplierMainGroupCode);
+							if (Supplier.IsSet())
+							{
+								QutItm.Fcast_Supplier.content = Supplier.InternalID;
+								if (!QutItm.Fcast_Supplier.IsInitial())
+								{
+									if (Supplier.AddressSnapshot.IsSet())
+									{
+										if (Supplier.IsSet())
+										{
+											if (Supplier.AddressSnapshot.IsSet())
+											{
+												if (Supplier.AddressSnapshot.PostalAddress.Count() > 0)
+												{
+													if (Supplier.AddressSnapshot.PostalAddress.GetFirst().IsSet())
+													{									
+														if (!Supplier.AddressSnapshot.PostalAddress.GetFirst().CountryCode.IsInitial() 
+														&& !Supplier.AddressSnapshot.PostalAddress.GetFirst().CountryCode.GetDescription().IsInitial()
+														&& QutItm.ZManufacturingLocation.IsInitial()
+														&& supplierMainGroupCode != "L_LCE") // L_LCE is rerouted by Fetch Price, country is filled there
+														{
+															QutItm.ZManufacturingLocation = Supplier.AddressSnapshot.PostalAddress.GetFirst().CountryCode + "-" + Supplier.AddressSnapshot.PostalAddress.GetFirst().CountryCode.GetDescription();
+														}
+													}
+												}	
+											}
+											QutItm.Fcast_SuplText = Supplier.CurrentCommon.BusinessPartnerFormattedName;
+											QutItm.Sup_MOLV = Supplier.CurrentCommon.MLV_SUP;
+											QutItm.Sup_MOQ = Supplier.CurrentCommon.MOQ_SUP;
+											if (QutItm.GetFromDB().Sup_MOLV != QutItm.Sup_MOLV)
+											{
+												var id = "";
+												id = QutItm.ID.RemoveLeadingZeros();
+												//raise Msg_itm.Create("S", "MOLV/MOQ is derived for line " + id + ",kindly make sure to check before creating RFQ");
+											}
+										}
+									}
+								}
+								// Also Add MOV MLV
+								//Add now the Text 
+								var TextFragQry = TextFragements.QueryByElements;
+								var TextSelPrm = TextFragQry.CreateSelectionParams();
+								TextSelPrm.Add(TextFragQry.TextPosition, "I", "EQ", "ST");
+								TextSelPrm.Add(TextFragQry.PartyID.content, "I", "EQ", Supplier.InternalID.RemoveLeadingZeros());
+								var TextFragRst = TextFragQry.Execute(TextSelPrm);
+								if (TextFragRst.Count() > 0)
+								{
+									var TextFrag = TextFragRst.GetFirst();
+									if (TextFrag.TextCollection.IsSet())
+									{
+										if (TextFrag.TextCollection.Text.GetFirst().IsSet())
+										{
+											var Formattedtext = TextFrag.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+											var text = TextFrag.TextCollection.Text.GetFirst().TextContent.Text.content;
+											if (!text.IsInitial())
+											{
+												QutItm.SupplierTextFormatted = Formattedtext; // We ll use the Text Collections in Print Out! Lets use Root String Field which works better.
+											} 
+										}
+									}
+								}							
+							}
+						}
+					}
+				} 
+			}
+		}
+	}
+
+
+
+
+	if (QutItm.AutoTextDeterminedItem == false)
+	{
+		/* Auto populate Texts on Save */
+		var query = TextFragements.QueryByElements;
+		var resultAllAutoText;
+		var selectionParams = query.CreateSelectionParams();
+		selectionParams.Add(query.TextPosition, "I", "EQ", "IT");
+		selectionParams.Add(query.Langu, "I", "EQ", Root.DocumentLanguageCode);
+		selectionParams.Add(query.autdetItem, "I", "EQ", true);
+		var len = Root.BUS_SEG_CDE.Length(); 
+		selectionParams.Add(query.BusinessSegment.content, "I", "EQ", Root.BUS_SEG_CDE.Substring(0, len));
+		selectionParams.Add(query.SalesOrganisationID, "I", "EQ", Root.SalesAndServiceBusinessArea.SalesOrganisationID);
+		resultAllAutoText = query.ExecuteDataOnly(selectionParams);
+		if (resultAllAutoText.Count() > 0)
+		{
+			// We have list of all Text, Fir we have to check now the the Text based on Product ids.
+			foreach (var Checktext in resultAllAutoText)
+			{
+				//if the selected Text fragments has customer we have to check that as well.
+				var BO = TextFragements.Retrieve(Checktext.ID);
+				if (BO.MultipleCustomers.Count() > 0)
+				{ // Text fragements have customers we have to check if the Quote has same customer
+					var CustomerTF = BO.MultipleCustomers.Where(n => n.CustomerPartyID.content == Root.BuyerParty.PartyKey.PartyID.content);
+					if (CustomerTF.GetFirst().IsSet())
+					{
+						if (Checktext.ProductID.IsInitial() && Checktext.ProductCategoryInternalID.IsInitial())
+						{
+							QutItm.textpreviewitem = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+							QutItm.textfragitemid = BO.ID.content;
+							QutItm.retriveTextforItem();
+							QutItm.textpreviewitem.Clear();
+							QutItm.textfragitemid.Clear();
+							QutItm.AutoTextDeterminedItem = true;
+							params.Clear();
+							params.Add(QutItm.ID.RemoveLeadingZeros());
+							var msg = "Item '&1' has automatic Text " + BO.ID.content + " derived on Footer level based on Selected Customer(Account), Please check preview of Sales Quote";
+							locMsg = LocalizedMessageUtils.getMessage("OpportunityAndQuotationItems", 91, Context.GetCurrentUserLanguage(), params, msg, SeverityCode.CO_S);
+							raise AutoTextItemMessage.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+							//Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+							continue;
+						}
+						else
+						{
+							var ckProdA1 = ""; var ckProdB1 = "";
+							if (!Checktext.ProductID.content.IsInitial()) { ckProdA1 = Checktext.ProductID.content.RemoveLeadingZeros(); }
+							if (!QutItm.ItemProduct.ProductInternalID.content.IsInitial()) { ckProdB1 = QutItm.ItemProduct.ProductInternalID.content.RemoveLeadingZeros(); }
+							if (ckProdA1 == ckProdB1)
+							{
+								if (BO.IsSet())
+								{
+									//QutItm.GetFirst().textpreviewitem = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+									QutItm.textpreviewitem = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+									QutItm.textfragitemid = BO.ID.content;
+									QutItm.retriveTextforItem();
+									QutItm.textpreviewitem.Clear();
+									QutItm.textfragitemid.Clear();
+									QutItm.AutoTextDeterminedItem = true;
+									params.Clear();
+									params.Add(QutItm.ID.RemoveLeadingZeros());
+									var msg = "Item '&1' has automatic Text " + BO.ID.content + " derived on Footer level based on Selected Customer(Account) & Product, Please check preview of Sales Quote";
+									locMsg = LocalizedMessageUtils.getMessage("OpportunityAndQuotationItems", 91, Context.GetCurrentUserLanguage(), params, msg, SeverityCode.CO_S);
+									raise AutoTextItemMessage.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+									continue;
+								}
+							}
+							if (Checktext.ProductCategoryInternalID == QutItm.ItemProduct.ProductCategoryHierarchyProductCategoryIDKey.ProductCategoryInternalID)
+							{
+								if (BO.IsSet())
+								{
+									//QutItm.GetFirst().textpreviewitem = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+									QutItm.textpreviewitem = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+									QutItm.textfragitemid = BO.ID.content;
+									QutItm.retriveTextforItem();
+									QutItm.textpreviewitem.Clear();
+									QutItm.textfragitemid.Clear();
+									QutItm.AutoTextDeterminedItem = true;
+									params.Clear();
+									params.Add(QutItm.ID.RemoveLeadingZeros());
+									var msg = "Item '&1' has automatic Text " + BO.ID.content + " derived on Footer level based on Selected Customer(Account) & Product Category, Please check preview of Sales Quote";
+									locMsg = LocalizedMessageUtils.getMessage("OpportunityAndQuotationItems", 91, Context.GetCurrentUserLanguage(), params, msg, SeverityCode.CO_S);
+									raise AutoTextItemMessage.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+									continue;
+								}
+							}	
+						}
+					}
+				}
+				else
+				{
+					var ckProdA2 = ""; var ckProdB2 = "";
+					if (!Checktext.ProductID.content.IsInitial()) { ckProdA2 = Checktext.ProductID.content.RemoveLeadingZeros(); }
+					if (!QutItm.ItemProduct.ProductInternalID.content.IsInitial()) { ckProdB2 = QutItm.ItemProduct.ProductInternalID.content.RemoveLeadingZeros(); }
+					if (ckProdA2 == ckProdB2)
+					{
+						if (BO.IsSet())
+						{
+							//QutItm.GetFirst().textpreviewitem = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+							QutItm.textpreviewitem = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+							QutItm.textfragitemid = BO.ID.content;
+							QutItm.retriveTextforItem();
+							QutItm.textpreviewitem.Clear();
+							QutItm.textfragitemid.Clear();
+							QutItm.AutoTextDeterminedItem = true;
+							params.Clear();
+							params.Add(QutItm.ID.RemoveLeadingZeros());
+							var msg = "Item '&1' has automatic Text " + BO.ID.content + " derived on Footer level based on Selected Product, Please check preview of Sales Quote";
+							locMsg = LocalizedMessageUtils.getMessage("OpportunityAndQuotationItems", 91, Context.GetCurrentUserLanguage(), params, msg, SeverityCode.CO_S);
+							raise AutoTextItemMessage.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+							continue;
+						}
+					}
+					if (Checktext.ProductCategoryInternalID == QutItm.ItemProduct.ProductCategoryHierarchyProductCategoryIDKey.ProductCategoryInternalID)
+					{
+						if (BO.IsSet())
+						{
+							//QutItm.GetFirst().textpreviewitem = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+							QutItm.textpreviewitem = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+							QutItm.textfragitemid = BO.ID.content;
+							QutItm.retriveTextforItem();
+							QutItm.textpreviewitem.Clear();
+							QutItm.textfragitemid.Clear();
+							QutItm.AutoTextDeterminedItem = true;
+							params.Clear();
+							params.Add(QutItm.ID.RemoveLeadingZeros());
+							var msg = "Item '&1' has automatic Text " + BO.ID.content + " derived on Footer level based on Selected Product Category, Please check preview of Sales Quote";
+							locMsg = LocalizedMessageUtils.getMessage("OpportunityAndQuotationItems", 91, Context.GetCurrentUserLanguage(), params, msg, SeverityCode.CO_S);
+							raise AutoTextItemMessage.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+							continue;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	if (!QutItm.ZRecommendPrice_KUT.content.IsInitial())
+	{
+		var PTI = QutItm.PriceAndTaxCalculationItem;
+		if (PTI.IsSet())
+		{
+			var MP = PTI.ItemMainPrice;
+			if (MP.IsSet())
+			{
+				var FinalVal = MP.Rate.DecimalValue / MP.Rate.BaseDecimalValue;
+				if (FinalVal != QutItm.ZRecommendPrice_KUT.content)
+				{
+					QutItm.Zpricechange_KUT = true; 
+				}
+			}
+		}
+	}
+	//only if the Lead time is blank add a minimum lead time for China and HK
+	if (this.ToParent.GetFirst().SalesAndServiceBusinessArea.SalesOrganisationID == "TSSCHINA" || 
+	this.ToParent.GetFirst().SalesAndServiceBusinessArea.SalesOrganisationID == "TSSHONGKONG")
+	{
+		if (!QutItm.ZLeadTime.Trim().IsInitial())
+		{
+			var leadtimedet = Numeric.ParseFromString(QutItm.ZLeadTime.Trim());
+			if (leadtimedet == 0)
+			{
+				var temp = QutItm.ZLeadTime.Trim();
+				var tempNum = Numeric.ParseFromString(temp);
+				if (tempNum != 0)
+				{
+					leadtimedet = tempNum;
+				}
+			}
+			if (leadtimedet.IsInitial() || leadtimedet == 0)
+			{
+			}
+			else
+			{
+				var newLeadTimeplus1 = leadtimedet + 1; //Default is + 1 
+				// Let us check where is the Products is being procured from
+				// if OOD is SAP then no questions asked we just add +2 weeks
+				if (QutItm.OriginOfDataID == "SAP")
+				{
+					newLeadTimeplus1 = leadtimedet + 2;
+				}
+				// if the OOD is CN then we have to see who is my Supplier
+				if (QutItm.OriginOfDataID == "CN")
+				{
+					//Fetch the Supplier which we are already doing it on first area of Logic
+					if (!QutItm.Fcast_Supplier.IsInitial())
+					{
+						if (QutItm.Fcast_Supplier.content.Contains("SHA"))
+						{
+							//nothing 1 week is enough
+						}
+						else if (QutItm.Fcast_Supplier.content == "L_LCE")
+						{
+							newLeadTimeplus1 = leadtimedet + 2;
+						}
+						else if (QutItm.Fcast_Supplier.content.Contains("BNG"))
+						{
+							newLeadTimeplus1 = leadtimedet + 5;
+						}
+						else if (QutItm.Fcast_Supplier.content == "L_LCJ")
+						{
+							newLeadTimeplus1 = leadtimedet + 2;
+						}
+						else if (QutItm.Fcast_Supplier.content.Contains("X_"))
+						{
+							newLeadTimeplus1 = leadtimedet + 2;
+						}
+						else
+						{
+							// Now we have to see the Manufacturing location country
+							if (QutItm.ZManufacturingLocation.Contains("US"))
+							{
+								newLeadTimeplus1 = leadtimedet + 5;
+							}
+							else
+							{
+								newLeadTimeplus1 = leadtimedet + 4;
+							}
+						}
+					}
+
+				}
+				if (QutItm.QT_LEAD_TIME.IsInitial() || QutItm.QT_LEAD_TIME == 0)
+				{
+					QutItm.QT_LEAD_TIME = newLeadTimeplus1;
+				}
+			}
+		}
+		//Add logic for ZKIT
+		// We need to use parent line and add group the kit and components together
+		//ZParentItem_KUT, if we have Kit type of product we need to run the loop with parent item with current line and find the "Maximum"
+		
+		
+		
+		// Update Margin to BI Caluculated Margin
+		if (QutItm.PriceDocumentPriceAndTaxCalculationItem.IsSet())// && crntUser == "QINGQING.WANG")
+		{
+			var itmPrice = QutItm.PriceDocumentPriceAndTaxCalculationItem;
+			var rateDB = itmPrice.ItemMainPrice.GetFromDB();
+			var rate = itmPrice.ItemMainPrice;
+ 
+			if (!rateDB.IsInitial())
+			{		
+				if (!rateDB.IsInitial() && rate.IsSet() &&
+								//rateDB.Rate.DecimalValue != rate.Rate.DecimalValue && 
+								!QutItm.ZItemMarginPercent.IsInitial())
+				{
+					/* A typed margin (flag M, see Item.AfterModify) is not replaced by the
+					   engine's figure before Fetch Price has seen it. */
+					if (QutItm.ZPriceFlags_KUT.IsInitial() || !QutItm.ZPriceFlags_KUT.Contains("M"))
+					{
+						QutItm.ZMarginBI = QutItm.ZItemMarginPercent;
+					}
+				}
+			}
+		}
+
+	}
+
+	/* Original SPU check - scoped to specific Sales Organisations. Commented out and replaced
+	   by an Origin of Data (OOD) driven check below so that it also applies to Europe without
+	   having to list every Sales Organisation ID.
+
+	// SPU msg
+	if (!QutItm.ZSPU_Small.IsInitial() && !QutItm.FirstRequestedItemScheduleLine.Quantity.IsInitial())
+	{
+
+		var SPUmul = QutItm.FirstRequestedItemScheduleLine.Quantity.content / QutItm.ZSPU_Small;
+		var SPUInteger : IntegerValue;
+		SPUInteger = SPUmul;
+		if (SPUmul - SPUInteger != 0.00)
+		{   
+			params.Clear();
+			params.Add(QutItm.ID.RemoveLeadingZeros());
+			params.Add(QutItm.ZSPU_Small.ToString());
+			var SPUmsg = "Item '&1' : Please adjust the Quantity according to SPU(SPU = '&2')";
+			//raise itemCreation.Create("W", SPUmsg); 
+			//var msg = "Item '&1' has automatic Text " + BO.ID.content + " derived on Footer level based on Selected Customer(Account), Please check preview of Sales Quote";
+			locMsg = LocalizedMessageUtils.getMessage("OpportunityAndQuotationItems", 93, Context.GetCurrentUserLanguage(), params, SPUmsg, SeverityCode.CO_W);
+			raise AutoTextItemMessage.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+
+		}
+	}
+
+	*/
+
+	/*
+	// SPU msg logic for TSSSEGCHETRAOPER sales organization
+	if (this.ToParent.GetFirst().SalesAndServiceBusinessArea.SalesOrganisationID == "TSSSEGCHETRAOPER")
+	{
+		if (!QutItm.ZSPU_Small.IsInitial() && !QutItm.FirstRequestedItemScheduleLine.Quantity.IsInitial())
+		{
+			var SPUmul = QutItm.FirstRequestedItemScheduleLine.Quantity.content / QutItm.ZSPU_Small;
+			var SPUInteger : IntegerValue;
+			SPUInteger = SPUmul;
+			if (SPUmul - SPUInteger != 0.00)
+			{   
+				params.Clear();
+				params.Add(QutItm.ID.RemoveLeadingZeros());
+				params.Add(QutItm.ZSPU_Small.ToString());
+				var SPUmsg = "Item '&1' : Please adjust the Quantity according to SPU(SPU = '&2')";
+				//raise itemCreation.Create("W", SPUmsg); 
+				//var msg = "Item '&1' has automatic Text " + BO.ID.content + " derived on Footer level based on Selected Customer(Account), Please check preview of Sales Quote";
+				locMsg = LocalizedMessageUtils.getMessage("OpportunityAndQuotationItems", 93, Context.GetCurrentUserLanguage(), params, SPUmsg, SeverityCode.CO_W);
+				raise AutoTextItemMessage.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			}
+		}
+	}
+	*/
+
+	// SPU msg - driven by Origin of Data instead of Sales Organisation, so it applies to any region (incl. Europe)
+	if (QutItm.OriginOfDataID == "CN" || QutItm.OriginOfDataID == "SAP")
+	{
+		if (!QutItm.ZSPU_Small.IsInitial() && !QutItm.FirstRequestedItemScheduleLine.Quantity.IsInitial())
+		{
+			var SPUmul = QutItm.FirstRequestedItemScheduleLine.Quantity.content / QutItm.ZSPU_Small;
+			var SPUInteger : IntegerValue;
+			SPUInteger = SPUmul;
+			if (SPUmul - SPUInteger != 0.00)
+			{   
+				params.Clear();
+				params.Add(QutItm.ID.RemoveLeadingZeros());
+				params.Add(QutItm.ZSPU_Small.ToString());
+				var SPUmsg = "Item '&1' : Please adjust the Quantity according to SPU(SPU = '&2')";
+				locMsg = LocalizedMessageUtils.getMessage("OpportunityAndQuotationItems", 93, Context.GetCurrentUserLanguage(), params, SPUmsg, SeverityCode.CO_W);
+				raise AutoTextItemMessage.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			}
+		}
+	}
+
+	if (QutItm.ProcessingTypeCode == "ZKIT" || QutItm.ProcessingTypeCode == "ZCOM")
+	{
+
+		if (QutItm.ProcessingTypeCode == "ZKIT")
+		{
+			// We need to fectch all child
+			var data1 = this.ToRoot.Item.Where(n => n.ZParentItem_KUT == QutItm.ID);
+			var data2 = this.ToRoot.Item.Where(n => n.ZParentItem_KUT == QutItm.ID).OrderByDescending(n => n.QT_LEAD_TIME);
+			var maxLeadTime = this.ToRoot.Item.Where(n => n.ZParentItem_KUT == QutItm.ID).OrderByDescending(n => n.QT_LEAD_TIME).GetFirst();
+			if (maxLeadTime.IsSet())
+			{
+				if (QutItm.QT_LEAD_TIME < maxLeadTime.QT_LEAD_TIME)
+				{
+					QutItm.QT_LEAD_TIME = maxLeadTime.QT_LEAD_TIME;
+				}
+			}
+		}
+		else
+		{
+			// We need to fetch first its parent then its childs
+			var data1 = this.ToRoot.Item.Where(n => n.ZParentItem_KUT == QutItm.ZParentItem_KUT);
+			var data2 = this.ToRoot.Item.Where(n => n.ZParentItem_KUT == QutItm.ZParentItem_KUT).OrderByDescending(n => n.QT_LEAD_TIME);
+			var maxLeadTime = this.ToRoot.Item.Where(n => n.ZParentItem_KUT == QutItm.ZParentItem_KUT).OrderByDescending(n => n.QT_LEAD_TIME).GetFirst();
+			if (maxLeadTime.IsSet())
+			{
+				// now we need to fetch parent
+				var parentItem = this.ToRoot.Item.Where(n => n.ID == QutItm.ZParentItem_KUT).GetFirst();
+				if (parentItem.IsSet())
+				{
+					if (parentItem.QT_LEAD_TIME < maxLeadTime.QT_LEAD_TIME)
+					{
+						parentItem.QT_LEAD_TIME = maxLeadTime.QT_LEAD_TIME;
+					}
+				}
+			}
+		}
+	}
+		
+	if (this.ToParent.GetFirst().SalesAndServiceBusinessArea.SalesOrganisationID == "TSSINDIA")
+	{
+		//this.populateforPOCL();
+		//
+		if (QutItm.FSItemCreation.IsSet())
+		{
+
+			var instFS = QutItm.FSItemCreation;
+			//var instFS : elementsof CustomerQuote.Item.FSItemCreation;
+			instFS.desc.content = QutItm.PROD_DESC;
+			instFS.item.content = QutItm.ItemProduct.ProductKey.ProductID.content;
+			instFS.UM = QutItm.FirstRequestedItemScheduleLine.Quantity.unitCode;
+			//now if the Supplier is bangalore we need M or B
+			var supplierMainGroupCode;
+			var Stockclass;
+			var query_wh = OriginOfData.QueryByElements;
+			var resultData_wh;
+			var selectionParams_wh = query_wh.CreateSelectionParams();
+			selectionParams_wh.Add(query_wh.MaterialID.content, "I", "EQ", QutItm.ItemProduct.ProductKey.ProductID.content);
+			resultData_wh = query_wh.Execute(selectionParams_wh).GetFirst();
+			if (resultData_wh.IsSet())
+			{
+				var data_in = resultData_wh.OriginOfData.Where(n => n.OriginOfDataID.content == "IN").GetFirst();
+				if (data_in.IsSet())
+				{  
+					var get_supp = data_in.Supplier.Where(n => n.OriginOfDataID.content == data_in.OriginOfDataID.content).GetFirst();
+					if (get_supp.IsSet())
+					{
+						if (!get_supp.GlobalSupplierCode.IsInitial()) { supplierMainGroupCode = get_supp.GlobalSupplierCode.RemoveLeadingZeros(); }
+					}
+					if (supplierMainGroupCode.IsInitial())
+					{
+						var data_sme = resultData_wh.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+						if (data_sme.IsSet())
+						{
+							get_supp = data_in.Supplier.Where(n => n.OriginOfDataID.content == data_in.OriginOfDataID.content).GetFirst();
+							if (get_supp.IsSet())
+							{
+								if (!get_supp.GlobalSupplierCode.IsInitial()) { supplierMainGroupCode = get_supp.GlobalSupplierCode.RemoveLeadingZeros(); }
+							}
+						}  
+					}
+				}
+			}
+			if (supplierMainGroupCode.Contains("BNG"))
+			{	
+				instFS.MakeorBuy.content = "M";
+			}
+			else
+			{
+				instFS.MakeorBuy.content = "B";
+			}
+			// Derive Prod Cate
+			var Mat = QutItm.ItemProduct.Material_V1;
+			if (Mat.IsSet())
+			{
+				var Cat = Mat.CrossProcessCategory;
+				if (Cat.IsSet())
+				{
+					instFS.GroupTechCode = Cat.ProductCategoryIDKey.ProductCategoryInternalID;
+				}
+
+				// Derive MAterial Code
+				var Com = Mat.Common;
+				if (Com.IsSet())
+				{
+					instFS.FamilyGrouping = Com.MAT_CODE;
+				}
+			}
+			// Derive LeadTime
+			
+			var or = OriginOfData.Retrieve(QutItm.ItemProduct.ProductInternalID);
+			if (or.IsSet())
+			{
+				foreach (var ood in or.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP"))
+				{
+					foreach (var wh in ood.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == "1020"))
+					{
+						instFS.LeadTime = wh.LeadTime;
+					}
+				}
+			}
+			if (instFS.LeadTime.IsInitial())
+			{
+				if (!QutItm.ZLeadTime.Trim().IsInitial())
+				{
+					var ZLeadtimenum = Numeric.ParseFromString(QutItm.ZLeadTime.Trim());
+					var Days = ZLeadtimenum * 7;
+					instFS.LeadTime = Days;//FS doesnt need it, FS needs from 1020 
+				}
+			}
+			
+
+			instFS.GPSData = supplierMainGroupCode;
+		}
+		else
+		{
+			var instFS : elementsof CustomerQuote.Item.FSItemCreation;
+			instFS.desc.content = QutItm.PROD_DESC;
+			instFS.item.content = QutItm.ItemProduct.ProductKey.ProductID.content;
+			instFS.UM = QutItm.FirstRequestedItemScheduleLine.Quantity.unitCode;
+			//now if the Supplier is bangalore we need M or B
+			var supplierMainGroupCode;
+			var Stockclass;
+			var query_wh = OriginOfData.QueryByElements;
+			var resultData_wh;
+			var selectionParams_wh = query_wh.CreateSelectionParams();
+			selectionParams_wh.Add(query_wh.MaterialID.content, "I", "EQ", QutItm.ItemProduct.ProductKey.ProductID.content);
+			resultData_wh = query_wh.Execute(selectionParams_wh).GetFirst();
+			if (resultData_wh.IsSet())
+			{
+				var data_in = resultData_wh.OriginOfData.Where(n => n.OriginOfDataID.content == "IN").GetFirst();
+				if (data_in.IsSet())
+				{  
+					var get_supp = data_in.Supplier.Where(n => n.OriginOfDataID.content == data_in.OriginOfDataID.content).GetFirst();
+					if (get_supp.IsSet())
+					{
+						if (!get_supp.GlobalSupplierCode.IsInitial()) { supplierMainGroupCode = get_supp.GlobalSupplierCode.RemoveLeadingZeros(); }
+					}
+					if (supplierMainGroupCode.IsInitial())
+					{
+						var data_sme = resultData_wh.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+						if (data_sme.IsSet())
+						{
+							get_supp = data_in.Supplier.Where(n => n.OriginOfDataID.content == data_in.OriginOfDataID.content).GetFirst();
+							if (get_supp.IsSet())
+							{
+								if (!get_supp.GlobalSupplierCode.IsInitial()) { supplierMainGroupCode = get_supp.GlobalSupplierCode.RemoveLeadingZeros(); }
+							}
+						}  
+					}
+				}
+			}
+			if (supplierMainGroupCode.Contains("BNG"))
+			{	
+				instFS.MakeorBuy.content = "M";
+			}
+			else
+			{
+				instFS.MakeorBuy.content = "B";
+			}
+			// Derive Prod Cate
+			var Mat = QutItm.ItemProduct.Material_V1;
+			if (Mat.IsSet())
+			{
+				var Cat = Mat.CrossProcessCategory;
+				if (Cat.IsSet())
+				{
+					instFS.GroupTechCode = Cat.ProductCategoryIDKey.ProductCategoryInternalID;
+				}
+
+				// Derive MAterial Code
+				var Com = Mat.Common;
+				if (Com.IsSet())
+				{
+					instFS.FamilyGrouping = Com.MAT_CODE;
+				}
+			}
+			// Derive LeadTime
+			var or = OriginOfData.Retrieve(QutItm.ItemProduct.ProductInternalID);
+			if (or.IsSet())
+			{
+				foreach (var ood in or.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP"))
+				{
+					foreach (var wh in ood.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == "1020"))
+					{
+						instFS.LeadTime = wh.LeadTime;
+					}
+				}
+			}
+			if (instFS.LeadTime.IsInitial())
+			{
+				if (!QutItm.ZLeadTime.Trim().IsInitial())
+				{
+					var ZLeadtimenum = Numeric.ParseFromString(QutItm.ZLeadTime.Trim());
+					var Days = ZLeadtimenum * 7;
+					instFS.LeadTime = Days;//FS doesnt need it, FS needs from 1020 
+				}
+			}
+
+			// GPS Data
+			instFS.GPSData = supplierMainGroupCode;
+			QutItm.FSItemCreation.Create(instFS);
+		}
+	}
+
+	if (Root.IsSet() && Root.ProcessingTypeCode == "ZKIT")
+	{
+		QutItm.ZManufacturingLocation.Clear();
+	}
+
+	// China / Hong Kong: a KIT header line does not carry a manufacturing location.
+	// Runs after every place above that fills it. OriginOfDataID can be rewritten to SAP
+	// by Fetch Price, so the sales organisation is checked as well.
+	if (QutItm.ProcessingTypeCode == "ZKIT" && Root.IsSet())
+	{
+		var kitSalesOrg = Root.SalesAndServiceBusinessArea.SalesOrganisationID;
+		if (QutItm.OriginOfDataID == "CN" || kitSalesOrg == "TSSCHINA" || kitSalesOrg == "TSSHONGKONG")
+		{
+			QutItm.ZManufacturingLocation.Clear();
+		}
+	}
+
+	// Update the Quote Form fields with the UI Fields
+	if (QutItm.ItemProduct.ProductKey.ProductID.content == "CUSTOM_PROD")
+	{
+		if(QutItm.IsSet()){
+			//if(!QutItm.In_Diam.IsInitial())  
+			QutItm.IN_DIAM = Numeric.ParseFromString(QutItm.In_Diam);
+			//if(!QutItm.Out_Diam.IsInitial())  
+			QutItm.OUT_DIAM = Numeric.ParseFromString(QutItm.Out_Diam);
+			QutItm.CustomerNS:Thickness = QutItm.Thickness;
+			QutItm.CustomerNS:Width = QutItm.Width;
+			QutItm.CustomerNS:Length = QutItm.Length;
+			QutItm.DimensionUOM = QutItm.ItemDimensionUnit.GetDescription();
+			QutItm.MAT_TYPE = QutItm.MaterialType.GetDescription();
+		}
+	}
+
+}
+// removing html tags from CDD
+

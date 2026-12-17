@@ -1,0 +1,41 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerProxy
+		Node: Root
+		Action: validateCustomer 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import CommunicationServicesManagement.Global;
+
+var CPQry = CustomerProxy.QueryByElements;
+var CPPrm = CPQry.CreateSelectionParams();
+CPPrm.Add(CPQry.AccountUUID.content, "I", "EQ", this.AccountUUID.content);
+var CPRst = CPQry.Execute(CPPrm);
+var validationThrough = true;
+foreach (var obj in CPRst.Where(n => n.GetObjectNodeReference().UUID.content != this.GetObjectNodeReference().UUID.content)) { obj.Delete(); }
+
+var Cust : Customer=Customer.Retrieve(this.AccountUUID);
+if (Cust.IsSet())
+{
+	var BusinessPartnerSolutionExtensions = Cust.BusinessPartnerSolutionExtensions;
+	if(BusinessPartnerSolutionExtensions.IsSet()){
+		if(BusinessPartnerSolutionExtensions.ValidationPD == false){
+			BusinessPartnerSolutionExtensions.ValidationPD = true;
+		}
+		else{
+			BusinessPartnerSolutionExtensions.ValidationPD = false;
+		}
+	}
+}

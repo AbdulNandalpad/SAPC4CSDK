@@ -1,0 +1,104 @@
+import AP.Common.GDT;
+import AP.CRM.Global;
+import AP.PDI.bo;
+[Extension] businessobject AP.CRM.Global:ServiceRequest raises Msg {
+		message Msg text "&1" : LANGUAGEINDEPENDENT_Text;
+        // You must activate this business object before you can access the extension fields
+        // or messages in script files, forms, and screens.
+		action CreateCAQ;
+		action fetchPickSlip;
+		action CreateTechSrv;
+		action CreateEAR;
+		action ZRefreshWorklist;
+		action UpdateTcnSrvTstmp;
+		action CreateESR;  // Extended to EARs as well
+		action fetchS4Delvrys;
+		action AddslctdDelvrys;
+		action ZSubmitForApproval;
+		action ReleaseDeliveryBlock;
+		action FetchS4ReturnStatus;
+		action RequestDeletion;
+
+
+		element numberofPickupLine : DecimalValue;
+		element ZCustomerExID:String;
+		element ZApprovalTrigger:Indicator;
+		element ZPickSlipExist:Indicator;
+
+		[Transient]                     element ZCrt_TechServ_Trig : DateTime;
+		[Transient]                     element ZFtch_Delvrys : DateTime;
+		[Scenario (Complaint)] [Label("8D Requested")]         element Z8dreq_list        : YesNoCode;
+
+		[Label("Confidential")]		    element ZConfdntial1						: Indicator;
+		[Label("Approval Status")]      element ZApprovalStatus						: ApprovalStatusCode;
+		[Label("Supplier Name")]        element ZSupplierName						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Scenario (ExternalFollowUp)][Label("Supplier ID")]  element zSupplierExtID : NOCONVERSION_ObjectID;
+   		node Item raises Msg{
+		message Message text "&1" : LANGUAGEINDEPENDENT_Text;
+		[Label("Obselete")]             element CompRDSer							: RDSERCode;
+
+		action DeleteSelected;
+   	    } 
+    
+   		node ServiceReferenceObject raises Msg {
+		message MessageItem text "&1" : LANGUAGEINDEPENDENT_Text; 
+
+		// As we have to create Tech Services from Completed Ticket Using Custom node field
+			[Label("OBSELETE")]         element ObjRDServc   		: RDSERVICESCode;
+			[Label("OBSELETE")]         element ObjRDServType		: SERVTYPESCode;
+			[Label("OBSELETE")]	        element Cmplnt_RDSer		    : RDSERCode;
+
+			node TechSrv[0,1]{
+
+			[Label("R&D Service")]         element TechSrv       		: RDSERVICESCode;
+			[Label("Service Type")]	       element SrvType  		    : RDSERCode;
+			}
+
+			node ESRItems[0,n]
+			{
+				[Label("ESR ID")]			element ESR_ID							: BusinessTransactionDocumentID;
+               association ToESR to ESR;
+				
+			}
+
+			node EARItems[0,n]
+			{
+				[Label("EAR ID")]			element EAR_ID							: BusinessTransactionDocumentID;
+                association ToEAR to EAR_SR;				
+			}
+
+   	    } 
+		node PickSlipData[0,n]raises Msg {
+		message Message2 text "&1" : LANGUAGEINDEPENDENT_Text;
+			element deliveryNote : ID;
+			element pos : ID;
+			element batchNo : ID;
+			element deliveryQuan : Quantity;
+			element deliveryDate : Date;
+			element currentDate : Date;
+			element currentDate_String : ID;
+			element orderNo : ID;
+			element invoiceNo : ID;
+			element movedtoNotes : Indicator;
+			element custBatch : ID;
+			element Plant  : ID;
+
+			action AddInvProds;
+		}
+
+		node TrnsDeliveries[0,n]{
+                     element deliveryNumber : ID;
+		[Transient]  element itemPosition   : ID;
+		[Transient]  element vendorBatchNumber : ID;
+		[Transient]  element deliveredQuantity : DecimalValue;
+		[Transient]  element unitOfMeasure     : MeasureUnitCode;
+		[Transient]  element deliveryDate      : Date;
+		[Transient]  element salesOrderItem  : ID;
+		[Transient]  element salesOrderNumber  : ID;
+		[Transient]  element invoiceNumber     : ID;
+		[Transient]  element manufacturingDate : ID;
+		[Transient]  element customerBatchNumber: ID;
+        [Transient]  element plant: ID;
+		[Transient]  element selected          : Indicator;
+		}
+}

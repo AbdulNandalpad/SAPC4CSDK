@@ -1,0 +1,56 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: generateSAPJDEeQuotefromGlobalEquote 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.PlatinumEngineering;
+import AP.PC.IdentityManagement.Global;
+
+var abc = "";
+var Body;
+var Ident : Identity =  Identity.Retrieve(Context.GetCurrentIdentityUUID());
+var Email = "";
+  if(this.EquoteData.Count() == 0)
+ {
+	raise Msg.Create("E", " There are no values on Equote lines hence nothing to be sent.");
+ }
+ else{
+if (Ident.IsSet()) {
+		Email = Ident.ID.content + "@trelleborg.com";
+	}
+
+Body = "{\"rfqID\":\"" + this.ID.content.RemoveLeadingZeros() + "\"" + "," + "\"mailRecipient\":\""+ Email + "\" }";
+var Obj;
+var BO;
+
+var ScenarioName = "ZBI_Price_EWI_CS";
+var ServiceName = "ZBI_Price_EWI";
+var HttpMethod = "GET";
+var HttpResource = "http/ConvertGlobaltoLocal";
+if(this.OOD_Routing.content == "SMA"){
+ HttpResource = "http/ConvertGlobaltoLocal_JDE_Prod";
+}
+var ContentType = ""; 
+var HeaderParameter : collectionof NameAndValue;  
+var URLParameter : collectionof NameAndValue;
+var URLParameterEntry : NameAndValue;
+var HeaderParameterEntry : NameAndValue;
+var ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+if (ws_result.Code.Contains("200"))
+{
+	raise Msg.Create("S", "Data is Sent to your Email, Kindly wait and check yout email.");
+}
+else
+{
+	raise Msg.Create("E", " Service Interface Authentication Error");
+}
+}

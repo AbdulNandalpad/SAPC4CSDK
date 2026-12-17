@@ -1,0 +1,184 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Item
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.Product.Global;
+import AP.FO.ProductDataMaintenance.Global;
+import AP.FO.BusinessPartner.Global;
+import CommunicationServicesManagement.Global;
+import AP.PlatinumEngineering;
+import AP.FO.BusinessPartnerRelationship.Global;
+import DocumentServices.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.PDI.bo;
+
+
+//Oppt item creation via CPI
+var logid = Context.GetCurrentIdentityUUID().content;
+var query_iden = Identity.QueryByElements;
+var resultData_iden;
+// 2. Selection
+var selectionParams_iden = query_iden.CreateSelectionParams();
+selectionParams_iden.Add(query_iden.UUID.content, "I", "EQ", logid.ToString());
+// Result
+resultData_iden = query_iden.ExecuteDataOnly(selectionParams_iden).GetFirst();
+if (resultData_iden.ID.content == "_C4C_DEV_ODA")
+{
+	return;
+}
+//endof Oppt item creation
+
+var thisIns = this.GetFirst();
+var toRoot = thisIns.ToRoot;
+var Root = thisIns.ToRoot;
+var query = Customer.QueryByIdentification;
+var CustID : Customer.InternalID;
+var selectionParams = query.CreateSelectionParams();
+
+var getSalesTeam = toRoot.SalesTeamParty;
+query = Customer.QueryByIdentification;
+var resultData;
+selectionParams = query.CreateSelectionParams();
+
+foreach (var THIS in this.OrderBy(n => n.ID))
+{
+	if (!THIS.Fcast_Supplier.content.IsInitial())
+	{
+		selectionParams.Add(query.InternalID, "I", "EQ", THIS.Fcast_Supplier.content.RemoveLeadingZeros());
+		resultData = query.Execute(selectionParams).GetFirst();
+		selectionParams.Clear();
+		//
+		if (resultData.IsSet() && resultData.AddressSnapshot.PostalAddress.Count() > 0 && THIS.ZManufacturingLocation.IsInitial())
+		{
+			THIS.ZManufacturingLocation = resultData.AddressSnapshot.PostalAddress.GetFirst().CountryCode;
+			
+		}
+		if (THIS.ServicePlusRelavance == true)
+		{
+			Root.ServicePLUS = "101";
+		}
+		if (Root.ProcessingTypeCode != "ZRFQ")
+		{
+			if (Root.Party.Where(n => n.ItemID1onParty == THIS.ID.RemoveLeadingZeros()).Count() == 1)
+			{
+				var InvolvedPartySuppforItem = Root.Party.Where(n => n.ItemID1onParty == THIS.ID.RemoveLeadingZeros()).GetFirst();
+				if (InvolvedPartySuppforItem.IsSet())
+				{
+					if (InvolvedPartySuppforItem.PartyKey.PartyID.content != THIS.Fcast_Supplier.content)
+					{
+						InvolvedPartySuppforItem.PartyKey.PartyID.content = THIS.Fcast_Supplier.content;
+					}
+					if (THIS.Fcast_Supplier.IsInitial())
+					{
+						InvolvedPartySuppforItem.Delete();
+					}
+				}
+				
+			}
+			else if (Root.Party.Where(n => n.ItemID1onParty == THIS.ID.RemoveLeadingZeros()).Count() == 0)
+			{
+				// First we need to check if this Involved Party has this Supplier already.
+				var InvolvedPartySuppforItem = Root.Party.Where(n => n.PartyKey.PartyID.content.RemoveLeadingZeros() == THIS.Fcast_Supplier.content.RemoveLeadingZeros() && n.RoleCode == "29").GetFirst();
+				if (!InvolvedPartySuppforItem.IsSet())
+				{
+					var ele_party : elementsof Opportunity.Party;
+					if (!THIS.Fcast_Supplier.IsInitial())
+					{
+						ele_party.PartyKey.PartyID.content = THIS.Fcast_Supplier.content;
+						//ele_party.RoleCode = "ZSUPP";
+						ele_party.RoleCode = "29";
+						ele_party.ItemID1onParty = THIS.ID.RemoveLeadingZeros();
+						toRoot.Party.Create(ele_party);
+					}
+				}
+				else
+				{
+					// This means it could be other sources than item but lets add item id there so if item is deleted this also is removed.
+					// First need to check with Business.
+				}
+			}
+			
+		}
+
+	}
+	var InsRFQ;
+	var QueryID;
+	var ParamID;
+	var ResultID;
+
+	if (!THIS.ReferenceRFQ.IsSet())
+	{
+		THIS.ReferenceRFQ.Create();
+		if (THIS.ReferenceRFQ.IsSet())
+		{
+			THIS.ReferenceRFQ.RFQ_ID = THIS.RFQ_ID;
+			if (!THIS.ReferenceRFQ.RFQ_ID.IsInitial())
+			{
+				QueryID = RFQ.QueryByElements;
+				ParamID = QueryID.CreateSelectionParams();
+				ParamID.Add(QueryID.ID.content, "I", "EQ", THIS.RFQ_ID.content);
+				ResultID = QueryID.Execute(ParamID);
+				if (ResultID.GetFirst().IsSet())
+				{
+					foreach (InsRFQ in ResultID)
+					{
+						THIS.ReferenceRFQ.ToRFQ = InsRFQ;
+					}
+				}
+			}
+		}
+	}
+	else{
+			var ref1= THIS.ReferenceRFQ;
+			var rfqBO = THIS.ReferenceRFQ.ToRFQ;
+		
+		   THIS.ReferenceRFQ.RFQ_ID = THIS.RFQ_ID;
+			if (!THIS.ReferenceRFQ.RFQ_ID.IsInitial())
+			{
+				QueryID = RFQ.QueryByElements;
+				ParamID = QueryID.CreateSelectionParams();
+				ParamID.Add(QueryID.ID.content, "I", "EQ", THIS.RFQ_ID.content);
+				ResultID = QueryID.Execute(ParamID);
+				if (ResultID.GetFirst().IsSet())
+				{
+					foreach (InsRFQ in ResultID)
+					{
+						THIS.ReferenceRFQ.ToRFQ = InsRFQ;
+					}
+				}
+			}
+			
+	}
+	THIS.CreateServiceRFQ = false;
+	if (!THIS.TMSRequestedSupplierLevel.IsInitial())
+	{
+		if (THIS.TMSRequestedSupplierLevel == "03")
+		{
+			THIS.RequestedSupplierLevel.content = "003";
+		}	
+		else
+		{
+			THIS.RequestedSupplierLevel.content = THIS.TMSRequestedSupplierLevel;
+		}
+	}
+
+}
+
+

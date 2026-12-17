@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20220825" time="195310" uuid="1CBC9B25999B40DE92A475622994FADF" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_EASRDABB2E6DF50669C6/ass:OPOTHERS8FCDFFAF12FAE300" type="BusinessObjectNode" d2p1:mdrsBinding="EAR_SR.OPOthers" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_EASRDABB2E6DF50669C6" dataSource="DS" d3p1:mdrsName="EAR_SR.OPOthers" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="CONDNAOTHERS97D1245BD3E49C25" binding="CONDNAME37F3F885A27738F5" d3p1:mdrsName="CondName" />
+      <sadl:attribute name="CONDDEOTHERS52A88EDA6AB92FEA" binding="CONDDESC2EEF4A31A056B5F1" d3p1:mdrsName="CondDesc" />
+      <sadl:structure name="TOPAREOTHERSAE45F3F84EA632F4" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="IDCONTOTHERS755CAE345977C966" binding="ID5B6AA03D69E6EFEB-CONTENT" d3p1:mdrsName="ID/content" />
+        <sadl:attribute name="NAMETOOTHERSF95DF15C2F934814" binding="NAMEA810EA9E23CAB4C3" d3p1:mdrsName="Name" />
+        <sadl:attribute name="EARIDCOTHERS98635F4A67DBF0E4" binding="EARID2E069192F96C7CAC-CONTENT" d3p1:mdrsName="EARID/content" />
+        <sadl:attribute name="EARUUIOTHERS7405617630BA1301" binding="EARUUID4E00FAE298F0C178-CONTENT" d3p1:mdrsName="EARUUID/content" />
+        <sadl:structure name="TOOPPONITTY5820729C2B62B694" binding="ass:TOOPPONITTY5820729C2B62B694/ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+          <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

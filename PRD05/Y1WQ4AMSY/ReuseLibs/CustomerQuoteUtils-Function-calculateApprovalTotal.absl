@@ -1,0 +1,152 @@
+﻿import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+
+var result : DataType::Amount;
+var quote = CustomerQuote.Retrieve(quoteUUID);
+
+// Check if quote exist
+if (!quote.IsSet()) return result;
+
+var itemValue : DecimalValue;
+var maxItemValue : DecimalValue;
+var maxItemValues : collectionof DecimalValue;
+var priceBreaks : collectionof CustomerQuote.Item.PriceBreak;
+var maxItemValuesWhole : collectionof DecimalValue;
+// Changed the where condition to pick up , normal products as well as Pricebreak.
+var nonAlternativeItems = quote.Item.Where(item => (item.AlternativeToItemUUID.IsInitial())); // || (item.ProcessingTypeCode == "ZPRB") );
+
+foreach (var item in nonAlternativeItems.Where(n => n.ProcessingTypeCode == "AGN" || n.ProcessingTypeCode == "ZKIT")) 
+
+//foreach (var item in nonAlternativeItems)
+{ 
+	maxItemValues.Clear();
+	//if(item.ProcessingTypeCode == "AGN" && !item.AlternativeToItemID.IsInitial()){continue;}
+	var parentID = item.ID;
+	if (item.ItemTotalValues.IsSet())
+	{
+		maxItemValues.Add(item.ItemTotalValues.NetAmount.content);
+	}
+	else
+	{
+	}
+	itemValue.Clear();
+	priceBreaks = item.PriceBreak;
+	//Normal Pricebreak will have priority
+	if (priceBreaks.Count() > 0)
+	{
+		var maxPriceBreakLiveValue = priceBreaks.GetFirst().LineValue;
+		foreach (var pb in priceBreaks)
+		{
+			if (pb.LineValue.content > maxPriceBreakLiveValue.content) maxPriceBreakLiveValue = pb.LineValue;
+		}
+		itemValue = maxPriceBreakLiveValue.content;
+	}
+	else
+	{ 
+		if (item.ItemTotalValues.IsSet())
+		{
+			itemValue = item.ItemTotalValues.NetAmount.content;
+		}
+	}
+	// Quick Quote Pricebreak
+	var qqPBs = quote.Item.Where(itm => (itm.AlternativeToItemID == parentID )); //&& itm.PriceBreakIndicator == true)); //&& itm.ProcessingTypeCode == "ZPRB"));
+	if (qqPBs.Count() > 0)
+	{
+		foreach (var qqPB in qqPBs)
+		{
+			maxItemValues.Add(qqPB.ItemTotalValues.NetAmount.content);
+			maxItemValuesWhole.Add(qqPB.ItemTotalValues.NetAmount.content);
+		}
+	}
+	maxItemValues.Add(itemValue);
+	maxItemValuesWhole.Add(itemValue);
+	// After adding every maximum value get the highest one
+	maxItemValue = maxItemValues.OrderByDescending(el => el).GetFirst();
+	result.content = result.content + maxItemValue;
+}
+
+// Reuse the currency code from Sales Quote's total
+if (!result.IsInitial()) result.currencyCode = quote.TotalValues.NetAmount.currencyCode;
+if (quote.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSEURAUTOHUB")
+{
+	if (quote.BUS_SEG_CDE == "AUT")
+	{
+		if (maxItemValuesWhole.Count() > 0)
+		{
+			var maxItemValueWhole = maxItemValuesWhole.OrderByDescending(el => el).GetFirst();
+			result.content = maxItemValueWhole;
+		}
+	}
+}
+
+// EXTENDED LOGIC: China sample quote = ZQuoteLayout_KUT "SSAMP" and account Origin of Data CN.
+// The total is the COST of the quote, not the price:
+//   per line  cost x quantity / price unit   (CostAmount is the cost of one whole price unit)
+//   KIT: only the KIT header counts, its components are left out (the header cost already contains them)
+var sampleCN = false;
+if (quote.ZQuoteLayout_KUT == "SSAMP")
+{
+	// Same source as Fetch Price (retrivePriceBI): the customer's default Origin of Data
+	var qOod = "";
+	var qBP = quote.BuyerParty;
+	if (qBP.IsSet())
+	{
+		if (qBP.Customer.IsSet())
+		{
+			var qDoim = qBP.Customer.DefaultObjectIdentifierMapping;
+			if (qDoim.IsSet())
+			{
+				qOod = qDoim.CommunicationSystemParticipatingBusinessSystem.ID.content;
+			}
+		}
+	}
+	// No default Origin of Data on the customer: a China sales organisation counts as CN
+	if (qOod.IsInitial() && quote.SalesAndServiceBusinessArea.SalesOrganisationID == "TSSCHINA")
+	{
+		qOod = "CN";
+	}
+	if (qOod == "CN") { sampleCN = true; }
+}
+
+if (sampleCN)
+{
+	var totalCost : DecimalValue;
+
+	foreach (var sItem in quote.Item.Where(n => n.ZParentItem_KUT.IsInitial()))
+	{
+		if (!sItem.CostAmount.IsInitial())
+		{
+			var sQty : DecimalValue;
+			var sUnit : DecimalValue;
+			sQty.Clear();
+			sUnit.Clear();
+			if (!sItem.FirstRequestedItemScheduleLine.Quantity.content.IsInitial())
+			{
+				sQty = sItem.FirstRequestedItemScheduleLine.Quantity.content;
+			}
+			if (sItem.PriceDocumentPriceAndTaxCalculationItem.IsSet())
+			{
+				if (sItem.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.IsSet())
+				{
+					sUnit = sItem.PriceDocumentPriceAndTaxCalculationItem.ItemMainPrice.Rate.BaseDecimalValue;
+				}
+			}
+			// no price unit on the line = cost is per piece
+			if (sUnit.IsInitial() || sUnit == 0) { sUnit = 1; }
+			if (sQty.IsInitial()) { sQty = 1; }
+			totalCost = totalCost + (sItem.CostAmount.content * sQty / sUnit);
+		}
+	}
+
+	result.content = totalCost;  // cost total instead of price
+
+	if (!result.IsInitial())
+	{
+		result.currencyCode = quote.TotalValues.NetAmount.currencyCode;
+	}
+}
+
+
+
+return result;

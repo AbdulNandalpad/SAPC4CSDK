@@ -1,0 +1,85 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Item
+		Action: retriveTextforItem 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+var TxtTmpl	: elementsof CustomerQuote.Item.ItemTextCollection.Text;
+var ConTmpl :  elementsof  CustomerQuote.Item.ItemTextCollection.Text.TextContent;
+var externalnote;
+var root  = this.ToRoot;
+if(!this.textfragitemid.IsInitial()) // Check if Text ID is selected or not
+{
+
+	if(this.ItemTextCollection.IsSet()){ // If the instance of headewr Text collection is set
+		
+		if(this.ItemTextCollection.Text.GetFirst().IsSet()){ // Check if the Externalnotes instance is there 
+			
+			//this.ItemTextCollection.Text.GetFirst().TextContent.FormattedText.content = this.ItemTextCollection.Text.GetFirst().TextContent.FormattedText.content + this.textpreviewitem;
+			foreach (var Text1 in this.ItemTextCollection.Text.Where(n=>n.TypeCode.content == "10024")) {
+				Text1.TextContent.FormattedText.content = Text1.TextContent.FormattedText.content + this.textpreviewitem;
+				externalnote = true;
+			}
+			if(externalnote != true)
+			{
+						var Col = 	this.ItemTextCollection;
+						TxtTmpl.Clear();
+						TxtTmpl.TypeCode.content =  "10024";
+						TxtTmpl.LanguageCode = root.DocumentLanguageCode;
+						var textCol =   Col.Text.Create(TxtTmpl);
+						foreach (var Text1 in this.ItemTextCollection.Text.Where(n=>n.TypeCode.content == "10024")) {
+							Text1.TextContent.Create();
+							Text1.TextContent.FormattedText.content = this.textpreviewitem;
+							
+						}
+			}
+		}
+		else{
+			TxtTmpl.Clear();
+			TxtTmpl.TypeCode.content =  "10024";
+			TxtTmpl.LanguageCode = root.DocumentLanguageCode;
+			var col = this.ItemTextCollection;
+			var textcol = col.Text.Create(TxtTmpl);
+			if(textcol.IsSet()){
+					textcol.TextContent.Create(); 
+					if(textcol.TextContent.IsSet()){
+					textcol.TextContent.FormattedText.content = this.textpreviewitem;}
+				}
+		}
+	}
+	else // Create the instance of TextCollection
+	{
+		var Col = 	this.ItemTextCollection.Create();
+		if (Col.IsSet()) {
+			if(Col.Text.GetFirst().IsSet()){ // Check if the Externalnotes instance is there 
+						Col.Text.GetFirst().TextContent.FormattedText.content = this.textpreviewitem;
+			}
+			else{ // Create instance of Text
+				TxtTmpl.Clear();
+				TxtTmpl.TypeCode.content =  "10024";
+				TxtTmpl.LanguageCode = root.DocumentLanguageCode;
+				var textCol =   Col.Text.Create(TxtTmpl);
+				if(textCol.IsSet()){
+					textCol.TextContent.Create(); 
+					if(textCol.TextContent.IsSet()){
+					textCol.TextContent.FormattedText.content = this.textpreviewitem;}
+				}
+			}
+		}
+	}
+}
+else
+{
+	//this.GetFirst().textpreview.Clear();
+	//this.GetFirst().textfragheaderid.Clear();
+}
+

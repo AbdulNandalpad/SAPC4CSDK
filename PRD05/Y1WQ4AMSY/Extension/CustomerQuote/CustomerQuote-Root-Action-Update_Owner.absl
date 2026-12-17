@@ -1,0 +1,62 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: Update_Owner 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT as APC;
+import AP.FO.BusinessPartner.Global;
+
+var InvPtyRoles : collectionof PartyRoleCode;
+var InvPty = this.Party;
+foreach (var party in InvPty.Where(n=>n.RoleCode == "71" || n.RoleCode == "ZGM")){
+	party.Delete();
+}
+// Team Lead Approver Party
+var CusApprUUID : UUID;
+var CusApprQry = SALESORGCUSAPPR.QueryByElements;
+var CusApprPrm = CusApprQry.CreateSelectionParams();
+var EmpResp = this.EmployeeResponsibleParty;
+var TeamLeadEmpID;
+if (CusApprUUID.IsInitial())
+{
+	if (EmpResp.IsSet()) TeamLeadEmpID = ApproverPartyUtils.getTeamLeadInternalID(EmpResp.PartyUUID);
+}
+else TeamLeadEmpID = ApproverPartyUtils.getTeamLeadInternalID(CusApprUUID);
+
+if (!TeamLeadEmpID.content.IsInitial())
+{
+	var PtyTmpl : elementsof CustomerQuote.Party;
+	PtyTmpl.PartyKey.PartyID.content = TeamLeadEmpID.content.RemoveLeadingZeros();
+	PtyTmpl.RoleCode = "71";
+	var TeamLeadParty = this.Party.Create(PtyTmpl);
+	if (TeamLeadParty.IsSet()) InvPty.Add(TeamLeadParty);
+}
+
+
+// General Manager (Sales Manager) Approver Party
+
+var GenMgrPartyID;
+
+if (CusApprUUID.IsInitial())
+{
+	if (EmpResp.IsSet()) GenMgrPartyID = ApproverPartyUtils.getTopSalesManagerID(EmpResp.PartyUUID);
+}
+else GenMgrPartyID = ApproverPartyUtils.getTopSalesManagerID(CusApprUUID);
+
+if (!GenMgrPartyID.content.IsInitial())
+{
+	var PtyTmpl : elementsof CustomerQuote.Party;
+	PtyTmpl.PartyKey.PartyID.content = GenMgrPartyID.content.RemoveLeadingZeros();
+	PtyTmpl.RoleCode = "ZGM";
+	var gmParty = this.Party.Create(PtyTmpl);
+	if (gmParty.IsSet()) InvPty.Add(gmParty);
+}

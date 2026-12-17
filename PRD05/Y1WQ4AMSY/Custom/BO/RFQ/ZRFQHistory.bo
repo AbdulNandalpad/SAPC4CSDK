@@ -1,0 +1,49 @@
+﻿import AP.Common.GDT as apCommonGDT;
+
+businessobject ZRFQHistory {
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+	
+		[Transient][Label("RFQ History ID")]								element ID								: BusinessTransactionDocumentID;
+		[Transient][Label("Product ID")]						element	ProductID		: ProductInternalID;	
+		[Transient][Label("TSS Custom Item ID")]				element ItemIDCustom : MEDIUM_Name;
+		action FetchtheDataOnDemand;
+
+		//node Item[0,n]{
+				////Table first line
+				//[Label("Item ID")]					element ItemID			: BusinessTransactionDocumentItemID;
+				//[Label("Opportunity Item ID")]		element ParentOpportunityItemID : BusinessTransactionDocumentItemID;
+				//[Label("Main Indicator : Routing")]	element MainItemRouting			: Indicator;
+				//[Label("Product ID")]				element	ProductID		: ProductInternalID;
+				//[Label("TSS Custom Item ID")]		element ItemIDCustom : MEDIUM_Name;
+				//[Label("ERP Material Number")]		element ProductExternalID : NOCONVERSION_ObjectID;
+				//[Label("Supplier Product Number")]	element SupplierMATNR				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				//[Label("Product Description")]		element ProductDescription : Text;
+				//[Label("Customer Part Number")]		element ZProductBuyerID	: ProductPartyID;
+				//[Label("Product Category")]							element ProductCategoryInternalID		: ProductCategoryInternalID;
+				//[Label("Product Category Desc.")]					 element ProductCategoryDescription		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				//[Label("Product Sub Category (Opp) SDK")]			 element ProductSubCategoryInternalID	: ProductCategoryInternalID;
+				//[Label("Product Sub Category Description (Opp) SDK")]element ProductSubCategoryDescription	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				//[Label("Material Code")]						element Mat_Code						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				//[Label("Material Type")]						element MaterialType					: MATERIALTYPECode;
+				//[Label("Material Type Text")]					element MaterialTypeDesc				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+				//}
+
+			node QuerySearchResult[0,n]{
+					[Transient][Label("RFQ ID")]				element ID								: BusinessTransactionDocumentID;
+					[Transient][Label("RFQ Name")]				element Name							: LANGUAGEINDEPENDENT_EXTENDED_Name;
+					[Transient][Label("Query Description")]		element QueryDesc						: LANGUAGEINDEPENDENT_EXTENDED_Name;
+					[Transient][Label("Product ID")]						element	ProductID		: ProductInternalID;	
+					[Transient][Label("TSS Custom Item ID")]				element ItemIDCustom : MEDIUM_Name;
+			}
+
+}

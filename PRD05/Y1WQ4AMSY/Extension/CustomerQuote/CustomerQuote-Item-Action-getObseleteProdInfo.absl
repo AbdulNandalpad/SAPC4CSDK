@@ -1,0 +1,304 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Item
+		Action: getObseleteProdInfo 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.ProductDataMaintenance.Global;
+
+//if (Context.IsProductionTenant()) return;
+foreach (var prod in this)
+{
+	var THIS = prod.ItemProduct;
+	var Par = THIS.ToParent;
+	var Root = THIS.ToRoot;
+	if (THIS.ProductKey.ProductID.content == "CUSTOM_PROD" && !prod.ItemID.IsInitial())
+	{
+
+		var matQuery = Material.QueryByDescription;
+		// 2. Selection
+		var selectionParams = matQuery.CreateSelectionParams();
+		selectionParams.Add(matQuery.ProductID.content, "I", "EQ", prod.ItemID);
+		// Result
+		var mats = matQuery.Execute(selectionParams);
+
+		if (mats.Count() > 0)
+		{
+
+			var Mat = mats.GetFirst();
+
+			if (Mat.IsSet())
+			{
+				var Cat = Mat.CrossProcessCategory;
+				if (Cat.IsSet())
+				{
+					Par.ProductCategoryInternalID = Cat.ProductCategoryIDKey.ProductCategoryInternalID;
+				}
+				var Com = Mat.Common;
+				if (Com.IsSet())
+				{
+					Par.MaterialName = Com.MAT_NAME;
+					var MatType = "*" + Com.MAT_TYPE + "*";
+					var QryMatType = MATERIALTYPE.QueryByElements;
+					var PrmMatType = QryMatType.CreateSelectionParams();
+					PrmMatType.Add(QryMatType.DESC.content, "I", "CP", MatType);//Com.MAT_TYPE
+					var RstMatType = QryMatType.Execute(PrmMatType);
+					var QryQCC = QUALCH.QueryByElements;
+					var PrmQCC = QryQCC.CreateSelectionParams();
+					PrmQCC.Add(QryQCC.DESC.content, "I", "EQ", Com.QCC);
+					var RstQCC = QryQCC.ExecuteDataOnly(PrmQCC);
+					if (!RstQCC.Count().IsInitial()) Par.QualCh = RstQCC.GetFirst().QUALCH;
+					//else								Par.QualCh.content	= Com.QCC; Ticket#202503182001918
+					Par.Military = Com.MIL_USE;
+					if (Par.Military == false)
+					{
+						if (Par.GetFromDB().IsInitial())
+						{
+							var CheckNM = Mat.InternalID.content.RemoveLeadingZeros().Substring(2, 2);
+							if (CheckNM == "NM")
+							{
+								Par.Military = true;
+						
+							}
+							else
+							{
+								CheckNM.Clear();
+								CheckNM = Mat.InternalID.content.RemoveLeadingZeros().Substring(3, 2);
+								if (CheckNM == "NM")
+								{
+									Par.Military = true;
+								}
+							}
+							CheckNM.Clear();
+							CheckNM = Mat.InternalID.content.RemoveLeadingZeros().Substring(2, 2);
+							if (CheckNM == "UD")
+							{
+								Par.Military = true;
+							}
+							else
+							{
+								CheckNM.Clear();
+								CheckNM = Mat.InternalID.content.RemoveLeadingZeros().Substring(3, 2);
+								if (CheckNM == "UD")
+								{
+									Par.Military = true;
+								}
+							}
+
+						}
+						else
+						{
+							// Let user manually select it.
+						}
+					}
+
+			
+					Par.NATO = Com.NATO_CODE;
+					Par.ItemDimensionUnit = Com.DimensionUOM;
+					Par.DimensionUOM = Com.ItemDimensionUnit.GetDescription(); // For Printing in the Form
+					if (!Com.CUST_APP.IsInitial()) Par.CustomerApproval = true;
+					else Par.CustomerApproval = false;
+					if (!Com.INST_APP.IsInitial()) Par.InstitutionalApproval = true;
+					else Par.InstitutionalApproval = false;
+					Par.In_Diam = Com.IN_DIAM.ToString();
+					Par.IN_DIAM = Com.IN_DIAM;   // For Printing in the Form
+					Par.Out_Diam = Com.OUT_DIAM.ToString();
+					Par.OUT_DIAM = Com.OUT_DIAM; // For Printing in the Form
+					Par.Thickness = Com.CustomerNS:Thickness;
+					Par.Width = Com.CustomerNS:Width;
+					Par.Length = Com.CustomerNS:Length;
+					Par.Mat_Code = Com.MAT_CODE;
+					Par.MAT_CODE = Com.MAT_CODE;
+					Par.MaterialType.content = Com.MAT_TYPE;
+					Par.MAT_TYPE = Par.MaterialType.GetDescription();
+					Par.COLOR = Com.COLOR;
+					Par.HARDNESS = Com.HARDNESS;
+					Par.HardnessValue = Com.HardnessValue;
+					Par.Weight.content = Com.Weight.content;
+					Par.Weight.unitCode = Com.Weight.unitCode;
+					Par.WeightUnitName = Com.Weight.unitCode.GetDescription();
+					Par.ZCom_Code = Com.COM_CODE;
+					Par.MaterialName = Com.MAT_NAME;
+
+					if (Par.InitialSampling.content.IsInitial())
+					{
+						Par.InitialSampling.content = "01";
+					}
+					if (Par.Cleanliness.content.IsInitial())
+					{
+						Par.Cleanliness.content = "01";
+					}
+
+
+					if (!RstMatType.Count().IsInitial())
+					{
+						foreach (var Rmat in RstMatType)
+						{
+							if (Rmat.TEXT.GetFirst().IsSet())
+							{
+								var MatType1 = Rmat.TEXT.GetFirst().DESC.content;
+								var LF = MatType1.TrimLeft();
+								var RF = LF.TrimRight();
+								if (!MatType1.IsInitial())
+								{
+									var skeyy = "-";
+									var values = StringFunctions.ZSTRING_URL(RF, skeyy);
+									if (values.Count() > 0)
+									{
+										foreach (var val in values)
+										{
+											val.TrimRight();
+											var LF1 = val.TrimLeft();
+											var RF1 = LF1.TrimRight();
+											if (Com.MAT_TYPE.IsInitial())
+											{
+												return;
+											}
+											if (RF1.Matches(Com.MAT_TYPE))
+											{
+												Par.MaterialType = Rmat.MATTYPE;
+						
+											}
+										}
+									}
+								}
+							}
+							else Par.MaterialType.content = Com.MAT_TYPE;
+						}
+					}
+					else Par.MaterialType.content = Com.MAT_TYPE;
+				}
+			}
+		}
+		else{
+			//no search mat found
+			// let us call the getObsoletePart WS
+			var Mat = mats.GetFirst();
+			var Req : Library::MaterialAPI.getObsoleteItemInfo.Request;
+			  
+			  if(!prod.ItemID.IsInitial()){
+				Req.parameters.request.articleNo	= prod.ItemID;
+				Req.parameters.request.originOfData = "SMA";
+				var Res = Library::MaterialAPI.getObsoleteItemInfo(Req, "", "MaterialWarehouse");
+				if (Res.parameters.response.status.statusCode == "Success") {
+					Par.ProductCategoryInternalID = Res.parameters.response.productCategory;
+					Par.MaterialName = Res.parameters.response.materialName;
+					var MatType = "*" + Res.parameters.response.materialType + "*";
+					var QryMatType = MATERIALTYPE.QueryByElements;
+					var PrmMatType = QryMatType.CreateSelectionParams();
+					PrmMatType.Add(QryMatType.DESC.content, "I", "CP", MatType);//Com.MAT_TYPE
+					
+					var RstMatType = QryMatType.Execute(PrmMatType);
+					var QryQCC = QUALCH.QueryByElements;
+					var PrmQCC = QryQCC.CreateSelectionParams();
+					PrmQCC.Add(QryQCC.DESC.content, "I", "EQ", Res.parameters.response.qualityCharacteristic);
+					var RstQCC = QryQCC.ExecuteDataOnly(PrmQCC);
+					if (!RstQCC.Count().IsInitial()) Par.QualCh = RstQCC.GetFirst().QUALCH;
+
+					Par.Military = Res.parameters.response.militaryUse;
+					if (Par.Military == false)
+					{
+							/*var CheckNM = prod.ItemID.Substring(2, 2);
+							if (CheckNM == "NM")
+							{
+								Par.Military = true;
+						
+							}
+							else
+							{
+								CheckNM.Clear();
+								CheckNM = prod.ItemID.Substring(3, 2);
+								if (CheckNM == "NM")
+								{
+									Par.Military = true;
+								}
+							}
+							CheckNM.Clear();
+							CheckNM = prod.ItemID.Substring(2, 2);
+							if (CheckNM == "UD")
+							{
+								Par.Military = true;
+							}
+							else
+							{
+								CheckNM.Clear();
+								CheckNM =  prod.ItemID.Substring(3, 2);
+								if (CheckNM == "UD")
+								{
+									Par.Military = true;
+								}
+							}
+							*/
+					}
+
+					Par.NATO = Res.parameters.response.natoCode;
+					Par.ItemDimensionUnit = Res.parameters.response.dimensionUnit;
+					Par.DimensionUOM = Par.ItemDimensionUnit.GetDescription(); // For Printing in the Form
+					//if (!Com.CUST_APP.IsInitial()) Par.CustomerApproval = true;
+					//else Par.CustomerApproval = false;
+					//if (!Com.INST_APP.IsInitial()) Par.InstitutionalApproval = true;
+					//else Par.InstitutionalApproval = false;
+					Par.In_Diam = Res.parameters.response.insideDiameter.ToString();
+					Par.IN_DIAM = Res.parameters.response.insideDiameter;   // For Printing in the Form
+					Par.Out_Diam = Res.parameters.response.outsideDiameter.ToString();
+					Par.OUT_DIAM = Res.parameters.response.outsideDiameter; // For Printing in the Form
+					Par.Thickness = Res.parameters.response.thickness;
+					Par.Width = Res.parameters.response.width;
+					Par.Length = Res.parameters.response.length;
+					Par.Mat_Code = Res.parameters.response.materialCode;
+					Par.MAT_CODE = Res.parameters.response.materialCode;
+					Par.MaterialType.content =  Res.parameters.response.materialType;
+					Par.MAT_TYPE = Par.MaterialType.GetDescription();
+					Par.COLOR = Res.parameters.response.color;
+					Par.HARDNESS = Res.parameters.response.hardness;
+					Par.HardnessValue = Res.parameters.response.hardnessValue;
+					Par.Weight.content = Res.parameters.response.weight;
+					Par.Weight.unitCode = Res.parameters.response.weightUnit;
+					Par.WeightUnitName = Res.parameters.response.weightUnit;
+					//Par.ZCom_Code = Com.COM_CODE;
+					//Par.MaterialName = Com.MAT_NAME;
+
+					if (Par.InitialSampling.content.IsInitial())
+					{
+						Par.InitialSampling.content = "01";
+					}
+					if (Par.Cleanliness.content.IsInitial())
+					{
+						Par.Cleanliness.content = "01";
+					}
+
+				}
+
+			  }
+			  else{
+				raise itemCreation.Create("E","Kindly check TSS Custom Item ID, it was not found");
+			  }
+		}
+	}
+	/*else
+	{
+		if (Par.InitialSampling.content.IsInitial())
+		{
+			Par.InitialSampling.content = "01";
+		}
+		if (Par.Cleanliness.content.IsInitial())
+		{
+			Par.Cleanliness.content = "01";
+		}
+	}*/
+
+}

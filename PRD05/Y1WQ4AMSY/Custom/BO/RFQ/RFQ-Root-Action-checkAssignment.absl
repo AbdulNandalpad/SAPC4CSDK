@@ -1,0 +1,90 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: checkAssignment 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global;
+var Sup	= this.SalesTeam.Where(n=>n.RoleCode == "ZPRFQ");
+var Pur	= this.SalesTeam.Where(n=>n.RoleCode == "ZCATPURCH");
+var SP = this.SalesTeam.Where(n=>n.RoleCode == "ZSPLU");
+if(this.RFQType.content == "PRFQ"){
+if(Sup.Count().IsInitial() &&  Pur.Count().IsInitial()) {	
+	if(this.Unassigned == false){this.Unassigned = true; 
+		if(this.ZLayoutOppt_SDK == "HM"){
+		this.FRSFlag = true;}
+		this.UnassignedHistory = true;
+	}
+} else{ 
+	if(this.Unassigned == true){ this.Unassigned = false; if(this.ZLayoutOppt_SDK == "HM"){
+		this.FRSFlag = false;}
+	this.UnassignedHistory = true;
+  }
+} 
+}
+if(this.RFQType.content == "SRFQ"){
+	if(SP.Count().IsInitial()) {	
+		if(this.Unassigned == false){this.Unassigned = true; 
+			this.UnassignedHistory = true;
+		}
+	}else{
+		if(this.RFQStatus.content == "Z1"){
+			this.ExternalUserStatusCode.content = "Z92";
+			this.RFQStatus.content = "Z92";
+			this.SystemStatus = "I1003";	
+		}
+	}
+}
+
+//Lets make sure Pricing Specilists are there for GS, its just Monkey proofing
+
+if (this.ZLayoutOppt_SDK != "HM"){
+// Lets first find the Supplier
+var Supplier = this.Party.Where(n=>n.RoleCode == "29" && n.MainIndicator == true).GetFirst();
+if(Supplier.IsSet()){
+		var pty = Supplier;
+		var Cust = Customer.Retrieve(pty.PartyKey.PartyID.content.RemoveLeadingZeros());
+		if (Cust.IsSet())
+		{
+			var PtyTmpl : elementsof RFQ.SalesTeam;
+			var PtyRole = "ZPRFQ";
+
+			foreach (var emp in Cust.CurrentEmployeeResponsible.Where(n => n.PartyRoleCode == PtyRole))
+			{
+				var checkEmp = this.SalesTeam.Where(n => n.RoleCode == PtyRole && n.PartyUUID.content.ToString() == emp.EmployeeUUID.content.ToString());
+				var checkEMp1 = this.SalesTeam.Where(n => n.RoleCode == PtyRole && n.PartyUUID.content.ToString() == emp.EmployeeUUID.content.ToString()).GetFirst();
+				if (!checkEMp1.IsSet())
+				{
+					PtyTmpl.Clear();
+					PtyTmpl.MainIndicator = emp.DefaultIndicator;
+					var Employee = emp.Employee;
+					if (Employee.IsSet())
+					{
+						var BusPar1 = Employee.BusinessPartnerSolutionExtensions;
+						if (BusPar1.IsSet())
+						{
+							PtyTmpl.PartyKey.PartyID.content = BusPar1.BusinessPartner.InternalID.RemoveLeadingZeros();
+							PtyTmpl.PartyUUID = BusPar1.BusinessPartner.UUID;
+							PtyTmpl.DeleteAllowed = true;
+							PtyTmpl.RoleCode = PtyRole;
+							PtyTmpl.RoleCategoryCode = "46"; 
+							var PtyCreated = this.SalesTeam.Create(PtyTmpl);
+							PtyCreated.Party = Party.Retrieve(BusPar1.BusinessPartner.UUID);
+							PtyCreated.AddressSnapshot = PtyCreated.Party.BusinessPartner.AddressSnapshot;
+						}
+					}
+				}
+			}
+		}
+	}
+}

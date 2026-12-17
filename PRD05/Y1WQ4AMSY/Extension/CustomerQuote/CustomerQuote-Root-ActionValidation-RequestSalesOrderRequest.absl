@@ -1,0 +1,173 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Validation: Action 
+
+		Script file signature
+		----------------------------
+		Returns: Boolean
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	  - This validation script can have a return value of either true or false, which determines whether the action implemented by SAP is executed or not.
+		All fields in this business object are read-only and cannot be changed.
+*/
+
+import ABSL;
+import AP.CRM.Global as CRM;
+import AP.FO.BusinessPartner.Global;
+import CommunicationServicesManagement.Global;
+import AP.Common.GDT;
+import AP.FO.ProductDataMaintenance.Global;
+import DocumentServices.Global;
+import AP.PlatinumEngineering as Platinum;
+
+var ComSysQry = CommunicationSystem.QueryByElements;
+var ComSysPrm = ComSysQry.CreateSelectionParams();
+var ComSysRst;
+
+var OIMQry = ObjectIdentifierMapping.QueryByElements;
+var OIMPrm = OIMQry.CreateSelectionParams();
+var OIMRst;
+
+// Mandatory validation
+var locMsg				: elementsof BusinessObject::LocalizedMessage;
+var params				: collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area				= "QuoteToOrderProcess";
+var items				= this.Item;
+var isOpportunityValid	= true;
+var LangCode			= Context.GetCurrentUserLanguage();
+var Error				= SeverityCode.CO_E;
+var Warning				= SeverityCode.CO_W;
+// Determine The Remote System ID SAP
+ComSysPrm.Clear();
+ComSysPrm.Add(ComSysQry.ID.content, "I","EQ","SAP");
+ComSysRst = ComSysQry.Execute(ComSysPrm);
+
+// Searhing SAP ID of Account , Bill to and Ship to
+/*if(ComSysRst.Count() > 0){
+	if(ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().IsSet()){
+			 OIMPrm.Clear();
+		     OIMPrm.Add(OIMQry.RemoteBusinessSystemUUID.content,                 "I","EQ",ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content);
+			 OIMPrm.Add(OIMQry.LocalObjectNodeReference.ObjectTypeCode.content,	"I", "EQ", "147");
+			 OIMPrm.Add(OIMQry.RemoteIdentifierDefiningSchemeCode,				"I", "EQ", "918");
+			 //OIMPrm.Add(OIMQry.LocalObjectNodeReference.
+	}else{//Exit-Remote system from SAP not found
+		}
+}
+else{//Exit-Remote System from SAP not found
+}
+*/
+var returnindicator : Indicator;
+returnindicator = true;
+
+// Check the Account
+if(this.BuyerParty.BusinessPartner.ObjectIdentifierMapping.Count() > 0 )
+{
+	var SAPID	= this.BuyerParty.BusinessPartner.ObjectIdentifierMapping.Where(n=>n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content);
+	if(SAPID.Count() > 0 ){}
+	else{ 		locMsg = LocalizedMessageUtils.getMessage(area, 91, LangCode, params, "ID mapping missing for Account", Error);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				returnindicator = false;
+	}
+}
+else{ 
+	locMsg = LocalizedMessageUtils.getMessage(area, 91, LangCode, params, "ID mapping missing for Account", Error);
+	raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	returnindicator = false;
+}	
+
+
+// Check Bill To
+
+if(this.BillToParty.BusinessPartner.ObjectIdentifierMapping.Count() > 0 )
+{
+	var SAPID	= this.BillToParty.BusinessPartner.ObjectIdentifierMapping.Where(n=>n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content);
+	if(SAPID.Count() > 0 ){ 
+	}
+	else{		locMsg = LocalizedMessageUtils.getMessage(area, 92, LangCode, params, "ID mapping missing for Bill To", Error);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				returnindicator = false;
+	}
+}
+else{ 
+	locMsg = LocalizedMessageUtils.getMessage(area, 92, LangCode, params, "ID mapping missing for Bill To", Error);
+	raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	returnindicator = false;
+}	
+
+
+// Check Ship To
+
+if(this.ProductRecipientParty.BusinessPartner.ObjectIdentifierMapping.Count() > 0 )
+{
+	var SAPID	= this.ProductRecipientParty.BusinessPartner.ObjectIdentifierMapping.Where(n=>n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content);
+	if(SAPID.Count() > 0 ){ 
+	}
+	else{ 	locMsg = LocalizedMessageUtils.getMessage(area, 93, LangCode, params, "ID mapping missing for Ship To", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			returnindicator = false;
+	}
+}
+else{ 
+	locMsg = LocalizedMessageUtils.getMessage(area, 93, LangCode, params, "ID mapping missing for Ship To", Error);
+	raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	returnindicator = false;
+}	
+
+var MaterialID : Material.InternalID;
+// Checking Each Product
+if(this.Item.Count() > 0 )
+{
+	foreach( var itm in this.Item)
+	{
+		MaterialID.Clear();
+		params.Clear();
+		params.Add(itm.ID.RemoveLeadingZeros());
+		if(itm.ItemProduct.ProductKey.ProductID.content == "CUSTOM_PROD")
+		{
+			if(itm.ItemID.IsInitial()){
+					locMsg = LocalizedMessageUtils.getMessage(area, 94, LangCode, params, "Order Cant be created for CUTOM_PROD in Line &1, Please assign Custom Item ID before creating order", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+					returnindicator = false;
+			}else{
+				MaterialID.content = itm.ItemID.ToUpperCase();
+				var material_custom = Material.Retrieve(MaterialID);
+				if( material_custom.IsSet()){
+				var SAPID = material_custom.ObjectIdentifierMapping.Where(n=>n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content);
+				if(SAPID.Count() > 0 ){ }
+				else{
+						locMsg = LocalizedMessageUtils.getMessage(area, 95, LangCode, params, "ID mapping missing for Product Line &1 for Cutom Item ID", Error);
+						raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+						returnindicator = false;
+				}
+			  }
+			  else{ 
+						locMsg = LocalizedMessageUtils.getMessage(area, 96, LangCode, params, "Cutom Item ID for Line &1 doesnt contain correct product", Error);
+						raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+						returnindicator = false;
+			  }
+			}
+		}
+		else{
+			var SAPID = itm.ItemProduct.Material_V1.ObjectIdentifierMapping.Where(n=>n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content);
+			if(SAPID.Count() > 0 ){ }
+			else{
+					locMsg = LocalizedMessageUtils.getMessage(area, 93, LangCode, params, "ID mapping missing for Product Line &1", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+					returnindicator = false;
+			}
+		}
+	}
+}	 
+if(this.GetFirst().OrderReference.IsInitial()){
+	locMsg = LocalizedMessageUtils.getMessage(area, 94, LangCode, params, " Order reference is mandatory before Order creation ", Error);
+	raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	returnindicator = false;
+}
+return returnindicator;

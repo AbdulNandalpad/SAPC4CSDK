@@ -1,0 +1,19 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: getCurrentTimeZone 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+//var this. Context.GetCurrentUserDateTime();
+this.RFQRecievedManual_Local = Context.GetCurrentUserDateTime();
+this.RFQRecievedManual_UTC = this.RFQRecievedManual_Local.ConvertTimeZone("UTC");
+

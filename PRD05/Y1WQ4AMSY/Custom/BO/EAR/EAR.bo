@@ -1,0 +1,264 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.Common.Global;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global as party;
+import AP.FO.Address.Global;
+import AP.PC.ActivityManagement.Global;
+
+[WithAdministrativeData] [ChangeHistory] businessobject EAR raises MsgMandatory {
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+		
+		[AlternativeKey]
+		[Label("EAR ID")]	element ID		: BusinessTransactionDocumentID;
+		[Label("Name")]		element Name	: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[DependentObject(AttachmentFolder)] node Attachments;
+		// Party
+		node Party [0,n] {
+			element MainIndicator			: Indicator;
+			element PartyKey				: PartyKey;
+			element PartyUUID				: UUID;
+			element RoleCategoryCode		: PartyRoleCategoryCode;
+			element RoleCode				: PartyRoleCode;
+			
+			node PartyContactParty [0,n] {
+				element MainIndicator		: Indicator;
+				element PartyKey			: PartyKey;
+				element PartyUUID			: UUID;
+
+				association AddressSnapshot [0,1]	to AddressSnapshot	using UUID;
+				association Party [0,1]				to party:Party		using UUID;
+			}
+
+			association MainPartyContactParty [0,1] to PartyContactParty valuation (MainIndicator == true);
+			association AddressSnapshot [0,1]		to AddressSnapshot	using UUID;
+			association Party [0,1]					to party:Party		using UUID;
+		}
+
+		// Account
+		[Label("Account")]			element Account			: BusinessPartnerInternalID;
+		association ProspectParty [0,1] to Party valuation (RoleCategoryCode == "31");
+
+		[Label("Primary Contact")]	element PrimaryContact	: BusinessPartnerInternalID;
+
+		// Business Transaction Document Reference
+		node BusinessTransactionDocumentReference [0,n] {
+			element BusinessTransactionDocumentReference			: BusinessTransactionDocumentReference;
+			element BusinessTransactionDocumentRelationshipRoleCode : BusinessTransactionDocumentRelationshipRoleCode;
+			element ProcessingTypeCode								: BusinessTransactionDocumentProcessingTypeCode;
+
+			association ActivityTask [0,1]			to Activity;
+			association AppointmentActivity [0,1]	to Activity;
+			association EmailActivity [0,1]			to Activity;
+			association Opportunity [0,1]			to Opportunity;
+			association PhoneCallActivity [0,1]		to Activity;
+		}
+
+		node ActivityPlaceHolder [0,n] {
+										element ProcessingTypeCode		: BusinessTransactionDocumentProcessingTypeCode;
+			[Label("Subject")]			element SubjectName				: LANGUAGEINDEPENDENT_ENCRYPTED_EXTENDED_Name;
+			[Label("Account")]			element Account					: BusinessPartnerInternalID;
+			[Label("Primary Contact")]	element PrimaryContact			: BusinessPartnerInternalID;
+			[Label("Processor")]		element Processor				: BusinessPartnerInternalID;
+			[Label("Completion")]		element CompletionPercent		: SMALLNONNEGATIVE_Percent;
+			[Label("Start Date/Time")]	element ScheduledStartDateTime	: LOCALNORMALISED_DateTime;
+			[Label("Due Date/Time")]	element ScheduledEndDateTime	: LOCALNORMALISED_DateTime;
+			[Label("Category")]			element GroupCode				: ActivityGroupCode;
+			[Label("Priority")]			element PriorityCode			: PriorityCode;
+			[Label("Status")]			element LifeCycleStatusCode		: ActivityLifeCycleStatusCode;
+			[Label("Owner")]			element Owner					: BusinessPartnerInternalID;
+
+			[DependentObject(TextCollection)] node ActivityNotes;
+
+			association ActivityTask [0,1]				to Activity;
+			association AppointmentActivity [0,1]		to Activity;
+			association EmailActivity [0,1]				to Activity;
+			association PhoneCallActivity [0,1]			to Activity;
+			
+			association MainActivityParty [0,1]			to Party;
+			association MainContactParty [0,1]			to Party;
+			association ProcessorParty [0,1]			to Party;
+			association EmployeeResponsibleParty [0,1]	to Party;
+		}
+
+		association ActivityTask [0,n]			to ActivityPlaceHolder valuation (ProcessingTypeCode == "0006");
+		association AppointmentActivity [0,n]	to ActivityPlaceHolder valuation (ProcessingTypeCode == "0001");
+		association EmailActivity [0,n]			to ActivityPlaceHolder valuation (ProcessingTypeCode == "0004");
+		association PhoneCallActivity [0,n]		to ActivityPlaceHolder valuation (ProcessingTypeCode == "0002");
+
+		// Reference Document
+		[Label("Opportunity ID")]		element OpportunityID	: BusinessTransactionDocumentID;
+		association ReferenceDocument [0,1] to BusinessTransactionDocumentReference valuation (BusinessTransactionDocumentRelationshipRoleCode == "1");
+
+		[Label("Status")]				element Status			: EARStatusCode;
+		[Label("Reason for Status")]	element ReasonForStatus	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		
+		node ExpectedProcessingDatePeriod {
+			[Label("Start Date")]		element StartDate		: Date;
+			[Label("End Date")]			element EndDate			: Date;
+		}
+
+		[Label("Category")]				element Category		: EARCATEGORYCode;
+
+		// Owner
+		[Label("Owner")]											element Owner							: BusinessPartnerInternalID;
+		association MainEmployeeResponsibleParty [0,1] to Party valuation (RoleCategoryCode == "39");
+
+		node SalesAndServiceBusinessArea {
+			[Label("Sales Organization")]							element SalesOrganisationID				: OrganisationalCentreID;
+			[Label("Distribution Channel")]							element DistributionChannelCode			: DistributionChannelCode;
+			[Label("Division")]										element DivisionCode					: DivisionCode;
+		}
+
+		// Note
+		[DependentObject(TextCollection)] node TextCollection;
+
+		// Sales Unit
+		association SalesUnitParty [0,1]	to Party valuation (RoleCategoryCode == "44");
+
+		// Competitor
+		association CompetitorParty [0,n]	to Party valuation (RoleCategoryCode == "30");
+
+		// Sales Team
+		association SalesTeamParty [0,n]	to Party valuation (RoleCategoryCode == "46");
+
+		// External Party
+		association ExternalParty [0,n]		to Party valuation (RoleCategoryCode == "131");
+
+		message MsgMandatory text "& is mandatory" : LANGUAGEINDEPENDENT_EXTENDED_Text;
+
+		// Prototyping / Sampling
+		node Prototyping {
+			[Label("Prototypes required")]							element PrototypingRequired				: Indicator;
+			[Label("Samples required")]								element SampleRequired					: Indicator;
+		}
+
+		// Certifications
+		node Certification {
+			[Label("Material certification")]						element Material						: LANGUAGEINDEPENDENT_MEDIUM_Text;
+			[Label("Plant certification")]							element Plant							: LANGUAGEINDEPENDENT_MEDIUM_Text;
+			[Label("Other certifications")]							element Other							: LANGUAGEINDEPENDENT_MEDIUM_Text;
+		}
+
+		// Series Production
+		node SeriesProduction {
+			[Label("Annual quantity")]								element AnnualQuantity					: Quantity;
+			[Label("Requested quantities")]							element RequestedQuantity				: Quantity;
+			[Label("Target price")]									element TargetPrice						: Amount;
+			[Label("Quality")]										element Quality							: LANGUAGEINDEPENDENT_MEDIUM_Text;
+			[Label("Packaging")]									element Packaging						: Indicator;
+			[Label("Labelling")]									element Labelling						: Indicator;
+
+			[DependentObject(TextCollection)] node OtherRequirement;
+		}
+		
+		// Components Assembly
+		node ComponentsAssembly {
+			[Label("Components assembly required")]					element CompAssyRequired				: Indicator;
+			[Label("Drawing components")]							element DrawingComponents				: LANGUAGEINDEPENDENT_MEDIUM_Text;
+			[Label("Annual demand / lot size")]						element AnnualDemand					: LANGUAGEINDEPENDENT_MEDIUM_Text;
+			[Label("Target price")]									element TargetPrice						: Amount;
+			[Label("Quantity of sampling parts")]					element QuantitySamplingParts			: Quantity;
+			[Label("Quantity of carrier parts")]					element QuantityCarrierParts			: Quantity;
+
+			[DependentObject(TextCollection)] node Comments;
+		}
+
+		// Information about carrier part
+		node InfoCarrierParts {
+			[Label("Parts delivered with certificate?")]			element PartDeliveredWithCert			: Indicator;
+			[Label("Supplier selected and audited by customer")]	element SupplierSelectAuditByCustomer	: Indicator;
+			[Label("Carrier part drawing")]							element CarrierPartDrawing				: LANGUAGEINDEPENDENT_MEDIUM_Text;
+		}
+		
+		// Items
+		node Item [0,n] {
+			[Label("Line")]											element ID								: BusinessTransactionDocumentItemID;
+			[Label("Product Group")]								element ProductGroup					: ProductGroupCode;
+			[Label("Description")]									element Description						: SHORT_Description;
+
+			// Application
+			node Application {
+				[Label("Equipment")]								element Equipment						: LANGUAGEINDEPENDENT_MEDIUM_Text;
+				[Label("Component")]								element Component						: LANGUAGEINDEPENDENT_MEDIUM_Text;
+				[Label("Problem")]									element Problem							: LANGUAGEINDEPENDENT_MEDIUM_Text;
+			}
+			
+			// Operating Conditions
+			node OperatingCondition {
+				[Label("Media at the seal")]						element MediaAtTheSeal					: LANGUAGEINDEPENDENT_MEDIUM_Text;
+				[Label("Contamination")]							element Contamination					: LANGUAGEINDEPENDENT_MEDIUM_Text;
+
+				// Temperature
+				node Temperature {
+					[Label("Unit")]									element Unit							: TemperatureUnitCode;
+					[Label("Minimum")]								element Minimum							: DecimalValue;
+					[Label("Operating")]							element Operating						: DecimalValue;
+					[Label("Maximum")]								element Maximum							: DecimalValue;
+				}
+
+				// Pressure
+				node Pressure {
+					[Label("Unit")]									element Unit							: PressureUnitCode;
+					[Label("Minimum")]								element Minimum							: DecimalValue;
+					[Label("Operating")]							element Operating						: DecimalValue;
+					[Label("Maximum")]								element Maximum							: DecimalValue;
+				}
+
+				// Vacuum
+				node Vacuum {
+					[Label("Unit")]									element Unit							: LANGUAGEINDEPENDENT_MEDIUM_Text;
+					[Label("Minimum")]								element Minimum							: DecimalValue;
+					[Label("Operating")]							element Operating						: DecimalValue;
+					[Label("Maximum")]								element Maximum							: DecimalValue;
+				}
+
+				// Cycle-Rate
+				node CycleRate {
+					[Label("Unit")]									element Unit							: LANGUAGEINDEPENDENT_MEDIUM_Text;
+					[Label("Minimum")]								element Minimum							: DecimalValue;
+					[Label("Operating")]							element Operating						: DecimalValue;
+					[Label("Maximum")]								element Maximum							: DecimalValue;
+				}
+			}
+
+			// Performance Priority
+			node PerformancePriority {
+				[Label("Most Critical")]							element MostCritical					: LANGUAGEINDEPENDENT_MEDIUM_Text;
+				[Label("Planning Test")]							element PlanningTest					: Indicator;
+			}
+
+			// Dimensions
+			node Dimensions {
+				[Label("Units")]									element Units							: DimensionUnitCode;
+				[Label("Seal gland type")]							element SealGlandType					: SealGlandTypeCode;
+				[Label("Backup width")]								element BackupWidth						: LANGUAGEINDEPENDENT_MEDIUM_Text;
+			}
+
+			// Other
+			node Other {
+				[Label("Material specifications")]					element MaterialSpecifications			: LANGUAGEINDEPENDENT_MEDIUM_Text;
+				[Label("Industry / gov't specifications")]			element IndustryGovtSpecifications		: LANGUAGEINDEPENDENT_MEDIUM_Text;
+				[Label("Installation requirements")]				element InstallationRequirements		: LANGUAGEINDEPENDENT_MEDIUM_Text;
+				[Label("Other requirements")]						element OtherRequirements				: LANGUAGEINDEPENDENT_MEDIUM_Text;
+
+				[DependentObject(TextCollection)] node Notes;
+			}
+		}
+
+		// Action
+		action ReOpen;
+		action Process;
+		action Stop;
+		action Complete;
+}

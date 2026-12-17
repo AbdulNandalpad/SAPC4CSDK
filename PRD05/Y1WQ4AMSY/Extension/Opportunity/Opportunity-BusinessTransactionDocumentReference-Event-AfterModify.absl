@@ -1,0 +1,158 @@
+﻿/*
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|GENERAL INFORMATION
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|------------------------------|---------------------------------------
+*|Customer:						| Trelleborg
+*|Solution Name:				| TREL_SOLUTION
+*|SAP Business Object:			| Opportunity
+*|Node:							| BusinessTransactionDocumentReference
+*|Event:						| AfterModify
+*|----------------------------------------------------------------------
+*|Short description:
+*|	Perform custom logic after modify BusinessTransactionDocumentReference instance
+*|----------------------------------------------------------------------
+*|Where used:
+*|	At assigning to Opportunity of Activities from advisor, at preparing Activity Quick create
+*|	
+*|----------------------------------------------------------------------
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*| CHANGE HISTORY
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|----------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User       | Name  - Company
+*|           Short description
+*|----------------------------------------------------------------------
+*| 1.00    | 2017-01-10    | dev_berezov	| A. Berezovski - IQuest
+*|           Initial version
+*|----------------------------------------------------------------------
+*/
+import ABSL;
+import AP.PC.ActivityManagement.Global;
+import AP.CRM.Global;
+import AP.Common.GDT;
+//import  BASIS.Global;
+// Check if after modify is performed for Opportunity's related Activity Task
+/*
+if (this.BusinessTransactionDocumentReference.TypeCode == "542") {
+	var task = this.ActivityTask_V1;
+	// Check if Activity Task instance was set properly
+	if (task.IsSet()) {
+		// Show OppActivitySequence field, because the task is created from an Opportunity
+		task.IsVisibleOppActivitySequence = true;	
+		// Set sequence for new assigned activity task
+		if (task.OppActivitySequence.IsInitial()) {
+			var newTaskSeq = ActivityTaskUtils.getNextSequence(this.ToRoot.CurrentTaskSequence);
+			task.OppActivitySequence		= newTaskSeq;
+			this.ToRoot.CurrentTaskSequence	= newTaskSeq;
+		}			
+	}
+}	
+*/
+
+var activityTasks : collectionof Activity;
+var activityTask : Activity;
+
+// Filter the activities of type TASK asigned to the current Opportunity
+if (this.BusinessTransactionDocumentReference.TypeCode == "542") {
+	var task = this.ActivityTask_V1;
+
+
+foreach (var btdrEl in this.ToRoot.BusinessTransactionDocumentReference.Where(n=>n.BusinessTransactionDocumentReference.TypeCode == "542")) {
+	activityTask = btdrEl.ActivityTask_V1;
+
+		
+var test = task.ProjectName;
+	if (activityTask.IsSet()) activityTasks.Add(btdrEl.ActivityTask_V1);
+}
+//Auto
+//Fetch the activity step code and teh ordinal(Sequence) value
+if(this.BusinessTransactionDocumentReferenceActualValues.IsSet())
+	{
+		var BusDoc = this.BusinessTransactionDocumentReferenceActualValues;
+		var StepCode = BusDoc.SalesCyclePhaseStepCode.content;
+//Check if teh opportunity document type code is Automotive Opportunity
+		if((!StepCode.IsInitial()) && (this.ToRoot.ProcessingTypeCode == "ZAUT"))//ZOPT
+		{
+//Fetch the sequence based on the step code
+		var SalesActivity = this.ToParent.AllSalesCycleAssistantStep.Where(n => n.SalesCyclePhaseStepCode.content == StepCode);
+		   if(SalesActivity.GetFirst().IsSet())
+		   {
+		    var newSequence   = SalesActivity.GetFirst().OrdinalNumberValue;
+			while (newSequence > 0) 
+			{ 
+				var oppUUID = this.ToParent.UUID;
+// Validate if none duplicate sequence exists
+				if (ActivityTaskUtils.isDuplicateSequence(oppUUID,newSequence)){
+				newSequence = newSequence + 1;}
+				else
+				{
+					if(task.OppActivitySequence.IsInitial())
+					{
+					// Show OppActivitySequence field, because the task is created from an Opportunity
+					    task.IsVisibleOppActivitySequence = true;	
+					// Show OppActivitySequence field, because the task is created from an Opportunity
+						task.OppActivitySequence		= newSequence;
+						this.ToRoot.CurrentTaskSequence = newSequence;
+					}
+					break;
+				}
+			
+			}
+		}
+      }
+//If the task is added externally without adding it from "Activity Advisor",then increase the sequence by 10
+		else
+		{
+//Auto
+			var taskCount;
+			taskCount = activityTasks.Count();
+			var descTasks					= activityTasks.OrderByDescending(el => el.OppActivitySequence);
+			var greatestSequence			= descTasks.GetFirst().OppActivitySequence;
+
+			if(taskCount == 1) { 	 greatestSequence = 10; }
+			else { greatestSequence = greatestSequence + 10; } 
+			var newCurrentTaskSequence		= greatestSequence - greatestSequence % 10;
+			if(task.OppActivitySequence.IsInitial())
+			{
+				// Show OppActivitySequence field, because the task is created from an Opportunity
+				task.IsVisibleOppActivitySequence = true;	
+				// Show OppActivitySequence field, because the task is created from an Opportunity
+				task.OppActivitySequence		= newCurrentTaskSequence;
+				this.ToRoot.CurrentTaskSequence = newCurrentTaskSequence;
+			}
+		}
+	//}	
+//Auto	
+//Default Category and Planned Duration for the tasks added from Activity Advisor 
+	if(!StepCode.IsInitial())
+	{
+			var ActDays = ACTADVISOR.QueryByElements;
+			var ActParam = ActDays.CreateSelectionParams();
+			ActParam.Add(ActDays.ACTSTEP, "I", "EQ", StepCode);
+			var ActResult = ActDays.Execute(ActParam);
+	
+				if(ActResult.GetFirst().IsSet())
+				{
+	//Map Category				
+						var Result			   = ActResult.GetFirst();
+						var category		   = Result.Element::CATEGORY.content;
+						task.GroupCode.content = category;
+	//Map Planned Duration				
+						var Days	= Result.DURATION;
+						var DurCode = Result.DURATIONN;
+						var Preced  = "P";
+						var DurStr  = Preced + Days.ToString() + DurCode;
+
+						if(!DurStr.IsInitial())
+						{
+							var Duration =	Library::Duration.ParseFromString(DurStr);
+							if(!Duration.IsInitial())
+							{
+							task.PlannedDuration = Duration;
+							}
+						}
+				}	
+		}
+    }//Auto	
+}

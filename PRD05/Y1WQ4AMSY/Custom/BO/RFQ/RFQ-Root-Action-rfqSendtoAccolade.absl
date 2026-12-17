@@ -1,0 +1,50 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: rfqSendtoAccolade 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+var http;
+var Body;
+if (this.Supplier == "U_MRC" || this.Supplier == "R_MRC" || this.Supplier == "U_RNS" || this.Supplier == "U_RVF" ||this.Supplier == "S_MRC" || this.Supplier == "U_LTF" )
+{ 
+		Body = "{\"rfqID\":\"" + this.ID.content.RemoveLeadingZeros() + "\"}";
+		http = "http/AsycnhAPI_Accolade";
+
+		var ScenarioName = "ZBI_Price_EWI_CS";
+		var ServiceName = "ZBI_Price_EWI";
+		var HttpMethod = "POST";
+		var HttpResource = http;
+		var ContentType = "";
+		var HeaderParameter : collectionof NameAndValue;  
+		var headpar : NameAndValue;
+		var URLParameter : collectionof NameAndValue;
+
+		// Execute webservice call
+		var ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+		if (ws_result.Code.Contains("200"))
+		{
+			this.ZDateTimetoSFTP.content = Context.GetCurrentUserDateTime().ConvertToGlobalDateTime().ConvertToDateTime().content;
+			this.ZDateTimetoSFTP.timeZoneCode = Context.GetCurrentUserDateTime().ConvertToGlobalDateTime().ConvertToDateTime().timeZoneCode;
+			this.ZDateTimetoSFTP.daylightSavingTimeIndicator = Context.GetCurrentUserDateTime().ConvertToGlobalDateTime().ConvertToDateTime().daylightSavingTimeIndicator;
+			this.ExternalUserStatusCode.content = "Z103";
+			this.RFQStatus.content = "Z103";
+			this.SystemStatus = "I1003";
+			raise Msg.Create("S", "Data is Sent to Accolade/GPM System, Project will be created in GPM soon.");
+		}
+		else
+		{
+			raise Msg.Create("E", " Service Interface Authentication Error");
+		}
+}else{
+	raise Msg.Create("E", "Requested RfQ to GPM is not supported by current Supplier.Please reach out to System Administrator");
+}

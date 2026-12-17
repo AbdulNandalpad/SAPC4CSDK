@@ -1,0 +1,2229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QueryDefinition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://sap.com/xi/BASIS/Global">
+  <ProxyName xmlns="">Y1WQ4AMSY_KAX9PEO9ZFGUTM</ProxyName>
+  <QueryDefintionXrepPath xmlns="">/Y1WQ4AMSY_MAIN/SRC/Custom/BO/RFQ/RFQ-ItemQuery.sadl</QueryDefintionXrepPath>
+  <Description xmlns="" />
+  <AnalyticalQueryIndicator xmlns="">false</AnalyticalQueryIndicator>
+  <SensitiveQueryIndicator xmlns="">false</SensitiveQueryIndicator>
+  <LanguageCode xmlns="">EN</LanguageCode>
+  <ParentNodeProxyName xmlns="">ITEM1D1980C418834C27</ParentNodeProxyName>
+  <BOProxyName xmlns="">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+  <LogReferenceFields xmlns="">false</LogReferenceFields>
+  <QueryAnnotationElements xmlns="">
+    <QueryInputParameters>
+      <ProxyName>ITEMIDITEMC2CFC6A318B02A7A</ProxyName>
+      <Name>ItemID</Name>
+      <Type>APC_V_BTD_ITEM_ID</Type>
+      <uiTextProxyName>Y1WQ4AMSY_8045161B77684439</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEMID3449A81A42C9D0DC</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PARENTITEM801B22458BF743D6</ProxyName>
+      <Name>ParentOpportunityItemID</Name>
+      <Type>APC_V_BTD_ITEM_ID</Type>
+      <uiTextProxyName>Y1WQ4AMSY_75313E553AC8375A</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PARENTTEMID7CA71BED15F35AE9</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>MAINITITEM977D37DB327FC001</ProxyName>
+      <Name>MainItemRouting</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_9326182A86104BB4</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MAINITUTING834B35D4008F0D22</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PRODUCITEM6FE97A1628B8D0C3</ProxyName>
+      <Name>ProductID</Name>
+      <Type>APC_S_PRODUCT_INTERNAL_ID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_AFBF16333DA0B53B</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCTID1293FB8185B2CE78</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ITEMIDITEMF7BA27964C2A4796</ProxyName>
+      <Name>ItemIDCustom</Name>
+      <Type>APC_S_MEDIUM_NAME</Type>
+      <MetaObjectProxyName>LANGUAGE_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_C05644CCE1C6EB21</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEMIDUSTOM9A94D184A22AA76E</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PRODUCITEM85F93B91D10DB5E3</ProxyName>
+      <Name>ProductExternalID</Name>
+      <Type>APC_S_NOCONVERSION_OBJECT_ID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_31483C09D9797B6F</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCNALID920C5271FC7EA5A9</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>SUPPLIITEM3E3107A3D3974A35</ProxyName>
+      <Name>SupplierMATNR</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_64CE5ABB9BD50A3E</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SUPPLIMATNR7AC6A6EAA27188CE</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PRODUCITEME3785E0823039441</ProxyName>
+      <Name>ProductDescription</Name>
+      <Type>APC_S_TEXT</Type>
+      <MetaObjectProxyName>LANGUAGE_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_592799E605D38A40</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCPTION3D2541D64DAEC60F</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ZPRODUITEME94EE8591F6E3636</ProxyName>
+      <Name>ZProductBuyerID</Name>
+      <Type>APC_V_PRODUCT_PARTY_ID</Type>
+      <uiTextProxyName>Y1WQ4AMSY_7AF2FF76A9BA2476</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ZPRODUYERID05C788314FFB2184</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>QUANTIITEMB6B3919C2EA93705</ProxyName>
+      <Name>Quantity</Name>
+      <Type>APC_S_QUANTITY</Type>
+      <MetaObjectProxyName>UNIT_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_1EFC01600F8B7A2A</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">QUANTITYE7AA05A2EA787B8A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ITEMCOITEMD9C37A95B876CF94</ProxyName>
+      <Name>ItemCost</Name>
+      <Type>APC_S_AMOUNT</Type>
+      <MetaObjectProxyName>CURRENCY_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_CC00EE7957B6AFF5</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEMCOST663F315D21B71F0A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>COSTAMITEM90CF818BE2AD3E75</ProxyName>
+      <Name>CostAmount</Name>
+      <Type>APC_S_AMOUNT</Type>
+      <MetaObjectProxyName>CURRENCY_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_A3FF8BD9684633B5</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">COSTAMOUNT91DF0761793BC9B9</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>COSTUNITEME1DE47697B2219CA</ProxyName>
+      <Name>CostUnit</Name>
+      <Type>APC_S_QUANTITY</Type>
+      <MetaObjectProxyName>UNIT_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_C03EE32471C58DC4</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">COSTUNITA2717DAB7B338406</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>LEADTITEM3940A0618EDA12E7</ProxyName>
+      <Name>Lead_Time</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_745D88CAF877C24E</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">LEAD_TIMECC4B5B142E746895</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PRODUCITEMCAF25E20FF320B94</ProxyName>
+      <Name>ProductCategoryInternalID</Name>
+      <Type>APC_S_PROD_CAT_INTERNAL_ID</Type>
+      <uiTextProxyName>Y1WQ4AMSY_14C8B200531FB887</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCNALID9292E04D9F25946E</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PRODUCITEMC1E5F883F7427E4D</ProxyName>
+      <Name>ProductCategoryDescription</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_C9DE035AC1A540C8</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCPTIONC2D8F9AB57114B34</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PRODUCITEM8EB08A06F57F683F</ProxyName>
+      <Name>ProductSubCategoryInternalID</Name>
+      <Type>APC_S_PROD_CAT_INTERNAL_ID</Type>
+      <uiTextProxyName>Y1WQ4AMSY_17F19B469B1E477C</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCNALID63C520DF9C248EB0</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PRODUCITEM8D100B349A555DF4</ProxyName>
+      <Name>ProductSubCategoryDescription</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_2207668313433124</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCPTION543CDF37BBF7DA64</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>MATCOITEM1D14990C98AD54AB</ProxyName>
+      <Name>Mat_Code</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_B84936701EA24E0B</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MAT_CODEF5A4E095DB2E92DB</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>MATERIITEM7E7708BBCEE5DC89</ProxyName>
+      <Name>MaterialType</Name>
+      <Type>Y1WQ4AMSY_MADEB029352307F591C8</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_25347237B453F6DB</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MATERILTYPE045788AC77956519</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>MATERIITEM2F4041DC3C54F139</ProxyName>
+      <Name>MaterialTypeDesc</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_601EFB1B635FA0B1</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MATERIEDESCB58C4749B2D89815</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>SHOREITEMD98957D7CBDF9433</ProxyName>
+      <Name>Shore</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_B157C97EB5D951C9</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SHORED74C810EEF58D884</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>MILITAITEM5937E43684908516</ProxyName>
+      <Name>Military</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_03ED8ED927B88F27</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MILITARY3DAEA1D3EFDD81AF</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>NATOITEM7F9B919CEF25B48F</ProxyName>
+      <Name>NATO</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_E5933E639C0C0F49</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">NATO039E80809683A444</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>CUSTOMITEM7ACC4BBDFA767A19</ProxyName>
+      <Name>CustomerApproval</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_E5511A9AC9AA510D</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CUSTOMROVALC4FF4BB0EA67F736</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>QUALCHITEM5D2F31856C57128F</ProxyName>
+      <Name>QualCh</Name>
+      <Type>Y1WQ4AMSY_QUDE0B21AD15266BCB49</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_D28D6C9CA6EE728D</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">QUALCH8170909B8F4CE51B</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>INSTITITEM0B1BEBE3F7D003B0</ProxyName>
+      <Name>InstitutionalApproval</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_038AB9178638BC50</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">INSTITROVAL2A3CAFB27B7D6486</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>SAFETYITEM63B3E00A770E33C3</ProxyName>
+      <Name>SafetyRelevant</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_D1AF8BDC632CB471</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SAFETYEVANTF41FA895C61C306D</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>GMPINDITEME8F85E2FDFC86402</ProxyName>
+      <Name>GMPIndicator</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_44970017FD12D662</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">GMPINDCATOR008672AB3E85268A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ITEMDIITEMD5AAC924081AF351</ProxyName>
+      <Name>ItemDimensionUnit</Name>
+      <Type>APC_V_MEASURE_UNIT_CODE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_180D90CE5338560E</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEMDINUNIT71A0E41E6841DC4D</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>INDIAITEMAF1EEAF4D6EAE022</ProxyName>
+      <Name>In_Diam</Name>
+      <Type>APC_V_DECIMAL_VALUE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_1DACAB9517AAFA91</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">IN_DIAM4472D97A584B6226</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>REQUESITEM4B7D1DEF99E82075</ProxyName>
+      <Name>RequestedSupplierLevel</Name>
+      <Type>Y1WQ4AMSY_REDE9B1F5F3C28BF4DEF</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_D3C05A7797EAF8B0</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">REQUESLEVEL3352DF6B6CFE4876</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>OUTDIITEM75363C6D23802141</ProxyName>
+      <Name>Out_Diam</Name>
+      <Type>APC_V_DECIMAL_VALUE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_B7CAE9611153DDD9</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">OUT_DIAMEF2113782A149E22</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>THICKNITEMAC8B6B91A17E0E92</ProxyName>
+      <Name>Thickness</Name>
+      <Type>APC_V_DECIMAL_VALUE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_45C4C4A98BFCD29F</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">THICKNESS1E5EAE475B2CAB42</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>WIDTHITEME77020EBEF201235</ProxyName>
+      <Name>Width</Name>
+      <Type>APC_V_DECIMAL_VALUE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_045EC133F66C26B7</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">WIDTH2F9CF84DAC9204BE</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>LENGTHITEMA5D2F7508EE25BF9</ProxyName>
+      <Name>Length</Name>
+      <Type>APC_V_DECIMAL_VALUE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_C56F346D0BCA0738</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">LENGTH39C51799CF16C24A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>LOTSIZITEM0C2FA062FF15DD3B</ProxyName>
+      <Name>LotSize</Name>
+      <Type>APC_S_QUANTITY</Type>
+      <MetaObjectProxyName>UNIT_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_306364EB4B027DE5</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">LOTSIZE24A3EAC76110A19D</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>EXPECTITEMCA72CA0363582C3C</ProxyName>
+      <Name>ExpectedAnnualQuantity</Name>
+      <Type>APC_S_QUANTITY</Type>
+      <MetaObjectProxyName>UNIT_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_70BEC9EE4D41EACD</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">EXPECTNTITY9F6C571CEB5B7E54</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>SAMPLEITEM51CA266D0A35AB7C</ProxyName>
+      <Name>SampleQuantity</Name>
+      <Type>APC_S_QUANTITY</Type>
+      <MetaObjectProxyName>UNIT_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_15FC746E7198893E</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SAMPLENTITY67D5AA2C824C377B</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>INITIAITEM0515F5A624F6B2D7</ProxyName>
+      <Name>InitialSampling</Name>
+      <Type>Y1WQ4AMSY_INDE57C0EC776D369AD0</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_5EB781AD7B64F4EA</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">INITIAPLINGA9731D5F25B18707</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ANNUALITEMA68E7CE85613E02F</ProxyName>
+      <Name>AnnualRequalification</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_5CC24BF448C54AF6</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ANNUALATION696B0ABD30C9D68E</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PRODUCITEM4FB2D74902CEF35B</ProxyName>
+      <Name>ProductionStartDate</Name>
+      <Type>APC_V_DATE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_E7BC1252BF0B51B2</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCTDATE22C180BB8F553340</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>CLEANRITEM0A8B6F8B5618565B</ProxyName>
+      <Name>CleanroomNeeded</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_D7632470EFA68C36</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CLEANREEDED30D8BB7418AFB8CC</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PRODUCITEM4103247C32B68C50</ProxyName>
+      <Name>ProductLifetime</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_53EAF7B189CC0371</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCETIME5846744AB4E8033D</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PRODUCITEM2170F676815C1EE9</ProxyName>
+      <Name>ProductLifetimeCode</Name>
+      <Type>Y1WQ4AMSY_878DA18B1EC4AEED</Type>
+      <uiTextProxyName>Y1WQ4AMSY_195BD44DA8C46A82</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCECODE3EA1887A1A257AC0</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>RDCQITEM445A535EA21E304A</ProxyName>
+      <Name>RDCQ</Name>
+      <Type>Y1WQ4AMSY_7DCFC74F0A968E55</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">RDCQF7CCE649F7435C6A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>CLEANLITEME475E6D4D33F5640</ProxyName>
+      <Name>Cleanliness</Name>
+      <Type>Y1WQ4AMSY_CLDE41CB4BE382E12688</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_BCBFEFB2BA314DA7</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CLEANLINESS1AE340F2437A8AD3</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>BIOPQITEM57A0D3EEB27FC037</ProxyName>
+      <Name>BioPQ</Name>
+      <Type>Y1WQ4AMSY_7DCFC74F0A968E55</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">BIOPQC28D733D97745386</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>APIRELITEM3D8B71311AD8075D</ProxyName>
+      <Name>APIRelatedQ</Name>
+      <Type>Y1WQ4AMSY_7DCFC74F0A968E55</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">APIRELATEDQ57055A11E5F1DF80</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>FINISHITEM98BA2E907DA67069</ProxyName>
+      <Name>FinishedMedicalDeviceQ</Name>
+      <Type>Y1WQ4AMSY_7DCFC74F0A968E55</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">FINISHVICEQ93BF305D2754145B</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>MACHINITEMD971271A43C25955</ProxyName>
+      <Name>MachineComponentsQ</Name>
+      <Type>Y1WQ4AMSY_7DCFC74F0A968E55</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MACHINENTSQ4F5652469833E2A6</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>FDACLAITEM866A8878E4C521DD</ProxyName>
+      <Name>FDAClassification</Name>
+      <Type>Y1WQ4AMSY_43AA251F4C9604AD</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">FDACLAATIONDC28D42A857811FC</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PROCESITEM65FD605FE8ECE8F2</ProxyName>
+      <Name>ProcessHM</Name>
+      <Type>Y1WQ4AMSY_PRDEA1E7643B29E44F9D</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PROCESSHM2C4A5C4C444AF86A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>FDADEVITEM08ECBCC615D1A32C</ProxyName>
+      <Name>FDADeviceClass</Name>
+      <Type>Y1WQ4AMSY_C81CCA95644FD61C</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">FDADEVCLASS15FD52E905B35EBC</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>FINALSITEMB41CE9AFEC71042F</ProxyName>
+      <Name>FinalSterilizationRequired</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">FINALSUIREDF1A34AF345A98A27</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>IMPLEMITEMDE24D74893F796DE</ProxyName>
+      <Name>ImplemantableDevice</Name>
+      <Type>Y1WQ4AMSY_124C26C764484330</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">IMPLEMEVICEE42A925F183253A0</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PACKAGITEM0E8B7E44AE7C5FE2</ProxyName>
+      <Name>PackagingRequirment</Name>
+      <Type>Y1WQ4AMSY_6E660E03105FC967</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PACKAGRMENT67F428F1067888C3</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ANNULAITEM3BF4AB3C49BF271F</ProxyName>
+      <Name>AnnulaVolumHMQ</Name>
+      <Type>Y1WQ4AMSY_ANDE4559AF1C36E385BB</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ANNULAUMHMQ02B30CA8AC51D5B9</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>DESIGNITEM279CA08675FC05C6</ProxyName>
+      <Name>DesignLocked</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">DESIGNOCKEDFE7B8E81916DFB2A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>CLEANRITEM344F6E581E76BBF3</ProxyName>
+      <Name>CleanroomManufacturing</Name>
+      <Type>Y1WQ4AMSY_28A4A9F2FB8787E6</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CLEANRURINGE83AE891BAEA28E3</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>TOOLINITEMDBD6BE751054212B</ProxyName>
+      <Name>ToolingRequired</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">TOOLINUIREDAC97609A1454FD89</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>TOOLINITEM6E899A80EDC5F6A9</ProxyName>
+      <Name>ToolingDesc</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">TOOLINGDESC16E183B7C629C4A2</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>CLEANLITEM80F26402663FA771</ProxyName>
+      <Name>CleanlinessDesc</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CLEANLSDESC6A5129E289B6E09D</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>MATERIITEM6DEDA09AD671B3D3</ProxyName>
+      <Name>MaterialHM</Name>
+      <Type>Y1WQ4AMSY_MADE002F0C1DB6482C63</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MATERIALHMD1591C34D0813707</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>COMPLIITEMAB7A912B3CC8C035</ProxyName>
+      <Name>Compliance</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_AD705C0A700B0CFF</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">COMPLIANCECEA6EFC7DD3D8F7F</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>RFQREQITEMD64C4058DA8A9F5E</ProxyName>
+      <Name>RFQRequiredByDueDate</Name>
+      <Type>APC_V_DATE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">RFQREQEDATE9343D82C30F1791D</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PRODLIITEM22E2C18616683238</ProxyName>
+      <Name>ProdLifeCycleAdddesc</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODLIDDESC918252C022D73D25</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PRODLIITEM072D00899AEE8BD5</ProxyName>
+      <Name>ProdLifeCycle</Name>
+      <Type>Y1WQ4AMSY_C80618F406A48A55</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODLICYCLE078A59EAFDF51B80</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>CLEANRITEMEFF84672407457E9</ProxyName>
+      <Name>CleanroomClassification</Name>
+      <Type>Y1WQ4AMSY_CD66BC5ACFA6CA6A</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CLEANRATION785A643C77E4A1F7</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>CLEANRITEMEB671237BC0DCAD8</ProxyName>
+      <Name>CleanroomManufacturingind</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CLEANRNGIND0D764D549B53AE32</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ADDITIITEMF08FA80501E5E2CD</ProxyName>
+      <Name>AdditinalInfoSampling</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_ECF2C398E7C0E266</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ADDITIPLING78E606B46E80EBF1</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ADDITIITEM63C67FDC5B135F81</ProxyName>
+      <Name>AdditinalInfoSerialQuantity</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_81A517758BE32239</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ADDITINTITYA7E8B72DE52613D6</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>CAPABIITEM3BFC9E8C3FC75F0E</ProxyName>
+      <Name>CapabilitiesHM</Name>
+      <Type>Y1WQ4AMSY_CADE89F861639315EE94</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CAPABIIESHM6E7509AF9298F50B</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PROTOTITEM3C7FD4D2D5C4B0A0</ProxyName>
+      <Name>PrototypeQuantity</Name>
+      <Type>APC_S_QUANTITY</Type>
+      <MetaObjectProxyName>UNIT_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_36867723557E9AC0</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PROTOTNTITYBE86E39EA32529AA</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PROTOTITEM66FEC38618E780FD</ProxyName>
+      <Name>PrototypeDate</Name>
+      <Type>APC_V_DATE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_A1229F15CBBD614A</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PROTOTEDATE2463F02FF3E3AEBE</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>FCASTITEMC9C4118F97EB257A</ProxyName>
+      <Name>Fcast_Supl_ind</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_369434FBE3379A85</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">FCAST_L_INDCF8009A20D9C3FF8</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>QUOTETITEM1EAD85B95DBF93FD</ProxyName>
+      <Name>QuoteTypeHM</Name>
+      <Type>Y1WQ4AMSY_QUDE767658BF1DB8A66C</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">QUOTETYPEHMC487079D35892378</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ITEMNOITEM06754AF5C20D091E</ProxyName>
+      <Name>ItemNote</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_8044E5B712E8CB3F</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEMNOTEE6C27F7812AFA661</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>APPLICITEM88F446A53567D0B1</ProxyName>
+      <Name>ApplicationHM</Name>
+      <Type>Y1WQ4AMSY_22ECAD9FB12E86CE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">APPLICIONHMDADA9B7DD929FDE0</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PRODUCITEM514D340FE6E174D6</ProxyName>
+      <Name>ProductHM</Name>
+      <Type>Y1WQ4AMSY_CBB6F0823849FF8E</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCTHM8AA9911980230C8F</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>DESCHMITEM9E449591A528E256</ProxyName>
+      <Name>DescHM</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">DESCHM87023CD0199B3CA9</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>SERVICITEM0F9E62BB41586A9B</ProxyName>
+      <Name>ServicePlusRelavance</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_F0F8DC2DBDA3A3C7</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SERVICVANCE93273FF796C4C74F</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>CONSULITEM75FE6055F28A10DF</ProxyName>
+      <Name>ConsultationRequired</Name>
+      <Type>Y1WQ4AMSY_7DCFC74F0A968E55</Type>
+      <uiTextProxyName>Y1WQ4AMSY_3CFBAECC8F9C5B41</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CONSULUIRED0D4FB5E71E73A2E4</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>FLEXCOITEMC415495EEB8118C2</ProxyName>
+      <Name>FlexcoatDerivate</Name>
+      <Type>Y1WQ4AMSY_CB8706BED8B13F54</Type>
+      <uiTextProxyName>Y1WQ4AMSY_D3D7778D4D6D25E8</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">FLEXCOIVATEFB8903965FDC6D29</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>SEALGLITEM618BE6FAB146A412</ProxyName>
+      <Name>SealglideDerivate</Name>
+      <Type>Y1WQ4AMSY_079D6442BDEDD0FB</Type>
+      <uiTextProxyName>Y1WQ4AMSY_127DB535B9EEAD59</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SEALGLIVATED9683E8AEF82D8FA</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>HANDLIITEMCAEB2CE83B3EDB97</ProxyName>
+      <Name>HandlingAid</Name>
+      <Type>Y1WQ4AMSY_22E33E308674AE28</Type>
+      <uiTextProxyName>Y1WQ4AMSY_578A446DB1124AC3</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">HANDLINGAID92FFAFA646E90489</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ADDITIITEMFF500C8EDA3BEA3E</ProxyName>
+      <Name>AdditionalInfoSurface</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_A53A456B95F7E0CA</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ADDITIRFACE3267A4B4F312E4F1</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>PRODUCITEM81D3F4CB24282C84</ProxyName>
+      <Name>ProductMarking</Name>
+      <Type>Y1WQ4AMSY_567275EB301B21B5</Type>
+      <uiTextProxyName>Y1WQ4AMSY_3352B3760F1BDE4A</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCRKINGDB26A24913BD7FDA</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>COLORFITEM95E495038E528544</ProxyName>
+      <Name>ColorForMarking</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_ACDA909819178CBB</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">COLORFRKINGE06397BF419E7449</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>CONTENITEM9AEA3D3C9F27D3AA</ProxyName>
+      <Name>ContentForMarking</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_65B48B691FDAFCA2</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CONTENRKING7CDD0E7F2706190D</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>POSITIITEM6BF1EBFA440D7760</ProxyName>
+      <Name>PositionForMarking</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_A8F2D1D5BF57518E</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">POSITIRKING4DFE44BB90942EFD</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>REASONITEM93AE6BC70C103CFE</ProxyName>
+      <Name>ReasonForMarking</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_AA7A8E8F9E000F06</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">REASONRKINGA5F8203884EC31EC</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ADDITIITEM1E0C3E6D5A398C79</ProxyName>
+      <Name>AdditionalInfoSP</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_95F65F1211996E0F</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ADDITINFOSP03E5FEEAEB9072D3</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ADDITIITEMEF7F526F6C248DB2</ProxyName>
+      <Name>AdditionalInfoPkgLbl</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ADDITIKGLBL04D12905C175542C</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>DELIVEITEM08382C88AE5FEA58</ProxyName>
+      <Name>DeliverySolution</Name>
+      <Type>Y1WQ4AMSY_5AE44ACFDFCBA726</Type>
+      <uiTextProxyName>Y1WQ4AMSY_5C21D454A0A1E06B</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">DELIVEUTIONDEB87984DC37A817</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ESRIDITEM30BF564677FEF219</ProxyName>
+      <Name>ESR_ID</Name>
+      <Type>APC_S_BTD_ID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_E7B7C946D748F959</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ESR_IDA528A8AC0CC2CBCC</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>ADDINFITEM2548CEC90BB7FD26</ProxyName>
+      <Name>AddInfoSurface</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_433B881B8D46E2DE</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ADDINFRFACEBA59C572E3BCE570</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>IDTOPITEM6846FF79D8D9F5D4</ProxyName>
+      <Name>ToParent_ID</Name>
+      <Type>APC_S_BTD_ID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_01466395A04BEFEE</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ID5B6AA03D69E6EFEB</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>NAMETITEM287A41364D6F23F1</ProxyName>
+      <Name>ToParent_Name</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_NAME</Type>
+      <uiTextProxyName>Y1WQ4AMSY_AB412A46BDDF9A81</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">NAMEA810EA9E23CAB4C3</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>RFQSTAITEMEA076DA16540E2FA</ProxyName>
+      <Name>ToParent_RFQStatus</Name>
+      <Type>Y1WQ4AMSY_RFDEF907B90E28EFD836</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_A69A873C142228C9</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">RFQSTATUSBAABE4A43D54DE45</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryQRTNElements>
+      <ProxyName>ITEMIDITEMC2CFC6A318B02A7A</ProxyName>
+      <Name>ItemID</Name>
+      <Type>APC_V_BTD_ITEM_ID</Type>
+      <uiTextProxyName>Y1WQ4AMSY_8045161B77684439</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEMID3449A81A42C9D0DC</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PARENTITEM801B22458BF743D6</ProxyName>
+      <Name>ParentOpportunityItemID</Name>
+      <Type>APC_V_BTD_ITEM_ID</Type>
+      <uiTextProxyName>Y1WQ4AMSY_75313E553AC8375A</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PARENTTEMID7CA71BED15F35AE9</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>MAINITITEM977D37DB327FC001</ProxyName>
+      <Name>MainItemRouting</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_9326182A86104BB4</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MAINITUTING834B35D4008F0D22</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PRODUCITEM6FE97A1628B8D0C3</ProxyName>
+      <Name>ProductID</Name>
+      <Type>APC_S_PRODUCT_INTERNAL_ID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_AFBF16333DA0B53B</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCTID1293FB8185B2CE78</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ITEMIDITEMF7BA27964C2A4796</ProxyName>
+      <Name>ItemIDCustom</Name>
+      <Type>APC_S_MEDIUM_NAME</Type>
+      <MetaObjectProxyName>LANGUAGE_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_C05644CCE1C6EB21</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEMIDUSTOM9A94D184A22AA76E</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PRODUCITEM85F93B91D10DB5E3</ProxyName>
+      <Name>ProductExternalID</Name>
+      <Type>APC_S_NOCONVERSION_OBJECT_ID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_31483C09D9797B6F</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCNALID920C5271FC7EA5A9</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>SUPPLIITEM3E3107A3D3974A35</ProxyName>
+      <Name>SupplierMATNR</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_64CE5ABB9BD50A3E</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SUPPLIMATNR7AC6A6EAA27188CE</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PRODUCITEME3785E0823039441</ProxyName>
+      <Name>ProductDescription</Name>
+      <Type>APC_S_TEXT</Type>
+      <MetaObjectProxyName>LANGUAGE_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_592799E605D38A40</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCPTION3D2541D64DAEC60F</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ZPRODUITEME94EE8591F6E3636</ProxyName>
+      <Name>ZProductBuyerID</Name>
+      <Type>APC_V_PRODUCT_PARTY_ID</Type>
+      <uiTextProxyName>Y1WQ4AMSY_7AF2FF76A9BA2476</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ZPRODUYERID05C788314FFB2184</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>QUANTIITEMB6B3919C2EA93705</ProxyName>
+      <Name>Quantity</Name>
+      <Type>APC_S_QUANTITY</Type>
+      <MetaObjectProxyName>UNIT_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_1EFC01600F8B7A2A</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">QUANTITYE7AA05A2EA787B8A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ITEMCOITEMD9C37A95B876CF94</ProxyName>
+      <Name>ItemCost</Name>
+      <Type>APC_S_AMOUNT</Type>
+      <MetaObjectProxyName>CURRENCY_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_CC00EE7957B6AFF5</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEMCOST663F315D21B71F0A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>COSTAMITEM90CF818BE2AD3E75</ProxyName>
+      <Name>CostAmount</Name>
+      <Type>APC_S_AMOUNT</Type>
+      <MetaObjectProxyName>CURRENCY_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_A3FF8BD9684633B5</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">COSTAMOUNT91DF0761793BC9B9</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>COSTUNITEME1DE47697B2219CA</ProxyName>
+      <Name>CostUnit</Name>
+      <Type>APC_S_QUANTITY</Type>
+      <MetaObjectProxyName>UNIT_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_C03EE32471C58DC4</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">COSTUNITA2717DAB7B338406</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>LEADTITEM3940A0618EDA12E7</ProxyName>
+      <Name>Lead_Time</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_745D88CAF877C24E</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">LEAD_TIMECC4B5B142E746895</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PRODUCITEMCAF25E20FF320B94</ProxyName>
+      <Name>ProductCategoryInternalID</Name>
+      <Type>APC_S_PROD_CAT_INTERNAL_ID</Type>
+      <uiTextProxyName>Y1WQ4AMSY_14C8B200531FB887</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCNALID9292E04D9F25946E</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PRODUCITEMC1E5F883F7427E4D</ProxyName>
+      <Name>ProductCategoryDescription</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_C9DE035AC1A540C8</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCPTIONC2D8F9AB57114B34</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PRODUCITEM8EB08A06F57F683F</ProxyName>
+      <Name>ProductSubCategoryInternalID</Name>
+      <Type>APC_S_PROD_CAT_INTERNAL_ID</Type>
+      <uiTextProxyName>Y1WQ4AMSY_17F19B469B1E477C</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCNALID63C520DF9C248EB0</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PRODUCITEM8D100B349A555DF4</ProxyName>
+      <Name>ProductSubCategoryDescription</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_2207668313433124</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCPTION543CDF37BBF7DA64</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>MATCOITEM1D14990C98AD54AB</ProxyName>
+      <Name>Mat_Code</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_B84936701EA24E0B</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MAT_CODEF5A4E095DB2E92DB</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>MATERIITEM7E7708BBCEE5DC89</ProxyName>
+      <Name>MaterialType</Name>
+      <Type>Y1WQ4AMSY_MADEB029352307F591C8</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_25347237B453F6DB</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MATERILTYPE045788AC77956519</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>MATERIITEM2F4041DC3C54F139</ProxyName>
+      <Name>MaterialTypeDesc</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_601EFB1B635FA0B1</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MATERIEDESCB58C4749B2D89815</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>SHOREITEMD98957D7CBDF9433</ProxyName>
+      <Name>Shore</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_B157C97EB5D951C9</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SHORED74C810EEF58D884</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>MILITAITEM5937E43684908516</ProxyName>
+      <Name>Military</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_03ED8ED927B88F27</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MILITARY3DAEA1D3EFDD81AF</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>NATOITEM7F9B919CEF25B48F</ProxyName>
+      <Name>NATO</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_E5933E639C0C0F49</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">NATO039E80809683A444</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>CUSTOMITEM7ACC4BBDFA767A19</ProxyName>
+      <Name>CustomerApproval</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_E5511A9AC9AA510D</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CUSTOMROVALC4FF4BB0EA67F736</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>QUALCHITEM5D2F31856C57128F</ProxyName>
+      <Name>QualCh</Name>
+      <Type>Y1WQ4AMSY_QUDE0B21AD15266BCB49</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_D28D6C9CA6EE728D</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">QUALCH8170909B8F4CE51B</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>INSTITITEM0B1BEBE3F7D003B0</ProxyName>
+      <Name>InstitutionalApproval</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_038AB9178638BC50</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">INSTITROVAL2A3CAFB27B7D6486</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>SAFETYITEM63B3E00A770E33C3</ProxyName>
+      <Name>SafetyRelevant</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_D1AF8BDC632CB471</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SAFETYEVANTF41FA895C61C306D</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>GMPINDITEME8F85E2FDFC86402</ProxyName>
+      <Name>GMPIndicator</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_44970017FD12D662</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">GMPINDCATOR008672AB3E85268A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ITEMDIITEMD5AAC924081AF351</ProxyName>
+      <Name>ItemDimensionUnit</Name>
+      <Type>APC_V_MEASURE_UNIT_CODE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_180D90CE5338560E</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEMDINUNIT71A0E41E6841DC4D</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>INDIAITEMAF1EEAF4D6EAE022</ProxyName>
+      <Name>In_Diam</Name>
+      <Type>APC_V_DECIMAL_VALUE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_1DACAB9517AAFA91</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">IN_DIAM4472D97A584B6226</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>REQUESITEM4B7D1DEF99E82075</ProxyName>
+      <Name>RequestedSupplierLevel</Name>
+      <Type>Y1WQ4AMSY_REDE9B1F5F3C28BF4DEF</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_D3C05A7797EAF8B0</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">REQUESLEVEL3352DF6B6CFE4876</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>OUTDIITEM75363C6D23802141</ProxyName>
+      <Name>Out_Diam</Name>
+      <Type>APC_V_DECIMAL_VALUE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_B7CAE9611153DDD9</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">OUT_DIAMEF2113782A149E22</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>THICKNITEMAC8B6B91A17E0E92</ProxyName>
+      <Name>Thickness</Name>
+      <Type>APC_V_DECIMAL_VALUE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_45C4C4A98BFCD29F</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">THICKNESS1E5EAE475B2CAB42</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>WIDTHITEME77020EBEF201235</ProxyName>
+      <Name>Width</Name>
+      <Type>APC_V_DECIMAL_VALUE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_045EC133F66C26B7</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">WIDTH2F9CF84DAC9204BE</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>LENGTHITEMA5D2F7508EE25BF9</ProxyName>
+      <Name>Length</Name>
+      <Type>APC_V_DECIMAL_VALUE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_C56F346D0BCA0738</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">LENGTH39C51799CF16C24A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>LOTSIZITEM0C2FA062FF15DD3B</ProxyName>
+      <Name>LotSize</Name>
+      <Type>APC_S_QUANTITY</Type>
+      <MetaObjectProxyName>UNIT_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_306364EB4B027DE5</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">LOTSIZE24A3EAC76110A19D</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>EXPECTITEMCA72CA0363582C3C</ProxyName>
+      <Name>ExpectedAnnualQuantity</Name>
+      <Type>APC_S_QUANTITY</Type>
+      <MetaObjectProxyName>UNIT_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_70BEC9EE4D41EACD</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">EXPECTNTITY9F6C571CEB5B7E54</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>SAMPLEITEM51CA266D0A35AB7C</ProxyName>
+      <Name>SampleQuantity</Name>
+      <Type>APC_S_QUANTITY</Type>
+      <MetaObjectProxyName>UNIT_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_15FC746E7198893E</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SAMPLENTITY67D5AA2C824C377B</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>INITIAITEM0515F5A624F6B2D7</ProxyName>
+      <Name>InitialSampling</Name>
+      <Type>Y1WQ4AMSY_INDE57C0EC776D369AD0</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_5EB781AD7B64F4EA</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">INITIAPLINGA9731D5F25B18707</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ANNUALITEMA68E7CE85613E02F</ProxyName>
+      <Name>AnnualRequalification</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_5CC24BF448C54AF6</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ANNUALATION696B0ABD30C9D68E</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PRODUCITEM4FB2D74902CEF35B</ProxyName>
+      <Name>ProductionStartDate</Name>
+      <Type>APC_V_DATE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_E7BC1252BF0B51B2</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCTDATE22C180BB8F553340</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>CLEANRITEM0A8B6F8B5618565B</ProxyName>
+      <Name>CleanroomNeeded</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_D7632470EFA68C36</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CLEANREEDED30D8BB7418AFB8CC</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PRODUCITEM4103247C32B68C50</ProxyName>
+      <Name>ProductLifetime</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_53EAF7B189CC0371</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCETIME5846744AB4E8033D</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PRODUCITEM2170F676815C1EE9</ProxyName>
+      <Name>ProductLifetimeCode</Name>
+      <Type>Y1WQ4AMSY_878DA18B1EC4AEED</Type>
+      <uiTextProxyName>Y1WQ4AMSY_195BD44DA8C46A82</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCECODE3EA1887A1A257AC0</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>RDCQITEM445A535EA21E304A</ProxyName>
+      <Name>RDCQ</Name>
+      <Type>Y1WQ4AMSY_7DCFC74F0A968E55</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">RDCQF7CCE649F7435C6A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>CLEANLITEME475E6D4D33F5640</ProxyName>
+      <Name>Cleanliness</Name>
+      <Type>Y1WQ4AMSY_CLDE41CB4BE382E12688</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_BCBFEFB2BA314DA7</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CLEANLINESS1AE340F2437A8AD3</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>BIOPQITEM57A0D3EEB27FC037</ProxyName>
+      <Name>BioPQ</Name>
+      <Type>Y1WQ4AMSY_7DCFC74F0A968E55</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">BIOPQC28D733D97745386</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>APIRELITEM3D8B71311AD8075D</ProxyName>
+      <Name>APIRelatedQ</Name>
+      <Type>Y1WQ4AMSY_7DCFC74F0A968E55</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">APIRELATEDQ57055A11E5F1DF80</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>FINISHITEM98BA2E907DA67069</ProxyName>
+      <Name>FinishedMedicalDeviceQ</Name>
+      <Type>Y1WQ4AMSY_7DCFC74F0A968E55</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">FINISHVICEQ93BF305D2754145B</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>MACHINITEMD971271A43C25955</ProxyName>
+      <Name>MachineComponentsQ</Name>
+      <Type>Y1WQ4AMSY_7DCFC74F0A968E55</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MACHINENTSQ4F5652469833E2A6</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>FDACLAITEM866A8878E4C521DD</ProxyName>
+      <Name>FDAClassification</Name>
+      <Type>Y1WQ4AMSY_43AA251F4C9604AD</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">FDACLAATIONDC28D42A857811FC</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PROCESITEM65FD605FE8ECE8F2</ProxyName>
+      <Name>ProcessHM</Name>
+      <Type>Y1WQ4AMSY_PRDEA1E7643B29E44F9D</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PROCESSHM2C4A5C4C444AF86A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>FDADEVITEM08ECBCC615D1A32C</ProxyName>
+      <Name>FDADeviceClass</Name>
+      <Type>Y1WQ4AMSY_C81CCA95644FD61C</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">FDADEVCLASS15FD52E905B35EBC</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>FINALSITEMB41CE9AFEC71042F</ProxyName>
+      <Name>FinalSterilizationRequired</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">FINALSUIREDF1A34AF345A98A27</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>IMPLEMITEMDE24D74893F796DE</ProxyName>
+      <Name>ImplemantableDevice</Name>
+      <Type>Y1WQ4AMSY_124C26C764484330</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">IMPLEMEVICEE42A925F183253A0</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PACKAGITEM0E8B7E44AE7C5FE2</ProxyName>
+      <Name>PackagingRequirment</Name>
+      <Type>Y1WQ4AMSY_6E660E03105FC967</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PACKAGRMENT67F428F1067888C3</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ANNULAITEM3BF4AB3C49BF271F</ProxyName>
+      <Name>AnnulaVolumHMQ</Name>
+      <Type>Y1WQ4AMSY_ANDE4559AF1C36E385BB</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ANNULAUMHMQ02B30CA8AC51D5B9</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>DESIGNITEM279CA08675FC05C6</ProxyName>
+      <Name>DesignLocked</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">DESIGNOCKEDFE7B8E81916DFB2A</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>CLEANRITEM344F6E581E76BBF3</ProxyName>
+      <Name>CleanroomManufacturing</Name>
+      <Type>Y1WQ4AMSY_28A4A9F2FB8787E6</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CLEANRURINGE83AE891BAEA28E3</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>TOOLINITEMDBD6BE751054212B</ProxyName>
+      <Name>ToolingRequired</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">TOOLINUIREDAC97609A1454FD89</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>TOOLINITEM6E899A80EDC5F6A9</ProxyName>
+      <Name>ToolingDesc</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">TOOLINGDESC16E183B7C629C4A2</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>CLEANLITEM80F26402663FA771</ProxyName>
+      <Name>CleanlinessDesc</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CLEANLSDESC6A5129E289B6E09D</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>MATERIITEM6DEDA09AD671B3D3</ProxyName>
+      <Name>MaterialHM</Name>
+      <Type>Y1WQ4AMSY_MADE002F0C1DB6482C63</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MATERIALHMD1591C34D0813707</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>COMPLIITEMAB7A912B3CC8C035</ProxyName>
+      <Name>Compliance</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_AD705C0A700B0CFF</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">COMPLIANCECEA6EFC7DD3D8F7F</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>RFQREQITEMD64C4058DA8A9F5E</ProxyName>
+      <Name>RFQRequiredByDueDate</Name>
+      <Type>APC_V_DATE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">RFQREQEDATE9343D82C30F1791D</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PRODLIITEM22E2C18616683238</ProxyName>
+      <Name>ProdLifeCycleAdddesc</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODLIDDESC918252C022D73D25</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PRODLIITEM072D00899AEE8BD5</ProxyName>
+      <Name>ProdLifeCycle</Name>
+      <Type>Y1WQ4AMSY_C80618F406A48A55</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODLICYCLE078A59EAFDF51B80</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>CLEANRITEMEFF84672407457E9</ProxyName>
+      <Name>CleanroomClassification</Name>
+      <Type>Y1WQ4AMSY_CD66BC5ACFA6CA6A</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CLEANRATION785A643C77E4A1F7</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>CLEANRITEMEB671237BC0DCAD8</ProxyName>
+      <Name>CleanroomManufacturingind</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CLEANRNGIND0D764D549B53AE32</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ADDITIITEMF08FA80501E5E2CD</ProxyName>
+      <Name>AdditinalInfoSampling</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_ECF2C398E7C0E266</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ADDITIPLING78E606B46E80EBF1</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ADDITIITEM63C67FDC5B135F81</ProxyName>
+      <Name>AdditinalInfoSerialQuantity</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_81A517758BE32239</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ADDITINTITYA7E8B72DE52613D6</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>CAPABIITEM3BFC9E8C3FC75F0E</ProxyName>
+      <Name>CapabilitiesHM</Name>
+      <Type>Y1WQ4AMSY_CADE89F861639315EE94</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CAPABIIESHM6E7509AF9298F50B</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PROTOTITEM3C7FD4D2D5C4B0A0</ProxyName>
+      <Name>PrototypeQuantity</Name>
+      <Type>APC_S_QUANTITY</Type>
+      <MetaObjectProxyName>UNIT_CODE</MetaObjectProxyName>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_36867723557E9AC0</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PROTOTNTITYBE86E39EA32529AA</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PROTOTITEM66FEC38618E780FD</ProxyName>
+      <Name>PrototypeDate</Name>
+      <Type>APC_V_DATE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_A1229F15CBBD614A</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PROTOTEDATE2463F02FF3E3AEBE</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>FCASTITEMC9C4118F97EB257A</ProxyName>
+      <Name>Fcast_Supl_ind</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_369434FBE3379A85</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">FCAST_L_INDCF8009A20D9C3FF8</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>QUOTETITEM1EAD85B95DBF93FD</ProxyName>
+      <Name>QuoteTypeHM</Name>
+      <Type>Y1WQ4AMSY_QUDE767658BF1DB8A66C</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">QUOTETYPEHMC487079D35892378</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ITEMNOITEM06754AF5C20D091E</ProxyName>
+      <Name>ItemNote</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_8044E5B712E8CB3F</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEMNOTEE6C27F7812AFA661</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>APPLICITEM88F446A53567D0B1</ProxyName>
+      <Name>ApplicationHM</Name>
+      <Type>Y1WQ4AMSY_22ECAD9FB12E86CE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">APPLICIONHMDADA9B7DD929FDE0</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PRODUCITEM514D340FE6E174D6</ProxyName>
+      <Name>ProductHM</Name>
+      <Type>Y1WQ4AMSY_CBB6F0823849FF8E</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCTHM8AA9911980230C8F</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>DESCHMITEM9E449591A528E256</ProxyName>
+      <Name>DescHM</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">DESCHM87023CD0199B3CA9</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>SERVICITEM0F9E62BB41586A9B</ProxyName>
+      <Name>ServicePlusRelavance</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>Y1WQ4AMSY_F0F8DC2DBDA3A3C7</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SERVICVANCE93273FF796C4C74F</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>CONSULITEM75FE6055F28A10DF</ProxyName>
+      <Name>ConsultationRequired</Name>
+      <Type>Y1WQ4AMSY_7DCFC74F0A968E55</Type>
+      <uiTextProxyName>Y1WQ4AMSY_3CFBAECC8F9C5B41</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CONSULUIRED0D4FB5E71E73A2E4</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>FLEXCOITEMC415495EEB8118C2</ProxyName>
+      <Name>FlexcoatDerivate</Name>
+      <Type>Y1WQ4AMSY_CB8706BED8B13F54</Type>
+      <uiTextProxyName>Y1WQ4AMSY_D3D7778D4D6D25E8</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">FLEXCOIVATEFB8903965FDC6D29</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>SEALGLITEM618BE6FAB146A412</ProxyName>
+      <Name>SealglideDerivate</Name>
+      <Type>Y1WQ4AMSY_079D6442BDEDD0FB</Type>
+      <uiTextProxyName>Y1WQ4AMSY_127DB535B9EEAD59</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SEALGLIVATED9683E8AEF82D8FA</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>HANDLIITEMCAEB2CE83B3EDB97</ProxyName>
+      <Name>HandlingAid</Name>
+      <Type>Y1WQ4AMSY_22E33E308674AE28</Type>
+      <uiTextProxyName>Y1WQ4AMSY_578A446DB1124AC3</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">HANDLINGAID92FFAFA646E90489</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ADDITIITEMFF500C8EDA3BEA3E</ProxyName>
+      <Name>AdditionalInfoSurface</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_A53A456B95F7E0CA</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ADDITIRFACE3267A4B4F312E4F1</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>PRODUCITEM81D3F4CB24282C84</ProxyName>
+      <Name>ProductMarking</Name>
+      <Type>Y1WQ4AMSY_567275EB301B21B5</Type>
+      <uiTextProxyName>Y1WQ4AMSY_3352B3760F1BDE4A</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">PRODUCRKINGDB26A24913BD7FDA</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>COLORFITEM95E495038E528544</ProxyName>
+      <Name>ColorForMarking</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_ACDA909819178CBB</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">COLORFRKINGE06397BF419E7449</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>CONTENITEM9AEA3D3C9F27D3AA</ProxyName>
+      <Name>ContentForMarking</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_65B48B691FDAFCA2</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">CONTENRKING7CDD0E7F2706190D</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>POSITIITEM6BF1EBFA440D7760</ProxyName>
+      <Name>PositionForMarking</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_A8F2D1D5BF57518E</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">POSITIRKING4DFE44BB90942EFD</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>REASONITEM93AE6BC70C103CFE</ProxyName>
+      <Name>ReasonForMarking</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_TEXT</Type>
+      <uiTextProxyName>Y1WQ4AMSY_AA7A8E8F9E000F06</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">REASONRKINGA5F8203884EC31EC</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ADDITIITEM1E0C3E6D5A398C79</ProxyName>
+      <Name>AdditionalInfoSP</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_95F65F1211996E0F</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ADDITINFOSP03E5FEEAEB9072D3</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ADDITIITEMEF7F526F6C248DB2</ProxyName>
+      <Name>AdditionalInfoPkgLbl</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ADDITIKGLBL04D12905C175542C</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>DELIVEITEM08382C88AE5FEA58</ProxyName>
+      <Name>DeliverySolution</Name>
+      <Type>Y1WQ4AMSY_5AE44ACFDFCBA726</Type>
+      <uiTextProxyName>Y1WQ4AMSY_5C21D454A0A1E06B</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">DELIVEUTIONDEB87984DC37A817</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ESRIDITEM30BF564677FEF219</ProxyName>
+      <Name>ESR_ID</Name>
+      <Type>APC_S_BTD_ID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_E7B7C946D748F959</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ESR_IDA528A8AC0CC2CBCC</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>ADDINFITEM2548CEC90BB7FD26</ProxyName>
+      <Name>AddInfoSurface</Name>
+      <Type>PDI_STRING_TYPE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_433B881B8D46E2DE</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ITEM1D1980C418834C27</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ADDINFRFACEBA59C572E3BCE570</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>IDTOPITEM6846FF79D8D9F5D4</ProxyName>
+      <Name>ToParent_ID</Name>
+      <Type>APC_S_BTD_ID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_01466395A04BEFEE</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ID5B6AA03D69E6EFEB</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>NAMETITEM287A41364D6F23F1</ProxyName>
+      <Name>ToParent_Name</Name>
+      <Type>APC_V_LANGUAGEIN_EXTENDED_NAME</Type>
+      <uiTextProxyName>Y1WQ4AMSY_AB412A46BDDF9A81</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">NAMEA810EA9E23CAB4C3</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>RFQSTAITEMEA076DA16540E2FA</ProxyName>
+      <Name>ToParent_RFQStatus</Name>
+      <Type>Y1WQ4AMSY_RFDEF907B90E28EFD836</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <uiTextProxyName>Y1WQ4AMSY_A69A873C142228C9</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_RFQ9DAF747611AED9D0</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">RFQSTATUSBAABE4A43D54DE45</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <ParentNodeProxyName>ITEM1D1980C418834C27</ParentNodeProxyName>
+    <UseForFeedsIndicator>false</UseForFeedsIndicator>
+    <UseForEnterpriseSearchIndicator>false</UseForEnterpriseSearchIndicator>
+  </QueryAnnotationElements>
+</QueryDefinition>

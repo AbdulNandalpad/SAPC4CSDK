@@ -1,0 +1,972 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: uploadEquoteRFQ 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.Common.GDT;
+import AP.FO.BusinessPartnerRelationship.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.PlatinumEngineering;
+import AP.PDI.bo;
+import AP.PDI.Utilities;
+import AP.FO.ProductDataMaintenance.Global;
+
+var ifUploadisValid = false;
+// Before upload Lets validate the File.
+
+ifUploadisValid = true;
+// End of Validation 
+if (ifUploadisValid == true)
+{
+	var Body;
+	var Binary : String;
+	var Obj;
+	var BO;
+	var getBTEs = this.Attachments.DocumentList.Where(n => n.TypeCode.content == "10006");
+	if (getBTEs.Count() > 0)
+	{
+		var getBTE = getBTEs.GetFirst();
+		//raise AutoTextFooterMessage.Create("W", "Upload of items is in progress");
+		BO = "RFQEQuote";
+		Obj = this.NodeID;
+		var Bdata = Library::Binary.ToBase64String(getBTE.FileContent.BinaryObject.content);
+		Body = "<record>" + "<BO>" + BO + "</BO>" + "<ObjID>" + Obj + "</ObjID>" + "<Binary>" + Bdata + "</Binary>" + "</record>"; 
+		
+		var ScenarioName = "ZBI_Price_EWI_CS";
+		var ServiceName = "ZBI_Price_EWI";
+		var HttpMethod = "GET";
+		var HttpResource = "http/SendData";
+		var ContentType = ""; 
+		var HeaderParameter : collectionof NameAndValue;  
+		var URLParameter : collectionof NameAndValue;
+		var URLParameterEntry : NameAndValue;
+		var HeaderParameterEntry : NameAndValue;
+		var ws_result = WebServiceUtilities.ExecuteRESTServiceWithoutEncoding(ScenarioName, ServiceName, HttpMethod, HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+		//if (ws_result.Code.StartsWith("2"))
+		//{
+		// Extracting JSON
+		var keys : collectionof LANGUAGEINDEPENDENT_Text;
+		var key;
+		key = "ns:Trelleborg.Record";
+		keys.Add(key);
+		var JSONResult : JsonResult; 
+		var Length = Json.GetArrayLength(keys, ws_result.Content);
+		if (Length.Arraylength.Count() > 0)
+		{
+			if (Length.Arraylength.GetFirst().Length > 0)
+			{
+				var totalRows = Length.Arraylength.GetFirst().Length;
+				var i = 1;
+				var QuantityBreak : elementsof RFQ.EquoteData;
+				var QuantityBreakSAP : elementsof RFQ.SAPEquoteData;
+				var QuantityBreakGlobal : elementsof RFQ.GloabalEquoteData;
+					
+				while (i <= totalRows)
+				{
+						
+					var keysInside : collectionof LANGUAGEINDEPENDENT_Text;
+					var keyInside;
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].Quotedate";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].SupplierQuoteReference";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].ProductID";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].Supplieritemno";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].Unitprice";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].Currency";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].Quantity";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].UnitofMeasure";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].PriceUnit";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].LeadTimeinDays";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].InfoCategoey";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].MinimumCallofValue";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].ValidityDate";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].EndDate";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].AdditionalNotes";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].MinimumorderValue-MOV";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].SupplierId";
+					keysInside.Add(keyInside);
+					keyInside = "ns:Trelleborg.Record" + "[" + i.ToString() + "].COO";
+					keysInside.Add(keyInside);
+					//After above fetching the data lets decide if this is SAP Equote or Older Equote
+					var SAPEquote = false;
+					var NormalEQuote = false;
+					var GlobalEQuote = true;
+					var JsonResultInside : JsonResult;
+					var WS_Udpate1 = ws_result.Content.ReplaceRegex("Supplieritemno.", "Supplieritemno");
+					JsonResultInside = Json.ParseKeyValues(keysInside, WS_Udpate1);
+
+					if (GlobalEQuote == true)
+					{
+						foreach (var JsonResultIn in JsonResultInside.KeyValue)
+						{
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].Quotedate")
+							{
+								if (JsonResultIn.Error == true) { }
+								else
+								{
+									var dateString = JsonResultIn.Value;
+									var dayString = dateString.Substring(8, 2);
+									var monthString = dateString.Substring(5, 2);
+									var yearString = dateString.Substring(0, 4);
+									var DateStringFinal = yearString + monthString + dayString;
+									var dateFinal = Library::Date.ParseFromString(DateStringFinal);
+									QuantityBreakGlobal.QuoteDate = dateFinal;
+								}
+							}
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].SupplierQuoteReference")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+			
+									QuantityBreakGlobal.SupplierQuoteRef = JsonResultIn.Value;
+								}
+							}
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].ProductID")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+										
+									QuantityBreakGlobal.ProductID = JsonResultIn.Value;
+								}
+							}
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].Supplieritemno")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+										
+									QuantityBreakGlobal.Suppmat = JsonResultIn.Value;
+								}
+							}
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].Unitprice")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									QuantityBreakGlobal.UnitPrice.content = Numeric.ParseFromString(JsonResultIn.Value);
+								}
+							}
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].Currency")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									QuantityBreakGlobal.UnitPrice.currencyCode = JsonResultIn.Value;
+								}
+							}
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].Quantity")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									QuantityBreakGlobal.Quantity.content = Numeric.ParseFromString(JsonResultIn.Value);
+								}
+							}
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].UnitofMeasure")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									QuantityBreakGlobal.Quantity.unitCode = "ZPC";
+									QuantityBreakGlobal.PriceUnit.unitCode = "ZPC";
+								}
+							}
+							//
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].PriceUnit")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									QuantityBreakGlobal.PriceUnit.content = Numeric.ParseFromString(JsonResultIn.Value);
+								}
+							}
+
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].LeadTimeinDays")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									QuantityBreakGlobal.LeadTimeDays = Numeric.ParseFromString(JsonResultIn.Value);
+								}
+							}
+							//InfoCategoey
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].InfoCategoey")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									QuantityBreakGlobal.InfoCategory = JsonResultIn.Value;
+								}
+							}
+							//MinimumCallofValue
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].MinimumCallofValue")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									QuantityBreakGlobal.MinCalVa = JsonResultIn.Value;
+								}
+							}
+							//MinimumTotalValueforCall-off
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].MinimumTotalValueforCall-off")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									//Check this 
+									QuantityBreakGlobal.MinTotVa = JsonResultIn.Value;
+								}
+							}
+							//ValidityDate
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].ValidityDate")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									var dateString = JsonResultIn.Value;
+									if (!dateString.IsInitial())
+									{
+										var dayString = dateString.Substring(8, 2);
+										var monthString = dateString.Substring(5, 2);
+										var yearString = dateString.Substring(0, 4);
+										var DateStringFinal = yearString + monthString + dayString;
+										// Convert the string parts to Integer using ParseFromString
+										var dateFinal = Library::Date.ParseFromString(DateStringFinal);
+										QuantityBreakGlobal.StartDate = dateFinal;
+									}
+								}
+							}
+							//EndDate
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].EndDate")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									var dateString = JsonResultIn.Value;
+									var dayString = dateString.Substring(8, 2);
+									var monthString = dateString.Substring(5, 2);
+									var yearString = dateString.Substring(0, 4);
+									var DateStringFinal = yearString + monthString + dayString;
+									// Convert the string parts to Integer using ParseFromString
+									var dateFinal = Library::Date.ParseFromString(DateStringFinal);
+									QuantityBreakGlobal.EndDate = dateFinal;
+								}
+							}
+							//AdditionalNotes
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].AdditionalNotes")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									var test = "";
+									test = JsonResultIn.Value;
+									QuantityBreakGlobal.AdditionalNotes.content = test;
+								}
+							}
+							//MinimumorderValue-MOV
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].MinimumorderValue-MOV")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									QuantityBreakGlobal.ZMOV.content = Numeric.ParseFromString(JsonResultIn.Value);
+								}
+							}
+
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].SupplierId")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									QuantityBreakGlobal.SupplierERPID = JsonResultIn.Value;
+								}
+							}
+
+							if (JsonResultIn.Key == "ns:Trelleborg.Record" + "[" + i.ToString() + "].COO")
+							{
+								if (JsonResultIn.Error == true)
+								{
+								}
+								else
+								{
+									QuantityBreakGlobal.Coo.content = JsonResultIn.Value;
+								}
+							}
+						}
+						if (!QuantityBreakGlobal.IsInitial())
+						{
+							var count = this.GloabalEquoteData.Count() + 1;
+							count = count * 10;
+							QuantityBreakGlobal.SrID = count.RoundToString(0);	
+							if (!QuantityBreakGlobal.PriceUnit.IsInitial() &&
+							   !QuantityBreakGlobal.Quantity.IsInitial() &&
+							   !QuantityBreakGlobal.UnitPrice.content.IsInitial())
+							{
+								this.GloabalEquoteData.Create(QuantityBreakGlobal);
+							}
+							QuantityBreakGlobal.Clear();
+						}
+					}
+					i = i + 1;
+				}
+			}
+			else
+			{
+				// Just check one time if Excel has only one line!
+				var keysInside : collectionof LANGUAGEINDEPENDENT_Text;
+				var keyInside;
+				var QuantityBreak : elementsof RFQ.EquoteData;
+				var QuantityBreakSAP : elementsof RFQ.SAPEquoteData;
+				var QuantityBreakGlobal : elementsof RFQ.GloabalEquoteData;
+				keyInside = "ns:Trelleborg.Record.Quotedate";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.SupplierQuoteReference";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.ProductID";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.Supplieritemno";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.Unitprice";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.Currency";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.Quantity";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.UnitofMeasure";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.PriceUnit";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.LeadTimeinDays";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.InfoCategoey";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.MinimumCallofValue";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.ValidityDate";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.EndDate";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.AdditionalNotes";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.MinimumorderValue-MOV";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.SupplierId";
+				keysInside.Add(keyInside);
+				keyInside = "ns:Trelleborg.Record.COO";
+				keysInside.Add(keyInside);
+				var JsonResultInside : JsonResult;
+				JsonResultInside = Json.ParseKeyValues(keysInside, ws_result.Content);
+				foreach (var JsonResultIn in JsonResultInside.KeyValue)
+				{
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.Quotedate")
+					{
+						if (JsonResultIn.Error == true) { }
+						else
+						{
+							var dateString = JsonResultIn.Value;
+							var dayString = dateString.Substring(8, 2);
+							var monthString = dateString.Substring(5, 2);
+							var yearString = dateString.Substring(0, 4);
+							var DateStringFinal = yearString + monthString + dayString;
+							var dateFinal = Library::Date.ParseFromString(DateStringFinal);
+							QuantityBreakGlobal.QuoteDate = dateFinal;
+						}
+					}
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.SupplierQuoteReference")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							QuantityBreakGlobal.SupplierQuoteRef = JsonResultIn.Value;
+						}
+					}
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.ProductID")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							QuantityBreakGlobal.ProductID = JsonResultIn.Value;
+						}
+					}
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.Supplieritemno")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							QuantityBreakGlobal.Suppmat = JsonResultIn.Value;
+						}
+					}
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.Unitprice")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							QuantityBreakGlobal.UnitPrice.content = Numeric.ParseFromString(JsonResultIn.Value);
+						}
+					}
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.Currency")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							QuantityBreakGlobal.UnitPrice.currencyCode = JsonResultIn.Value;
+						}
+					}
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.Quantity")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							QuantityBreakGlobal.Quantity.content = Numeric.ParseFromString(JsonResultIn.Value);
+						}
+					}
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.UnitofMeasure")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							QuantityBreakGlobal.Quantity.unitCode = "ZPC";
+							QuantityBreakGlobal.PriceUnit.unitCode = "ZPC";
+						}
+					}
+					//
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.PriceUnit")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							QuantityBreakGlobal.PriceUnit.content = Numeric.ParseFromString(JsonResultIn.Value);
+						}
+					}
+
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.LeadTimeinDays")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							QuantityBreakGlobal.LeadTimeDays = Numeric.ParseFromString(JsonResultIn.Value);
+						}
+					}
+					//InfoCategoey
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.InfoCategoey")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							QuantityBreakGlobal.InfoCategory = JsonResultIn.Value;
+						}
+					}
+					//MinimumCallofValue
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.MinimumCallofValue")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							QuantityBreakGlobal.MinCalVa = JsonResultIn.Value;
+						}
+					}
+					//MinimumTotalValueforCall-off
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.MinimumTotalValueforCall-off")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							//Check this 
+							QuantityBreakGlobal.MinTotVa = JsonResultIn.Value;
+						}
+					}
+					//ValidityDate
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.ValidityDate")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							var dateString = JsonResultIn.Value;
+							if (!dateString.IsInitial())
+							{
+								var dayString = dateString.Substring(8, 2);
+								var monthString = dateString.Substring(5, 2);
+								var yearString = dateString.Substring(0, 4);
+								var DateStringFinal = yearString + monthString + dayString;
+								// Convert the string parts to Integer using ParseFromString
+								var dateFinal = Library::Date.ParseFromString(DateStringFinal);
+								QuantityBreakGlobal.StartDate = dateFinal;
+							}
+						}
+					}
+					//EndDate
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.EndDate")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							var dateString = JsonResultIn.Value;
+							var dayString = dateString.Substring(8, 2);
+							var monthString = dateString.Substring(5, 2);
+							var yearString = dateString.Substring(0, 4);
+							var DateStringFinal = yearString + monthString + dayString;
+							// Convert the string parts to Integer using ParseFromString
+							var dateFinal = Library::Date.ParseFromString(DateStringFinal);
+							QuantityBreakGlobal.EndDate = dateFinal;
+						}
+					}
+					//AdditionalNotes
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.AdditionalNotes")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							var test = "";
+							test = JsonResultIn.Value;
+							QuantityBreakGlobal.AdditionalNotes.content = test;
+						}
+					}
+					//MinimumorderValue-MOV
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.MinimumorderValue-MOV")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							QuantityBreakGlobal.ZMOV.content = Numeric.ParseFromString(JsonResultIn.Value);
+						}
+					}
+
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.SupplierId")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							QuantityBreakGlobal.SupplierERPID = JsonResultIn.Value;
+						}
+					}
+
+					if (JsonResultIn.Key == "ns:Trelleborg.Record.COO")
+					{
+						if (JsonResultIn.Error == true)
+						{
+						}
+						else
+						{
+							QuantityBreakGlobal.Coo.content = JsonResultIn.Value;
+						}
+					}
+				}
+				if (!QuantityBreakGlobal.IsInitial())
+				{
+					var NewGen = 10;                                                                                                  
+					QuantityBreakGlobal.SrID = NewGen.ToString(); 
+					if (!QuantityBreakGlobal.PriceUnit.IsInitial() &&
+						!QuantityBreakGlobal.Quantity.IsInitial() &&
+						!QuantityBreakGlobal.UnitPrice.content.IsInitial())
+					{
+						this.GloabalEquoteData.Create(QuantityBreakGlobal);
+					}
+				}
+			}
+		}
+		//After Updating Header data lets check items like this we can reduce the nested looping also!
+		
+		//Global to Local to S4 and Noraml Equote
+		var SAPEquote : elementsof RFQ.SAPEquoteData;
+		var OldEquote : elementsof RFQ.EquoteData;
+		foreach (var globalequoteData in this.GloabalEquoteData)
+		{
+			/*
+			Vendor	Material	Purc.Org.	InfoCate.	Supp.mat.	PDT	Purc.grp.	AutoSource	Quotation	Qtn.from	
+			PIRNote1	PIRNote2	POText1	POText2	Min.Cal.Va	Min.Tot.Va	Start.Date	End.Date	
+			Currency	Cond.Type	Amount	Cond.Unit	Cond.Pric.	Cond.Unit	
+			Scale.Qty	Scale.Amt	PIR
+			*/
+			//First we need Vendor based on Global Supplier Code
+			//Vendor : Based on RfQ
+			if (this.MainRFQSupplier.IsSet())
+			{
+				var SuppS4 = this.MainRFQSupplier.Party.Customer.CurrentCommon;
+				if (SuppS4.IsSet())
+				{
+					SAPEquote.Vendor = SuppS4.oldERPId;
+				}
+			}
+			// Get Item External ID
+			var query = Material.QueryByDescription;
+			// 2. Selection
+			var selectionParams = query.CreateSelectionParams();
+			selectionParams.Add(query.DescriptionDescription.content, "I", "EQ", globalequoteData.ProductID);
+			// Result
+			var resultData = query.ExecuteDataOnly(selectionParams);
+			if (resultData.Count() > 0)
+			{
+				var getProductUUI = resultData.GetFirst().UUID;
+				var retriveProd = Material.Retrieve(getProductUUI);
+				if (retriveProd.IsSet())
+				{
+					if (retriveProd.ObjectIdentifierMapping.Count() > 0)
+					{
+						var ExternalSAPID = retriveProd.ObjectIdentifierMapping.GetFirst().RemoteObjectID;
+						SAPEquote.Material = ExternalSAPID;
+					}
+				}
+			}
+			else
+			{
+				// Check may be something else
+			}
+			if (SAPEquote.Material.IsInitial())
+			{
+				SAPEquote.Material.content = globalequoteData.ProductID;
+			}
+			SAPEquote.PurschOrg.content = "9920";
+			SAPEquote.InfoCate = globalequoteData.InfoCategory;
+			SAPEquote.Suppmat.content = globalequoteData.Suppmat;
+			SAPEquote.PDT.content = globalequoteData.LeadTimeDays.RoundToString(0);
+			SAPEquote.Purcgrp.content = "";
+			SAPEquote.AutoSource.content = "X";
+			SAPEquote.Quotation.content = globalequoteData.SupplierQuoteRef;
+			SAPEquote.QtnFrom.content = globalequoteData.QuoteDate.ToString();
+			SAPEquote.PIRNote1 = globalequoteData.AdditionalNotes.content;
+			SAPEquote.PIRNote2 = "";
+			SAPEquote.POText1 = globalequoteData.SupplierQuoteRef;
+			SAPEquote.POText2 = "";
+			SAPEquote.MinCalVa = globalequoteData.MinCalVa;
+			SAPEquote.MinTotVa = globalequoteData.MinTotVa;
+			SAPEquote.StartDate = globalequoteData.StartDate;
+			SAPEquote.EndDate = globalequoteData.EndDate;
+			SAPEquote.SrID = globalequoteData.SrID;
+			var Currcode = "String";
+			Currcode = globalequoteData.UnitPrice.currencyCode;
+			SAPEquote.Currency = Currcode;
+			SAPEquote.CondType_SAP = "PB00";
+			SAPEquote.Cost = globalequoteData.UnitPrice;
+			SAPEquote.PriceUnit = globalequoteData.PriceUnit;
+			SAPEquote.ScaleAmt = globalequoteData.UnitPrice;
+			SAPEquote.ScaleQuan = globalequoteData.Quantity;
+			SAPEquote.PIR.content = "";
+			SAPEquote.SupplierERPID = globalequoteData.SupplierERPID;
+			if (!globalequoteData.SupplierERPID.IsInitial())
+			{
+				SAPEquote.SupplierERPID = globalequoteData.SupplierERPID;
+			}
+			else
+			{
+				// We need to fetch ERP Id of the Supplier from mapping 
+				//OldEquote.SupplierERPID = "112233";
+				if (!this.Supplier.IsInitial())
+				{
+					var SupplierAcc = Customer.Retrieve(this.Supplier);
+					var ComSysQry = CommunicationSystem.QueryByElements;
+					var ComSysPrm = ComSysQry.CreateSelectionParams();
+					var ComSysRst;
+					//var sysid = rfq.; 
+
+					ComSysPrm.Clear();
+					ComSysPrm.Add(ComSysQry.ID.content, "I", "EQ", this.OOD_Routing.content);
+					ComSysRst = ComSysQry.Execute(ComSysPrm);
+					if (SupplierAcc.IsSet() && ComSysRst.Count() > 0)
+					{
+						if (SupplierAcc.ObjectIdentifierMapping.Count() > 0)
+						{
+							var SMADATA = SupplierAcc.ObjectIdentifierMapping.Where(n => n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content);
+							if (SMADATA.Count() > 0 && SMADATA.GetFirst().RemoteObjectID.content != "")
+							{
+								SAPEquote.SupplierERPID = SMADATA.GetFirst().RemoteObjectID.content;
+							}
+						}
+						//Check	//SupplierAcc.ObjectIdentifierMapping.Where(n=>n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content).CommunicationSystemParticipatingBusinessSystem.GetFirst().BusinessSystemID;
+					}
+				}
+			}
+			SAPEquote.Coo = globalequoteData.Coo;
+			this.SAPEquoteData.Create(SAPEquote);
+			//var GlobSupCode = this.MainRFQSupplier.Party.Customer.ObjectIdentifierMapping.GetFirst();
+			OldEquote.Product.content = globalequoteData.ProductID;
+			OldEquote.BaseQuantity.content = globalequoteData.Quantity.content;
+			OldEquote.Cost = globalequoteData.UnitPrice;
+			OldEquote.Supplier = this.Supplier;
+			OldEquote.SupplierName = this.SupplierName;
+			OldEquote.ValidityPeriod.StartTimePoint.Date = globalequoteData.StartDate;
+			OldEquote.ValidityPeriod.EndTimePoint.Date = globalequoteData.EndDate;
+			OldEquote.QuoteReference.content = globalequoteData.SupplierQuoteRef;
+			OldEquote.QuoteDate = globalequoteData.QuoteDate;
+			OldEquote.SupplierLeadTime = globalequoteData.LeadTimeDays;
+			OldEquote.tssOrderInformation = globalequoteData.AdditionalNotes;
+			OldEquote.SrID = globalequoteData.SrID;
+			OldEquote.PriceUnit = globalequoteData.PriceUnit;
+			if (!globalequoteData.SupplierERPID.IsInitial())
+			{
+				OldEquote.SupplierERPID = globalequoteData.SupplierERPID;
+			}
+			else
+			{
+				// We need to fetch ERP Id of the Supplier from mapping 
+				//OldEquote.SupplierERPID = "112233";
+				if (!this.Supplier.IsInitial())
+				{
+					var SupplierAcc = Customer.Retrieve(this.Supplier);
+					var ComSysQry = CommunicationSystem.QueryByElements;
+					var ComSysPrm = ComSysQry.CreateSelectionParams();
+					var ComSysRst;
+					//var sysid = rfq.; 
+
+					ComSysPrm.Clear();
+					ComSysPrm.Add(ComSysQry.ID.content, "I", "EQ", this.OOD_Routing.content);
+					ComSysRst = ComSysQry.Execute(ComSysPrm);
+					if (SupplierAcc.IsSet() && ComSysRst.Count() > 0)
+					{
+						if (SupplierAcc.ObjectIdentifierMapping.Count() > 0)
+						{
+							var SMADATA = SupplierAcc.ObjectIdentifierMapping.Where(n => n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content);
+						if(SMADATA.GetFirst().IsSet()){
+							if (SMADATA.GetFirst().RemoteObjectID.content != "")
+								{
+									OldEquote.SupplierERPID = SMADATA.GetFirst().RemoteObjectID.content;
+								}
+							}else{
+								OldEquote.SupplierERPID = this.Supplier;
+							}
+						}
+						//Check	//SupplierAcc.ObjectIdentifierMapping.Where(n=>n.RemoteBusinessSystemUUID.content == ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content).CommunicationSystemParticipatingBusinessSystem.GetFirst().BusinessSystemID;
+					}
+				}
+			}
+			if (!globalequoteData.Coo.IsInitial())
+			{
+				OldEquote.Coo = globalequoteData.Coo;
+			}
+			else
+			{
+				// We need to fetch Coo from supplier address
+				//OldEquote.Coo.content = "US";
+			}
+			this.EquoteData.Create(OldEquote);
+		}
+
+
+		foreach (var equoteHeader in this.EquoteData)
+		{
+			var QuantityBreak : elementsof RFQ.Item.QuantityBreaks;
+			
+			foreach (var item in this.Item.Where(n => n.ProductID.content == equoteHeader.Product.content || n.ItemIDCustom.content == equoteHeader.Product.content))
+			{
+				QuantityBreak.SrID = equoteHeader.SrID;
+				QuantityBreak.BaseQuantity = equoteHeader.BaseQuantity;
+				QuantityBreak.Catalogue = equoteHeader.Catalogue;
+				QuantityBreak.Cost = equoteHeader.Cost;
+				QuantityBreak.PriceUnit = equoteHeader.PriceUnit;
+				QuantityBreak.Product = equoteHeader.Product;
+				QuantityBreak.ProductCategoryDescription = equoteHeader.ProductCategoryDescription;
+				QuantityBreak.ProductCategoryID = equoteHeader.ProductCategoryID;
+				QuantityBreak.SupplierLeadTime = equoteHeader.SupplierLeadTime;
+				QuantityBreak.SupplierName = equoteHeader.SupplierName;
+				QuantityBreak.Supplier = equoteHeader.Supplier;
+				QuantityBreak.tssOrderInformation = equoteHeader.tssOrderInformation;
+				QuantityBreak.ValidityPeriod = equoteHeader.ValidityPeriod;
+				QuantityBreak.SupplierERPID = equoteHeader.SupplierERPID;
+				QuantityBreak.Coo = equoteHeader.Coo;
+				item.QuantityBreaks.Create(QuantityBreak);
+			}
+		}
+		this.uploadEquote = false;
+	}
+}
+
+// Use Document AI to read the Data
+if (ifUploadisValid && this.GloabalEquoteData.Count() == 0
+	&& this.Attachments.IsSet() && this.Attachments.DocumentList.Count() > 0
+	&& this.Item.Count() > 0)
+{
+
+	var HttpMethod = "POST";
+	var ScenarioName = "ZBI_Price_EWI_CS";
+	var ServiceName = "ZBI_Price_EWI";
+	var ContentType = "application/json";
+	var URLParameter : collectionof NameAndValue;
+	var HeaderParams : collectionof NameAndValue;
+	var headerParam : NameAndValue;
+	var URLParameterEntry : NameAndValue;
+	var FinalPayload : String;
+	var http;
+	var System;
+	var getBTE;
+
+	var getBTEs = this.Attachments.DocumentList.Where(n => n.TypeCode.content == "10006");
+	if (getBTEs.Count() > 0)
+	{
+		getBTE = getBTEs.GetFirst();
+	
+		//Prepare the Headers
+		if (Context.IsProductionTenant())
+		{
+			System = "PROD";
+			http = "http/prd/readdocAI";
+		}
+		else if (Context.IsPatchSolution())
+		{
+			System = "DEV";
+			http = "http/readdocAI";
+		}
+		else
+		{
+			System = "QUA";
+			http = "http/readdocAI";
+		}
+		var HttpResource = http;
+
+
+		headerParam.Name = "RFQUUID";
+		headerParam.Value = this.UUID.content.ToString();
+		HeaderParams.Add(headerParam);
+		headerParam.Clear();
+
+		headerParam.Name = "DOCUUID";
+		headerParam.Value = getBTE.UUID.content.ToString();
+		HeaderParams.Add(headerParam);
+		headerParam.Clear();
+
+		var item = this.Item.GetFirst();
+		var prodID = item.ProductID.content;
+
+		if (prodID == "CUSTOM_PROD" && !item.ItemIDCustom.IsInitial())
+			prodID = item.ItemIDCustom.content;
+
+		headerParam.Name = "PRODID";
+		headerParam.Value = prodID;
+		HeaderParams.Add(headerParam);
+		headerParam.Clear();
+
+		// Attachment is not persisted yet at this point, so DOCUUID cannot be resolved by CPI.
+		// Send the file content inline (Base64) within the payload instead.
+		var FileName = getBTE.Name;
+		var MimeType = getBTE.MIMECode;
+		var FileBase64 = "";
+		if (!getBTE.FileContent.BinaryObject.content.IsInitial())
+		{
+			FileBase64 = Library::Binary.ToBase64String(getBTE.FileContent.BinaryObject.content);
+		}
+
+		FinalPayload = "{"
+					 + "\"RFQUUID\":\"" + this.UUID.content.ToString() + "\","
+					 + "\"PRODID\":\"" + prodID + "\","
+					 + "\"FileName\":\"" + FileName + "\","
+					 + "\"MimeType\":\"" + MimeType + "\","
+					 + "\"FileContent\":\"" + FileBase64 + "\""
+					 + "}";
+
+		if (!FileBase64.IsInitial())
+		{
+		
+
+			var ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, 
+															   HttpResource, URLParameter, HeaderParams,
+															   ContentType, FinalPayload);
+			var test = ws_result.RequestURL;
+
+			if (ws_result.Code.StartsWith("2"))
+			{
+				raise Msg.Create("W", "EQuote records have been updated using AI, Kindly check the correctness.");
+			}
+		}
+		else
+		{
+			raise Msg.Create("W", "Attachment content could not be read, please save the RFQ and retry.");
+		}
+	}
+}

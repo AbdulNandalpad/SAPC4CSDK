@@ -1,0 +1,19 @@
+﻿import AP.Common.GDT as apCommonGDT;
+
+businessobject ZAutoAddInternalCampaign {
+
+        
+[AlternativeKey]		[Label("ID")]						element ZID:ID;
+						[Label("Tracked Products")] 		element ZPrdTracked: LANGUAGEINDEPENDENT_EXTENDED_Text;
+						[Label("Product owner")] 			element ZPrdowner: LANGUAGEINDEPENDENT_EXTENDED_Text;
+						[Label("Unique identifier desc")] 	element ZUidText: LANGUAGEINDEPENDENT_EXTENDED_Text;
+						[Label("Unique ID")] 				element ZUid: LANGUAGEINDEPENDENT_EXTENDED_Text;
+						[Label("Internal campaign ID")]		element ZICid:ID;
+						[Label("Internal campaign desc")] 	element ZICidText: LANGUAGEINDEPENDENT_EXTENDED_Text;
+						[Label("Date of launch")] 			element ZLaunchDate: Date;
+						[Label("Track Until date")] 		element ZTrackDate: Date;
+						[Label("Added to BI")] 				element ZBI: Indicator;
+						[Label("Notes")] 					element ZNotes: LANGUAGEINDEPENDENT_EXTENDED_Text;
+
+
+}

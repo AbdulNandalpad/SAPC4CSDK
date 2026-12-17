@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20200716" time="171724" uuid="2C2BCBE466F0450EAADE8D26D120217C" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="QUERY" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_TETSF357CD9D486BCFF8/ass:ROOT4F903855210031B0" type="BusinessObjectNode" d2p1:mdrsBinding="TextFragements.Root" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_TETSF357CD9D486BCFF8" dataSource="DS" d3p1:mdrsName="TextFragements.Root" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:structure name="Y1WQ4AMSY_TEOT2BBC6EABD62006C9" binding="ass:TEXTCOCTION69B15DF2F5B4537B" d3p1:mdrsName="TextCollection">
+        <sadl:attribute name="Y1WQ4AMSY_UUOTD46DCB2DFD7B695D" binding="UUID-CONTENT" d3p1:mdrsName="UUID/content" />
+        <sadl:attribute name="Y1WQ4AMSY_TEOT0E414C1F1EADD613" binding="TEXT_EXISTS_INDICATOR" d3p1:mdrsName="TextExistsIndicator" />
+        <sadl:structure name="Y1WQ4AMSY_TEOT39DAFB5AF131A704" binding="ass:TEXT" d3p1:mdrsName="Text">
+          <sadl:attribute name="Y1WQ4AMSY_TYOT129DB98759577F6D" binding="TYPE_CODE-CONTENT" d3p1:mdrsName="TypeCode/content" />
+          <sadl:attribute name="Y1WQ4AMSY_LAOTF80625402CF50EB4" binding="LANGUAGE_CODE" d3p1:mdrsName="LanguageCode" />
+          <sadl:attribute name="Y1WQ4AMSY_SYOT4EF986357D8E2A69" binding="SYSTEM_ADMINISTRATIVE_DATA-CREATION_DATE_TIME" d3p1:mdrsName="SystemAdministrativeData/CreationDateTime" />
+          <sadl:attribute name="Y1WQ4AMSY_SYOT9A218A8BE094F866" binding="SYSTEM_ADMINISTRATIVE_DATA-CREATION_IDENTITY_UUID-CONTENT" d3p1:mdrsName="SystemAdministrativeData/CreationIdentityUUID/content" />
+          <sadl:attribute name="Y1WQ4AMSY_SYOT3480D06E6A8D2B84" binding="SYSTEM_ADMINISTRATIVE_DATA-LAST_CHANGE_DATE_TIME" d3p1:mdrsName="SystemAdministrativeData/LastChangeDateTime" />
+          <sadl:attribute name="Y1WQ4AMSY_SYOT3E96FA0813492864" binding="SYSTEM_ADMINISTRATIVE_DATA-LAST_CHANGE_IDENTITY_UUID-CONTENT" d3p1:mdrsName="SystemAdministrativeData/LastChangeIdentityUUID/content" />
+          <sadl:structure name="Y1WQ4AMSY_TEOT819029D3F8301BEB" binding="ass:TEXT_CONTENT" d3p1:mdrsName="TextContent">
+            <sadl:attribute name="Y1WQ4AMSY_TEOT7778EF9793E06B5C" binding="TEXT-CONTENT" d3p1:mdrsName="Text/content" />
+            <sadl:attribute name="Y1WQ4AMSY_FOOT8A27D854BE5C9F7F" binding="FORMATTED_TEXT-CONTENT" d3p1:mdrsName="FormattedText/content" />
+          </sadl:structure>
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+  <sadl:query bo="Y1WQ4AMSY_TETSF357CD9D486BCFF8" name="QUERY_BY_ELEMENTS" node="TESTC351254E60066785" type="ESI_QUERY">
+    <sadl:inputStructure>
+      <sadl:inputParameter name="UUIDTROOT32C68E834C95FF2C-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_UUOTD46DCB2DFD7B695D" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="TEXTEXROOT7B659B5AE6A3E47F">
+        <sadl:attribute binding="Y1WQ4AMSY_TEOT0E414C1F1EADD613" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="TYPECOROOT84568B1E762A4421-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_TYOT129DB98759577F6D" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="LANGUAROOT39394E770BB5080A">
+        <sadl:attribute binding="Y1WQ4AMSY_LAOTF80625402CF50EB4" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="SYSTEMROOT2115D5711F3F44B1">
+        <sadl:attribute binding="Y1WQ4AMSY_SYOT4EF986357D8E2A69" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="SYSTEMROOT997A1BE9E16F5D7F-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_SYOT9A218A8BE094F866" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="SYSTEMROOT05B8DD696670F63E">
+        <sadl:attribute binding="Y1WQ4AMSY_SYOT3480D06E6A8D2B84" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="SYSTEMROOT1045D3E06F3F4D17-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_SYOT3E96FA0813492864" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="TEXTTROOTBA47635233349593-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_TEOT7778EF9793E06B5C" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="FORMATROOTCE4BCBBF42C26631-CONTENT">
+        <sadl:attribute binding="Y1WQ4AMSY_FOOT8A27D854BE5C9F7F" />
+      </sadl:inputParameter>
+    </sadl:inputStructure>
+    <sadl:outputStructure>
+      <sadl:attribute name="UUIDTROOT32C68E834C95FF2C-CONTENT" binding="Y1WQ4AMSY_UUOTD46DCB2DFD7B695D" />
+      <sadl:attribute name="TEXTEXROOT7B659B5AE6A3E47F" binding="Y1WQ4AMSY_TEOT0E414C1F1EADD613" />
+    </sadl:outputStructure>
+  </sadl:query>
+</sadl:definition>

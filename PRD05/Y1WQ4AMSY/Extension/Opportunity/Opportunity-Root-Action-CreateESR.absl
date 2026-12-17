@@ -1,0 +1,360 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Root
+		Action: CreateESR 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.ActivityManagement.Global; 
+var dateTime;
+//Drawing Creation Form 
+var items = this.Item;
+var ESRTmpl : elementsof ESR;
+var isESRValid = true;
+var BusSeg;
+var Continent;
+// Mandatory validation
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var LangCode = Context.GetCurrentUserLanguage();
+var Error = SeverityCode.CO_E;
+var Warning = SeverityCode.CO_W;
+var PrdIDD;
+var Message;
+var area = "OpportunityAndESRItems";
+var area1 = "OpportunityAndQuotationItems";
+
+//this.CreateEAR();
+var ConfigQry = CONFIG.QueryByElements;
+var ConfigPrm = ConfigQry.CreateSelectionParams();
+ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "ESR_PRODUCT_ID");
+var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+
+if (!ConfigRst.Count().IsInitial())
+{
+	PrdIDD = ConfigRst.GetFirst().VALUE;
+}
+
+//Temporary Error message to restrict US and Aerospace  to access drawing creation form
+if (this.ProspectParty.IsSet())
+{
+	var Account = this.ProspectParty;
+	if (Account.Customer.IsSet())
+	{
+		var Cust = Account.Customer;
+		if (Cust.CurrentCommon.IsSet())
+		{
+			BusSeg = Cust.CurrentCommon.BUS_SEG_CDE; 
+		}	
+
+		if (Account.AddressSnapshot.IsSet())
+		{
+			var addr = Account.AddressSnapshot;
+			if (addr.PostalAddress.GetFirst().IsSet())
+			{
+				var cntry = addr.PostalAddress.GetFirst().CountryCode;
+				if (!cntry.IsInitial())
+				{
+					var Cont = CONTINENT.QueryByElements;
+					var ContParam = Cont.CreateSelectionParams();
+					ContParam.Add(Cont.COUNTRY, "I", "EQ", cntry);
+					var ContResult = Cont.Execute(ContParam);
+					if (ContResult.GetFirst().IsSet())
+					{
+						var lv_continent = ContResult.TEXT.GetFirst().CONTINENT.content;
+						Continent = lv_continent;
+					}
+				}
+			}
+		}
+	
+	}
+}
+//Temporary Error message to restrict US and Aerospace  to access drawing creation form
+
+
+//Iterate the items to create ESR
+var ESRType;
+if (items.Count() > 0)
+{
+	foreach (var item in items.Where(n => n.RD_Service_Type.content != ""))
+	{
+
+		if (item.ItemProduct.IsSet())
+		{
+			ESRType = item.RD_Service_Type;
+			if (!ESRType.content.Matches("EAR"))
+			{
+				var SerType = item.RDSer.content;
+				item.Service_Type1.content = item.RDSer.content;
+				//var SerType = item.Service_Type1.content;
+
+				if (SerType.IsInitial())
+				{
+					params.Clear();
+					isESRValid = false;
+					params.Add(item.ID.RemoveLeadingZeros());
+					locMsg = LocalizedMessageUtils.getMessage(area, 3, LangCode, params, "Missing Service Type for the line item '&1'", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				}
+
+				else if (SerType == "001")
+				{
+					/*
+						//Temporary Error message to restrict US and Aerospace  to access drawing creation form
+						if (Continent.Contains("America"))//BusSeg.Matches("AER") || 
+						{
+							isESRValid = false;
+							params.Clear();
+							params.Add(item.ID.RemoveLeadingZeros());
+							raise Msg.Create("E", "Drawing Creation form is not available for the intended Business Unit, Please contact your C4C representative");
+						}
+						//Temporary Error message to restrict US and Aerospace  to access drawing creation form
+					*/
+					if (item.ItemProduct.ProductKey.ProductID.content != PrdIDD)
+					{
+						isESRValid = false;
+						params.Clear();
+						params.Add(item.ID.RemoveLeadingZeros());
+						locMsg = LocalizedMessageUtils.getMessage(area, 7, LangCode, params, "Drawing Creation forms can be started only for Custom Product,not for the Standard Product( For The Line Item &1)", Error);
+						raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+					}
+
+					var ESRItms = item.ESRItems.Where(n => n.Service_TYPE.content.Matches(SerType));
+					if (ESRItms.Count() > 0)
+					{
+						foreach (var itms in ESRItms)
+						{
+							if ((!itms.ESRStatus.content.Matches("06")) || (!itms.ESRStatus.content.Matches("07")) || (!itms.ESRStatus.content.Matches("09")))
+							{
+								var Esr = item.ESR_ID.RemoveLeadingZeros();
+								item.ESR_ID = Esr;
+								Message = "Drawing Form " + "" + Esr.content;
+								params.Clear();
+								isESRValid = false;
+								params.Add(Message);
+								params.Add(item.ID.RemoveLeadingZeros());
+								locMsg = LocalizedMessageUtils.getMessage(area, 2, LangCode, params, "TSR '&1' already exists for Item '&2'", Error);
+								raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+							}
+						}
+					}
+			
+				}
+			}
+			else if (ESRType.content.Matches("EAR"))
+			{
+				var SerType = item.RDSer;
+
+				if (SerType.IsInitial())
+				{
+					params.Clear();
+					isESRValid = false;
+					params.Add(item.ID.RemoveLeadingZeros());
+					locMsg = LocalizedMessageUtils.getMessage(area, 3, LangCode, params, "Missing EAR Service Type for the line item '&1'", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				}
+			}
+		}
+	}
+}
+//Create ESR with details provided
+if (isESRValid == true)
+{
+	var DocRefTmpl : elementsof Opportunity.BusinessTransactionDocumentReference;
+
+	foreach (var item in items.Where(n => n.RD_Service_Type.content != "" && !(n.RD_Service_Type.content.Matches("EAR"))))         //  n=>n.ESRFlag == true
+	{
+		//Opportunity Details
+		ESRTmpl.OpportunityID = this.ID.RemoveLeadingZeros();
+		ESRTmpl.OpptName = this.Name.content;
+		ESRTmpl.ItemID = item.ID;
+		//Opportunity Items
+		if (!item.ItemProduct.ProductKey.ProductID.content.IsInitial())
+		{
+			var PrdID = item.ItemProduct.ProductKey.ProductID;
+			ESRTmpl.PrdID = PrdID;
+
+			if (item.ItemProduct.MaterialV1.IsSet())
+			{
+				var PrdDes = item.Description.content;
+				ESRTmpl.ItemDescr.content = PrdDes;
+			}
+		}
+		//LifeTime Project
+		if (!item.ProductLifetimeCode.IsInitial())
+		{
+			var life = item.ProductLifetimeCode;
+			ESRTmpl.ProductLifetimeCode = life;
+		}
+		////Article Group
+		if (!item.ProductCategoryInternalID.IsInitial())
+		{ 
+			ESRTmpl.ProductCategoryInternalID = item.ProductCategoryInternalID;
+			ESRTmpl.ProductCategoryDescription = item.ProductCategoryDescription;
+		}
+		if (!item.MaterialType.IsInitial())
+		{
+			ESRTmpl.MaterialType = item.MaterialType;
+		}
+		if (!item.Mat_Code.IsInitial())
+		{
+			ESRTmpl.Mat_Code = item.Mat_Code;
+		}
+		if (!item.Thickness.IsInitial())
+		{
+			ESRTmpl.Thickness = item.Thickness;
+		}
+		if (!item.Length.IsInitial())
+		{
+			ESRTmpl.Length = item.Length;
+		}
+		if (!item.Width.IsInitial())
+		{
+			ESRTmpl.Width = item.Width;
+		}
+		if (!item.In_Diam.IsInitial())
+		{
+			ESRTmpl.In_Diam = item.In_Diam;
+		}
+		if (!item.Out_Diam.IsInitial())
+		{
+			ESRTmpl.Out_Diam = item.Out_Diam;
+		}
+		//Account
+		var Act = this.ProspectParty.PartyKey.PartyID.RemoveLeadingZeros();
+		ESRTmpl.Account = Act.content;
+		//ESR Service Type
+		ESRTmpl.ServiceType = item.Service_Type1;
+		//PlatForm
+		//ESRTmpl.Platform = this.Platform.GetDescription();
+
+		if (!this.Platform.IsInitial())
+		{
+			var Platforms = this.Platform;
+			var skeyy = ",";
+			var values = StringFunctions.ZSTRING_URL(Platforms, skeyy);
+			foreach (var pfm in values)
+			{
+				this.Platform = pfm;
+				ESRTmpl.Platform = ESRTmpl.Platform + this.Platform.GetDescription() + ";";
+			}
+			this.Platform = Platforms;
+		}
+		//Market Segment
+		var seg = this.MKT_SEG_CODE;
+		ESRTmpl.MarketSeg.content = seg;
+		var Cust = this.ProspectParty.Customer;
+		var CurCom = Cust.CurrentCommon;
+		//ESRTmpl.MktSegGrpCode = CurCom.MKT_SEG_GRP_CDE;
+		//Adjusting the Market Seg group code to SDK one - Have Key length Issues
+		if (CurCom.MKT_SEG_GRP_CDE.Contains("DU_"))
+			ESRTmpl.MktSegGrpCode = CurCom.MKT_SEG_GRP_CDE.Replace("DU_", "");
+		else if (CurCom.MKT_SEG_GRP_CDE.Contains("_"))
+			ESRTmpl.MktSegGrpCode = CurCom.MKT_SEG_GRP_CDE.Replace("_", "");
+		else
+			ESRTmpl.MktSegGrpCode = CurCom.MKT_SEG_GRP_CDE;
+		//Confidential
+		ESRTmpl.Confidential = this.ZConfidential;	
+		//ESR Description
+		var SerType = item.Service_Type1.GetDescription();
+		var PrdID = item.ItemProduct.ProductKey.ProductID.content;
+		var OppName = this.Name.content;
+				
+		// Create ESR Form
+		if (item.RD_Service_Type.content == "ESR")
+		{ 
+			var ESRID = NumberRange.DrawNumber("ESR"); 
+			if (item.Service_Type1.content == "001")
+			{
+				ESRTmpl.ID.content = "TDMD" + "-" + Context.GetCurrentUserDate().GetYear() + "-" + ESRID.ToString();
+			}
+			else if (item.Service_Type1.content == "002")
+			{
+				ESRTmpl.ID.content = "ETSM" + "-" + Context.GetCurrentUserDate().GetYear() + "-" + ESRID.ToString();
+			}
+			//ESRTmpl.ID.content = ESRID.ToString();
+			var ID = ESRTmpl.ID.content;
+			ESRTmpl.Name = ID + "-" + SerType + "-" + PrdID + "-" + OppName;
+			ESRTmpl.Clsfctn.content = "FEA";   // Remove when RDMS Go-Live
+		}
+		else
+		{
+			var RDMSID = NumberRange.DrawNumber("RDMS"); 
+			var SerTyp2 = item.RDSer.GetDescription();
+			ESRTmpl.ID.content = item.RDSer.content + "-" + Context.GetCurrentUserDate().GetYear() + "-" + RDMSID.ToString();
+			ESRTmpl.Name = ESRTmpl.ID.content + "-" + SerTyp2 + "-" + OppName;
+			ESRTmpl.DimOut.content = "1";
+			if (ESRType.content == "TTC")
+			{ 
+				ESRTmpl.DataEval = true; 
+			}
+
+			if (!ESRTmpl.Confidential)
+			{
+				ESRTmpl.ConfLevel.content = "001";
+			}
+
+			if (Continent.Contains("America"))
+			{
+				ESRTmpl.NewContinent.content = "03";//map with only america
+			}
+			else if (Continent.Contains("APAC"))
+			{
+				ESRTmpl.NewContinent.content = "02";
+			}
+			else if (Continent.Contains("Europe"))
+			{
+				ESRTmpl.NewContinent.content = "01";
+			}
+		}
+		ESRTmpl.ConsistencyFlag = true;
+		ESRTmpl.projtyp.content = "SVC";
+		var esr = ESR.Create(ESRTmpl); 
+		
+		if (esr.IsSet())
+		{
+			item.RD_Service_Type.Clear();
+			item.ESR_ID.content = ESRTmpl.ID.content;	
+
+			var ESRItem : elementsof item.ESRItems;
+			ESRItem.ESR_ID.content = ESRTmpl.ID.content;
+			ESRItem.ESR_Name = ESRTmpl.Name;
+			ESRItem.Service_TYPE.content = item.Service_Type1.content;
+			ESRItem.ESRStatus = esr.Status1;
+			item.ESRItems.Create(ESRItem);
+				
+			raise Msg.Create("S", SerType + " " + ESRTmpl.ID.content.RemoveLeadingZeros() + " created" + " for the line item " + item.ID.RemoveLeadingZeros());
+			this.ESRExist = true;
+			item.Service_TYPE.Clear();
+			item.Service_Type1.Clear();
+			item.ESRFlag = false;
+			item.RD_Service_Type.Clear();
+			item.RDSer.Clear();
+		}
+ 
+	}
+		
+	var EARItms = items.Where(n => n.RD_Service_Type.content != "" && n.RD_Service_Type.content.Matches("EAR"));
+	if (EARItms.Count() > 0)
+	{
+		//Trigger Action to Create EAR
+		this.CreateEAR();
+	}
+}
+ 
+
+//}Design Changed, Hence commented
+

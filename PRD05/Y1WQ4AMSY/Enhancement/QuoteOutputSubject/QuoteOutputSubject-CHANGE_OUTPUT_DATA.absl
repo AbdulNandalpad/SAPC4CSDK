@@ -1,0 +1,287 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Enhancement Option: CustomerQuoteOutput
+		Operation: CHANGE_OUTPUT_DATA
+
+		Script file signature
+		----------------------------
+		Parameter: InputData of type BadiCustomerQuoteOutputImport
+		Returns: BadiCustomerQuoteOutputChange
+
+	Note: 
+	  - To use code completion, press CTRL+J.
+*/
+import ABSL;
+import AP.CRM.Global;
+import AP.Common.GDT; 
+import AP.FO.BusinessPartner.Global;
+import AP.PlatinumEngineering;
+import AP.PDI.bo;
+import AP.PDI.Utilities;
+import AP.PC.IdentityManagement.Global;
+
+var result		: BadiCustomerQuoteOutputChange;
+var QuoteQry	= CustomerQuote.QueryByElements;
+var QuotePrm	= QuoteQry.CreateSelectionParams();
+var stringinquiry : LANGUAGEINDEPENDENT_LONG_Name;
+QuotePrm.Add(QuoteQry.ID.content, "I", "EQ", InputData.RootObjectNodeReference.FormattedID);
+var QuoteRst	= QuoteQry.Execute(QuotePrm);
+result.CustomerQuoteOutputData = InputData.CustomerQuoteOutputData;
+var message_quote;
+var message_cusRef;
+if (!QuoteRst.Count().IsInitial()) {
+		var QuoteSel	= QuoteRst.GetFirst();
+		var QuoteBO  = CustomerQuote.Retrieve(QuoteSel.ID);
+		var APP_AREA	= "QuoteOutputSubject";
+		var LANG_CODE	= QuoteSel.DocumentLanguageCode;
+		var locMsg		: elementsof BusinessObject::LocalizedMessage;
+		var params		: collectionof LANGUAGEINDEPENDENT_LONG_Description;
+		var defaultMsg	= "Quote number &1, your inquiry &2";
+
+		defaultMsg = result.CustomerQuoteOutputData.EmailSubjectText;
+		/* Creating Quote Subject */
+		var sellername; // Fetch Seller Name
+		APP_AREA = "QuoteOutputSubject_Quote";
+		var parameters : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+		parameters.Add(QuoteSel.ID.content.RemoveLeadingZeros());
+		message_quote = LocalizedMessageUtils.getMessage(APP_AREA,1,LANG_CODE,parameters,"","S");
+		parameters.Clear();
+		if(!QuoteSel.PDI_CusRef.IsInitial()){
+		parameters.Add(QuoteSel.PDI_CusRef);
+		APP_AREA = "QuoteOutputSubject_CusRef";
+		message_cusRef = LocalizedMessageUtils.getMessage(APP_AREA,1,LANG_CODE,parameters,"","S");
+	}
+	if(!QuoteSel.PDI_CusRef.IsInitial() &&  !message_cusRef.MsgText.IsInitial()){
+		if(!message_quote.MsgText.IsInitial()){ result.CustomerQuoteOutputData.EmailSubjectText = message_quote.MsgText + ", " + message_cusRef.MsgText; } else {result.CustomerQuoteOutputData.EmailSubjectText = defaultMsg;}
+	}
+	else{
+		if(!message_quote.MsgText.IsInitial()){ result.CustomerQuoteOutputData.EmailSubjectText = message_quote.MsgText; } else {result.CustomerQuoteOutputData.EmailSubjectText = defaultMsg;}
+	}
+	result.CustomerQuoteOutputData.SellerParty.FormAddress.FormattedName = QuoteBO.ZSellerName_PDI;
+
+	
+
+
+	// **** Dev : Dhruvin.Mehta , JIRA : 2139 **** Genereic Saluation in Email Body//
+
+	var gen_salutation_f = LocalizedMessageUtils.readMessageFromDatabase("QuoteOutputGreeting_F", 1,LANG_CODE);
+	var gen_salutation_m = LocalizedMessageUtils.readMessageFromDatabase("QuoteOutputGreeting_M", 1,LANG_CODE);
+	var dam = LocalizedMessageUtils.readMessageFromDatabase("QuoteOutputGreeting", 1,LANG_CODE);
+	var herr = LocalizedMessageUtils.readMessageFromDatabase("QuoteOutputGreeting", 2,LANG_CODE);
+
+
+
+	if( InputData.CustomerQuoteOutputData.BuyerParty.ContactPerson.IsInitial() )
+	{
+		APP_AREA = "QuoteOutputGreeting";
+		locMsg = LocalizedMessageUtils.readMessageFromDatabase(APP_AREA, 1,LANG_CODE);
+		result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.GivenName =	locMsg.MsgText;          // For Templates other than German ( Sir or Madam, )         
+		if(LANG_CODE.ToString() == "DE" || LANG_CODE.ToString() == "FR")
+		{
+			
+			result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.CareOfName  = gen_salutation_f.MsgText; // Sehr geehrte	,  		
+			result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FormOfAddressName = dam.MsgText; //Damen      "Madame"
+			result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FamilyName = herr.MsgText; // und Herren,	 ",Monsieur"
+		}
+
+	}
+	else{
+		var query = BusinessPartner.QueryByIdentification;
+		var selectionParams = query.CreateSelectionParams();
+		var contactid = InputData.CustomerQuoteOutputData.BuyerParty.ContactPerson.InternalID.content;
+		selectionParams.Add(query.InternalID, "I", "EQ", contactid);
+		var resultData = query.ExecuteDataOnly(selectionParams);
+		var contact = resultData.GetFirst();
+		//Fetch weather the contact person is male or female
+		var contactBO = BusinessPartner.Retrieve(contact.UUID);
+		result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.FormattedName = InputData.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.FormattedName;
+		if(LANG_CODE.ToString() == "DE"){
+			//	if(InputData.FormTemplateCountryCode == "DE" || InputData.FormTemplateCountryCode == "AT" ){
+				if ( contactBO.IsSet()){
+					var gender = contactBO.CurrentCommon.Person.GenderCode;
+					switch (gender) {
+					case "1"{  
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.CareOfName  = gen_salutation_m.MsgText; // Sehr geehrter , Cher 
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FormOfAddressName = InputData.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FormOfAddressName; 
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FamilyName = InputData.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FamilyName.Concatenate(",");
+							}
+					case "2"{ 
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.CareOfName  = gen_salutation_f.MsgText; 
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FormOfAddressName = InputData.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FormOfAddressName; 
+							    result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FamilyName = InputData.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FamilyName.Concatenate(",");
+							}
+					default{
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.CareOfName  = gen_salutation_f.MsgText;// Sehr geehrte
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FormOfAddressName = dam.MsgText; //Damen
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FamilyName = herr.MsgText; // und Herren,
+						}	
+					}
+				}
+				else{
+								
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.CareOfName  = gen_salutation_f.MsgText;// Sehr geehrte
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FormOfAddressName = dam.MsgText; //Damen
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FamilyName = herr.MsgText; // und Herren,
+				}			
+		//	  }
+			}
+			if(LANG_CODE.ToString() == "FR")
+			{
+				if ( contactBO.IsSet()){
+				var gender = contactBO.CurrentCommon.Person.GenderCode;
+				switch (gender) {
+					case "1"{  
+								
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FormOfAddressName = "Cher";
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FamilyName = "Monsieur";
+							}
+					case "2"{ 
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FormOfAddressName = "Chère"; 
+							    result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FamilyName = dam.MsgText;
+							}
+					default{
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FormOfAddressName = dam.MsgText; // "Madame"
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FamilyName = herr.MsgText; //  ",Monsieur"	
+						}	
+				   }
+				}
+			}
+		if(LANG_CODE.ToString() == "EN"){
+			if(InputData.FormTemplateCountryCode == "CZ"){
+			if ( contactBO.IsSet()){
+				var gender = contactBO.CurrentCommon.Person.GenderCode;
+				switch (gender) {
+					case "1"{  
+							}
+					case "2"{ 
+							}
+					default{
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FormOfAddressName = "Sir"; // "Madame"
+								result.CustomerQuoteOutputData.BuyerParty.ContactPerson.FormAddress.PersonName.FamilyName = "Or Madam"; //  ",Monsieur"	
+						}	
+				   }
+				}
+			  }
+			}
+		}
+var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+// We dont need to run through the Code if mass updating the RFQs
+if (Ident.ID.content == "Dhruvin.Mehta" || Ident.ID.content == "DHRUVIN.MEHTA" )
+{
+		var http;
+		var Body;
+		Body = "{\"accountID\":\"" + result.CustomerQuoteOutputData.BuyerParty.InternalID.content.RemoveLeadingZeros() + "\"}";
+		http = "http/GetAccountInternationalVersion";
+		var ScenarioName = "ZBI_Price_EWI_CS";
+		var ServiceName = "ZBI_Price_EWI";
+		var HttpMethod = "GET";
+		var HttpResource = http;
+		var ContentType = "";
+		var HeaderParameter : collectionof NameAndValue;  
+		var headpar : NameAndValue;
+		var URLParameter : collectionof NameAndValue;
+		if(LANG_CODE.ToString() == "BG")
+		{
+			var ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+			if (ws_result.Code.Contains("200"))
+			{
+					var keysInside : collectionof LANGUAGEINDEPENDENT_Text;
+					var keyInside;
+					keyInside = "CorporateAccountInternationalVersion.Name";
+					keysInside.Add(keyInside);
+					keyInside = "CorporateAccountInternationalVersion.Street";
+					keysInside.Add(keyInside);
+					keyInside = "CorporateAccountInternationalVersion.HouseNumber";
+					keysInside.Add(keyInside);
+					keyInside = "CorporateAccountInternationalVersion.StreetPostalCode";
+					keysInside.Add(keyInside);
+					keyInside = "CorporateAccountInternationalVersion.City";
+					keysInside.Add(keyInside);
+					var JsonResultInside : JsonResult;
+					JsonResultInside = Json.ParseKeyValues(keysInside, ws_result.Content);
+					foreach (var JsonResultIn in JsonResultInside.KeyValue)
+					{
+						if (JsonResultIn.Key == "CorporateAccountInternationalVersion.Name")
+						{
+							result.CustomerQuoteOutputData.BuyerParty.FormAddress.FirstPostalRegulationsCompliantAddressLine.Description = JsonResultIn.Value;
+						}
+						if (JsonResultIn.Key == "CorporateAccountInternationalVersion.Street")
+						{
+							result.CustomerQuoteOutputData.BuyerParty.FormAddress.StreetName = JsonResultIn.Value;
+						}
+						if (JsonResultIn.Key == "CorporateAccountInternationalVersion.StreetPostalCode")
+						{
+							result.CustomerQuoteOutputData.BuyerParty.FormAddress.StreetPostalCode = JsonResultIn.Value;
+						}
+						if (JsonResultIn.Key == "CorporateAccountInternationalVersion.City")
+						{
+							result.CustomerQuoteOutputData.BuyerParty.FormAddress.CityName = JsonResultIn.Value;
+						}
+					}
+			/* Check Ship To */
+				if( result.CustomerQuoteOutputData.BuyerParty.InternalID.content.RemoveLeadingZeros() == result.CustomerQuoteOutputData.ProductRecipientParty.InternalID.content.RemoveLeadingZeros())
+				{
+					result.CustomerQuoteOutputData.ProductRecipientParty.FormAddress.FirstPostalRegulationsCompliantAddressLine.Description = result.CustomerQuoteOutputData.BuyerParty.FormAddress.FirstPostalRegulationsCompliantAddressLine.Description;
+					result.CustomerQuoteOutputData.ProductRecipientParty.FormAddress.StreetName = result.CustomerQuoteOutputData.BuyerParty.FormAddress.StreetName;
+					result.CustomerQuoteOutputData.ProductRecipientParty.FormAddress.StreetPostalCode = result.CustomerQuoteOutputData.BuyerParty.FormAddress.StreetPostalCode;
+					result.CustomerQuoteOutputData.ProductRecipientParty.FormAddress.CityName = result.CustomerQuoteOutputData.BuyerParty.FormAddress.CityName;
+				}
+				else{
+					Body.Clear();
+					Body = "{\"accountID\":\"" + result.CustomerQuoteOutputData.ProductRecipientParty.InternalID.content.RemoveLeadingZeros() + "\"}";
+					ws_result.Clear();
+					ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+					if (ws_result.Code.Contains("200"))
+					{
+
+						keyInside.Clear();
+						keysInside.Clear();
+						keyInside = "CorporateAccountInternationalVersion.Name";
+						keysInside.Add(keyInside);
+						keyInside = "CorporateAccountInternationalVersion.Street";
+						keysInside.Add(keyInside);
+						keyInside = "CorporateAccountInternationalVersion.HouseNumber";
+						keysInside.Add(keyInside);
+						keyInside = "CorporateAccountInternationalVersion.StreetPostalCode";
+						keysInside.Add(keyInside);
+						keyInside = "CorporateAccountInternationalVersion.City";
+						keysInside.Add(keyInside);
+						JsonResultInside.Clear();
+						JsonResultInside = Json.ParseKeyValues(keysInside, ws_result.Content);
+						foreach (var JsonResultIn in JsonResultInside.KeyValue)
+						{
+							if (JsonResultIn.Key == "CorporateAccountInternationalVersion.Name")
+							{
+								result.CustomerQuoteOutputData.ProductRecipientParty.FormAddress.FirstPostalRegulationsCompliantAddressLine.Description = JsonResultIn.Value;
+							}
+							if (JsonResultIn.Key == "CorporateAccountInternationalVersion.Street")
+							{
+								result.CustomerQuoteOutputData.ProductRecipientParty.FormAddress.StreetName = JsonResultIn.Value;
+							}
+							if (JsonResultIn.Key == "CorporateAccountInternationalVersion.StreetPostalCode")
+							{
+								result.CustomerQuoteOutputData.ProductRecipientParty.FormAddress.StreetPostalCode = JsonResultIn.Value;
+							}
+							if (JsonResultIn.Key == "CorporateAccountInternationalVersion.City")
+							{
+								result.CustomerQuoteOutputData.ProductRecipientParty.FormAddress.CityName = JsonResultIn.Value;
+							}
+						 }
+					}
+				}
+			}
+		}
+	}	
+}
+
+
+
+if ( !InputData.CustomerQuoteOutputData.EmployeeResponsibleParty.FormAddress.FormattedConventionalPhoneNumberDescription.IsInitial())
+{ result.CustomerQuoteOutputData.EmployeeResponsibleParty.FormAddress.FormattedConventionalPhoneNumberDescription = InputData.CustomerQuoteOutputData.EmployeeResponsibleParty.FormAddress.FormattedConventionalPhoneNumberDescription; }
+else{
+	result.CustomerQuoteOutputData.EmployeeResponsibleParty.FormAddress.FormattedConventionalPhoneNumberDescription = InputData.CustomerQuoteOutputData.SellerParty.FormAddress.FormattedConventionalPhoneNumberDescription;
+}
+// **** Dev : Dhruvin.Mehta , JIRA : 2139 ****/
+
+
+return result;

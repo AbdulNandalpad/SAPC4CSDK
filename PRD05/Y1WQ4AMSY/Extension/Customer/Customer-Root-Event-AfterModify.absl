@@ -1,0 +1,159 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Customer
+		Node: Root
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.CRM.Global as CRM;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.Common.GDT;
+
+
+/// 
+
+/*
+var dt = this.PartialSystemAdministrativeData;
+var Terr = this.CurrentCommon.SALESTERRITORYDETCODE;
+//if (dt.CreationDateTime == dt.LastChangeDateTime)
+//{
+
+var query = ZTerritotySalesOrg.QueryByElements;
+var selectionParams = query.CreateSelectionParams();
+selectionParams.Add(query.ZTerrName, "I", "EQ", Terr);
+var result = query.Execute(selectionParams);
+result = query.Execute(selectionParams);
+if (result.GetFirst().IsSet())
+{
+	this.CurrentCommon.SalesOrganisationID = result.GetFirst().ZSalesOrgID;
+}
+
+//}
+*/
+
+/*
+
+// Default the Currency of an Account based on the logged in User.
+if(!this.SalesArrangement.GetFirst().IsSet())
+{
+	//Get the Current Logged in User
+	var IdentityUUID	= Context.GetCurrentIdentityUUID();
+	var Identity1		= Identity.Retrieve(  IdentityUUID );
+	var bpuuid          = Identity1.BusinessPartnerUUID;
+	var CurrentEmployee = Employee.Retrieve(bpuuid);
+		var OrgUnit			= CurrentEmployee.CurrentOrganisationalUnitAssignment.GetFirst();
+//Fetch the or unit details of logged in user
+				if (OrgUnit.IsSet())
+				{
+						var OrgUnitNode   = OrgUnit.ToParent;
+						if(OrgUnitNode.IsSet())
+						{			
+							if(OrgUnitNode.CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+							{
+								OrgID = OrgUnitNode.ID;
+								SalesOrg = OrgUnitNode.ParentOrganisationalUnit;
+					
+
+							}
+							else
+							{
+								var parent1 = OrgUnitNode.ParentOrganisationalUnit;
+								if(parent1.GetFirst().IsSet())
+								{
+								if(parent1.GetFirst().CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+								{
+									OrgID    = parent1.GetFirst().ID;
+									SalesOrg = parent1.ParentOrganisationalUnit;
+								}
+                            }
+						
+					}			
+				//EmpSales.SalesOrganisationV1.
+				/*var DistChannel   = EmpSales.DistributionChannelCode.content;
+				var Division	  = EmpSales.DivisionCode.content;
+				var SalesOrdUUID  = EmpSales.SalesOrganisationUUID;
+				var ParentOrgUnit = OrgUnitNode.ParentOrganisationalUnitAssignment.GetFirst();
+
+					if(!this.SalesArrangement.GetFirst().IsSet())
+					{
+					var sa: elementsof SalesArrangement;
+					sa.CustomerUUID = th.is.UUID;
+					sa.SalesOrganisationUUID = SalesOrdUUID;
+
+						if(!DistChannel.IsInitial())
+						{
+						sa.DistributionChannelCode.content = DistChannel;
+						}
+						if(!Division.IsInitial())
+						{
+						sa.DivisionCode.content = Division;
+						}
+//Create and assign the sales Org to customer	 
+     var testInstance = this.SalesArrangement..Create(sa);
+	 }*/
+if (this.CustomerRole.RoleCode.content == "BUP002")
+{
+	if (this.SalesArrangement.Count() > 0)
+	{
+		if (this.SalesArrangement.GetFirst().IsSet())
+		{
+			this.SalesArrangement.GetFirst().DistributionChannelCode.content = "01";
+		}
+	}
+}
+
+
+//Clear Conglomerate account upon clearing of Conglomerate code
+
+if (this.CurrentCommon.CONGLOCODE.IsInitial())
+{
+	this.BupaUiTransformation.ParentAccount.ParentAccountUUID.Clear();
+	this.CurrentCommon.ConglomerateClass.Clear();
+	this.CurrentCommon.ConglomerateGroup.Clear();
+}
+
+//if (!this.CurrentCommon.CONGLOCODE.IsInitial() && this.BupaUiTransformation.ParentAccount.ParentAccountUUID.IsInitial() && this.CustomerRole.RoleCode.content != "ZHIER")
+if (!this.CurrentCommon.CONGLOCODE.IsInitial() && this.CustomerRole.RoleCode.content != "ZHIER")
+{
+	var cong = this.CurrentCommon.CONGLOCODE;
+	var lv_concate = cong + "_CGL";
+
+	//var query = Customer.QueryByIdentification;
+	var resultData;
+	//// 2. Selection
+	//var selectionParams = query.CreateSelectionParams();
+	//selectionParams.Add(query.InternalID, "I", "EQ", lv_concate);
+	//// Result
+	//resultData = query.Execute(selectionParams).GetFirst();
+
+	var querystatus = Customer.QueryByBusinessObjectCustomer;
+	var resultDatastatus;
+	// 2. Selection
+	var selectionParamsstatus = querystatus.CreateSelectionParams();
+	selectionParamsstatus.Add(querystatus.InternalID, "I", "EQ", lv_concate);
+	selectionParamsstatus.Add(querystatus.LifeCycleStatusCode, "I", "EQ", "2");
+	// Result
+	resultDatastatus = querystatus.Execute(selectionParamsstatus).GetFirst();
+	
+	if (resultDatastatus.IsSet())
+	{
+				
+		this.BupaUiTransformation.ParentAccount.ParentAccountUUID.content = resultDatastatus.UUID.content;
+
+	}
+}
+if (this.ABCClassifications.IsSet())
+{
+	this.CurrentCommon.Zabc_classfication_mkting = this.ABCClassifications.CustomerABCClassificationCode.content;
+}
+

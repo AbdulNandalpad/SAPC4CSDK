@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UXComponent xmlns:base="http://www.sap.com/a1s/cd/oberon/base-1.0" xmlns:uxv="http://www.sap.com/a1s/cd/oberon/uxview-1.0" xmlns:uxc="http://www.sap.com/a1s/cd/oberon/uxcontroller-1.0" id="${9130xnIMIqkaxub7ntdAT0}" name="/Y1WQ4AMSY_MAIN/TPOMashupPortBinding.PB" componentType="mashupRegistry" AuthorizationClassificationCode="ReuseComponent" helpId="0909e910-e66a-4d51-999e-6105e9578cf0" designtimeVersion="25.0.555.1045" modelVersion="1.0" xmlns="http://www.sap.com/a1s/cd/oberon/uxcomponent-1.0">
+ <uxc:Interface id="4uty4IiuK4IYu$xfRs9veW"/>
+ <uxc:Implementation id="oMyzuNwJ7aU_bsHk$XYSXG">
+  <uxc:DataModel id="PDbhTPamhaM59g42waH8wm" name="">
+   <base:PropertyBag id="lbX7a5lTAaAaosE4TIzbSG">
+    <base:Property id="zk3tyT2yB4E_xP3wFtuJW0" name="USERCHANGEDNAME" value="True"/>
+    <base:Property id="HTmjaMTrq4M2ywJUBQ6E00" name="BINDINGSTATUS" value="ToBind"/>
+   </base:PropertyBag>
+   <uxc:DataField id="HweKXx3aHa_BGBGSeveJiW" name="@ErrorOccured" type="boolean">
+    <base:PropertyBag id="lgekYRBSoqkeXF5IyRfrZ0">
+     <base:Property id="j1pG63BdcK_yEfpdTEbU1W" name="BINDINGSTATUS" value="Internal"/>
+     <base:Property id="1Od_7r1ZuaItTYSHj3rB8G" name="USERCHANGEDNAME" value="True"/>
+    </base:PropertyBag>
+   </uxc:DataField>
+   <uxc:DataField id="GJrbrdAt4aYMYL6eNd6tV0" name="@TransitionErrorOccurred" type="string">
+    <base:PropertyBag id="tPkNep5$LK_rb8Ft7_vaP0">
+     <base:Property id="pNNVTlyEnq6486KJTdA6Sm" name="BINDINGSTATUS" value="Internal"/>
+     <base:Property id="nbBKpR7Ei4cSv0muVw3xRW" name="USERCHANGEDNAME" value="True"/>
+    </base:PropertyBag>
+   </uxc:DataField>
+   <uxc:Structure id="uh9_OnnjQKMLNR1ZpW4pDW" name="$System">
+    <base:PropertyBag id="5nmrjPcXTK_T4lF8mjjUfW">
+     <base:Property id="epT8O2Rjiq_Trx8uk76bIm" name="BINDINGSTATUS" value="Internal"/>
+     <base:Property id="cQfzi$xB5K6zgOI0BHHgb0" name="USERCHANGEDNAME" value="True"/>
+    </base:PropertyBag>
+    <uxc:DataField id="b2_ehQT8K4AlWaDxtJjMwG" name="SessionUrl" type="string">
+     <base:PropertyBag id="_BwuX9vt6K23_wlJTj8swG">
+      <base:Property id="UIOrPAHOUaQD8CVIZ2fpwm" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="ijdFmV6B_KkZXg_6RI$YcW" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="CbQu14An6KcmqVDE1T1zuW" name="MessageMappingContext" type="string">
+     <base:PropertyBag id="Kd7r5AHoAawBubf0MlLHxW">
+      <base:Property id="TAjPhbdmrqohoYD2A6IBt0" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="BxKvjYyovaMJtlqp9KFA8G" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="AHHUzbCmdacOJ5f2H$OTTG" name="OnDemand" type="boolean">
+     <base:PropertyBag id="mf5$n$1C9aATFg489TtkV0">
+      <base:Property id="wH2gsmC03qI6USSBH9d$zm" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="eN_1g$Ck2qcSZVFOczAXc0" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="w9dFZyLdRqQS0tICr9rVFG" name="Saved" type="boolean">
+     <base:PropertyBag id="cIzY$7ogJ4onHt4a_MJRtW">
+      <base:Property id="ljyMgiSqO4_rUF2t$PjGGG" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="XVGTiz8ZLqk7J0t5u43e80" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="EofXVzlQm4ghpoJEkq2JtG" name="IsPersistent" type="boolean">
+     <base:PropertyBag id="sF906mVQQqMvOavUpVFdvG">
+      <base:Property id="SOuGTJJEYaUQop98SyyFvG" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="TCEXX3pnlaEDrSJBRjfkY0" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="Ek7U$Zlgp4w90leLv$f2wW" name="IsOnlineMode" type="boolean" initialValue="True">
+     <base:PropertyBag id="dkjA1bJnyKEjHySbQ486f0">
+      <base:Property id="Ael$IQ6oWaAtEfNof8tn1W" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="fHiIFnBo_4Aaw8qyQBaQfG" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="v$LMtbLRhqAmP2zyAYpje0" name="IsOfflineMode" type="boolean" initialValue="False">
+     <base:PropertyBag id="mYjcQbTCAa_YhUnsKKAzrW">
+      <base:Property id="S9C_JPSbDa2gzj65j8U_IG" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="XCclaRGDGKQXbWATtq3Drm" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="9gi68A$FiKEb4CCEM63tsG" name="DeviceType" type="string">
+     <base:PropertyBag id="5IW43o$8wqcxXImUfD38aW">
+      <base:Property id="aG_P7KV$tqg$bqMxVQX$fG" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="u0EnbnmeJqAVvVrBykZHCm" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+   </uxc:Structure>
+   <uxc:Structure id="ST8N0kXX_qoqlUNPHKpC7G" name="UIState">
+    <base:PropertyBag id="78vL$qDyD4gp5VHRWTcpbW">
+     <base:Property id="PbPsKuiuYqcpV0xdTQQ0l0" name="BINDINGSTATUS" value="ToBind"/>
+     <base:Property id="4YgQSxp_2qskwJ$P1_A2PG" name="USERCHANGEDNAME" value="True"/>
+    </base:PropertyBag>
+   </uxc:Structure>
+  </uxc:DataModel>
+  <uxc:MashupModel id="2v0cay_lpa2aIAv04IHYiG">
+   <MashupRegistry id="oS7xo_9LrqMtFZrRaPTZZG" xmlns="http://www.sap.com/a1s/cd/oberon/uxmashup-1.0">
+    <MashupCategories id="I8D8I9mtsaozSzIT$9grCG">
+     <MashupCategory id="" name="/Y1WQ4AMSY_MAIN/TPOMashupPortBinding.PB" inPortTypePackage="/Y1WQ4AMSY_MAIN/SRC/Extension/Opportunity/TPOMashupTPO.PTP.uicomponent" inPortTypeReference="PortType" outPortTypePackage="" outPortTypeReference="" semanticCategory="ApplicationIntegration">
+      <DisplayName id="" textPoolId="displayName" fallbackValue="" fallbackValueType="string"/>
+      <Description id="" textPoolId="description" fallbackValue="" fallbackValueType="string"/>
+     </MashupCategory>
+    </MashupCategories>
+   </MashupRegistry>
+  </uxc:MashupModel>
+  <uxc:ModelChanges/>
+ </uxc:Implementation>
+ <uxc:Prerequisites/>
+ <uxc:TechnicalConflicts/>
+ <uxc:SoDConflicts/>
+ <TextPool>
+  <base:TextBlock language="EN" masterLanguage="true" currentLanguage="true">
+   <base:TextPoolEntry id="text" textUuid="displayName" text="/Y1WQ4AMSY_MAIN/TPOMashupPortBinding" textCategory="XTIT"/>
+   <base:TextPoolEntry id="text" textUuid="description" text="Port Binding for HTML Mashup" textCategory="YTXT"/>
+  </base:TextBlock>
+ </TextPool>
+</UXComponent>

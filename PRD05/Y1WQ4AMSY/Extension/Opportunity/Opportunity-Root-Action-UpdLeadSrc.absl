@@ -1,0 +1,38 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Root
+		Action: UpdLeadSrc 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+//Map the Source Field From Lead to an Opportunity
+if (this.BusinessTransactionDocumentReference.GetFirst().IsSet())
+{
+	//Fetch the Lead business doc flow 
+	var BusDoc = this.BusinessTransactionDocumentReference.Where(n => n.BusinessTransactionDocumentReference.TypeCode == "64");
+	//&& n.BusinessTransactionDocumentRelationshipRoleCode == "1" //1=Predecessor and 64 = Lead
+
+	var Lead = BusDoc.Lead;
+	//Fetch the Lead Source and Map it to source field of an opportunity
+	if (Lead.GetFirst().IsSet())
+	{
+		//use the Indicator Z_K_LEADCONVERSION to Make the Channel Field Read-Only , for the converted Opportunities 
+		this.Z_K_LEADCONVERSION =  true;
+
+		var Source = Lead.GetFirst().OriginTypeCode.content;
+		if (Source != "Z28")
+		{ // We dont want source Speci. mail
+			this.OriginTypeCode.content = Source;
+			
+			this.LeadSrc = true;
+		}
+	}
+}

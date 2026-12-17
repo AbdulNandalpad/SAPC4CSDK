@@ -1,0 +1,68 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.PDI.bo;
+
+businessobject EAR_Routing {
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+
+		[AlternativeKey]			[Label("ID")]						element ZID			 :BusinessTransactionDocumentID;	
+									[Label("Material Family-OBS")]		element ZMatFam		 :MATFAMILYCode;	
+									[Label("Enquiry")]					element ZEnquiry	 :ENQUIRYCode;	
+									[Label("Material Family")]			element ZMaterFam	 :MATERFAMCode;
+
+									[Label("Operator CP MT")]			element Zopcp		 :CompareOperatorCode;
+									[Label("Material Type-OBS")]		element ZMaterialType:MATERIALTYPECode;	
+									[Label("Material Type UI")]			element ZMatType	 :String;	
+									[Label("Material Type SDK")]		element ZMat_SDK	 :String;	
+									//[Label("Material Type Lang")]		element ZMatTypet	 :LANGUAGEINDEPENDENT_EXTENDED_Name;	
+
+									[Label("Continent-Obs")]			element ZContinent   :SMCCONTINENTCode;	
+									[Label("Confidential")]		        element ZConf	     :Indicator;
+									[Label("Business Segment")]			element ZBusSeg      :BUSINESSSEGMENTCode;	
+
+									[Label("Operator CP PC")]			element ZOPPC		 :CompareOperatorCode;
+									[Label("Product Category-OBS")]		element ZPrdCat		 :PRODCATCode;	
+									[Label("Product Category")]			element ZPrdCatgry	 :String;
+
+									[Label("Operator CP MS")]			element ZOPMS		 :CompareOperatorCode;
+									[Label("Market Segment-OBS")]		element ZMarkSeg	 :MARKSEGCode;	
+									[Label("Market Segment")]			element ZMarkSegmnt	 :String;
+
+									[Label("Operator CP PM")]			element ZOPPM		 :CompareOperatorCode;
+									[Label("Product Main Code-OBS")]	element ZPrdMain	 :PRODMAINCode;
+									[Label("Product Main Code")]		element ZPrdMainCode :String;
+
+									[Label("Plant ID")]					element ZPlantID	 :ID;
+									[Label("Plant Name")]				element ZPlantName	 :LANGUAGEINDEPENDENT_EXTENDED_Name;
+									[Label("Non-Confidential Email")]	element ZEmail	     :String;
+									[Label("Confidential Email")]		element ZConfEmail	 :String;
+									[Label("Confidential Owner")]		element ZConfOwner	   : BusinessPartnerInternalID;
+									[Label("Non-Confidential Owner")]	element ZNonConfOwner  : BusinessPartnerInternalID;
+									[Label("Region")]				    element ZRegion      :EARREGIONCode;	
+									[Label("Application Code-OBS")]     element AppCode		 :FEAPLICATIONCode;
+									[Label("Application Code")]         element AppCodeQuery :String;
+									[Label("Enquiry Query")]			element EnquiryQuery :String;
+									[Label("Additional Non-Confidential Email")]	element ZAddNConfEmail	     :String;
+									[Label("Additional Confidential Email")]		element ZAddConfEmail		 :String;
+									[Label("Additional Confidential Owner")]		element ZAddConfOwner	     : BusinessPartnerInternalID;
+									[Label("Additional Confidential Owners")]		element ZAddConfs	         : String;
+									[Label("Additional Non-Confidential Owner")]	element ZAddNConfOwner       : BusinessPartnerInternalID;
+									[Label("Exclude Product Category")]             element ZExcl_PrdCatgry      : String;
+									//[Label("Deigner Team")]		element ZPrdMain	 :PRODMAINCode;
+										
+
+		//Confidential
+//Email
+//Deigner Team
+
+
+}

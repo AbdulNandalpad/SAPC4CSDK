@@ -1,0 +1,50 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: CreateRFQ 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.CRM.Global;
+
+
+var OpptyID = this.OpportunityID;
+var Oppt = Opportunity.Retrieve(OpptyID);
+
+if (Oppt.IsSet())
+{
+	var Item = Oppt.Item.Where(i => i.ID == this.ItemID);
+	var error = false;
+	if (Item.Count() > 0)
+	{
+		var slctdItm = Item.GetFirst();
+		if (this.ProductCategoryInternalID.IsInitial() && slctdItm.ProductCategoryInternalID.IsInitial())
+		{
+			raise Msg.Create("E", "Please select Article Group Code (3.Request Allocation) as this is Mandatory, for creation of RFQ");
+			error = true;
+		}
+		if (this.Qualitychar.IsInitial() && slctdItm.QualCh.IsInitial())
+		{
+			raise Msg.Create("E", "Please select Quality Characteristics (19.Important Requirements) as this is Mandatory, for creation of RFQ.");
+			error = true;
+		}
+		if (this.LotSize.content.IsInitial() && slctdItm.LotSize.content.IsInitial())
+		{
+			raise Msg.Create("E", "Please fill Lot Size (9. Series Production) as this is Mandatory, for creation of RFQ.");
+			error = true;
+		}
+		if (!error)
+		{
+			slctdItm.RFQ = true;
+			Oppt.CreateRFQ();
+		}
+	}
+}
+

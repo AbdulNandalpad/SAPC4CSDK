@@ -1,0 +1,38 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: Reject 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+//Decline by R&D
+
+
+//Shweta New Changes 2205
+if(this.Owner.IsInitial())
+{
+	this.ZOwnMandat = true;
+	this.UStatus.content = "10";
+	this.Status1.content = "01";
+	raise  Msg.Create("E","Please assign a Designer Specialist(Owner) to Complete/Reject an EAR Form");
+}
+else
+{
+//Shweta New Changes 2205
+// Set ESR  USER status as Declined
+this.UStatus.content = "12";
+// Set ESR System status as Closed
+this.Status1.content = "07";
+this.OwnerFlag = false;
+this.SpringFlag = false;
+this.EARConsistent = false;
+//End Date
+
+if (this.EndDate.IsInitial()) { this.EndDate = Context.GetCurrentSystemDate(); }}

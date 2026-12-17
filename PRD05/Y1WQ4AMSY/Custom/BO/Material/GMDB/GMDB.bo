@@ -1,0 +1,43 @@
+﻿import AP.Common.GDT as apCommonGDT;
+
+[WithAdministrativeData]  businessobject GMDB {
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+		[Transient] [Label("Material Code")]	element MaterialCode	:LANGUAGEINDEPENDENT_SHORT_Description;
+		[Transient] [Label("Material ID")]	element MaterialID			:ProductInternalID;
+
+		node MatSheet [0,n] {
+		[Transient] [Label("Document")]			element Doc					: LANGUAGEINDEPENDENT_LONG_Description;
+		[Transient]								element Url					: LANGUAGEINDEPENDENT_LONG_Description;
+		//[Transient]								element Visible				: LANGUAGEINDEPENDENT_LONG_Description;
+		}
+		node CustApr [0,n] {
+
+			[Transient] [Label("Customer")]			element Customer		: LANGUAGEINDEPENDENT_MEDIUM_Description;
+			[Transient] [Label("Specification")]	element Spec			: LANGUAGEINDEPENDENT_MEDIUM_Description;
+			[Transient] [Label("Spec.Details")]		element Details			: LANGUAGEINDEPENDENT_MEDIUM_Description;
+			[Transient] [Label("Approval Date")]	element AprDate			: Date;
+			[Transient] [Label("Valid Until")]		element Valid			: Date;
+			[Transient] [Label("Document")]			element Doc				: LANGUAGEINDEPENDENT_LONG_Description;
+													element Url				: LANGUAGEINDEPENDENT_LONG_Description;
+			}
+
+		node InstApr [0,n] {
+
+			[Transient] [Label("Institutional Name")]	element Institution		: LANGUAGEINDEPENDENT_MEDIUM_Description;
+			[Transient] [Label("Approval Date")]		element AprDate			: Date;
+			[Transient] [Label("Valid Until")]			element Valid			: Date;
+			[Transient] [Label("Document")]				element Doc				: LANGUAGEINDEPENDENT_LONG_Description;
+														element DocUrl		    : LANGUAGEINDEPENDENT_LONG_Description;
+			}
+		action Get_Prod_Details;
+}

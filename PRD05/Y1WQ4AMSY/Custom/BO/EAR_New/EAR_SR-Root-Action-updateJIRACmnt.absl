@@ -1,0 +1,135 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: updateJIRACmnt 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PDI.Utilities;
+import AP.PDI.bo;
+import AP.PC.IdentityManagement.Global;
+
+var HttpMethod = "POST";
+var HttpResource = "";
+var ContentType = "application/json";
+var URLParameter : collectionof NameAndValue;
+var HeaderParams : collectionof NameAndValue;
+var headerParam : NameAndValue;
+var URLParameterEntry : NameAndValue;
+var FinalPayload : String;
+var cmnt : String;
+var http;
+var name;
+var ServiceName;
+
+// Added for JIRA Migration
+var jiraCloud;
+var ConfigQry = CONFIG.QueryByElements;
+var ConfigPrm = ConfigQry.CreateSelectionParams();
+ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "JIRA_CLOUD_ACTIVE");
+var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+
+if (ConfigRst.Count() > 0 && ConfigRst.GetFirst().VALUE == "X")
+{
+	jiraCloud = true;
+}
+
+var ScenarioName = "FetchDeliveries_S4_CSD";
+if (jiraCloud)
+{
+	ServiceName = "Atlassian_Cloud";
+}
+else
+{
+	ServiceName = "Atlassian";
+}
+
+var postSubmission = false;
+var reqPostComment = false;
+
+// Transfer the Attachments After Submission, if anything gets added
+if (this.EARAtlassianAPI.IsSet() && !this.EARAtlassianAPI.JIRAKEY.IsInitial() && !this.OnSubmitFlag)
+{
+	postSubmission = true;
+}
+HttpResource = "/" + this.EARAtlassianAPI.JIRAKEY + "/comment";
+if (this.NewNote.IsInitial())
+{
+	if (!postSubmission)
+	{
+		// Update the Notes
+		foreach (var txt in this.notes)
+		{
+			cmnt = cmnt + "Created By : " + txt.SAP_CreationIdentity.FormattedName +
+						 "  On " + txt.SAP_SystemAdministrativeData.CreationDateTime.ConvertToDate().ToString() + "\\n";
+
+			cmnt = cmnt + txt.HistryNote.Replace("\n", "\\n");
+
+			cmnt = cmnt + "\\n" + "\\n" + "\\n";
+
+		}
+	}
+
+
+	// Update the Attachment names
+	if (this.Attachments.IsSet())
+	{
+		if (postSubmission)
+			cmnt = cmnt + "New attachment(s) added : \\n";
+		else
+			cmnt = cmnt + "Attachment(s) details : \\n";
+		foreach (var Atch in this.Attachments.DocumentList)
+		{
+
+			if (postSubmission)
+			{
+				var AtchDB = Atch.GetFromDB();
+				if (!AtchDB.IsInitial())
+				{
+					continue;
+				}
+			}
+			reqPostComment = true;
+			cmnt = cmnt + Atch.Name;
+			cmnt = cmnt + "\\n";
+
+		}
+
+	}
+}
+else
+{
+	// Recently added Note
+	var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+	if (Ident.IsSet())
+	{
+		name = Ident.FormattedName;
+
+	}
+	cmnt = cmnt + "Created By : " + name +
+				 "  On " + Context.GetCurrentSystemDate().ToString() + "\\n";
+
+	cmnt = cmnt + this.NewNote.Replace("\n", "\\n");
+
+	cmnt = cmnt + "\\n" + "\\n" + "\\n";
+
+	reqPostComment = true;
+
+}
+
+if (!cmnt.IsInitial() && reqPostComment)
+{
+	FinalPayload = "{\"body\"" + ":\"" + cmnt + "\"}";
+	var ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, 
+														   HttpResource, URLParameter, HeaderParams,
+														   ContentType, FinalPayload);
+	var test = ws_result.RequestURL;
+}

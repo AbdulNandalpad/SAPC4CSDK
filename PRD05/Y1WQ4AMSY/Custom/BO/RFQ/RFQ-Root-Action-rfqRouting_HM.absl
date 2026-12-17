@@ -1,0 +1,221 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: rfqRouting_HM 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.Product.Global;
+import AP.FO.ProductDataMaintenance.Global;
+import AP.FO.BusinessPartner.Global;
+import CommunicationServicesManagement.Global;
+import AP.PlatinumEngineering;
+import AP.FO.BusinessPartnerRelationship.Global;
+import DocumentServices.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.Party.Global;
+
+var SuppQry = ZHMRouting.QueryByElements;
+var SuppQryPrm = SuppQry.CreateSelectionParams();
+var COMB_PC_MC_ALL;
+var COMB_PC_MT_ALL;
+var ProductCategoryInternalID;
+var ProductSubCategoryInternalID;
+var Mat_Code;
+var MaterialType;
+var ExpectedAnnualQuantity;
+var InsideDia;
+var OutsideDia;
+var QualCh;
+var ListofCategoryPurchaser;
+var ListofSupplier;
+var Product;
+var SupplierFoundfromProposedSupplierRouting;
+var OoDID : OriginOfData.OriginOfData.OriginOfDataID;
+var OoDUUID : UUID;
+var ProposedSupplier : Customer;
+var OIMQry = ObjectIdentifierMapping.QueryByElements;
+var OIMPrm = OIMQry.CreateSelectionParams();
+var OIMRst;
+var sup;
+var GloSupCode;
+var Supplier : Customer;
+var SupplierUUID;
+var ApplicationHM;
+var ProductHM;
+var MaterialHM;
+var ProcessHM;
+var RDCQ;
+var BioPQ;
+var APIRelatedQ;
+var FinishedMedicalDeviceQ;
+var MachineComponentsQ;
+var AnnulaVolumHMQ;
+foreach (var item in this.Item.Where(n => n.MainItemRouting == true))
+{
+	ProductCategoryInternalID = item.ProductCategoryInternalID;
+	ProductSubCategoryInternalID = item.ProductSubCategoryInternalID;
+	Mat_Code = item.Mat_Code;
+	MaterialType = item.MaterialType.content;
+	ExpectedAnnualQuantity = item.ExpectedAnnualQuantity.content;
+	InsideDia = item.In_Diam;
+	OutsideDia = item.Out_Diam;
+	QualCh = item.QualCh.content;
+	Product = item.ProductID;
+	SupplierFoundfromProposedSupplierRouting = item.Fcast_Supl_ind;
+	ApplicationHM = item.ApplicationHM;
+	ProductHM = item.ProductHM;
+	MaterialHM = item.MaterialHM;
+	ProcessHM = item.ProcessHM;
+	RDCQ = item.RDCQ;
+	BioPQ = item.BioPQ;
+	APIRelatedQ = item.APIRelatedQ;
+	FinishedMedicalDeviceQ = item.FinishedMedicalDeviceQ;
+	MachineComponentsQ = item.MachineComponentsQ;
+	AnnulaVolumHMQ = item.AnnulaVolumHMQ;
+
+}
+
+if (Product.content != "CUSTOM_PROD")
+{
+	var OoD : OriginOfData=OriginOfData.Retrieve(Product);
+	if (OoD.IsSet())
+	{
+		var CSQry = CommunicationSystem.ParticipatingBusinessSystem.QueryByElements;
+		var CSPrm = CSQry.CreateSelectionParams();
+		OoDID.content = this.OOD_Routing.content;
+		if (this.OOD_Routing.content == "IN")
+		{
+			OoDID.content = "SME"; // Because of incorrrect data from Fourthshift india
+		}
+		if (OoDID.content == "SME")
+		{
+			//OoDID.content = "SAP";
+		}
+		CSPrm.Add(CSQry.ID.content, "I", "EQ", "SME");
+		var CSRst = CSQry.ExecuteDataOnly(CSPrm);
+		if (!CSRst.Count().IsInitial()) { OoDUUID = CSRst.GetFirst().UUID; }
+		sup = OoD.OriginOfData.Where(n => n.OriginOfDataID.content == OoDID.content).Supplier.GetFirst();
+		if (sup.IsSet())
+		{
+			GloSupCode = sup.GlobalSupplierCode;
+			OIMPrm.Clear();
+			OIMPrm.Add(OIMQry.LocalObjectNodeReference.ObjectTypeCode.content, "I", "EQ", "147");
+			OIMPrm.Add(OIMQry.RemoteIdentifierDefiningSchemeCode, "I", "EQ", "888");
+			OIMPrm.Add(OIMQry.RemoteBusinessSystemUUID.content, "I", "EQ", OoDUUID.content); 
+			OIMPrm.Add(OIMQry.RemoteObjectID.content, "I", "EQ", sup.ExternalID.content); 
+			OIMRst = OIMQry.ExecuteDataOnly(OIMPrm);
+			if (!OIMRst.Count().IsInitial())
+			{
+				SupplierUUID = OIMRst.GetFirst().LocalObjectNodeReference.UUID;
+				if (!SupplierUUID.IsInitial())
+				{
+					Supplier = Customer.Retrieve(SupplierUUID);
+					if (Supplier.IsSet())
+					{
+						this.Supplier = Supplier.InternalID;
+						SupplierFoundfromProposedSupplierRouting = true;
+					}
+				}
+			}
+		}
+	}
+}
+	
+
+if (this.Supplier.IsInitial() || this.Supplier == "0000000000")
+{
+	var OODSearch = "*" + this.OOD_Routing.content + "*";
+	SuppQryPrm.Add(SuppQry.ZOODRoute, "I", "CP", OODSearch);
+	var SuppQryRst = SuppQry.ExecuteDataOnly(SuppQryPrm);
+	if (SuppQryRst.Count() > 0)
+	{
+		foreach (var HMRouting in SuppQryRst)
+		{
+			if (!HMRouting.ZApp.IsInitial() && HMRouting.ZApp != ApplicationHM)
+			{
+				continue;
+			}
+			if (!HMRouting.ZPtype.IsInitial() && HMRouting.ZPtype != ProductHM)
+			{
+				continue;
+			}
+			if (!HMRouting.ZMaterial.IsInitial() && HMRouting.ZMaterial != MaterialHM.content)
+			{
+				continue;
+			}
+			if (!HMRouting.ZMProcess.IsInitial() && HMRouting.ZMProcess != ProcessHM.content)
+			{
+				continue;
+			}
+			if (!HMRouting.ZEaq1.IsInitial())
+			{
+				if (HMRouting.Zopeaq == "LT") { if (ExpectedAnnualQuantity >= HMRouting.ZEaq1.content) { continue; }
+				}
+				if (HMRouting.Zopeaq == "GT") { if (ExpectedAnnualQuantity <= HMRouting.ZEaq1.content) { continue; }
+				}
+				if (HMRouting.Zopeaq == "LE") { if (ExpectedAnnualQuantity > HMRouting.ZEaq1.content) { continue; }
+				}
+				if (HMRouting.Zopeaq == "GE") { if (ExpectedAnnualQuantity < HMRouting.ZEaq1.content) { continue; }
+				}
+			}
+			if (HMRouting.ZZPartyid.content == "FRT")
+			{
+				this.FRSFlag = true;
+			}
+			else if (HMRouting.ZZPartyid.content == "IR")
+			{
+				this.IndustrialRouting = true;
+			}
+			else
+			{
+				if (!HMRouting.ZZPartyid.IsInitial())
+				{
+					this.Supplier = HMRouting.ZZPartyid.content.RemoveLeadingZeros();
+				}
+			}
+		}
+	}
+}
+if (this.RFQType.content == "SRFQ")
+{
+	var PtyTmpl : elementsof RFQ.SalesTeam;
+	var PtyRole = "ZCATPURCH";
+	var query = Employee.QueryByIdentification;
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.InternalID, "I", "EQ", "8000003601");
+	var resultData = query.ExecuteDataOnly(selectionParams);
+	if (resultData.Count() > 0)
+	{
+		var EmployeeBO = Employee.Retrieve(resultData.GetFirst().UUID);
+		if (EmployeeBO.IsSet())
+		{
+			var BusPar1 = EmployeeBO.BusinessPartnerSolutionExtensions;
+			if (BusPar1.IsSet())
+			{
+				PtyTmpl.PartyKey.PartyID.content = BusPar1.BusinessPartner.InternalID.RemoveLeadingZeros();
+				PtyTmpl.PartyUUID = BusPar1.BusinessPartner.UUID;
+				PtyTmpl.DeleteAllowed = true;
+				PtyTmpl.MainIndicator = true;
+				PtyTmpl.RoleCode = PtyRole;
+				var PtyCreated = this.SalesTeam.Create(PtyTmpl);
+				PtyCreated.Party = Party.Retrieve(BusPar1.BusinessPartner.UUID);
+				PtyCreated.AddressSnapshot = PtyCreated.Party.BusinessPartner.AddressSnapshot;
+			}
+		}
+	}
+}
+
+if(RDCQ == "01"){
+this.Supplier = "H_DEL_IC";
+	this.FRSFlag = false;
+SupplierFoundfromProposedSupplierRouting = true;
+}

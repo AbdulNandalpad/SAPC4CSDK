@@ -1,0 +1,37 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.CRM.Global as apCRM;
+businessobject OppAttachMaint raises JOB_MSG{
+message JOB_MSG text "&1":LANGUAGEINDEPENDENT_EXTENDED_Text;
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+		[AlternativeKey] element OpportId : BusinessTransactionDocumentID;
+		element productive : LANGUAGEINDEPENDENT_SHORT_Name;
+		element deletedOn : DateTime;
+		element deleteAttachment : Indicator;
+		element executedAssignment : Indicator; 
+		[DependentObject(AttachmentFolder)] node Attachment;
+		element Text : LANGUAGEINDEPENDENT_LONG_Text;
+		element Number : NumberValue;
+		element IDFrom : BusinessTransactionDocumentID;
+		element IDTo   : BusinessTransactionDocumentID;
+		element trnsfrAtchs : Indicator; 
+		element UpdateConglomaratetoOpptys : Indicator;
+
+		
+		action deleteattachments; 
+		action tempsaveattachments;
+		action transferatachments;
+		action checkAssignment;
+		action checkAssignmentStart;
+		action checkAssignmentSchedule;
+		action updateConglomerateCodetoOpportunities;
+}

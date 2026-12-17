@@ -1,0 +1,106 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ContractParty_Redet
+		Node: Root
+		Action: redet_Parties 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.CRM.Global as apCRM;
+import AP.PDI.Utilities;
+import AP.Common.GDT;
+
+var ActvCntrcts;
+var msg;
+//var response;
+
+// Get the Details of RFQs to read from OppAttachMaint BO
+var CPRquery = ContractParty_Redet.QueryByElements;
+var CPRParams = CPRquery.CreateSelectionParams();
+CPRParams.Add(CPRquery.productive, "I", "EQ", true);
+var CPRresult = CPRquery.ExecuteDataOnly(CPRParams);
+var CPR = CPRresult.GetFirst();
+
+if (!CPR.IsInitial())
+{
+	// Get the Required RFQs
+	var query = Contract.QueryByElements;
+
+	// Fetch where there are no newly added attachments and linked with Old RFQ ID
+	var selectionParams = query.CreateSelectionParams();
+	if (!CPR.IDTo.IsInitial())
+	{
+		selectionParams.Add(query.ID, "I", "BT", CPR.IDFrom.content.RemoveLeadingZeros(),
+														 CPR.IDTo.content.RemoveLeadingZeros());
+	}
+	else if (!CPR.IDFrom.IsInitial())
+	{
+		selectionParams.Add(query.ID, "I", "EQ", CPR.IDFrom.content.RemoveLeadingZeros());
+	}
+	selectionParams.Add(query.ContractLifeCycleStatusCode, "I", "EQ", "1");    //In Preperation
+	selectionParams.Add(query.ContractLifeCycleStatusCode, "I", "EQ", "2");    //Active
+	selectionParams.Add(query.ContractLifeCycleStatusCode, "I", "EQ", "5");    //Ready
+	ActvCntrcts = query.Execute(selectionParams);
+
+}
+
+foreach (var Cntrct in ActvCntrcts)
+{
+	Cntrct.redetParties();
+
+
+
+	/*
+		var HttpMethod = "POST";
+		var HttpResource = "";                            
+		var ContentType = ""; //"application/json; charset=utf-8";                     
+		var Body = "";                                    
+		var HeaderParameter : collectionof NameAndValue;
+		var EmployeeID;
+		var URLParameter : collectionof NameAndValue;
+		var URLParameterEntry : NameAndValue;
+	
+	
+		if (Cntrct.IsSet())
+		{
+			var ObjID = Cntrct.UUID;
+	
+	
+			// setting the query field and values
+	
+			URLParameterEntry.Name = "ObjectID";
+			URLParameterEntry.Value = ObjID.ToString();
+	
+			// adding the query parameter in the parameter table
+			URLParameter.Add(URLParameterEntry);
+	
+			// setting the query field and values
+	
+			URLParameterEntry.Name = "$format";
+			URLParameterEntry.Value = "json";
+	
+			// adding the query parameter in the parameter table
+			URLParameter.Add(URLParameterEntry);
+	
+	
+			var response = WebServiceUtilities.ExecuteRESTService("CS_Contract_Realign", "Contract_Realign", HttpMethod, 
+												HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+	
+			if (!response.IsInitial())
+			{
+	
+			}
+		}
+		*/
+}
+if (ActvCntrcts.Count() > 0)
+{
+	msg = "Number Of Contracts Picked : " + ActvCntrcts.Count().ToString();
+	raise JOB_MSG.Create("I", msg);
+}

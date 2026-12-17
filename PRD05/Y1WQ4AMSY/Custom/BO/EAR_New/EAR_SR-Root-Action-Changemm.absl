@@ -1,0 +1,32 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: Changemm 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+if((this.DimOut.content == "1") && (this.zmflg == false))
+{
+	this.Zmm = true;
+	this.zmflg = true;
+	this.Zinch = false;
+} 
+if((this.DimOut.content == "2") && (this.ziflg == false))
+{
+	this.Zinch = true;
+	this.ziflg = true;
+	this.Zmm = false;
+} 
+
+if(this.Zmm == true)
+{
+	this.Zinch = false;
+}

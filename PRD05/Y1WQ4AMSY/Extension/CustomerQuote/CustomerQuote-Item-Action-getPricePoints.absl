@@ -1,0 +1,232 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Item
+		Action: getPricePoints 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT as APC;
+import AP.FO.PriceAndTax.Global;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.CRM.Global as CRM;
+import AP.FO.ProductDataMaintenance.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.PDI.Utilities;
+
+foreach (var res in this)
+{
+	var Body;
+	var requestorID;
+	var lineid;
+	
+	if (res.ItemProduct.ProductKey.ProductID.content == "CUSTOM_PRODUCT")
+	{
+		raise ManualPricingErrors.Create("W", "No Price list points found ");
+		continue;
+	}
+
+	//Get Requestor id
+	var id = Context.GetCurrentIdentityUUID().content;
+
+	var queryByIdentityUUID = Identity.QueryByElements;
+	var queryByIdentityUUIDParameter = queryByIdentityUUID.CreateSelectionParams();
+	queryByIdentityUUIDParameter.Add(queryByIdentityUUID.UUID.content, "I", "EQ", id.ToString());
+	var result = queryByIdentityUUID.Execute(queryByIdentityUUIDParameter).GetFirst();
+
+	if (result.IsSet())
+	{
+		var queryByEmployeeBPUUID = Employee.QueryByIdentification;
+		var queryByEmployeeBPUUIDParameter = queryByEmployeeBPUUID.CreateSelectionParams();
+		var first = result; // points to identity instance
+		var person = first.Person;
+		var bpUUId = person.UUID.content;
+		queryByEmployeeBPUUIDParameter.Add(queryByEmployeeBPUUID.UUID.content, "I", "EQ", bpUUId.ToString());
+		var employeeQueryResult = queryByEmployeeBPUUID.Execute(queryByEmployeeBPUUIDParameter);
+		var EmployeeQueryResultCurrent = employeeQueryResult.GetFirst();
+
+		if (EmployeeQueryResultCurrent.IsSet())
+		{
+			if (EmployeeQueryResultCurrent.IdentificationEmployeeID.IsSet())
+			{
+				requestorID = EmployeeQueryResultCurrent.IdentificationEmployeeID.EmployeeID.content.RemoveLeadingZeros();
+			}
+		}
+	}
+
+	//Get supplier ID
+			var supplierMainGroupCode;
+			//var Stockclass;
+			var query_wh = OriginOfData.QueryByElements;
+			var resultData_wh;
+			var selectionParams_wh = query_wh.CreateSelectionParams();
+			selectionParams_wh.Add(query_wh.MaterialID.content, "I", "EQ", res.ItemProduct.ProductKey.ProductID.content);
+			resultData_wh = query_wh.Execute(selectionParams_wh).GetFirst();
+			if (resultData_wh.IsSet())
+			{
+				var data_in = resultData_wh.OriginOfData.Where(n => n.OriginOfDataID.content == res.OriginOfDataID.RemoveLeadingZeros()).GetFirst();
+				if (data_in.IsSet())
+				{  
+					var get_supp = data_in.Supplier.Where(n => n.OriginOfDataID.content == data_in.OriginOfDataID.content).GetFirst();
+					if (get_supp.IsSet())
+					{
+						supplierMainGroupCode = get_supp.GlobalSupplierCode.RemoveLeadingZeros();
+					}
+							
+				}
+			}
+	//Get Item info & Build payload
+	//we need Item long number, Price currencycode, Qunatity UoM
+
+	var prodID = res.ItemProduct.ProductKey.ProductID.content;
+	var pricecur = res.PriceAndTaxCalculationItem.ItemMainPrice.Rate.CurrencyCode;
+	var QUoM = res.FirstRequestedItemScheduleLine.Quantity.unitCode;
+	var itemProcessing = ""; 
+
+	//Build Payload
+	var requestor = "\"requestorId\":\"" + requestorID + "\",";
+	var priceTypeCode  = "\"priceTypeCode\":\"" + "PRICE" + "\",";
+	var itemLongNumber = "\"itemLongNumber\":\"" + prodID + "\",";
+	var unitCode = "\"unitCode\":\"" + QUoM + "\",";
+	var supplierMainCde = "\"supplierMainCde\":\"" + supplierMainGroupCode + "\",";
+	var Pricecurr = "\"currencyCode\":\"" + pricecur + "\"";
+
+	itemProcessing = itemProcessing + "{" + priceTypeCode + supplierMainCde + requestor + itemLongNumber + unitCode + Pricecurr + "},";
+	var itemData = itemProcessing.Substring(0, itemProcessing.Length() - 1);
+	var payload = itemData;
+	Body = payload;
+	var http;
+	if (Context.GetSystemURL().Contains("my324496"))
+	{
+		http = "http/QUA/priceRest/V1/getPricePoints";
+	}
+
+	if (Context.GetSystemURL().Contains("my352500"))
+	{
+		http = "http/QUA/priceRest/V1/getPricePoints";
+	}
+	if (Context.GetSystemURL().Contains("my332854"))
+	{
+		http = "http/PROD/priceRest/V1/getPricePoints";
+	}
+
+	var ScenarioName = "ZBI_Price_EWI_CS";
+	var ServiceName = "ZBI_Price_EWI";
+	var HttpMethod = "POST";
+	var HttpResource = http;
+	var ContentType = "";
+	var HeaderParameter : collectionof NameAndValue;  
+	var headpar : NameAndValue;
+	var URLParameter : collectionof NameAndValue;
+
+	// Execute webservice call
+	var ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, HttpResource, URLParameter, HeaderParameter, ContentType, Body);
+	if (ws_result.Code.Contains("200") && ws_result.Content.Contains("SUCCESS"))
+	{
+		var Result : JsonArrayLength;
+		var keys : collectionof LANGUAGEINDEPENDENT_Text;
+		var key;
+		key = "pricePoints";
+		keys.Add(key);
+		Result = Json.GetArrayLength(keys, ws_result.Content);
+		keys.Clear();
+		key.Clear();
+		var i = Result.Arraylength.GetFirst().Length;
+		var arr_len = 1;
+
+		while (arr_len <= i)
+		{
+	
+			key = "pricePoints[" + arr_len.ToString() + "].tssArticleNumber";
+			keys.Add(key);
+
+			key = "pricePoints[" + arr_len.ToString() + "].currencyCode";
+			keys.Add(key);
+
+			key = "pricePoints[" + arr_len.ToString() + "].quantity";
+			keys.Add(key);
+
+			key = "pricePoints[" + arr_len.ToString() + "].unitCode";
+			keys.Add(key);
+
+			key = "pricePoints[" + arr_len.ToString() + "].price";
+			keys.Add(key);
+
+			key = "pricePoints[" + arr_len.ToString() + "].supplierMainCode";
+			keys.Add(key);
+
+			var Result1 : JsonResult;
+			Result1 = Json.ParseKeyValues(keys, ws_result.Content);
+			var Itemnumber;
+			var price;
+			var Pricecurrency;
+			var quant;
+			var unitcode;
+			var suppl;
+
+			foreach (var res1 in Result1.KeyValue)
+			{
+				if (res1.Key == "pricePoints[" + arr_len.ToString() + "].tssArticleNumber")
+				{
+					Itemnumber = res1.Value;
+				}
+		
+				if (res1.Key == "pricePoints[" + arr_len.ToString() + "].price")
+				{
+					price = res1.Value;
+				}
+
+				if (res1.Key == "pricePoints[" + arr_len.ToString() + "].currencyCode")
+				{
+					Pricecurrency = res1.Value;
+				}
+				if (res1.Key == "pricePoints[" + arr_len.ToString() + "].quantity")
+				{
+					quant = res1.Value;				
+				}
+				if (res1.Key == "pricePoints[" + arr_len.ToString() + "].unitCode")
+				{
+					unitcode = res1.Value;				
+				}
+				if (res1.Key == "pricePoints[" + arr_len.ToString() + "].supplierMainCode")
+				{
+					suppl = res1.Value;				
+				}
+					
+			}
+
+			var ele : elementsof CustomerQuote.Item.Pricepoints;
+			
+			ele.Itemnumber = Itemnumber;
+			ele.pricep.content = price;
+			ele.pricep.currencyCode = Pricecurrency;
+			ele.Qunatityp.content = quant;
+			ele.Supp = suppl;
+			ele.Qunatityp.unitCode = unitcode;
+			res.Pricepoints.Create(ele);
+			ele.Clear();
+
+			arr_len = arr_len + 1;
+			keys.Clear();
+			key.Clear();
+		}
+
+		
+	}
+	
+	else
+	{
+		raise ManualPricingErrors.Create("W", "Price list points doesnt exist in price list for this Item:" + prodID );
+	}
+}
+

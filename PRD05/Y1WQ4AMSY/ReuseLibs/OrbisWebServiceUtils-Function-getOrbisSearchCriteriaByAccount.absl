@@ -1,0 +1,38 @@
+﻿import ABSL;
+import AP.FO.BusinessPartner.Global;
+
+var orbisSearchCriteria : elementsof BusinessObject::Orbis.SearchCriteria;
+//var customer			= Customer.Retrieve(accountID);
+//
+//if (!customer.IsSet()) return orbisSearchCriteria;
+//
+//orbisSearchCriteria.AccountName = customer.CurrentCommon.BusinessPartnerFormattedName;
+//
+//var addressRepresentationRef;
+//var addressRef;
+//var currDefaultAddressInformation = customer.CurrentDefaultAddressInformation;
+//
+//// Get the customer' address reference node
+//if (currDefaultAddressInformation.IsSet()) {
+	//addressRef = currDefaultAddressInformation.Address;
+	//if (addressRef.IsSet()) addressRepresentationRef = addressRef.DefaultPostalAddressRepresentation;
+//}
+//
+//// Fill the orbis search criteria with address information
+//if (addressRepresentationRef.IsSet()) {
+	//orbisSearchCriteria.City		= addressRepresentationRef.CityName;
+	//orbisSearchCriteria.Country		= addressRepresentationRef.CountryCode;
+	//orbisSearchCriteria.PostCode	= addressRepresentationRef.StreetPostalCode;
+	//var streetName					= addressRepresentationRef.StreetName;
+	//var houseId						= addressRepresentationRef.HouseID;
+//
+	//if (!streetName.IsInitial()) orbisSearchCriteria.Address = streetName;
+	//if (!houseId.IsInitial()) {
+		//if (!orbisSearchCriteria.Address.IsInitial()) orbisSearchCriteria.Address = orbisSearchCriteria.Address.Concatenate(", ");
+		//orbisSearchCriteria.Address = orbisSearchCriteria.Address.Concatenate(houseId);
+	//}
+//}
+//
+//if (customer.TaxNumber.Count() > 0) orbisSearchCriteria.VAT = customer.TaxNumber.GetFirst().TaxID.content;
+//
+return orbisSearchCriteria;

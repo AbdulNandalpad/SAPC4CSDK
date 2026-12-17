@@ -1,0 +1,117 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="RFQ_CustomPDFForm" ><xs:complexType><xs:sequence>
+    <xs:element name="RFQ_CustomPDF" ><xs:complexType><xs:sequence>
+    <xs:element   name="OpportunityID"    type="BusinessTransactionDocumentID" />
+    <xs:element   name="AccountName"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+      <xs:element name="Item"  minOccurs="0"  maxOccurs="unbounded" ><xs:complexType><xs:sequence>
+    <xs:element   name="ProductCategoryInternalID"    type="ProductCategoryInternalID" />
+    <xs:element   name="ProductCategoryDescription"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="MaterialName"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="MaterialType"    type="MATERIALTYPECode" />
+    <xs:element   name="Military"    type="Indicator" />
+    <xs:element   name="NATO"    type="Indicator" />
+    <xs:element   name="CustomerApproval"    type="Indicator" />
+    <xs:element   name="InstitutionalApproval"    type="Indicator" />
+    <xs:element   name="SafetyRelevant"    type="Indicator" />
+    <xs:element   name="In_Diam"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="Out_Diam"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="Thickness"    type="DecimalValue" />
+    <xs:element   name="Width"    type="DecimalValue" />
+    <xs:element   name="Length"    type="DecimalValue" />
+    <xs:element   name="ItemCost"    type="Amount" />
+    <xs:element   name="RFQ"    type="Indicator" />
+    <xs:element   name="Mat_Code"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="Mat_Type"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="LotSize"    type="Quantity" />
+    <xs:element   name="ExpectedAnnualQuantity"    type="Quantity" />
+    <xs:element   name="InitialSampling"    type="INITSAMPCode" />
+    <xs:element   name="SampleQuantity"    type="Quantity" />
+    <xs:element   name="AnnualRequalification"    type="Indicator" />
+    <xs:element   name="ProductionStartDate"    type="Date" />
+    <xs:element   name="Cleanliness"    type="CLEANNESSCode" />
+    <xs:element   name="CleanroomNeeded"    type="Indicator" />
+    <xs:element   name="ProductLifetime"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+    <xs:element   name="ProductLifetimeCode"    type="ProductLifetimeCode" />
+    <xs:element   name="QCC"    type="LANGUAGEINDEPENDENT_EXTENDED_Text" />
+      </xs:sequence></xs:complexType></xs:element>
+    </xs:sequence></xs:complexType></xs:element>
+  </xs:sequence></xs:complexType></xs:element>
+  <xs:complexType name="BusinessTransactionDocumentID">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="schemeAgencySchemeAgencyID" type="AgencyIdentificationCode"/>
+      <xs:attribute name="schemeID" type="xs:token"/>
+      <xs:attribute name="schemeAgencyID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="LANGUAGEINDEPENDENT_EXTENDED_Text">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:simpleType name="ProductCategoryInternalID">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:complexType name="MATERIALTYPECode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="Indicator">
+    <xs:restriction base="xs:boolean"/>
+  </xs:simpleType>
+  <xs:simpleType name="DecimalValue">
+    <xs:restriction base="xs:decimal"/>
+  </xs:simpleType>
+  <xs:complexType name="Amount">
+  <xs:simpleContent>
+  <xs:extension base="xs:decimal">
+      <xs:attribute name="currencyCode" type="CurrencyCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="Quantity">
+  <xs:simpleContent>
+  <xs:extension base="xs:decimal">
+      <xs:attribute name="unitCode" type="MeasureUnitCode"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="INITSAMPCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="Date">
+    <xs:restriction base="xs:date"/>
+  </xs:simpleType>
+  <xs:complexType name="CLEANNESSCode">
+  <xs:simpleContent>
+  <xs:extension base="xs:token">
+      <xs:attribute name="listAgencyID" type="xs:token"/>
+      <xs:attribute name="listID" type="xs:token"/>
+      <xs:attribute name="listVersionID" type="xs:token"/>
+  </xs:extension>
+  </xs:simpleContent>
+  </xs:complexType>
+  <xs:simpleType name="ProductLifetimeCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="AgencyIdentificationCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="CurrencyCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+  <xs:simpleType name="MeasureUnitCode">
+    <xs:restriction base="xs:token"/>
+  </xs:simpleType>
+</xs:schema>

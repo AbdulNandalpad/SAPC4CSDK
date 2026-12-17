@@ -1,0 +1,63 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Enhancement Option: CheckBusinessObjectInstanceProcessIntegrationRelevance
+		Operation: CHECK
+
+		Script file signature
+		----------------------------
+		Parameter: InputData of type BusinessObjectInstanceProcessIntegrationRelevance
+		Returns: BusinessObjectInstanceProcessIntegrationRelevance
+
+	Note: 
+	  - To use code completion, press CTRL+J.
+*/
+
+import AP.Common.Global;
+
+var abc = InputData.ObjectTypeCode;
+var xyz = InputData;
+
+
+var result : BusinessObjectInstanceProcessIntegrationRelevance;
+return result;
+
+//import AP.Common.Global;
+//import AP.FO.BusinessPartner.Global;
+//import AP.FO.BusinessPartnerRelationship.Global;
+////var abc = InputData.ObjectTypeCode;
+////var xyz = InputData;
+//
+//var replicationIndicator;
+//var result : BusinessObjectInstanceProcessIntegrationRelevance;
+////if(InputData.ObjectTypeCode == "1405"){
+//
+//foreach (var bupaUUID in InputData.UUID) {
+	////var BP = BusinessPartner.Retrieve(InputData.UUID);
+	//var BPRel = BusinessPartnerRelationship.Retrieve(InputData.UUID);
+	//if(BPRel.Count() > 0){
+		//if(BPRel.GetFirst().IsSet()){
+			//var FirstBP;
+			//var SecondBP;
+			//FirstBP = BPRel.GetFirst().FirstBusinessPartnerUUID;
+			//SecondBP = BPRel.GetFirst().SecondBusinessPartnerUUID;
+			//var FirstBP_Status;
+			//var SecondBP_Status;
+			//FirstBP_Status = BPRel.GetFirst().FirstBusinessPartner.Status.LifeCycleStatusCode;
+			//SecondBP_Status = BPRel.GetFirst().SecondBusinessPartner.Status.LifeCycleStatusCode;
+			//if(FirstBP_Status == "1" || SecondBP_Status == "1"){
+					//replicationIndicator = false;
+			//}else{
+				//replicationIndicator = true;
+			//}
+		//}
+	//}
+//
+	//if(replicationIndicator == true){
+		//result.UUID.Add(BPRel.GetFirst().UUID);
+	//}
+	//result.ObjectTypeCode = InputData.ObjectTypeCode;
+//
+//}
+////}
+
+return result;

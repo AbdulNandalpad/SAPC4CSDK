@@ -1,0 +1,232 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: sendPDFEmail 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+// New Action to Send E-mail to Supplier CRM-4275
+import ABSL;
+import AP.Common.GDT as GlobalDataTypes;
+import BASIS.Global; //for the pdf
+import DocumentServices.Global;
+import AP.PlatinumEngineering as Platinum;
+import AP.PC.ActivityManagement.Global;
+import AP.PC.IdentityManagement.Global;
+var SplrEMail;
+var Splr = this.Party.Where(sp => sp.RoleCode == "29" && sp.MainIndicator == true);
+if (Splr.Count() > 0)
+{    
+	var EMail;
+	var adrs = Splr.GetFirst().AddressSnapshot;
+	if (adrs.IsSet())
+		EMail = adrs.DefaultEMail;
+	if (EMail.IsSet())
+		SplrEMail = EMail.NormalisedURI; 
+	
+}
+SplrEMail.Clear();
+var groupedItems;
+if(SplrEMail.IsInitial()){
+	if(!this.ExternalEmail.IsInitial()){
+		// First lets check how many email addresses are maintained.
+		groupedItems = StringFunctions.ZSTRING_QU(this.ExternalEmail.content, ";");
+		//if(groupedItems.Count() == 1){
+			//SplrEMail.content = this.ExternalEmail.content;
+		//}
+		//else{
+			//if(groupedItems.Count() > 1){
+			//}
+		//}
+	}
+}
+//if (!SplrEMail.IsInitial())
+	if(groupedItems.Count() > 0)
+{
+	//EmailActivity: Root node
+	var elEmailRoot : elementsof Activity;
+	var instEmail;
+
+	// EmailActivity: define party node
+	var elEmailParty : elementsof Activity.Party;
+	var instParty;
+
+	// EmailActivity: define text collection
+	var TXT_TYPE_BODY_TEXT = "10002";
+	var elEmailTxtCollTxt : elementsof Activity.TextCollection.Text;
+	var elEmailTxtCollTxtCntnt : elementsof Activity.TextCollection.Text.TextContent;
+	var instEmailTxtColl;
+	var instEmailTxtCollTxt;
+
+	// EmailActivity: maintain description - mandatory
+	elEmailRoot.TypeCode = "39";
+	elEmailRoot.SubjectName = "Request for Quotation : " + this.ID.content.RemoveLeadingZeros() + " required";
+
+
+	// EmailActivity: create new instance 
+	instEmail = Activity.Create(elEmailRoot);
+	foreach(var recipients in groupedItems)
+	{
+		if(!recipients.IsInitial()){
+		elEmailParty.PartyName = recipients.Trim();
+		instEmail.MessageToParty.Create(elEmailParty);
+		}
+	}
+
+	// Create a text of type "Body Text"
+
+	var query = TextFragements.QueryByElements;
+	var resultData;
+	var textpreview;
+	
+	// 2. Selection
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.ID2, "I", "EQ", "RFQ_SMRY_BODY");
+	
+	// Result
+	resultData = query.ExecuteDataOnly(selectionParams);
+	if (resultData.Count() > 0)
+	{
+		var BO = TextFragements.Retrieve(resultData.GetFirst().ID);
+		if (BO.IsSet())
+		{
+			textpreview = BO.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+		}
+	}
+	instEmailTxtColl = instEmail.TextCollection.Create();
+	elEmailTxtCollTxt.TypeCode.content = TXT_TYPE_BODY_TEXT;
+	instEmailTxtCollTxt = instEmailTxtColl.Text.Create(elEmailTxtCollTxt);
+	if (textpreview.IsInitial())
+	{
+		elEmailTxtCollTxtCntnt.Text.content = "Body text of the RFQ Aummary";
+		instEmailTxtCollTxt.TextContent.Create(elEmailTxtCollTxtCntnt);
+	}
+	else
+	{
+		if (textpreview.Contains("SENDERNAME"))
+		{        
+			// Fetch Current User 
+			var identityUUID=Context.GetCurrentIdentityUUID();
+			var identity=Identity.Retrieve(identityUUID);
+			if(identity.IsSet()){
+				 var username=identity.FormattedName;
+				 textpreview = textpreview.Replace("#SENDERNAME#", username);
+			}
+		}
+		if (textpreview.Contains("ID"))
+		{
+			textpreview = textpreview.Replace("#RFQID#", this.ID.content.RemoveLeadingZeros());
+		}
+		if (textpreview.Contains("RFQNAME"))
+		{
+			textpreview = textpreview.Replace("#RFQNAME#", this.Name);
+		}
+		if (textpreview.Contains("RFQDUEDATE"))
+		{
+			textpreview = textpreview.Replace("#RFQDUEDATE#", this.RFQDueDate.ToString());
+		}
+		if (textpreview.Contains("RFQCAT"))
+		{
+			var itemcategoryText;
+			if(!this.ItemCategory.IsInitial()){
+				if(this.ItemCategory == "101"){
+					itemcategoryText = "Standard Article";
+				}
+				if(this.ItemCategory == "111"){
+					itemcategoryText = "Adapated Standard";
+				}
+				if(this.ItemCategory == "121"){
+					itemcategoryText = "Make to Print";
+				}
+				if(this.ItemCategory == "131"){
+					itemcategoryText = "Make to Design";
+				}
+			}
+			textpreview = textpreview.Replace("#RFQCAT#", itemcategoryText);
+
+		}
+		// Creating a Table
+		var table = "<table border=1 width=900><tr> <td width= \"25%\""+"> RFQ ID </td> <td width=\"75%\""+">"+ this.ID.content.RemoveLeadingZeros()+ "</td> </tr>";
+		var td2 =	"<tr> <td> Article</td> <td>"+ this.RFQMaterial_text +	"</td> </tr>";
+		var td3 =	"<tr> <td> Category</td> <td>"+this.RFQProductCateg+ "</td> </tr>";
+		//var td4 =	"<tr> <td> Type  		 				</td> <td> #RFQMATTYPE#   </td> </tr>";
+		//var td5 =	"<tr> <td> Compound  	 				</td> <td> #RFQMATCODE#   </td> </tr>";
+		//var td6 =	"<tr> <td> Durometer  					</td> <td> #RFQPRODSHORE# </td> </tr>";
+		//var td7 =	"<tr> <td> Dimension (Diameter)  		</td> <td> #RFQDIAMETER#  </td> </tr>"; 
+		//var td8 =	"<tr> <td> Dimension 2(Width)			</td> <td> #RFQWIDTH#     </td> </tr>"; 
+		//var td9 =	"<tr> <td> Dimension 3(Length)			</td> <td> #RFQLENGTH#    </td> </tr>"; 
+		//var td10 =	"<tr> <td> Dimension 4(Thickness)		</td> <td> #RFQTHICKNESS# </td> </tr>"; 
+		var td11 =	"<tr> <td> Expected Annual Quantity</td> <td>" +this.RFQMaterialQuan_text + "</td> </tr>";
+		var td12 =	"<tr> <td> Lot Size</td> <td>"+this.RFQLotSize+"</td> </tr>";
+		var tableend = "</table>";
+		var alltable = table+td2+td3+td11+td12+tableend;
+		if (textpreview.Contains("TABLE"))
+		{
+			textpreview = textpreview.Replace("#TABLE#", alltable);
+		}
+		// 
+		elEmailTxtCollTxtCntnt.Text.content = textpreview;
+		instEmailTxtCollTxt.TextContent.Create(elEmailTxtCollTxtCntnt);
+
+	}
+
+	// Add Attachment
+	// create PDF
+	var FormTemplateLanguage = "E";
+	var FormTemplateCode : OutputRequestFormTemplateCode;
+	if (Context.IsPatchSolution())
+	{
+		FormTemplateCode.content = "YPYPHWFH_PQJW5"; 
+	}
+	else
+	{
+		FormTemplateCode.content = "Y1WQ4AMS_PQJW5"; 
+	}
+	var pdfDocument = OutputManagementUtilities.GetPDF(this, FormTemplateCode, FormTemplateLanguage);
+
+	var StndAtch : DocumentTypeCode;
+	StndAtch.content = "10001";
+	var description : Description;
+	description.content = "RFQ Summary";
+	description.languageCode = "E";
+	var Bin : BinaryObject;
+	Bin = pdfDocument;
+	Bin.mimeCode = "application/pdf";
+
+	var instamailAttch = instEmail.AttachmentFolder.Create();
+	instamailAttch.CreateFile(StndAtch,
+				"RFQSummary.pdf",
+				"RFQ Summary",
+				description,
+				Bin);
+	foreach(var Listatc in this.ListofAttachments.Where(n=>n.sendAttachment == true)){
+		foreach(var Document in this.Attachments.DocumentList){
+			if(Document.UUID.content == Listatc.UUID.content){
+				Bin = Document.FileContent.BinaryObject;
+				instamailAttch.CreateFile(StndAtch,
+				Document.Name,
+				Document.Description.content,
+				description,
+				Bin);
+			}
+		}
+		
+	}
+	instEmail.Send();
+	this.SystemStatus = "I1003";
+	this.ExternalUserStatusCode.content = "Z2";
+	this.RFQStatus.content			   = "Z2";
+	this.RFQSentManual_Local = Context.GetCurrentUserDateTime();
+	this.RFQSentManual_UTC = this.RFQRecievedManual_Local.ConvertTimeZone("UTC");
+
+}
+else
+{
+	raise Msg.Create("E", "No E-Mail sent. Please maintain E-Mail address for External Email in RFQ Overview");
+}
+

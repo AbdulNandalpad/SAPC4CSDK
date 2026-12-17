@@ -1,0 +1,81 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ZRFQHistory
+		Node: Root
+		Action: FetchtheDataOnDemand 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+if(this.QuerySearchResult.Count() > 0){
+	this.QuerySearchResult.Delete();
+}
+
+//var querycurrentBO = ZRFQHistory.
+var ISQuerySearchResult : elementsof ZRFQHistory.QuerySearchResult;
+// Check RFQ Duplicates based on Standard Product but dont do it for Custom Product
+if(this.ProductID.content != "CUSTOM_PROD"){
+	var QueryItem = RFQ.Item.QueryByElements;
+	var QuerySelection = QueryItem.CreateSelectionParams();
+	QuerySelection.Add(QueryItem.ProductID.content, "I", "EQ", this.ProductID.content);
+	var QueryResult = QueryItem.Execute(QuerySelection);
+	foreach(var result in QueryResult)
+	{
+		ISQuerySearchResult.ProductID = result.ProductID;
+		ISQuerySearchResult.ID		  = result.ToRoot.ID;
+		ISQuerySearchResult.Name	  = result.ToRoot.Name;
+		ISQuerySearchResult.ItemIDCustom = result.ItemIDCustom;
+		ISQuerySearchResult.QueryDesc = "RFQ Matches based on Product ID, 100% Match";
+		this.QuerySearchResult.Create(ISQuerySearchResult);
+	}
+	QueryResult.Clear();
+	QuerySelection.Clear();
+	QuerySelection.Add(QueryItem.ItemIDCustom.content, "I", "EQ", this.ProductID.content);
+	QueryResult = QueryItem.Execute(QuerySelection);
+	foreach(var result in QueryResult)
+	{
+		ISQuerySearchResult.ProductID = result.ProductID;
+		ISQuerySearchResult.ID		  = result.ToRoot.ID;
+		ISQuerySearchResult.Name	  = result.ToRoot.Name;
+		ISQuerySearchResult.ItemIDCustom = result.ItemIDCustom;
+		ISQuerySearchResult.QueryDesc = "RFQ Matches based on Product ID, 100% Match";
+		this.QuerySearchResult.Create(ISQuerySearchResult);
+	}
+}
+ else{ // For Custom Prod add this in TSS Custom ITem ID in query
+ if(!this.ItemIDCustom.IsInitial()){
+	var QueryItem = RFQ.Item.QueryByElements;
+	var QuerySelection = QueryItem.CreateSelectionParams();
+	QuerySelection.Add(QueryItem.ProductID.content, "I", "EQ", this.ItemIDCustom.content);
+	var QueryResult = QueryItem.Execute(QuerySelection);
+	foreach(var result in QueryResult)
+	{
+		ISQuerySearchResult.ProductID = result.ProductID;
+		ISQuerySearchResult.ID		  = result.ToRoot.ID;
+		ISQuerySearchResult.Name	  = result.ToRoot.Name;
+		ISQuerySearchResult.ItemIDCustom = result.ItemIDCustom;
+		ISQuerySearchResult.QueryDesc = "RFQ Matches based on Product ID in TSS Custom ID, 90% Match";
+		this.QuerySearchResult.Create(ISQuerySearchResult);
+	}
+	QueryResult.Clear();
+	QuerySelection.Clear();
+	QuerySelection.Add(QueryItem.ItemIDCustom.content, "I", "EQ", this.ItemIDCustom.content);
+	QueryResult = QueryItem.Execute(QuerySelection);
+	foreach(var result in QueryResult)
+	{
+		ISQuerySearchResult.ProductID = result.ProductID;
+		ISQuerySearchResult.ID		  = result.ToRoot.ID;
+		ISQuerySearchResult.Name	  = result.ToRoot.Name;
+		ISQuerySearchResult.ItemIDCustom = result.ItemIDCustom;
+		ISQuerySearchResult.QueryDesc = "RFQ Matches based on TSS Custom Item ID, 100% Match";
+		this.QuerySearchResult.Create(ISQuerySearchResult);
+	}
+}
+ 
+
+}

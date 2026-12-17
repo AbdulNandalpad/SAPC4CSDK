@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UXComponent xmlns:base="http://www.sap.com/a1s/cd/oberon/base-1.0" xmlns:uxv="http://www.sap.com/a1s/cd/oberon/uxview-1.0" xmlns:uxc="http://www.sap.com/a1s/cd/oberon/uxcontroller-1.0" id="${9130xnIMIqkaxub7ntdAT0}" name="/Y1WQ4AMSY_MAIN/QuoteItemHistory.PB" componentType="mashupRegistry" AuthorizationClassificationCode="ReuseComponent" helpId="b4d093f4-f1c7-4c3c-9730-411e8963ae33" designtimeVersion="25.0.555.1045" modelVersion="1.0" xmlns="http://www.sap.com/a1s/cd/oberon/uxcomponent-1.0">
+ <uxc:Interface id="4uty4IiuK4IYu$xfRs9veW"/>
+ <uxc:Implementation id="oMyzuNwJ7aU_bsHk$XYSXG">
+  <uxc:DataModel id="PDbhTPamhaM59g42waH8wm" name="">
+   <base:PropertyBag id="pShpdJjIsqQSTlj5KZ9CRm">
+    <base:Property id="C83PYejHHqQT5qaNMiGU_G" name="USERCHANGEDNAME" value="True"/>
+    <base:Property id="rYiZhfGoC4A9lb4FXTHOvW" name="BINDINGSTATUS" value="ToBind"/>
+   </base:PropertyBag>
+   <uxc:DataField id="kTesL75Sk4Y2ijGDo_37cW" name="@ErrorOccured" type="boolean">
+    <base:PropertyBag id="PrGBlgLtuqg2rIBITWeJum">
+     <base:Property id="E$19igMGOKUdgvsVWahGzW" name="BINDINGSTATUS" value="Internal"/>
+     <base:Property id="Rkv8NacUNKoibVDqnW$IcG" name="USERCHANGEDNAME" value="True"/>
+    </base:PropertyBag>
+   </uxc:DataField>
+   <uxc:DataField id="jUNvH2xgm46WWJNIwQZkh0" name="@TransitionErrorOccurred" type="string">
+    <base:PropertyBag id="V9Y_XrjTYa_yQ6nM1baJL0">
+     <base:Property id="$240HCFHvasJ$EasKApb4W" name="BINDINGSTATUS" value="Internal"/>
+     <base:Property id="Z2WZ3ig2m4so2jLmpUE5hW" name="USERCHANGEDNAME" value="True"/>
+    </base:PropertyBag>
+   </uxc:DataField>
+   <uxc:Structure id="YxUQ0lK5iqgBg7KsVWgnkG" name="$System">
+    <base:PropertyBag id="96Ujo9pQmqAsnnD$LEHbNG">
+     <base:Property id="rLaZjZGq44MAadOUnp$zwG" name="BINDINGSTATUS" value="Internal"/>
+     <base:Property id="QHF3zs9444wwXUuG6capZm" name="USERCHANGEDNAME" value="True"/>
+    </base:PropertyBag>
+    <uxc:DataField id="nPou6H0HnK2hfDeWQSOogm" name="SessionUrl" type="string">
+     <base:PropertyBag id="DmVQvbWwtaEkRbRzAFT$W0">
+      <base:Property id="nQvfm7HqcqEVbrXLrNyyDW" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="R1qcTAKNOqQhYU0AOLp7$m" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="h8WoDCwTCqUmqFJ6Bo4myW" name="MessageMappingContext" type="string">
+     <base:PropertyBag id="hUjNAvZVvaMxlf$Ge2XgPm">
+      <base:Property id="ZEbcSch$q4UEXnQ15_Jqe0" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="E_mus7vHZKIdki_jW5qtMm" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="6E3xarcIIKw49ycpxyV7lW" name="OnDemand" type="boolean">
+     <base:PropertyBag id="HipggcmEa4w0nMU1kayhlG">
+      <base:Property id="JFPZ1eQNTqIDCPM_ONX0RG" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="gDR6s0M_sKwdgGhtR60XMm" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="eqylqU2x8KEL4m46kHzaa0" name="Saved" type="boolean">
+     <base:PropertyBag id="pbKdVtxzRq2TDM3YumTuAm">
+      <base:Property id="s$SuMV6U64szXqEEscPuYG" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="iFi_D3iAZqovkvg2Whv7uG" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="xKQWuANMUK2UKB2P7tuFl0" name="IsPersistent" type="boolean">
+     <base:PropertyBag id="Xmg$Py6$f4UeB3qVev$rtW">
+      <base:Property id="r$0nAjQskKA6XSs1IidpW0" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="NoPxBJJR0qc2kVDANPMZXm" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="HCKVCtQRW4Ipba9AcRjv4W" name="IsOnlineMode" type="boolean" initialValue="True">
+     <base:PropertyBag id="Rvo5Yr1oz4ozEkDh2eb9rW">
+      <base:Property id="pdLvtZC$JasWUQa4w_WF4W" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="GKQKDHGPHKMQSrQ4Ab$rHm" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="naaGAri6oKYzouhBDDh$um" name="IsOfflineMode" type="boolean" initialValue="False">
+     <base:PropertyBag id="lsScaNKMS46KEuETNCYnlG">
+      <base:Property id="PvLQhd9__Kk_Krzkr_DmBW" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="79SrCfLZ3qEMoPQWDvztvW" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="PpNeA5D6M4cS58df4Clib0" name="DeviceType" type="string">
+     <base:PropertyBag id="K4GroymTpaMdoz8N8wZbKG">
+      <base:Property id="S7yHGgfTsqwO$uPNp_wy$W" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="bOPcp4cIc4_XROc_$fBO2m" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+    <uxc:DataField id="ghT5DUnp4aQLVuW2NAZDE0" name="IsNativeCloud" type="boolean">
+     <base:PropertyBag id="AF5Dm5qptqMpwKStbjCtIG">
+      <base:Property id="lefrsdkSH4UcbokQaoqR90" name="BINDINGSTATUS" value="Internal"/>
+      <base:Property id="gtQ48CPKkaESNt7pssb$s0" name="USERCHANGEDNAME" value="True"/>
+     </base:PropertyBag>
+    </uxc:DataField>
+   </uxc:Structure>
+   <uxc:Structure id="fsn$HFYO_agjaoJGTWVOf0" name="UIState">
+    <base:PropertyBag id="596ExefKI4Y6iFw2mx4LTm">
+     <base:Property id="rD42qaPNx4gTHwrUDV69eW" name="BINDINGSTATUS" value="ToBind"/>
+     <base:Property id="eYa9objq8aYVWNfKBB9zwm" name="USERCHANGEDNAME" value="True"/>
+    </base:PropertyBag>
+   </uxc:Structure>
+  </uxc:DataModel>
+  <uxc:MashupModel id="2v0cay_lpa2aIAv04IHYiG">
+   <MashupRegistry id="oS7xo_9LrqMtFZrRaPTZZG" xmlns="http://www.sap.com/a1s/cd/oberon/uxmashup-1.0">
+    <MashupCategories id="I8D8I9mtsaozSzIT$9grCG">
+     <MashupCategory id="" name="/Y1WQ4AMSY_MAIN/QuoteItemHistory.PB" inPortTypePackage="/Y1WQ4AMSY_MAIN/SRC/MashUp/QuoteItemHistory/QuoteItemHistory_PTP.PTP.uicomponent" inPortTypeReference="Inport" outPortTypePackage="/Y1WQ4AMSY_MAIN/SRC/MashUp/QuoteItemHistory/QuoteItemHistory_PTP.PTP.uicomponent" outPortTypeReference="Outport" semanticCategory="ApplicationIntegration">
+      <DisplayName id="" textPoolId="displayName" fallbackValue="" fallbackValueType="string"/>
+      <Description id="" textPoolId="description" fallbackValue="" fallbackValueType="string"/>
+     </MashupCategory>
+    </MashupCategories>
+   </MashupRegistry>
+  </uxc:MashupModel>
+  <uxc:ModelChanges/>
+ </uxc:Implementation>
+ <uxc:Prerequisites/>
+ <uxc:TechnicalConflicts/>
+ <uxc:SoDConflicts/>
+ <TextPool>
+  <base:TextBlock language="EN" masterLanguage="true" currentLanguage="true">
+   <base:TextPoolEntry id="text" textUuid="displayName" text="/Y1WQ4AMSY_MAIN/QuoteItemHistory" textCategory="XTIT"/>
+   <base:TextPoolEntry id="text" textUuid="description" text="Quote History" textCategory="YTXT"/>
+  </base:TextBlock>
+ </TextPool>
+</UXComponent>

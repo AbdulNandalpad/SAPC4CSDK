@@ -1,0 +1,11 @@
+﻿import ABSL;
+import AP.Common.GDT;
+
+var result		: DataType::LANGUAGEINDEPENDENT_EXTENDED_Text;
+var NumericNum	: NumberValue	= Numeric.ParseFromString(iv_str);;
+var NumericVar	: NumberValue	= NumericNum / 7;
+var DecimalVar	: DecimalValue	= NumericNum / 7;;
+
+if ((DecimalVar - NumericVar) > 0) NumericVar = NumericVar + 1;
+
+return NumericVar.ToString();

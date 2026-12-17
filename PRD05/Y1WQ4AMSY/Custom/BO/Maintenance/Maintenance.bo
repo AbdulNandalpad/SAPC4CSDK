@@ -1,0 +1,24 @@
+﻿import AP.Common.GDT as apCommonGDT;
+
+businessobject Maintenance {
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+		[Label("UUID")] [AlternativeKey]	element UUID		: UUID;
+		[Label("Type")]						element Type		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+
+		node Item [0,n] {
+			[Label("Material ID")]			element MaterialID	: ProductInternalID;
+		}
+
+		action Selective;
+		action ClearAll;
+}

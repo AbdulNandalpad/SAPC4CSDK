@@ -1,0 +1,28 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: Root
+		Action: Complete 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+
+// Set EAR to status Completed
+this.UStatus.content = "06";
+// Set ESR System status as Closed
+this.Status1.content = "07";
+
+//Disable the Complete/Rejet Buttons
+this.OwnerFlag = false;
+//this.IsRequestor = false;
+
+//End Date
+if (!this.ExpectedProcessingDatePeriod.IsSet()) { this.ExpectedProcessingDatePeriod.Create(); }
+if (this.ExpectedProcessingDatePeriod.IsSet() && this.ExpectedProcessingDatePeriod.EndDate.IsInitial()) { this.ExpectedProcessingDatePeriod.EndDate = Context.GetCurrentSystemDate(); }

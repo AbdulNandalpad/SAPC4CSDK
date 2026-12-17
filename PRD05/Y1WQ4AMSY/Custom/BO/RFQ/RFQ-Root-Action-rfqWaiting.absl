@@ -1,0 +1,18 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: rfqWaiting 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+this.SystemStatus = "I1003";
+this.ExternalUserStatusCode.content = "Z2";
+this.RFQStatus.content			   = "Z2";

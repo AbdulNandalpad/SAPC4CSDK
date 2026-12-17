@@ -1,0 +1,17 @@
+﻿import ABSL;
+import AP.Common.GDT;
+
+import AP.FO.BusinessPartner.Global;
+import AP.PC.IdentityManagement.Global;
+var result : DataType::UUID;
+
+var Ident : Identity	=  Identity.Retrieve(Context.GetCurrentIdentityUUID());
+		if (Ident.IsSet()) 
+		{
+			var Employee = BusinessObject::Employee.Retrieve(Ident.BusinessPartnerUUID);
+			if ((Employee.IsSet()) && (!Employee.UUID.content.IsInitial()))
+			{
+				result = Employee.UUID;
+			} 
+		}
+return result;

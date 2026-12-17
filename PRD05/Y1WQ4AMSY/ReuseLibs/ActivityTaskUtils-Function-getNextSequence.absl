@@ -1,0 +1,7 @@
+﻿import ABSL;
+import AP.Common.GDT;
+
+	var result : DataType::DecimalValue = 10;
+if (!currentSeq.IsInitial()) result = currentSeq + 10;
+
+return result;

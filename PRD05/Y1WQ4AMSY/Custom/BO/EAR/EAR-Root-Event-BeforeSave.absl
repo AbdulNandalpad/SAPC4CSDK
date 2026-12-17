@@ -1,0 +1,35 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR
+		Node: Root
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.CRM.Global;
+
+// EAR ID
+if (this.ID.IsInitial()) { this.ID.content = NumberRange.DrawNumber("EAR"); }
+
+//// Create Reference EAR in Opportunity
+//if (!this.ReferenceDocument.BusinessTransactionDocumentReference.ID.IsInitial()) {
+	//var RefOpp : Opportunity = Opportunity.Retrieve(this.ReferenceDocument.BusinessTransactionDocumentReference.ID);
+//
+	//if (RefOpp.IsSet()) {
+		//var NewRefEAR : elementsof Opportunity.ReferenceEAR;
+//
+		//if (RefOpp.ReferenceEAR.Where(n=>n.ID.content == this.ID.content).Count().IsInitial()) {
+			//NewRefEAR.Clear();
+			//NewRefEAR.ID = this.ID;
+			//NewRefEAR.Category = this.Category;
+		//}
+	//}
+//}

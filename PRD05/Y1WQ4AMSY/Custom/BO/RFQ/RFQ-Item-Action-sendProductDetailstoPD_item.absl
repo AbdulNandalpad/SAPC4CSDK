@@ -1,0 +1,139 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Item
+		Action: sendProductDetailstoPD_item 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.ProductDataMaintenance.Global;
+
+var Req			: Library::StartWFRequest.StartICAPACRequestAllParams.Request;
+var ReqParam	= Req.requestParameters;
+var Ident		: Identity = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+var Emp			: Employee;
+var Blank		= " ";
+var CurDefAddInfo;
+var Email;
+var parent = this.GetFirst().ToParent;
+foreach(var THIS in this){
+if (Ident.IsSet()) Emp = Employee.Retrieve(Ident.BusinessPartnerUUID);
+ReqParam.accountId = "RFQ_Item_" + parent.ID.content.RemoveLeadingZeros() + "_" + THIS.ItemID.RemoveLeadingZeros();
+
+if (Emp.IsSet()) {
+			CurDefAddInfo = Emp.CurrentDefaultEmployeeWorkplaceAddressInformation;
+			if (CurDefAddInfo.IsSet()) {
+				Email = CurDefAddInfo.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail;
+				if (Email.IsSet())						ReqParam.requesterEmail = Email.URI.content;
+			}
+		}
+
+if (ReqParam.requesterEmail.IsInitial())		ReqParam.requesterEmail = "No email exist";
+
+var mainItem = THIS;
+ReqParam.companyExternalId = parent.OrgID;
+//ReqParam.companyExternalId = "TSSCHINA";
+ReqParam.customerName = parent.AccountName;
+//Lets fetch customer level
+var CustomerBO = Customer.Retrieve(parent.Account);
+if(CustomerBO.IsSet()){
+	if(CustomerBO.ABCClassifications.IsSet()){
+	ReqParam.customerLevel =CustomerBO.ABCClassifications.CustomerABCClassificationCode.content;
+	}
+}
+if(THIS.ProductID.content == "CUSTOM_PROD"){
+ReqParam.tssItemNo = THIS.ItemIDCustom.content;
+}else{
+	ReqParam.tssItemNo = THIS.ProductID.content;
+}
+ReqParam.iUom = THIS.ItemDimensionUnit;
+if(ReqParam.iUom.IsInitial()){
+	ReqParam.iUom = THIS.Quantity.unitCode;
+	if(ReqParam.iUom == "ZPC"){
+		ReqParam.iUom = "EA";
+	}
+}
+ReqParam.iDescription = THIS.ProductDescription.content;
+if(ReqParam.iDescription.IsInitial()){
+	ReqParam.iMaterialType =THIS.MaterialTypeDesc;
+}
+/*if(THIS.ProductID.content == "CUSTOM_PROD"){
+	if(THIS.ItemIDCustom.IsInitial()){
+		ReqParam.iArticleGroup = "";
+	}
+}else{
+	if(THIS.ItemIDCustom.IsInitial()){
+		ReqParam.iArticleGroup = "";
+	}else{
+		ReqParam.iArticleGroup = THIS.ItemIDCustom.content.Substring(0,2);
+	}
+}
+*/
+if(THIS.ItemIDCustom.IsInitial()){
+	//if(ReqParam.companyExternalId != "TSSCHINA"){
+		//ReqParam.iArticleGroup = mainItem.ProductCategoryInternalID;
+	//}
+	ReqParam.iArticleGroup = "";
+}else{
+		ReqParam.iArticleGroup = THIS.ItemIDCustom.content.Substring(0,2);
+}
+
+ReqParam.iMaterialType =THIS.Mat_Code;
+if(ReqParam.iMaterialType.IsInitial()){
+	ReqParam.iMaterialType = THIS.MaterialTypeDesc;
+}
+ReqParam.iSuppName = parent.SupplierName;
+if(ReqParam.iSuppName.IsInitial()){
+	ReqParam.iSuppName = "N/A";
+}
+ReqParam.iRfqId = parent.ID.content.RemoveLeadingZeros();
+ReqParam.iPartDim = THIS.In_Diam.RoundToString(2) + " * " + THIS.Width.RoundToString(2);
+
+if(!THIS.In_Diam.IsInitial() && !THIS.Width.IsInitial()){
+	if(ReqParam.companyExternalId == "TSSCHINA"){
+		ReqParam.iDwgNo = THIS.In_Diam.RoundToString(2) + " * " + THIS.Width.RoundToString(2);
+	}
+}
+// Fecth Golden Record Data
+if(THIS.ProductID.content != "CUSTOM_PROD"){
+	var query = Material.QueryByDescription;
+	// 2. Selection
+	var selectionParams = query.CreateSelectionParams();
+	selectionParams.Add(query.ProductID.content, "I", "EQ", THIS.ProductID.content);
+	// Result
+	var resultData = query.Execute(selectionParams);
+	 if(resultData.Count() > 0 ){
+		 if(resultData.GetFirst().Common.IsSet()){
+			if(!resultData.GetFirst().Common.Weight.content.IsInitial()){
+			ReqParam.iUnitWeight = resultData.GetFirst().Common.Weight.content.RoundToString(2);
+			}
+		}
+	}
+}
+ReqParam.additonalNotifyUsers = parent.CategoryPurchaserEmail.content;
+if(!THIS.SupplierLeadTime.IsInitial()){
+ReqParam.iLeadTime = THIS.SupplierLeadTime.RoundToString(0);
+}
+ReqParam.rfqAttachmentlink = "https://"+"my332854-sso.crm.ondemand.com/sap/byd/nav?bo=Y1WQ4AMSY_ZRFQ_TT&nav_mode=TI&param.Key="+ parent.UUID.content.ToString();
+
+Req.requestParameters = ReqParam;
+
+var Res = Library::StartWFRequest.StartICAPACRequestAllParams(Req, "", "PDItemCreation");
+
+if (!Res.StartICAPACRequestAllParamsResult.IsInitial()) {
+			var Result								= Res.StartICAPACRequestAllParamsResult;
+			THIS.ProcessDirectorURLItem            = Result;
+}
+}

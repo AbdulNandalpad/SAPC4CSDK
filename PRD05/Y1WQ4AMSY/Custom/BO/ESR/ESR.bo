@@ -1,0 +1,553 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.Common.Global;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global as party;
+import AP.FO.Address.Global;
+import AP.PC.ActivityManagement.Global;
+import AP.PDI.bo;
+[WithAdministrativeData(IncludeSubnodes)]  [ChangeHistory] businessobject ESR raises Msg {
+		message Msg text "&1" : LANGUAGEINDEPENDENT_Text; 
+
+        // Root node must not be specified, it is created implicitly
+        //
+        // Add elements here. 
+        // 
+        // To declare an element as alternative key, use the [AlternativeKey] annotation.
+        // Please note:
+        // - An alternative key of type UUID exists implicitly for each node, enabling the node
+        //   to be used as an association target.
+        // - The QueryByElements query is created automatically for each node.
+        // - Code completion is available with CTRL + SPACE.
+		[AlternativeKey]
+		[Label("Technical Service ID")]		element ID			: BusinessTransactionDocumentID;
+		[Label("ESR UUID")]				    element UUID			: UUID;
+		[Label("Service Type Text")]		element ZTSerName	   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Status Text")]	            element ZTStatus		   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("User Status Text")]         element ZTUStatus	   : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Customer Service Level Text")]  element ZTCSLevel   : LANGUAGEINDEPENDENT_EXTENDED_Name; 
+        [Label("Market Segment Text")]		    element ZTMarkeSeg  : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Confidential Level Text")]	    element ZTConLevel  : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Application Code Text")]        element ZTApCode    : LANGUAGEINDEPENDENT_EXTENDED_Name;
+	    [Label("Business Segment Text")]	    element ZTBusSeg	: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Priority Text")]			    element ZTPrio		: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		//[Label("Rejection Text")]			    element ZTReason	: LANGUAGEINDEPENDENT_MEDIUM_Name;
+		[Label("Material Type Text")]			element MateTypeTxt : LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Account Name")]			  element ZTActName	    : LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Name")]					  element Name			: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Owner Name")]			  element OwnerName		: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Requestor Name")]		  element RequestorName	: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		// Account
+		[Label("Account")]			      element Account		: BusinessPartnerInternalID;
+			//External ERP ID
+		[Label("External ID")]		      element ExternalID   	: BusinessPartnerInternalID;
+			//Customer Service Level
+		[Label("Customer Service Level")] element CSLevel	    : CustomerABCClassificationCode;
+			//Platform
+		[Label("Platform")]			      element Platform		: LANGUAGEINDEPENDENT_EXTENDED_Name;
+			//Market Segment
+        [Label("Market Segment")]		  element MarketSeg		: MARKSEGCode;
+		   //Confidential
+		[Label("Confidential")]		      element Confidential	: Indicator ;
+		   //End User Component
+		[Label("End User Component")]	  element EndUse	    : LANGUAGEINDEPENDENT_EXTENDED_Name;
+		  //Confidential Levels
+		[Label("Confidential Level")]	  element ConfLevel	    : CONFLEVELCode;
+		  //Current Material
+		[Label("Current Material")]	      element CurMaterial	: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		//Seal Type
+		[Label("Seal Type")]			  element SealType		: SEALTYPECode;
+		//Seal Type
+										  element OldSeal		: SEALTYPECode;
+		//Service Type
+		[Label("Service Type")]			  element ServiceType	: SERVICETYPECode;
+		//Continent
+		[Label("Continent")]			  element Continent	    : String;
+		[Label("New Continent")]		  element NewContinent	: EARREGIONCode;
+		//Application Code
+		[Label("Application Code")]		  element AppCode		: FEAPLICATIONCode;
+		//Country
+		[Label("Country Code")]		      element CntryCode		: CountryCode;
+		//Obsolete
+		[Label("Status")]				  element Status		: EARStatusCode;
+		[Label("Status1")]				  element Status1		: ESRSTATUSCode;
+		[Label("User Status")]			  element UStatus		: ESRUSTATUSCode;
+		[Label("Reason for Status")]	  element ReasonForStatus  	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+// Product Details
+		[Label("Product ID")]									element ItemID							: BusinessTransactionDocumentItemID;
+		[Label("Product Name")]									element ItemDescr						: SHORT_Description;
+		[Label("Product IDD")]									element PrdID							: NOCONVERSION_ProductID;
+		[Label("Clarity Project Name ")]					    element Clarity							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Article Group Code")]							element ProductCategoryInternalID		: ProductCategoryInternalID;
+		[Label("Article Group Description")]					element ProductCategoryDescription		: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Material Designation")]					        element MaterialType					: MATERIALTYPECode;
+		[Label("Material Code")]					            element Mat_Code						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Inside Diameter")]								element In_Diam							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Outside Diameter (Opp)")]				        element Out_Diam						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Thickness (Opp)")]								element Thickness						: DecimalValue;
+		[Label("Width (Opp)")]									element Width							: DecimalValue;
+		[Label("Length (Opp)")]									element Length							: DecimalValue;		
+		//Determine Dimenstions property
+		[Label("Determine Product Dimensions")]					element ProdCat							: PRODCATCode;
+																element Indim							: Indicator;
+																element Outdim							: Indicator;
+																element Thick							: Indicator;	
+																element Wid								: Indicator;
+																element Lenth							: Indicator;
+																element WaitFlag						: Indicator;
+		[Label("Estimated peak turnover")]						element EstimAmount 					: Amount;
+		[Label("Lifetime of Product")]					        element ProductLifetimeCode				: ProductLifetimeCode;	
+		[Label("Tolerance Standard")]					        element Tolerance						: TOLERANCECode;			
+		//Drawing Form Fields
+		[Label("Drawing Frame Type")]							element FrameType			            : DRAWFRAMECode;
+		[Label("Drawing Use Type")]							    element UseType			                : USETYPECode;
+		[Label("Drawing Release Type")]							element ReleaseType			            : DRAWRELEASECode;
+		//Currency
+		[Label("Currency")]										element Currency						: CurrencyCode;
+		[Label("Version")]										element ESRVersion						: ID;
+		[Label("Group ID")]										element GroupID							: ID;
+		[Label("Consistency Status")]		                    element ESRConsistent				    : Indicator;
+		[Transient]												element ConsistentMes					: Indicator;
+		[Transient]												element IsRequestor						: Indicator;
+		 //Confidential
+		[Transient]									            element Conf1					: Indicator ;
+		 
+		[RelevantForAccessControl]	association ToOpportunitty	to Opportunity;
+		//Seal Type Visibility flag based on the service type
+		element SealFlag					: Indicator;
+		element OwnerFlag					: Indicator;
+		element ToleranceFlag				: Indicator;
+		element VersionFlag				    : Indicator;
+		element ConsistencyFlag				: Indicator;
+		element SubmitFlag					: Indicator;
+		element ReferenceID					: BusinessTransactionDocumentID;
+
+		//FEA
+		[Label("Business Segment")]			   element BusSeg	  : BUSINESSSEGMENTCode;
+		[Label("Business Segment")]			   element BusSegt	  : BUSINESSEGCode;
+		[Label("Picture Of Assembly")]		   element PicAssm	  : Indicator;
+		[Label("Spring Data")]				   element Sprng	  : Indicator;
+
+		[Label("Obs-Picture Of Assembly")]	   element PicAss	  : OUTPUTFORMCode;
+		[Label("Spring Data Details")]		   element SpringData : String;
+		[Label("Reason For Rejection")]		   element Spring	  : SPRINGCode;
+		element SpringFlag : Indicator;
+		//CAD data
+		[Label("Prints")]						element Prints	   : Indicator;
+		[Label("NX")]							element NX         : Indicator; 
+		[Label("AutoCAD")]                      element AutoCAD    : Indicator;
+		[Label("DXF")]							element DXF        : Indicator;
+		[Label("Step")]							element STEP       : Indicator;
+		[Label("Other")]						element CADOther   : Indicator;
+		//Output
+		[Label("Picture")]						element Picture	   : Indicator;
+		[Label("Movie")]						element Movie      : Indicator; 
+		[Label("Table Data")]					element TableData  : Indicator;
+		[Label("Others")]						element OutOther   : Indicator; 
+		[Label("Output description")]			element OutputData : String;
+		//R&D checklist
+		[Label("2D Cross Section")]				element TwoD	   : Indicator;
+		[Label("3D Assembly")]					element ThreeD     : Indicator; 
+		node ComponentList [0,n]
+		{
+			[Label("Component Name")]		   element CompName		: String;
+			[Label("Cad File Name")]		   element CadName		: String;
+			[Label("Requested Material type")] element CompMaterial : String;
+			[Label("Material Used In FEA")]	   element FEAMaterial  : String;
+			[Label("Type for part")]		   element CompPart	    : COMPPARTCode;
+			[Label("Units")]		           element CompUnits    : COMPUNITSCode;
+			[Label("part Text")]		       element ZTpart		: LANGUAGEINDEPENDENT_MEDIUM_Name;
+			[Label("Units Text")]		       element ZTUnits		: LANGUAGEINDEPENDENT_MEDIUM_Name;
+
+											   element CompFlag	    : Indicator;
+
+		}
+		[ChangeHistory] [SeparatelyLockable] node AtlassianAPI[0,1]
+		{
+			[Label("JIRA ID")]		    element ID			: ID;
+			[Label("JIRA Key")]		    element JIRAKEY		: ID;
+			[Label("JIRA self")]	    element self         : URI;
+			[Label("R&D Status​")]	    element JIRAStatus	: JIRAStatusCode;
+			[Label("Resolution")]       element resolution   : JIRA_RSLUTNCode;
+            [Label("R&D Owner")]        element RDOwner      : LANGUAGEINDEPENDENT_EXTENDED_Name;
+			[Label("Last R&D Comment")] element LastRDComment : String;
+		}
+		node Operatingconditions [0,n]
+		{
+			[Label("Requested Value")]		   element ReqValue      : String;
+			[Label("Parameters")]		       element ApplParam     : APPLPARAMCode;
+			[Label("Units")]				   element ApplUnits     : APPLUNITSCode;
+			[Label("ParameterUnits")]		   element AppUnits      : APPUNITSCode;
+			[Label("Units Text")]		       element ZTUnits		: LANGUAGEINDEPENDENT_MEDIUM_Name;
+			[Label("Parameters Text")]		   element ZTParam		: LANGUAGEINDEPENDENT_MEDIUM_Name;
+											   element OperatorFlag	 : Indicator;
+		}
+		// new RDMS Checklist fields
+		[Label("Location")]                         element location       : RD_LOCATIONCode;
+		[Label("Project Type")]                     element projtyp        : RD_PROJ_TYPCode;
+		[Label("Project SubType")]                  element projsubtyp     : PROJ_SUBTYPECode;
+		[Label("Data Evaluation")]                  element DataEval       : Indicator;
+		[Label("Cost Center")]                      element CstCntr        : LANGUAGEINDEPENDENT_SHORT_Name;
+		[Label("Shipping Address")]                 element ShpngAdr       : LANGUAGEINDEPENDENT_EXTENDED_Text;  
+		[Label("Complaint")]                        element CmplntNo       : BusinessTransactionDocumentID;
+		[Label("CAQ Number")]                       element CAQNo          : LANGUAGEINDEPENDENT_SHORT_Name;
+		[Label("Output units ")]			        element DimOut	       : DIMOUTCode;
+		[Label("Market Segment Group ")]            element MktSegGrpCode  : MrktSegGrp_SDKCode;
+		[Label("Market Segment Group Desc")]        element MktSegGrp      : LANGUAGEINDEPENDENT_SHORT_Name;
+		[Label("Opportunity Level")]                element OpptyLvl       : Opptylvl_SDKCode;
+		[Label("Confidential Use")]                 element ConfUse        : Conf_UseCode;
+		[Label("External Publication")]             element ExtPubl        : Extrnl_PblctnCode;
+		[Label("Classification")]                   element Clsfctn        : CLASSIFICATIONCode;
+		[Label("Process Mode")]                     element PMode          : ProcessModeCode;
+		[Label("No. Of heating cycle")]             element NoOfHtngCycl   : IntegerValue = 0;
+        [Label("No of Production cycles")]          element NoOfProdCycl   : IntegerValue = 1;
+        [Label("Filling")]                          element filling        : FillingCode;
+        [Label("Curing/Packing Time")]              element CurngTim       : Indicator;
+        [Label("Shrinkage/Warpage")]                element Shrnkg         : Indicator;
+		[Label("Material Family")]					element ZMaterFam	   : MATERFAMCode;
+		[Label("Material used in Simulation")]      element SimMat         : LANGUAGEINDEPENDENT_SHORT_Name;
+		[Label("Contract Approval")]                element CntrctAprvl    : YesNoCode;
+		[Label("Review By")]                        element RvwBy          : LANGUAGEINDEPENDENT_LONG_Name;
+		[Label("Date Of Review")]                   element DateOfRvw      : Date;
+		[Label("Resason for Rejection")]            element RvwRjctn       : LANGUAGEINDEPENDENT_LONG_Name;
+		[Label("Laboratory Manager")]               element LabMngr        : LANGUAGEINDEPENDENT_LONG_Name;
+		[Label("Laboratory Technician")]            element LabTcnchn      : LANGUAGEINDEPENDENT_LONG_Name;
+		[Label("Sharepoint Link")]                  element SPLink         : URI;
+		[Transient] [Label ("On Submit")]           element OnSubmitFlag   : Indicator;
+
+		//OBSELETE Fields
+		[Label("Related to a Complaint")]	      element isRelatedtoComplaint : Indicator; 
+		[Label("Project Background and Purpose")] element prjBackground : String;
+		[Label("OBSELETE")]                   element ProjType : ProjectTypeCode;
+
+		[ChangeHistory] node TestInfo[0,n]
+		{
+		    [Label("Measurement Group")]         element MeasurementType    : MeasurementTesttypeCode;
+			[Label("Measurement Type")]          element MsrmntTyp          : RD_MESUR_TYPCode;	
+			[Label("Test Standard")]             element TstStnd            : MLT_TestStndrdCode;   //Field for MLT
+		    [Label("Test Code")]                 element TstCde             : MLT_TESTCODECode;     //Field for MLT
+			[Label("Customer/TSS Spec")]         element CustTSS            : LANGUAGEINDEPENDENT_MEDIUM_Name;  //Field for MLT		    
+			[Label("TSS Part Number")]           element ProdID             : ProductInternalID;
+			[Label("Measurement area/place")]    element MsurPlc            : LANGUAGEINDEPENDENT_ENCRYPTED_MEDIUM_Name;
+			[Label("No. measurements per part")] element MsurNo             : IntegerValue;
+			[Label("Additional Information")]    element AddTestInfo        : String;
+            [Label("Sample Arrival Date")]       element SmplArvlDateHdr    : Date;
+			[Label("Msrmt Grp Cntxt bndng")]     element MsrmntGrp          : RD_MESUR_GRPCode;       //Will use for Codelist context
+			                                     element SvcTyp	            : SERVICETYPECode;
+            [Label("Line")]                      element line               : IntegerValue;
+			[Label("Test Type")]                 element TestTyp            : SpclTest_TypeCode;
+			[Label("Movement Type")]             element MvmntTyp           : MvmntTypeCode;
+			[Label("Rod Type")]                  element RodTyp             : RodTypeCode;
+			[Label("Standard")]                  element StndTyp            : StndrdTestTypesCode;
+			[Label("Alternative Reference")]     element AltRefHdr          : LANGUAGEINDEPENDENT_MEDIUM_Name;
+			[Label("Leakage Type")]              element LkgTyp             : LANGUAGEINDEPENDENT_MEDIUM_Name;
+			[Label("Medium")]                    element Medium             : LANGUAGEINDEPENDENT_MEDIUM_Name;
+
+			//Lab Request Test Fields
+			[Label("Surface per Part in cm²")]					element Surfpcm2           : IntegerValue;
+			[Label("Total Surface to analyze")]					element Totanlyz           : TotalSurfCode;
+			[Label("Number of Test Samples(Parts))")]			element NoOfSmpls          : IntegerValue;
+			[Label("Cleanliness Class")]						element ClnCls             : Clean_ClsCode;
+			[Label("Customer Limits relevant?")]				element CustLmtsRel        : YesNoCode = "00";
+			[Label("Customer allowed Limit (µm)")]				element CustAlwdLmt        : IntegerValue;
+            [Label("Customer allowed Residual Dirt (mg)?")]		element IsResdDirt		   : YesNoCode;
+		    [Label("Gravitmetry Type")]							element GravtTyp           : Gravity_TypeCode;
+            [Label("Allowed Amount of Residual Dirt")]			element AlwdRsdlDirt       : IntegerValue;
+            [Label("Second  Allowed Amount of Residual Dirt")]  element AlwdDirt2nd        : IntegerValue; 
+            [Label("Total Surface to analyze (preferably 30 cm²)")]  element TotanlyzTBS83 : IntegerValue;
+
+       
+	        [Label("PVT, Measurement of uncured Elastomer")]	element		IsPVTUn	    :	YesNoCode = "00";
+            [Label("Temperature Range")]		                element		PVTRng	    :	LANGUAGEINDEPENDENT_SHORT_Name;
+            [Label("PVT, Measurement of cured Elastomer")]		element		IsPVTCrd	:	YesNoCode = "00";
+            [Label("Temperature Range")]		                element		PVTCrdRng	:	LANGUAGEINDEPENDENT_SHORT_Name;
+			[Label("Viscosity")]		                        element		IsVisc	    :	YesNoCode = "00";
+            [Label("Temperatures")]		                        element		ViscRng	    :	LANGUAGEINDEPENDENT_SHORT_Name;
+			[Label("TCM")]		                                element		IsTCM	    :	YesNoCode = "00";
+            [Label("Temperature Range")]		                element		TCMRng	    :	LANGUAGEINDEPENDENT_SHORT_Name;
+            [Label("Specific Heat Capactiy")]	            	element		IsSpecHeat	:	YesNoCode = "00";
+			[Label("Temperature Range")]	                	element		SpecHeatRng	:	LANGUAGEINDEPENDENT_SHORT_Name;
+			[Label("Enthalpy")]		                            element		IsEntlpy	:	YesNoCode = "00";
+			[Label("FEA – Global Cyclic Testing of Elastomer / Tensile")]		element		IsFEATens	:	YesNoCode = "00";
+			[Label("Temperatures")]		                        element		FEATensRng	:	LANGUAGEINDEPENDENT_SHORT_Name	;
+            [Label("FEA – Global Cyclic Testing of Elastomer / Compression")]	element		IsFEACmp	:	YesNoCode = "00"	;
+            [Label("Temperatures")]		                        element		FEACmpRng	:	LANGUAGEINDEPENDENT_SHORT_Name	;
+            [Label("FEA – Thermal Expansion by TMA")]		    element		IsFEATMA	:	YesNoCode	= "00";
+            [Label("Temperature Range")]		                element		FEATMARng	:	LANGUAGEINDEPENDENT_SHORT_Name	;
+
+			//GC-MS Test Related Fields
+			[Label("GC-MS Test Purpose")]                       element     GCMSPurp    : ESR_GCMS_PurpCode;
+
+
+			action MsrmntCopy;
+			action AddSpecs;
+
+
+			[Label("OBSELETE")]                  element MeasurementSubType : MeasurementTestSubtypeCode;
+			
+
+			[ChangeHistory] node AdtnlDets[0,n]
+			{
+			    [Label("Sample Line #")]            element SmplLin            : IntegerValue;
+			  	[Label("Part/Product ID")]          element PartProdID         : ProductInternalID;
+				[Label("Material Type")]            element MatType            : MATERIALTYPECode;
+				[Label("Number of samples")]        element NoOfSampls         : IntegerValue;
+				[Label("Sample Arrival Date")]      element SmplArvlDate       : Date;
+				[Label("Sample Retention")]         element SmplRtntn          : RetentionCode;
+				[Label("Part Drawing/Model No.")]   element DrwngNo            : LANGUAGEINDEPENDENT_SHORT_Name;
+				[Label("Product Category ")]        element ProductSubCategoryInternalID	: ProductCategoryInternalID;
+				[Label("System Element")]           element Sysele             : Sys_EleCode;
+				[Label("TSS Part Number")]          element AddtnlProdID       : ProductInternalID;
+				[Label("Lot No./Cure Date")]        element lotno              : LANGUAGEINDEPENDENT_SHORT_Name;
+				[Label("Alternative Reference")]    element AltRef             : LANGUAGEINDEPENDENT_MEDIUM_Name;
+
+
+
+				action MsrmntAdtnlCopy;
+			}
+
+
+			[ChangeHistory] node Specifications[0,n]
+			{
+			  [Label("Specification")]             element spec                 : SpecificationCode;
+			  [Label("Parameter")]                 element param                : String;
+			  [Label("Units")]                     element unit                 : ParametersCode;
+			}
+		
+			//GC-MS Test Related Fields
+		    [ChangeHistory] node GC_MS_Details[0,n]
+			{
+			    [Label("Sample Line #")]            element GCMlLin            : IntegerValue;
+			    [Label("Sample Usage")]             element GCMSmplUsg         : ESR_Smpl_UsgCode;
+				[Label("Media When Used")]          element GCM_Med_Used       : LANGUAGEINDEPENDENT_LONG_Name;
+				[Label("Conditions when used")]     element GCM_Cond_Used      : LANGUAGEINDEPENDENT_ENCRYPTED_SHORT_Name;
+				[Label("Post Curing Conditions / Special Treatment")]  element GM_Crn_Spl : LANGUAGEINDEPENDENT_LONG_Note;
+            }
+						
+		}
+
+		node TestInfoML[0,n] //OBSELETE
+       {
+			[Label("Test Name")]          element TestName : String;
+			[Label("Test Classfication")] element TestClass : String;
+			[Label("Test type")]          element TestType : TestTypeMLCode;
+			[Label("Test SubType")]       element TestSubType : TestSubTypeMLCode;
+		}
+
+		[ChangeHistory] node ProcessModeDtls[0,n]
+		{
+		  [Label("Line")]                     element   lineno : IntegerValue;
+		  [Label("Material Code")]            element   Matcode: LANGUAGEINDEPENDENT_SHORT_Name;
+		  [Label("Part ID")]                  element   PartID : LANGUAGEINDEPENDENT_SHORT_Name;
+		  [Label("Material Temperature (°C)")] element  MatTemp : DecimalValue;
+		  [Label("Mold Temperature (°C)")]    element   MoldTemp : DecimalValue;
+		  [Label("Insert Temperature (°C)")]  element   InsrtTemp : DecimalValue;
+		  [Label("Curing Time (s.)")]         element   CurngTim : DecimalValue;
+		  [Label("Cycle Time (s.)")]          element   CyclTim : DecimalValue;
+	      [Label("Cramping Force (s.)")]      element   CrmpFrc : DecimalValue;
+		  [Label("Injection Time (s.)")]      element   InjctnTim : DecimalValue;
+		  [Label("Injection Pressure")]       element   InjctnPrs : DecimalValue;
+	      [Label("Flowrate (cm3/s.)")]        element   Flwrat : DecimalValue;
+
+		  		[ChangeHistory] node CuringDtls[0,n]
+				{
+					[Label("Line")]									element   Curlineno : IntegerValue;
+					[Label("Curing/Packing Time(s.)")]				element   CurngTim : DecimalValue;
+					[Label("Curing/Packing Pressure(Bar)")]         element   CurngPrs : DecimalValue;
+					[Label("Curing/Packing Relative Pressure(%)")]  element   Curngrat : DecimalValue;
+
+		        }
+
+		}
+
+
+
+		node Events [0,n]
+		{
+			[Label("Step Number")]		       element StepNum       : String;
+			[Label("Step Name")]		       element StepName      : String;
+			//obsolete
+			[Label("Step Action Name")]		   element StepAct       : STEPACTCode;
+			[Label("Step Action value")]	   element StepActval    : String;
+			[Label("Step Action Description")] element StepActOth    : String;
+			
+			[Label("Step Output Name")]		   element StepOut       : STEPOUTCode;
+			
+			[Label("Step Output Description")] element StepOutOth    : String;
+											   element StepActFlag	 : Indicator;
+											   element StepOutFlag	 : Indicator;
+			//obsolete
+			node Action [0,n]
+			{
+				[Label("Action Number")]		   element ActNum        : ID;
+				[Label("Step Action Name")]		   element StepAct       : STEPACTCode;
+				[Label("Step Action Txt")]		   element ZTActTxt      : LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Step Action value")]	   element StepActval    : String;
+				[Label("Step Action Description")] element StepActOth    : String;
+												   element StepActFlag	 : Indicator;
+			}
+			node Output [0,n]
+			{
+				[Label("Output Number")]		   element OutNum        : ID;
+				[Label("Step Output Name")]		   element StepOut       : STEPOUTCode;
+				[Label("Step Output Description")] element StepOutOth    : String;
+				[Label("Step Output Txt")]		   element ZTOutTxt      : LANGUAGEINDEPENDENT_EXTENDED_Text;
+												   element StepOutFlag	 : Indicator;
+			}
+
+		}
+
+		//element MatType	: String;
+		//[Label("Design Responsibility")] element SupplierPlant :  UUID;
+		
+		// Party
+		node Party [0,n] {
+			element MainIndicator			: Indicator;
+			element PartyKey				: PartyKey;
+			element PartyUUID				: UUID;
+			element RoleCategoryCode		: PartyRoleCategoryCode;
+			element RoleCode				: PartyRoleCode;
+			
+			association AddressSnapshot [0,1]		to AddressSnapshot	using UUID;
+			association Party [0,1]					to party:Party		using UUID;
+			}
+
+		association ProspectParty [0,1] to Party valuation (RoleCategoryCode == "31");
+		// Sales Team
+		association SalesTeamParty [0,n] to Party valuation (RoleCategoryCode == "46");
+
+		// External Party
+		association ExternalParty [0,n]		to Party valuation (RoleCategoryCode == "131");
+		// Business Transaction Document Reference
+		node BusinessTransactionDocumentReference [0,n] {
+			element BusinessTransactionDocumentReference			: BusinessTransactionDocumentReference;
+			element BusinessTransactionDocumentRelationshipRoleCode : BusinessTransactionDocumentRelationshipRoleCode;
+			element ProcessingTypeCode								: BusinessTransactionDocumentProcessingTypeCode;
+
+			association Opportunity [0,1]			to Opportunity;
+		}
+		// Reference Document
+		[Label("Opportunity ID")]		  element OpportunityID	: BusinessTransactionDocumentID;
+		[Label("Opportunity Name")]		  element OpptName	    : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		association ReferenceDocument [0,1] to BusinessTransactionDocumentReference valuation (BusinessTransactionDocumentRelationshipRoleCode == "1");
+		
+		node ExpectedProcessingDatePeriod {
+			[Label("Start Date")]		   element StartDate		: Date;
+			[Label("End Date")]			   element EndDate			: Date;
+			[Label("Completed On")]		   element CompletedDate    : Date;
+			[Label("Requested Due Date")]  element DueDate			: Date;
+			[Label("Promised Due Date")]   element PromDueDate		: Date;
+		}
+		[Label("Requestor")]										element Requestor						: BusinessPartnerInternalID;
+		[Label("Sales Organization")]								element SalesOrg						: LANGUAGEINDEPENDENT_MEDIUM_Name;
+		[Label("Requestor Sales Organization")]						element RequestSalesOrg 				: OrganisationalCentreID;
+		[Label("Sales Territory")]								    element SalesTerritory                  : SalesTerritoryID;
+		[Label("TerritoryUUID")]								    element TerritoryUUID					: UUID;
+		[Label("Owner")]											element Owner							: BusinessPartnerInternalID;
+		[Label("OwnerEmail")]										element OwnerUUID                       : UUID;
+		[Label("RequestorEmail")]									element ReqtUUID                         : UUID;
+		association MainEmployeeResponsibleParty [0,1] to Party     valuation (RoleCategoryCode == "39" &&  MainIndicator == true);
+		association RequestorParty				 [0,1] to Party     valuation (RoleCategoryCode == "40");
+		association RDTeamParty				     [0,1] to Party     valuation (RoleCategoryCode == "46");
+	
+		node SalesAndServiceBusinessArea {
+			[Label("Sales Organization")]							element SalesOrganisationID				: OrganisationalCentreID;
+			[Label("Sales Organization")]							element OwnerSalesOrg					: LANGUAGEINDEPENDENT_MEDIUM_Name;
+			[Label("Distribution Channel")]							element DistributionChannelCode			: DistributionChannelCode;
+			[Label("Division")]										element DivisionCode					: DivisionCode;
+			
+		}
+
+		//Task Completion Notes
+		[Label("Comments")]											element TaskNote						: String;
+		[Label("Requester Comments")]								element RequestNote						: String;
+		//Document Reference
+		node DocumentRef {
+		[Label("Document reference")]								element DocRef							: String;
+		[Label("Teamcenter Reference Link")] element ZUrl			: LANGUAGEINDEPENDENT_EXTENDED_Name;}
+
+		[Label("Internal Project No")]								element IntProject						: ID;	
+		[Label("Internal Reference No")]							element IntReference					: ID;	
+		[Label("R&D Unit")]							                element RDUnit					        : LANGUAGEINDEPENDENT_MEDIUM_Name;						
+		// Details of request
+		//node txt1[0,n]{
+			//element noteid:ID;
+			//[DependentObject(TextCollection)] node TextCollection1;
+			[Label("Notes1")]								       element Notes1		: String;//Commented
+		//}
+		//Commented
+		[WithAdministrativeData] [SeparatelyLockable] node txt2[0,n]
+			{
+			element noteid1:ID;
+			[Label("ESR ID")]									   element ESRID		: BusinessTransactionDocumentID;
+			[Label("Notes2")]								       element Notes2	    : String;
+			[Label("Changed By")]								   element ChangedBy	: UUID;	
+			[Transient]									           element visible		: Indicator ;
+			//Obsolete		
+			[Label("Changed On")]                                  element ChangedOn     : DateTime;
+			[Label("Changed On1")]                                 element CompareChange : String;
+			//Released
+			[Label("Date")]										   element ChangeDate   : Date;
+			[Label("Time")]                                        element ChangeTime   : Time;
+			[Label("Changed On")]                                  element ChangeOn     : String;
+			[Label("Changed By Name")]			                   element ChangeName	: LANGUAGEINDEPENDENT_EXTENDED_Name;
+			action CheckAuth;
+			}
+			node TextColl[0,n]{
+			element txtid:ID;
+			[DependentObject(TextCollection)]				        node TextColl1;}
+			[DependentObject(TextCollection)]				        node TextCollection;
+		///*node txt3[0,n]{
+		//element noteid1:ID;
+		//[DependentObject(TextCollection)]				node	TextCollection1; }*/
+		[DependentObject(AttachmentFolder)]							node	Attachments;
+		//Project BackGround
+		[Label("Project BackGround")]								element ProjBackNote					: String;
+		//Project Purpose
+		[Label("Project Purpose")]									element ProjPurpose						: String;
+		//Project Scope and Validations
+		[Label("Project Scope and Validations")]					element ProjScope						: String;
+		//Tolerance Notes
+		[Label("Tolerance Notes")]									element TolerNotes						: String;
+		//Drawing notes
+		[Label("Drawing Notes")]									element DrawNote						: String;
+		//Functional Areas
+		[Label("Functional Areas")]									element FuncNote						: String;
+		//Functional Areas
+		[Label("Functional Areas1")]								element FuncArea						: Indicator;
+		node Version [0,n] {
+						[Label("Version")]		element ESRVersion   :  ID;
+						[Label("ESR ID")]		element ESRID	     :  BusinessTransactionDocumentID;
+						[Label("ESR Desc")]		element ESRDesc	     :  LANGUAGEINDEPENDENT_EXTENDED_Name;
+						[Label("Group ID")]		element GroupID      :  ID;
+						[Label("Status")]		element ESRStatus    :  ESRSTATUSCode;									
+						[Label("Start Date")]	element ESRDate      :  Date;
+					 }
+		node attachments[0,n]{
+		[Label("File Name")]			    element ZfileName		: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Document Type")]			element ZDocType		: LANGUAGEINDEPENDENT_EXTENDED_Name;
+		[Label("Created On")]			    element ZCreateOn	    : Date;
+		[Label("Created By")]			    element ZCreateBy		: LANGUAGEINDEPENDENT_EXTENDED_Name;}
+
+// Action
+
+		action ReOpen;
+		action Process;
+		action Stop;
+		action Complete;
+		action Decline;
+		action Close;
+		action Submit;
+		action SubmitR;
+		action AttchmentMessage;
+		action Copy;
+		action NewVersion;
+		action CheckConsistency;
+		action FEAConsistency;
+		action Remove;
+		action createJIRA;
+		action updateJIRACmnt;
+		action RDMSConsistency;
+		action PostAtchmntsSharepoint;    // RDMS Post Attachments to Sharepoint
+		action updateSPLinkToJIRA;        // RDMS
+}

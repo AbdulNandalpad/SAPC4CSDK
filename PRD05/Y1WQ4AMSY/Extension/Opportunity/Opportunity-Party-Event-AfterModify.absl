@@ -1,0 +1,90 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Party
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.CRM.Global as CRM;
+import AP.Common.GDT as CGDT;
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area = "OpportunityParty";
+var LangCode = Context.GetCurrentUserLanguage();
+var Error = SeverityCode.CO_E;
+var Warning = SeverityCode.CO_W;
+if(this.PartyKey.PartyID.content.IsInitial() && this.RoleCode == "39" ){
+
+var identityUUID=Context.GetCurrentIdentityUUID();
+
+var identity=Identity.Retrieve(identityUUID);
+
+if(identity.IsSet()){
+var bpuuid          = identity.BusinessPartnerUUID;
+var CurrentEmployee = Employee.Retrieve(bpuuid);
+     var username=identity.FormattedName;
+	 
+	 
+this.PartyKey.PartyID.content = CurrentEmployee.Identification.GetFirst().BusinessPartnerID;
+}
+}
+
+
+var Root	= this.ToRoot;
+//if (Root.ProcessingTypeCode == "ZRFQ" && !Context.IsProductionTenant()) {
+
+if (Root.SystemAdministrativeData.LastChangeDateTime != Root.SystemAdministrativeData.CreationDateTime) {
+	var ConfigQry	= CONFIG.QueryByElements;
+	var ConfigPrm	= ConfigQry.CreateSelectionParams();
+	ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "DUMMY_SUPPLIER_ID");
+	var ConfigRst	= ConfigQry.ExecuteDataOnly(ConfigPrm);
+	if (Root.ProcessingTypeCode == "ZRFQ") {
+		if (!ConfigRst.Count().IsInitial()) {
+			//if (this.RoleCode == "ZSUPP" || this.RoleCode == "ZCATPURCH") {
+			if (this.RoleCode == "29" || this.RoleCode == "ZCATPURCH") {
+				if (this.PartyKey.PartyID.content.RemoveLeadingZeros() == ConfigRst.GetFirst().VALUE) {
+					this.Delete();
+				}
+			}
+		}
+	}
+}
+// Checking if the change is happeing on Supplier level by user 
+if(Root.ProcessingTypeCode != "ZRFQ" && Root.BUS_SEG_CDE != "AER"){ 
+	if(this.RoleCode == "29" && this.ItemID1onParty.IsInitial()){
+		var aDB = this.GetFromDB();
+		if(aDB.IsInitial()){ 
+			// This is a attempt of manually adding a Supplier
+			locMsg = LocalizedMessageUtils.getMessage(area, 01, LangCode, params, "Manual changes are restricted on Product level. To update the Supplier, go to the facet Products and add/change the Proposed Supplier of the product(s)", Error);
+			raise SupplierMsg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		}
+	}else{
+		if(this.RoleCode == "29" && !this.ItemID1onParty.IsInitial()){
+			if(this.ItemID1onParty != "MANUAL"){
+				if(this.ItemID1onParty != "TBD"){
+					var SupplItem = Root.Item.Where(n=>n.ID.RemoveLeadingZeros() == this.ItemID1onParty);
+					if(SupplItem.Count() > 0){
+						var SupplItem1 = SupplItem.GetFirst();
+						if(SupplItem1.IsSet()){
+							if( SupplItem1.Fcast_Supplier.content != this.PartyKey.PartyID.content.RemoveLeadingZeros()){
+								this.PartyKey.PartyID.content = SupplItem1.Fcast_Supplier.content;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

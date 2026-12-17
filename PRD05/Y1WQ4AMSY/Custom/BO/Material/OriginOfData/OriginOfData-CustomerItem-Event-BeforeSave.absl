@@ -1,0 +1,77 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: OriginOfData
+		Node: CustomerItem
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import CommunicationServicesManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.Common.GDT;
+import AP.FO.ProductDataMaintenance.Global;
+import DocumentServices.Global;
+
+var OIMQry = ObjectIdentifierMapping.QueryByElements;
+var OIMPrm = OIMQry.CreateSelectionParams();
+var OIMRst;
+
+var CusQry = Customer.QueryByIdentification;
+var CusPrm = CusQry.CreateSelectionParams();
+var CusRst;
+
+var ComSysQry = CommunicationSystem.QueryByElements;
+var ComSysPrm = ComSysQry.CreateSelectionParams();
+var ComSysRst;
+
+foreach (var custitm in this) {
+	var sysid = custitm.ToParent.OriginOfDataID.content; 
+	ComSysPrm.Clear();
+	ComSysPrm.Add(ComSysQry.ID.content, "I","EQ",sysid);
+	ComSysRst = ComSysQry.Execute(ComSysPrm);
+
+	OIMPrm.Clear();
+	OIMPrm.Add(OIMQry.LocalObjectNodeReference.ObjectTypeCode.content,	"I", "EQ", "147");
+	OIMPrm.Add(OIMQry.RemoteIdentifierDefiningSchemeCode,				"I", "EQ", "918");
+	OIMPrm.Add(OIMQry.RemoteObjectID.content,							"I", "EQ", custitm.ExternalID.content);
+	if(ComSysRst.Count() > 0){
+		if(ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().IsSet()){
+			     OIMPrm.Add(OIMQry.RemoteBusinessSystemUUID.content,                 "I","EQ",ComSysRst.GetFirst().ParticipatingBusinessSystem.GetFirst().UUID.content);
+		}
+	}
+
+	OIMRst = OIMQry.ExecuteDataOnly(OIMPrm);
+	if (!OIMRst.Count().IsInitial()) {
+		CusPrm.Clear();
+		CusPrm.Add(CusQry.UUID.content, "I", "EQ", OIMRst.GetFirst().LocalObjectNodeReference.UUID.content);
+		CusRst = CusQry.Execute(CusPrm);
+		if (!CusRst.Count().IsInitial()) custitm.Customer = CusRst.GetFirst();
+		CusRst.Clear();
+	}
+	OIMRst.Clear();
+}
+
+var Mat : Material = Material.Retrieve(this.GetFirst().ToRoot.MaterialID);
+if (Mat.IsSet()) {
+	var MatCommon	= Mat.Common;
+	var CItext		: LANGUAGEINDEPENDENT_EXTENDED_Text = MatCommon.CustomerItem;
+
+	foreach (var ci in this) {
+		if (CItext.Find(ci.CustomerItemID) == -1) {
+			CItext = CItext.Concatenate(ci.CustomerItemID);
+			CItext = CItext.Concatenate(" ");
+		}
+	}
+
+	MatCommon.CustomerItem = CItext.TrimRight();
+}

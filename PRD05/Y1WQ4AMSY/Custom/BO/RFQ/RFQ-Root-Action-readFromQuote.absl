@@ -1,0 +1,394 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: readFromQuote 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.FO.ProductDataMaintenance.Global;
+import AP.FO.Product.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.IdentityManagement.Global;
+
+if (this.ToQuote.IsSet())
+{
+	var MainQuote = this.ToQuote;
+	var RFQItem : elementsof this.Item;
+	var temp = 0;
+	var groupedItems;
+
+	if (!this.ParentQuoteIDItemIDsRoot.IsInitial())
+	{
+		groupedItems = StringFunctions.ZSTRING_QU(this.ParentQuoteIDItemIDsRoot, ",");
+	}
+	
+	foreach (var groupedItem in groupedItems)
+	{
+		foreach (var itm in MainQuote.Item.Where(n => n.ID == groupedItem))
+		{
+			var Mat;
+			var MatCmn;
+			var prodID = itm.ItemProduct.ProductInternalID.content;
+			if (prodID != "CUSTOM_PROD")
+			{
+				Mat = itm.ItemProduct.Material_V1;
+				MatCmn = Mat.Common;
+			}
+			temp = temp + 10;
+			RFQItem.ItemID = temp;
+			RFQItem.ParentQuoteItemID = itm.ID;
+			RFQItem.ZProductBuyerID = itm.ZProductBuyerID;
+			RFQItem.ProductDescription.content = itm.PROD_DESC;
+			RFQItem.CostUnit.content = 1;
+			RFQItem.CostUnit.unitCode = itm.CostUnit.unitCode;
+			if (itm.FirstRequestedItemScheduleLine.IsSet())
+			{
+				RFQItem.ExpectedAnnualQuantity = itm.FirstRequestedItemScheduleLine.Quantity;
+				RFQItem.ExpectedMaxAnnualQuantity = itm.FirstRequestedItemScheduleLine.Quantity;
+			}
+			RFQItem.ItemIDCustom.content = itm.ItemID;
+			RFQItem.LotSize = itm.LotSize;
+			RFQItem.OptyItmUUID.content = itm.UUID.content;
+			RFQItem.ProductID = itm.ItemProduct.ProductKey.ProductID;
+			RFQItem.Quantity = itm.FirstRequestedItemScheduleLine.Quantity;
+			if (prodID != "CUSTOM_PROD")
+			{
+				RFQItem.In_Diam = MatCmn.IN_DIAM;
+				RFQItem.InstitutionalApproval = MatCmn.InstitutionalApproval;
+				RFQItem.ItemDimensionUnit = MatCmn.ItemDimensionUnit;
+				RFQItem.Length = MatCmn.Length;
+				RFQItem.Mat_Code = MatCmn.MAT_CODE;
+				RFQItem.MaterialType.content = MatCmn.MAT_TYPE;
+				RFQItem.Military = MatCmn.MIL_USE;
+				RFQItem.NATO = MatCmn.NATO_CODE;
+				RFQItem.Out_Diam = MatCmn.OUT_DIAM;
+				RFQItem.Thickness = MatCmn.Thickness;
+				RFQItem.Width = MatCmn.Width;
+				var Cat = Mat.CrossProcessCategory;
+				if (Cat.IsSet())
+				{
+					RFQItem.ProductCategoryInternalID = Cat.ProductCategoryIDKey.ProductCategoryInternalID;
+					// Getting Product category description
+					var ProdCatNew = RFQItem.ProductCategoryInternalID;
+					if (!ProdCatNew.IsInitial())
+					{
+						var ProdCatQry = ProductCategoryHierarchy.QueryByIdentification;
+						var ProdCatPrm = ProdCatQry.CreateSelectionParams();
+						ProdCatPrm.Add(ProdCatQry.ProductCategoryInternalID, "I", "EQ", ProdCatNew);
+						var ProdCatRst = ProdCatQry.Execute(ProdCatPrm);
+						if (!ProdCatRst.Count().IsInitial())
+						{
+							var ProdCats = ProdCatRst.GetFirst().ProductCategory;
+							if (!ProdCats.Count().IsInitial())
+							{
+								var ProdCat = ProdCats.Where(n => n.InternalID == ProdCatNew).GetFirst();
+								if (ProdCat.IsSet())
+								{
+									var CatDesc = ProdCat.ProductCategoryDescription.Where(n => n.Description.languageCode == Context.GetCurrentUserLanguage()).GetFirst();
+									if (CatDesc.IsSet()) RFQItem.ProductCategoryDescription = CatDesc.Description.content;
+								}
+							}
+						}
+					}
+
+				}
+				var MatType = "*" + RFQItem.MaterialType.content + "*";
+				var QryMatType = MATERIALTYPE.QueryByElements;
+				var PrmMatType = QryMatType.CreateSelectionParams();
+				PrmMatType.Add(QryMatType.DESC.content, "I", "EQ", MatType);
+				var RstMatType = QryMatType.Execute(PrmMatType);
+				if (RstMatType.Count() > 0)
+				{
+					RFQItem.MaterialTypeDesc = RstMatType.GetFirst().TEXT.GetFirst().DESC.content;
+				}
+
+				var QryQCC = QUALCH.QueryByElements;
+				var PrmQCC = QryQCC.CreateSelectionParams();
+				PrmQCC.Add(QryQCC.DESC.content, "I", "EQ", MatCmn.QCC);
+				var RstQCC = QryQCC.ExecuteDataOnly(PrmQCC);
+				if (!RstQCC.Count().IsInitial()) RFQItem.QualCh = RstQCC.GetFirst().QUALCH;
+
+				if (itm.ProcessingTypeCode == "ZSMP")
+				{
+					RFQItem.SampleQuantity.content = itm.FirstRequestedItemScheduleLine.Quantity.content;
+
+				}
+			}
+			else // CUSTOM_PROD
+			{
+				RFQItem.Cleanliness = itm.Cleanliness;
+				RFQItem.CleanroomNeeded = itm.CleanroomNeeded;
+				//RFQItem.CostUnit.content = 1;
+				//RFQItem.CostUnit.unitCode = itm.Quantity.unitCode;
+				RFQItem.CustomerApproval = itm.CustomerApproval;
+				RFQItem.ExpectedAnnualQuantity = itm.ExpectedAnnualQuantity;
+				RFQItem.ExpectedMaxAnnualQuantity = itm.ExpectedMaxAnnualQuantity;
+				RFQItem.GMPIndicator = itm.GMPIndicator;
+				if(!itm.In_Diam.IsInitial()) RFQItem.In_Diam = Numeric.ParseFromString(itm.In_Diam);
+				RFQItem.InitialSampling = itm.InitialSampling;
+				RFQItem.InstitutionalApproval = itm.InstitutionalApproval;
+				RFQItem.ItemDimensionUnit = itm.ItemDimensionUnit;
+				RFQItem.ItemIDCustom.content = itm.ItemID;
+				RFQItem.Length = itm.Length;
+				RFQItem.LotSize = itm.LotSize;
+				RFQItem.Mat_Code = itm.Mat_Code;
+				RFQItem.MaterialType = itm.MaterialType;
+				RFQItem.MaterialTypeDesc = itm.MaterialType.GetDescription();
+				RFQItem.Military = itm.Military;
+				RFQItem.NATO = itm.NATO;
+				if(!itm.Out_Diam.IsInitial()) RFQItem.Out_Diam = Numeric.ParseFromString(itm.Out_Diam);
+				RFQItem.ProductCategoryInternalID = itm.ProductCategoryInternalID;
+				RFQItem.ProductCategoryDescription = itm.ProductCategoryDescription;
+				RFQItem.ProductionStartDate = itm.ProductionStartDate;
+				RFQItem.ProductLifetime = itm.ProductLifetime;
+				RFQItem.ProductLifetimeCode = itm.ProductLifetimeCode;
+				RFQItem.QualCh = itm.QualCh;
+				RFQItem.RequestedSupplierLevel = itm.RequestedSupplierLevel;
+				RFQItem.SafetyRelevant = itm.SafetyRelevant;
+				RFQItem.SampleQuantity = itm.SampleQuantity;
+				RFQItem.Shore = itm.Shore;
+				RFQItem.Thickness = itm.Thickness;
+				RFQItem.Width = itm.Width;
+				RFQItem.PrototypeDate = itm.PrototypeDate;
+				RFQItem.PrototypeQuantity = itm.PrototypeQuantity;
+				RFQItem.ProductSubCategoryInternalID = itm.ProductSubCategoryInternalID;
+				RFQItem.ProductSubCategoryDescription = itm.ProductSubCategoryDescription; 
+			}
+
+
+
+
+			
+			if (itm.ItemProduct.IsSet() && itm.ItemProduct.Material_V1.IsSet() &&
+			   itm.ItemProduct.Material_V1.ObjectIdentifierMapping.Count() > 0)
+			{
+				RFQItem.ProductExternalID.content = itm.ItemProduct.Material_V1.ObjectIdentifierMapping.GetFirst().RemoteObjectID.content;
+			}
+
+			if (RFQItem.ParentQuoteItemID.RemoveLeadingZeros() == this.ParentQuoteIDItemIDRoot.RemoveLeadingZeros())
+			{
+				RFQItem.MainItemRouting = true;
+				this.RFQExtMaterial_text = RFQItem.ProductExternalID.content;
+				// We have to update the Main Product Data to be visible for HM
+				var thisMainItem : elementsof RFQ.MainItem;
+				thisMainItem.ItemID = temp;
+				thisMainItem.ParentQuoteIDItemID = itm.ID;					
+				thisMainItem.ProductID = itm.ItemProduct.ProductKey.ProductID;
+				thisMainItem.ItemIDCustom.content = itm.ItemID;
+				thisMainItem.ProductExternalID = RFQItem.ProductExternalID;
+				//thisMainItem.SupplierMATNR =  itm.SupplierMATNR;
+				thisMainItem.ProductDescription.content = itm.PROD_DESC;
+				thisMainItem.ZProductBuyerID = itm.ZProductBuyerID;
+				thisMainItem.Quantity = itm.FirstRequestedItemScheduleLine.Quantity;
+				thisMainItem.ItemCost = itm.ZItemCost;
+				thisMainItem.CostAmount = itm.CostAmount;
+				thisMainItem.ProductCategoryInternalID = RFQItem.ProductCategoryInternalID;
+				thisMainItem.ProductCategoryDescription = RFQItem.ProductCategoryDescription;
+				thisMainItem.Mat_Code = RFQItem.Mat_Code;
+				thisMainItem.MaterialType = RFQItem.MaterialType;
+				thisMainItem.MaterialTypeDesc = RFQItem.MaterialType.GetDescription();
+				thisMainItem.Shore = itm.Shore;
+				thisMainItem.QualCh = RFQItem.QualCh;
+				thisMainItem.Military = RFQItem.Military;
+				thisMainItem.NATO = RFQItem.NATO;
+				thisMainItem.CustomerApproval = RFQItem.CustomerApproval;
+				thisMainItem.InstitutionalApproval = RFQItem.InstitutionalApproval;
+				thisMainItem.SafetyRelevant = itm.SafetyRelevant;
+				thisMainItem.ItemDimensionUnit = RFQItem.ItemDimensionUnit;
+				thisMainItem.In_Diam = RFQItem.In_Diam;
+				thisMainItem.Out_Diam = RFQItem.Out_Diam;
+				thisMainItem.Thickness = RFQItem.Thickness;
+				thisMainItem.Width = RFQItem.Width;
+				thisMainItem.Length = RFQItem.Length;
+				thisMainItem.LotSize = itm.LotSize;
+				thisMainItem.ExpectedAnnualQuantity = RFQItem.ExpectedAnnualQuantity;
+				thisMainItem.InitialSampling = RFQItem.InitialSampling;
+				thisMainItem.SampleQuantity = RFQItem.SampleQuantity;
+				thisMainItem.Compliance = itm.Compliance;
+				this.MainItem.Create(thisMainItem);
+			}
+			//RFQItem.Fcast_Supl_ind = itm.Fcast_Supl_ind;
+			if (RFQItem.Fcast_Supl_ind == true)
+			{
+				if (this.Supplier.IsInitial())
+				{ this.Supplier = itm.Fcast_Supplier.content; }
+			}
+					
+			if (itm.ItemTextCollection.IsSet())
+			{
+				if (itm.ItemTextCollection.Text.Count() > 0)
+				{
+					if (itm.ItemTextCollection.Text.GetFirst().TextContent.IsSet())
+					{
+						RFQItem.ItemNote = itm.ItemTextCollection.Text.GetFirst().TextContent.Text.content;
+						if (RFQItem.ParentQuoteItemID.RemoveLeadingZeros() == this.ParentQuoteIDItemIDRoot.RemoveLeadingZeros())
+						{
+							this.NewNote = itm.ItemTextCollection.Text.GetFirst().TextContent.Text.content;
+						}
+					}
+				}
+			}
+			var newProd = this.Item.Create(RFQItem);
+			RFQItem.Clear();
+
+		} 
+	}
+
+	var NewParty : elementsof RFQ.Party;
+	var NewSalesTeam : elementsof RFQ.SalesTeam;
+	var BusPar : BusinessPartner;
+	var BusParSalesTeam : BusinessPartner;
+	var RFQRequestorParty;
+
+	// Set up intial status 
+	if (this.oldRFQID.IsInitial())
+	{
+		this.ExternalUserStatusCode.content = "Z1";
+		this.RFQStatus.content = "Z1";
+		this.SystemStatus = "I1002";
+		
+
+		// Copy Partner Functions from Parent Opportunity, Since this is only one time we got to do it in Create 
+		// Check if the Oppi has any inside sales
+	
+		foreach (var MainOppSalesParty in MainQuote.SalesEmployeeParty)
+		{
+			NewSalesTeam.Clear();
+			NewSalesTeam.DeleteAllowed = true;
+			NewSalesTeam.MainIndicator = MainOppSalesParty.MainIndicator;
+			NewSalesTeam.PartyKey.PartyID = MainOppSalesParty.PartyKey.PartyID;
+			NewSalesTeam.RoleCode = MainOppSalesParty.RoleCode;
+			if (this.OOD_Routing.content == "IN")
+			{
+				var ZInssCount = MainQuote.SalesEmployeeParty.Where(n => n.RoleCode == "ZINSS").Count();
+				if (ZInssCount > 0 && MainOppSalesParty.RoleCode == "39")
+				{
+					continue;
+				}
+				if (ZInssCount > 0 && MainOppSalesParty.RoleCode == "ZINSS")
+				{
+					NewSalesTeam.PartyUUID = MainOppSalesParty.PartyUUID;
+					var NewSalesTeamParty = this.SalesTeam.Create(NewSalesTeam);
+					if (NewSalesTeamParty.IsSet())
+					{
+						BusParSalesTeam = BusinessPartner.Retrieve(NewSalesTeam.PartyUUID);
+						if (BusParSalesTeam.IsSet())
+						{
+							NewSalesTeamParty.Party = BusinessPartner.Retrieve(BusParSalesTeam.UUID);
+							if (NewSalesTeamParty.IsSet()) NewSalesTeamParty.AddressSnapshot = NewSalesTeamParty.Party.BusinessPartner.AddressSnapshot;
+						}
+					}
+					NewSalesTeam.RoleCode = "39";
+				}
+			}
+			if (NewSalesTeam.RoleCode != "ZSPLU")
+			{
+				if (NewSalesTeam.RoleCode != "213")
+				{
+					NewSalesTeam.PartyUUID = MainOppSalesParty.PartyUUID;
+					var NewSalesTeamParty = this.SalesTeam.Create(NewSalesTeam);
+					if (NewSalesTeamParty.IsSet())
+					{
+						BusParSalesTeam = BusinessPartner.Retrieve(NewSalesTeam.PartyUUID);
+						if (BusParSalesTeam.IsSet())
+						{
+							NewSalesTeamParty.Party = BusinessPartner.Retrieve(BusParSalesTeam.UUID);
+							if (NewSalesTeamParty.IsSet()) NewSalesTeamParty.AddressSnapshot = NewSalesTeamParty.Party.BusinessPartner.AddressSnapshot;
+						}
+					}
+				}
+			}
+		}
+		// Determine RFQ Requestor based on Current User
+		var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+		if (Ident.IsSet())
+		{
+			var userbpuuid = Ident.BusinessPartnerUUID;
+			var UserBusPar = BusinessPartner.Retrieve(userbpuuid);
+			if (UserBusPar.IsSet())
+			{ 
+				this.Requestor = UserBusPar.InternalID;
+				if (!this.RFQRequestor.IsSet())
+				{
+					NewSalesTeam.Clear();
+					NewSalesTeam.MainIndicator = true;
+					NewSalesTeam.PartyKey.PartyID.content = this.Requestor.AddLeadingZeros();
+					NewSalesTeam.PartyKey.PartyTypeCode = "167";
+					NewSalesTeam.RoleCategoryCode = "46";
+					NewSalesTeam.RoleCode = "ZRFQR";
+					NewSalesTeam.DeleteAllowed = false;
+					BusPar = BusinessPartner.Retrieve(this.Requestor);
+
+					if (BusPar.IsSet())
+					{
+						NewSalesTeam.PartyUUID = BusPar.UUID;
+						this.ReqtUUID = BusPar.UUID;
+						RFQRequestorParty = this.RFQRequestor.Create(NewSalesTeam);
+					}
+					if (RFQRequestorParty.IsSet())
+					{
+						RFQRequestorParty.AddressSnapshot = BusPar.AddressSnapshot;
+						RFQRequestorParty.Party = BusinessPartner.Retrieve(NewSalesTeam.PartyUUID);
+						if (RFQRequestorParty.AddressSnapshot.IsSet())
+						{
+							if (RFQRequestorParty.AddressSnapshot.DisplayNameSuitableForLogonLanguage.IsSet())
+							{
+								var Display = RFQRequestorParty.AddressSnapshot.DisplayNameSuitableForLogonLanguage;
+								this.RequestorName = Display.FormattedName.content;
+								this.CreatedBy = this.RequestorName;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		var qutOwner = MainQuote.EmployeeResponsibleParty;
+		if (qutOwner.IsSet())
+		{
+			NewSalesTeam.Clear();
+			NewSalesTeam.MainIndicator = true;
+			NewSalesTeam.PartyKey.PartyID.content = qutOwner.PartyKey.PartyID.content;
+			NewSalesTeam.PartyKey.PartyTypeCode = qutOwner.PartyKey.PartyTypeCode;
+			NewSalesTeam.RoleCategoryCode = qutOwner.RoleCategoryCode;
+			NewSalesTeam.RoleCode = qutOwner.RoleCode;
+			NewSalesTeam.PartyUUID = qutOwner.PartyUUID;
+			var NewOwnerParty = this.SalesTeam.Create(NewSalesTeam);
+			if (NewOwnerParty.IsSet())
+			{
+				BusParSalesTeam = BusinessPartner.Retrieve(NewSalesTeam.PartyUUID);
+				if (BusParSalesTeam.IsSet())
+				{
+					NewOwnerParty.Party = BusinessPartner.Retrieve(BusParSalesTeam.UUID);
+					if (NewOwnerParty.IsSet()) NewOwnerParty.AddressSnapshot = NewOwnerParty.Party.BusinessPartner.AddressSnapshot;
+				}
+			}
+
+		}
+	}
+	
+	// Get the Routing Supplier coming from Main Oppi or Routing.
+	// Run the Routing here -> Routing should only run on creation.
+	if (this.oldRFQID.IsInitial())
+	{
+		if (this.ZLayoutOppt_SDK == "HM")
+		{
+			this.rfqRouting_HM();
+			if (this.IndustrialRouting == true)
+			{
+				this.rfqRouting(); 
+			}
+		}
+		else
+		{
+			this.rfqRouting();
+		}
+	}
+}

@@ -1,0 +1,278 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: sendPDFEmail 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+// New Action to Send E-mail to Supplier CRM-4275
+import ABSL;
+import AP.Common.GDT as GlobalDataTypes;
+import BASIS.Global; //for the pdf
+import DocumentServices.Global;
+import AP.PlatinumEngineering as Platinum;
+import AP.PC.ActivityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global;
+import AP.PC.IdentityManagement.Global;
+// Lets first validate the "Reminder"
+
+if(this.RFQDueDate.IsInitial())
+{
+	raise Msg.Create("E", "Due Date is missign in RFQ, Please contact system adminitrator");
+	return;
+}
+if(this.RFQDueDate.GreaterThan(Context.GetCurrentSystemDate())){
+	raise Msg.Create("E", "Due Date is in Future, Reminder cant be sent yet");
+	return;
+}
+if(this.RFQReminded_Date == Context.GetCurrentSystemDate()){
+	raise Msg.Create("E", "RFQ Reminder already sent today, Please wait for a day to send a new Reminder");
+	return;
+}
+////EmailActivity: Root node
+var elEmailRoot : elementsof Activity;
+var instEmail;
+//// EmailActivity: define party node
+var elEmailParty : elementsof Activity.Party;
+var instParty;
+//// EmailActivity: define text collection
+var TXT_TYPE_BODY_TEXT = "10002";
+var elEmailTxtCollTxt : elementsof Activity.TextCollection.Text;
+var elEmailTxtCollTxtCntnt : elementsof Activity.TextCollection.Text.TextContent;
+var instEmailTxtColl;
+var instEmailTxtCollTxt;
+//// EmailActivity: maintain description - mandatory
+elEmailRoot.TypeCode = "39";
+elEmailRoot.SubjectName = "Reminder : RFQ " + this.ID.content.RemoveLeadingZeros() + " requires processing";
+//// EmailActivity: create new instance 
+instEmail = Activity.Create(elEmailRoot);
+
+
+// Selecting Reciepients 
+
+// RFQ is in Created status To Supplier, Pricing spls and category purchaser , CC : Owner
+if (this.ExternalUserStatusCode.content == "Z1")
+{
+	//Check if there's a Supplier
+	var SplrEMail;
+	var Splr = this.Party.Where(sp => sp.RoleCode == "29" && sp.MainIndicator == true);
+	if (Splr.Count() > 0)
+	{    
+		var EMail;
+		var adrs = Splr.GetFirst().AddressSnapshot;
+		if (adrs.IsSet())
+			EMail = adrs.DefaultEMail;
+		if (EMail.IsSet())
+			SplrEMail = EMail.NormalisedURI; 
+	}
+	if (!SplrEMail.IsInitial())
+	{
+		elEmailParty.PartyName = SplrEMail.content; 
+		instEmail.MessageToParty.Create(elEmailParty);
+	}
+	//Check if there's a Category Purchaser
+	var catPurEMail;
+	var catPur = this.SalesTeam.Where(sp => sp.RoleCode == "ZCATPURCH" && sp.MainIndicator == true);
+	if (catPur.Count() > 0)
+	{    
+		var EMail;
+		var employeeParty = Employee.Retrieve(catPur.GetFirst().PartyUUID);
+		catPurEMail =  employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.GetFirst().URI;
+
+	}
+	if (!catPurEMail.IsInitial())
+	{
+		elEmailParty.PartyName = catPurEMail.content; 
+		instEmail.MessageToParty.Create(elEmailParty);
+	}
+	//Check if there's a Pricing specl.
+	foreach (var PrcingSpls in this.SalesTeam.Where(n => n.RoleCode == "ZPRFQ"))
+	{
+		var PrcingSplsEmail;
+		var employeeParty = Employee.Retrieve(PrcingSpls.PartyUUID);
+		PrcingSplsEmail = employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.GetFirst().URI;
+		if (!PrcingSplsEmail.IsInitial())
+		{
+			elEmailParty.PartyName = PrcingSplsEmail.content; 
+			instEmail.MessageToParty.Create(elEmailParty);
+		}
+	}
+}
+//foreach(var PricingSpl in this.SalesTeam.
+// if inprocess SCM only SCM 
+
+if (this.ExternalUserStatusCode.content == "Z102")
+{
+
+	var catPurEMail;
+	var catPur = this.SalesTeam.Where(sp => sp.RoleCode == "ZCATPURCH" && sp.MainIndicator == true);
+	if (catPur.Count() > 0)
+	{    
+		var EMail;
+		var employeeParty = Employee.Retrieve(catPur.GetFirst().PartyUUID);
+		catPurEMail =  employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.GetFirst().URI;
+	}
+	if (!catPurEMail.IsInitial())
+	{
+		elEmailParty.PartyName = catPurEMail.content; 
+		instEmail.MessageToParty.Create(elEmailParty);
+	}
+	else{
+		//raise
+	}
+}
+
+if (this.ExternalUserStatusCode.content == "Z2")
+{
+
+	var catPurEMail;
+	var catPur = this.SalesTeam.Where(sp => sp.RoleCode == "ZCATPURCH" && sp.MainIndicator == true);
+	if (catPur.Count() > 0)
+	{    
+		var EMail;
+		var employeeParty = Employee.Retrieve(catPur.GetFirst().PartyUUID);
+		catPurEMail =  employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.GetFirst().URI;
+	}
+	if (!catPurEMail.IsInitial())
+	{
+		elEmailParty.PartyName = catPurEMail.content; 
+		instEmail.MessageToParty.Create(elEmailParty);
+	}
+	else{
+		//raise
+	}
+}
+// if in process Manu , Pricing spls and CC : SCM
+
+if (this.ExternalUserStatusCode.content == "Z103")
+{
+	var SplrEMail;
+	var Splr = this.Party.Where(sp => sp.RoleCode == "29" && sp.MainIndicator == true);
+	if (Splr.Count() > 0)
+	{    
+		var EMail;
+		var adrs = Splr.GetFirst().AddressSnapshot;
+		if (adrs.IsSet())
+			EMail = adrs.DefaultEMail;
+		if (EMail.IsSet())
+			SplrEMail = EMail.NormalisedURI; 
+	}
+	if (!SplrEMail.IsInitial())
+	{
+		elEmailParty.PartyName = SplrEMail.content; 
+		instEmail.MessageToParty.Create(elEmailParty);
+	}
+
+	var catPurEMail;
+	var catPur = this.SalesTeam.Where(sp => sp.RoleCode == "ZCATPURCH" && sp.MainIndicator == true);
+	if (catPur.Count() > 0)
+	{    
+		var EMail;
+		var employeeParty = Employee.Retrieve(catPur.GetFirst().PartyUUID);
+		catPurEMail =  employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.GetFirst().URI;
+
+	}
+	if (!catPurEMail.IsInitial())
+	{
+		elEmailParty.PartyName = catPurEMail.content; 
+		instEmail.MessageToParty.Create(elEmailParty);
+	}
+	else{
+		//raise
+	}
+	//Check if there's a Pricing specl.
+	foreach (var PrcingSpls in this.SalesTeam.Where(n => n.RoleCode == "ZPRFQ"))
+	{
+		var PrcingSplsEmail;
+		var employeeParty = Employee.Retrieve(PrcingSpls.PartyUUID);
+		PrcingSplsEmail = employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.GetFirst().URI;
+		if (!PrcingSplsEmail.IsInitial())
+		{
+			elEmailParty.PartyName = PrcingSplsEmail.content; 
+			instEmail.MessageToParty.Create(elEmailParty);
+		}
+	}
+}
+
+// if in clarification to Owner and CC : SCM
+if (this.ExternalUserStatusCode.content == "Z104")
+{
+	var OwnerEMail;
+	var Owner = this.SalesTeam.Where(sp => sp.RoleCode == "39" && sp.MainIndicator == true);
+	if (Owner.Count() > 0)
+	{    
+		var EMail;
+		var employeeParty = Employee.Retrieve(Owner.GetFirst().PartyUUID);
+		OwnerEMail =  employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.GetFirst().URI;
+	}
+	if (!OwnerEMail.IsInitial())
+	{
+		elEmailParty.PartyName = OwnerEMail.content; 
+		instEmail.MessageToParty.Create(elEmailParty);
+	}
+	else{
+		//raise
+	}
+
+	var catPurEMail;
+	var catPur = this.SalesTeam.Where(sp => sp.RoleCode == "ZCATPURCH" && sp.MainIndicator == true);
+	if (catPur.Count() > 0)
+	{    
+		var EMail;
+		var employeeParty = Employee.Retrieve(catPur.GetFirst().PartyUUID);
+		catPurEMail =  employeeParty.EmployeeWorkplaceAddressInformation.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail.GetFirst().URI;
+
+	}
+	if (!catPurEMail.IsInitial())
+	{
+		elEmailParty.PartyName = catPurEMail.content; 
+		instEmail.CopyMessageToParty.Create(elEmailParty);
+	}
+}
+
+
+//// Create a text of type "Body Text"
+
+
+instEmailTxtColl = instEmail.TextCollection.Create();
+elEmailTxtCollTxt.TypeCode.content = TXT_TYPE_BODY_TEXT;
+instEmailTxtCollTxt = instEmailTxtColl.Text.Create(elEmailTxtCollTxt);
+
+
+	var text1 =  "<html><head></head><body><div>Dear colleagues, <br><br>";
+	var text2 = "A gentle reminder for RFQ -" + this.ID.content.RemoveLeadingZeros() + " needs processing , Please access through the link" + " : <a href=\"https://my332854-sso.crm.ondemand.com/sap/byd/nav?bo=Y1WQ4AMSY_EAR_SR_TT&nav_mode=TI&param.Key=" + this.UUID.content.ToString() + "\">" + this.ID.RemoveLeadingZeros().content + "</a>" + "<br><br>";
+	var text3 ="<br> Thanks, <br>" ;
+	var IdentityUUID = Context.GetCurrentIdentityUUID();
+	var Identity1 = Identity.Retrieve(IdentityUUID );
+	var userId = Identity1.BusinessPartnerUUID; // do not use content for UUID field
+	var NameUser = Employee.Retrieve(userId).AddressSnapshot.DisplayName.GetFirst().FormattedName;
+	var text4 =	NameUser.content + " </body></html>";
+	//elEmailTxtCollTxtCntnt.Text.content = textpreview;
+	elEmailTxtCollTxtCntnt.Text.content = text1 + text2 + text3 +text4; 
+	instEmailTxtCollTxt.TextContent.Create(elEmailTxtCollTxtCntnt);
+
+if(instEmail.MessageToParty.Count() > 0){
+	instEmail.Send();
+	this.RFQReminded = this.RFQReminded + 1; //Counter 
+	this.RFQReminded_Date = Context.GetCurrentSystemDate(); 
+}
+else
+{
+	raise Msg.Create("E", "No E-Mail sent. Could not find any recipient, please contact System administrator");
+}
+
+
+
+
+
+
+
+
+
+

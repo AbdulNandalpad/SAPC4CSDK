@@ -1,0 +1,47 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Item
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+
+var subnode : collectionof RFQ.Item;                                                          
+var rootdata  = this.ToParent;                                                                                       
+subnode = rootdata.Item;                                                                                 
+if(this.ItemID.IsInitial())                                                                             
+{                                                                                                                   
+  if( subnode.Count() == 0 )                                                                                         
+  {                                                                                                                 
+    var NewGen = 10;                                                                                                  
+    this.ItemID = NewGen.ToString();                                                                    
+   }                                                                                                                
+  else                                                                                                               
+  {                                                                                                                 
+    var coll = subnode.OrderByDescending(n => n.ItemID);                                                
+    var num = coll.GetFirst().ItemID;                                                                   
+    var temp = Numeric.ParseFromString(num);                                                                         
+    var num1 = temp + 10;                                                                                             
+  this.ItemID = num1.ToString(); //assign the current number into ID                               
+  }                                                                                                              
+}                                                                                                                
+
+// Calculate Total Cost
+this.ItemCost.currencyCode	= this.CostAmount.currencyCode;
+this.ItemCost.content = this.Quantity.content * this.CostAmount.content;
+if( this.CostUnit.content > 0 ){
+	this.ItemCost.content = this.ItemCost.content / this.CostUnit.content;
+ }
+
+ if(this.SuppExtID.IsInitial()){
+this.SuppExtID =  this.SupplierERPID;
+}

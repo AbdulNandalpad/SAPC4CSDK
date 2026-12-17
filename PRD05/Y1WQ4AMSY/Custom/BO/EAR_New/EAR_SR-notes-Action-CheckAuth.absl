@@ -1,0 +1,33 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: notes
+		Action: CheckAuth 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.CRM.Global as CRM;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.IdentityManagement.Global;
+
+var bpuuid;
+var Ident : Identity = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+		if (Ident.IsSet())
+		{
+			bpuuid = Ident.BusinessPartnerUUID;
+		}
+		if(!this.ChangedBy.content.IsInitial())
+		{
+			if(bpuuid.content == this.ChangedBy.content)
+			{
+				this.visible = true;
+			}
+		}
+		//For the display of Note Details 
+		this.NoteDisp = true;

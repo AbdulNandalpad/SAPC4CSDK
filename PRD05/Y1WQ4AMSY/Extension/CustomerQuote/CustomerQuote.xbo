@@ -1,0 +1,272 @@
+﻿import AP.Common.GDT as GDT;
+import AP.CRM.Global;
+[Extension] businessobject AP.CRM.Global:CustomerQuote raises
+	NumberOfPicksNotAccepted,
+	SalesQuoteNeedsToBeSaved,
+	Msg,
+	AutoTextHeaderMessage,
+	AutoTextFooterMessage{
+	message NumberOfPicksNotAccepted text "&1"	: LANGUAGEINDEPENDENT_SHORT_Name;
+	message SalesQuoteNeedsToBeSaved text "&1"	: LANGUAGEINDEPENDENT_EXTENDED_Text;
+	message Msg text "&1" : LANGUAGEINDEPENDENT_Text;
+	message AutoTextHeaderMessage text "&1" : LANGUAGEINDEPENDENT_Text;
+	message AutoTextFooterMessage text "&1" : LANGUAGEINDEPENDENT_Text;
+	[Label("Win Reason")]					element ZWinReason:CustomerOrderReasonCode;
+	[Label("Loss Reason")]					element ZLossReason:CancellationReasonCode;
+	[Transient]								element ZWinLoss_popup:Indicator;	
+	[Label("No Of Records")]			[Transient]		element ZProductIDQH						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+	[Label("Quote History Account ID")]	[Transient]	    element ZProductAccount						: LANGUAGEINDEPENDENT_EXTENDED_Text;
+	[Label("Margin")]					element ZMargin								: Amount;
+	[Decimal (29,3)]
+	[Label("Margin (%)")] 				element ZMarginPercent						: DecimalValue;
+	[Label("Approval Total")]			element ApprovalTotal						: Amount;
+	[Label("Total Non Lost Items")]		element TotalNonLostItems					: Amount;
+    [Label("Open Total")]		        element ZOpenTotal_SDK						: Amount;
+	[Label("Lost Total")]		        element ZLostTotal_SDK						: Amount;
+    [Label("Pending")]			        element ZPendingInd_SDK						: Indicator;
+	[Label("Total Non Lost Items with tax")]		element TotalNonLostItemswithtax				: Amount;
+	[Decimal (29,3)]
+	[Label("Approval Margin (%)")]		element ApprovalMarginPercent				: DecimalValue;
+	[Label("Non-Commercial Margin")]		element OtherApprovalMarginPercent				: DecimalValue;
+	[Label("Excel Upload")]		element ZExcelUpload				:LANGUAGEINDEPENDENT_EXTENDED_Text;
+	[Label("Price Validation")]		element ZPriceValidation		:LANGUAGEINDEPENDENT_EXTENDED_Text;
+										element ZSalesOrganisationName				: LANGUAGEINDEPENDENT_EXTENDED_Text;
+										element SalesQuoteCalculatedResults			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+										element SalesQuoteWasChanged				: Indicator;
+										element SalesQuoteRefreshCalculatedResults	: Indicator;
+										element FetchSalesQuoteDataRequest			: Indicator;
+										element FetchSalesQuoteDataResponse			: Indicator;
+										element FetchSalesQuoteData					: LANGUAGEINDEPENDENT_EXTENDED_Text;
+										element PDI_Banner							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+										element PDI_CusRef							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+										element PDI_TnCURL							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+										element EnableSendQuote						: Indicator;
+										element SendQuoteTimestamp					: GLOBAL_DateTime;
+								        element customPartyDet						: Indicator = false;
+        [Label("Confidential")]		    element ZConfidntial						: Indicator;
+										[Transient] element invokePartyDet          : Indicator;
+										[Transient] element invokePartySession      : Indicator;
+                                      [Transient] element ZMassProcessing         : Indicator;
+										[Transient] element oldShipTo               : PartyID;
+										[Transient] element oldBuyer                : PartyID;
+										 element Inq_QuoteHeader			        : LANGUAGEINDEPENDENT_EXTENDED_Text;
+										 element ZSellerName_PDI				    : LANGUAGEINDEPENDENT_EXTENDED_Text;
+										 [Transient] element  textfragheaderid      : ID;
+										 [Transient] element  textfragheaderid_oval : ID;
+										 [Transient] element  textfragpostion       : TextPositionCode;
+										 [Transient] element textpreview			: String;
+										 [Transient] element RequestorEmailSDKTrans : EmailURI; // Obselete
+									 	 [Transient]  element requestorId : EmailURI;
+										[Label("Business Segment")]     element BusinessSegment : BUSINESSSEGMENTCode;
+										// Fields for Aerospace Quote Form
+										element ApplicationEngineerName	 : LANGUAGEINDEPENDENT_EXTENDED_Text;
+										element ApplicationEngineerEmail : EmailURI;
+										element ApplicationEngineerPhone : LANGUAGEINDEPENDENT_EXTENDED_Text;
+										element CustomerServiceName	 : LANGUAGEINDEPENDENT_EXTENDED_Text;
+										element CustomerServiceEmail : EmailURI;
+										element CustomerServicePhone : LANGUAGEINDEPENDENT_EXTENDED_Text;
+										element SalesEngrName	 : LANGUAGEINDEPENDENT_EXTENDED_Text;
+										element SalesEngrEmail : EmailURI;
+										element SalesEngrPhone : LANGUAGEINDEPENDENT_EXTENDED_Text;
+				[Label("Inquiry Date")]	element ZInqDate       : Date;
+				[Label("Submitted On")]	element ZSubmitDate       : Date;
+				[Label("Output On")]	element ZOutDate       : Date;
+				[Transient]				element OpenGroupWinLossTriggeredAt	: DateTime;
+				[Transient]				element OpenItemWinLossTriggeredAt	: DateTime;
+				[Transient]				element ListIDs	: String;
+				[Transient]		[Label("Loss Reason")] element LossReasonItem : CancellationReasonCode;
+				[Transient]				element CreateRFQVis				: Indicator;
+			    [Transient]				element DeleteProductNotSupported	: Indicator;
+				element ZInternalCC_S : LANGUAGEINDEPENDENT_EXTENDED_Text;
+	//action SendQuote;
+	action retriveTextforHeader;
+	action retriveTextforFooter;
+	action generatePreview;
+	action validay_update;
+	action update_preceeding_opp;
+	action set_quote_as_won;
+	action set_quote_as_lost;
+	action InitTexts;
+	action AutoCloseQuote;
+	action Update_ValidFrom;
+	action Update_BPhase;
+	action UpdateCloseDate;
+	action setWinLossGroupShowPopup;
+	action setListItemsasLost;
+	action setRequestorID;
+	action retrivePriceBI;
+	action OpptValidation;
+	action IND_Validity_Update;
+	action USPriceBI;
+	action Update_Owner;
+	action CalculateTotals;
+	action winloss_popup;
+	action RaisMsg_OppStsUpd;
+	action UpdateFirstOutputon;
+	action CreateRFQ;
+	action SelectAllProducts;
+	action DeSelectAllProducts;
+	node ItemGroupWinLoss[0,n]{
+		[Label("Series")] element Series_Main : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Item(s)")] element ItemID1 : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Label("Loss Reason")] element LossReasonGroup : CancellationReasonCode;
+		[Label("Individual Reason Selected")] element IndividualReasonSelected : Indicator;
+
+	}
+   	node Item raises NumberOfPicksNotAcceptedItem,ManualPricingErrors,AutoTextItemMessage,CantDelete,itemCreation{
+		message NumberOfPicksNotAcceptedItem text "&1"	: LANGUAGEINDEPENDENT_SHORT_Name;
+		message ManualPricingErrors text "&1"	: LANGUAGEINDEPENDENT_SHORT_Name; 
+		message AutoTextItemMessage text "&1" : LANGUAGEINDEPENDENT_Text; 
+		message CantDelete          text "&1" : LANGUAGEINDEPENDENT_Text; 
+		message itemCreation        text "&1" : LANGUAGEINDEPENDENT_Text; 
+		[Label("Create Date")]			element ZCreate							:GLOBAL_DateTime;
+		[Label("Change Date")]			element ZChange 							:GLOBAL_DateTime;
+		[Scenario(CustomerQuoteItemOpportunity)] 
+		[Decimal (29,0)]
+		[Label("No. of picks")]			element ZNumberOfPicks						: DecimalValue = 1;
+		[Label("Item Margin")]			element ZItemMargin							: Amount;
+		[Decimal (29,3)]
+		[Label("Item Margin (%)")]		element ZItemMarginPercent					: DecimalValue;
+		[Label("Item Cost")]			element ZItemCost							: Amount;
+		[Scenario(CustomerQuoteItemOpportunity)][Label("Origin of Data")]		element OriginOfDataID						: ID;
+   		[Scenario(CustomerQuoteItemOpportunity)][Label("Warehouse ID")]			element WarehouseID							: ID;
+		[Label("Quantity (available)")]	element ZQuantityAvailable					: Quantity;
+		[Label("Lead Time (weeks)")]	element ZLeadTime							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Scenario(CustomerQuoteItemOpportunity)][Label("Customer Part Number")]	element ZProductBuyerID						: ProductPartyID;
+		[Label("Commodity Code")]		element ZCom_Code							: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		[Tooltip ("SPU (large) ")]
+		[Label ("SPU (large) ")]		element ZSPU								: DecimalValue;
+      	[Tooltip ("SPU (small) ")] [Label("SPU (small)")] element ZSPU_Small		: DecimalValue;
+		element oldProductID : ProductInternalID;
+		element tssCustomItemID_SDK : String;
+		[Transient] element  textfragitemid      : ID;
+		[Transient] element  textfragitemid_oval      : ID;
+		[Transient] element textpreviewitem	     : String;
+		[Label("Manual Cost")]			element ZItemCostManual							: Amount;
+		[Label("Manual Price")]			element ZItemPriceManual						: Amount;
+		[Label("Manual Price Unit")]	element ZItemPriceUtManual						: Quantity;
+		[Label("Item indicator1")]	    element ZItem_Ind1					            : Indicator;
+		[Label("Supplier Text")]		element SupplierTextFormatted			        : String;
+		[Label("Kit Component Usage")]	element ZCompUsage			                    : String;
+
+		element Cdesc  : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		element Pdesc  : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		element Mdesc  : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		element Rdesc  : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		element Overview : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		element Intcost : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		element sDesc : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		element ccpMsg : LANGUAGEINDEPENDENT_EXTENDED_Text;
+
+		[Transient][Label("Create RFQ?")]			element QuoteRFQ							: Indicator;
+
+
+		node FSItemCreation{
+				element item : ProductInternalID;
+				element desc : SHORT_Description;
+				element UM : MeasureUnitCode;
+				element MakeorBuy			: SHORT_Description;
+				element IT : SHORT_Description;
+				element ST : SHORT_Description;
+				element OrdPol : SHORT_Description;
+				element ItemClass : SHORT_Description;
+				element GroupTechCode : ProductCategoryInternalID;
+				element ItemReference : SHORT_Description;
+				element FamilyName : SHORT_Description;
+				element FamilyGrouping : LANGUAGEINDEPENDENT_EXTENDED_Text;
+				element PlnrBuyr :  LANGUAGEINDEPENDENT_EXTENDED_Text;
+				element LeadTime : LANGUAGEINDEPENDENT_EXTENDED_Text;
+				element GPSData : ID;
+				element QuoteID				: BusinessTransactionDocumentID;
+				element Weight : Quantity;
+		}
+		node QuoteHistory[0,n]{
+			element QuoteID				: BusinessTransactionDocumentID;
+			element QuoteCreatedDate	: GLOBAL_DateTime;
+			element QuoteStatus			: CustomerQuoteLifeCycleStatusCode;
+			element Price				: Amount;
+			element Cost				: Amount;	
+			element AccID			: BusinessTransactionDocumentID;
+			element Priceunit		: 	Quantity;
+			element AccName			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			element Prog1			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			//element Prog			: CustomerQuoteResultStatusCode;
+			element Quant			: Quantity;
+			element WONText			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+			element Loss			: LANGUAGEINDEPENDENT_EXTENDED_Text;
+		}
+
+		node Pricepoints[0,n]{
+		element Itemnumber  : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		element pricep		: Amount;
+		element Qunatityp	: Quantity;
+		element Supp       : LANGUAGEINDEPENDENT_EXTENDED_Text;			
+		}
+		
+		node Costpoints[0,n]{
+		element Itemnum  : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		element costp		: Amount;
+		element Qunatityp	: Quantity;	
+		element Supp       : LANGUAGEINDEPENDENT_EXTENDED_Text;	
+		element Source_ID : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		}
+
+		node History[0,n]{
+		element Qid : ID;
+		element status : LANGUAGEINDEPENDENT_EXTENDED_Text;
+		}
+
+		node ItemParty {
+      	}
+
+		node PriceBreaks [0,n]  {
+			[Label("Year")]				element	Years								: Year;
+			[Label("Quantity")]			element BaseQuantity						: Quantity;
+			[Label("Price")]			element Amount								: Amount;
+			[Label("No. of Picks")]		element NumberOfPicks						: DecimalValue;
+			[Label("Cost")]				element Cost								: Amount;
+			[Label("Price Unit")]		element PriceUnit							: Quantity;
+			[Label("Discount (%)")]		element DiscountPercent						: DecimalValue;
+			[Label("Line Value")]		element LineValue							: Amount;
+			[Label("Margin")]			element Margin								: Amount;
+			[Label("Margin (%)")]		element MarginPercent						: DecimalValue;
+		}
+
+		[ChangeHistory] node PriceBreak [0,n]  {
+			[Label("Year")]				element	Years								: Year;
+			[Label("Quantity")]			element BaseQuantity						: Quantity;
+			[Label("Price")]			element Amount								: Amount;
+			[Label("Price Unit")]		element PriceUnit							: Quantity;
+			[Label("Cost")]				element Cost								: Amount;
+			[Label("Line Value")]		element LineValue							: Amount;
+			[Label("Discount (%)")]		element DiscountPercent						: DecimalValue;
+			[Label("No. of Picks")]		element NumberOfPicks						: DecimalValue;
+			[Label("Margin")]			element Margin								: Amount;
+			[Label("Margin (%)")]		element MarginPercent						: DecimalValue;
+		}
+		action generatePreview_Item;
+		action retriveTextforItem;
+		action addManualPrice;
+		action addManualCost;
+		action setWinLossItemShowPopup;
+		action getPricePoints;
+		action getQuoteItemHistory;
+		action clearCosts;
+		action winloss_Reason;
+		action getCostPoints;
+		action getSupplierInformation; 
+		action populateforPOCL;
+		action getKitComponents;
+		action EU_Trigger_ItemCreation;
+		action getObseleteProdInfo;
+		action disassociateRFQ;
+    } 
+    
+   	node Party {
+   	} 
+    
+   	node ItemProposal {
+		action SelectAll;
+		action DeSelectAll;
+   	} 
+}

@@ -1,0 +1,488 @@
+﻿import ABSL;
+import AP.Common.GDT as APC;
+import AP.FO.PriceAndTax.Global;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.CRM.Global as CRM;
+import AP.FO.ProductDataMaintenance.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.Product.Global;
+
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area = "OpportunityAndQuotationItems";
+var items = this.Item;
+var isOpportunityValid = true;
+var LangCode = Context.GetCurrentUserLanguage();
+var Error = SeverityCode.CO_E;
+var Warning = SeverityCode.CO_W;
+var getSalesCycle = this.SalesCycle;
+var currentUser = Context.GetAssignedBusinessRoles();
+var isValidRole = "false";
+var OppBuyerUUID : UUID;
+var OIMQry = ObjectIdentifierMapping.QueryByElements;
+var OIMPrm = OIMQry.CreateSelectionParams();
+var OIMRst;
+
+if (this.ProspectParty.IsSet())
+{
+	if (this.ProspectParty.Customer.IsSet())
+	{
+		OppBuyerUUID = this.ProspectParty.Customer.UUID;
+		OIMPrm.Clear();
+		OIMPrm.Add(OIMQry.LocalObjectNodeReference.ObjectTypeCode.content, "I", "EQ", "147");
+		OIMPrm.Add(OIMQry.LocalObjectNodeReference.UUID.content, "I", "EQ", OppBuyerUUID.content);
+		OIMPrm.Add(OIMQry.RemoteIdentifierDefiningSchemeCode, "I", "EQ", "918");
+		OIMRst = OIMQry.ExecuteDataOnly(OIMPrm);
+	}
+}
+
+foreach (var res in currentUser.BusinessRoles)
+{
+	if (res.content == "SUPERADMIN" || res.content == "Z_SCM_REP")//|| res.content == "SUPER_ADMIN" )
+	{
+		isValidRole = "true";
+	}
+}
+if (isValidRole == "false")
+{
+	if (this.OpportunityLevel == "111" || this.OpportunityLevel == "121" || this.OpportunityLevel == "131")
+	{
+		if (getSalesCycle.IsSet())
+		{
+			if (getSalesCycle.SalesCyclePhaseCode.content == "Z05" || getSalesCycle.SalesCyclePhaseCode.content == "Z06" 
+			|| getSalesCycle.SalesCyclePhaseCode.content == "Z07")
+			{
+
+				var ItemCount = this.Item.Count();
+				if (ItemCount == 0)
+				{
+					isOpportunityValid = false;
+					locMsg = LocalizedMessageUtils.getMessage(area, 41, LangCode, params, "Please Add product for the selected TSS Buying phase", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				}
+			}
+		}
+	}
+	var prdcat_query = ProductCategoryHierarchy.ProductCategory.QueryByElements;
+	var selectionParams = prdcat_query.CreateSelectionParams();
+	var prdcats = prdcat_query.ExecuteDataOnly(selectionParams);
+
+	foreach (var item in items.Where(n => n.LifeCycleStatusCode != "3" || n.LifeCycleStatusCode != "5"))
+	{
+
+		params.Clear();
+		params.Add(item.ID.RemoveLeadingZeros());
+		if (!item.ParentItemID.IsInitial())
+		{
+
+			if (item.ParentItemID.content.RemoveLeadingZeros() == item.ID.RemoveLeadingZeros())
+			{
+				isOpportunityValid = false;
+				raise Msg.Create("E", "Parent item ID " + item.ParentItemID.content.RemoveLeadingZeros() + " is not valid : Same Item can not be a self parent id.");
+			}
+
+			var numericParentitem = Numeric.ParseFromString(item.ParentItemID.content.RemoveLeadingZeros());
+			var numericItem = Numeric.ParseFromString(item.ID.RemoveLeadingZeros());
+			if (numericParentitem.IsInitial())
+			{
+				isOpportunityValid = false;
+				raise Msg.Create("E", "Parent item ID " + item.ParentItemID.content.RemoveLeadingZeros() + " is not valid");
+			}
+
+			if (numericParentitem > numericItem)
+			{
+				isOpportunityValid = false;
+				raise Msg.Create("E", "Parent item ID " + item.ParentItemID.content.RemoveLeadingZeros() + " is not valid : Parent item must be smaller than the current item");
+			}
+			var tmpID2 : BusinessTransactionDocumentItemID;
+			tmpID2 = item.ParentItemID.content.RemoveLeadingZeros();
+			tmpID2.AddLeadingZeros();
+			var a = tmpID2.Length();
+			if (a == 2) { tmpID2 = "00000000" + tmpID2; }
+			if (a == 3) { tmpID2 = "0000000" + tmpID2; }
+			var foundItem = this.Item.Where(el => el.ID == tmpID2);
+			if (foundItem.Count() != 1)
+			{
+				raise Msg.Create("E", "Parent item ID " + item.ParentItemID.content.RemoveLeadingZeros() + " is not valid");
+			}
+			else
+			{
+				var mainItemfromParentItemID = foundItem.GetFirst();
+				if (!mainItemfromParentItemID.ParentItemID.IsInitial())
+				{
+					isOpportunityValid = false;
+					raise Msg.Create("E", "Parent item ID " + item.ParentItemID.content.RemoveLeadingZeros() + " is not valid : Parent id has another Parent id assigned");
+				}
+			}
+		}
+		//if(item.ServicePlusRelavance == true){
+		//if(item.ConsultationRequired.IsInitial()){
+		//isOpportunityValid = false;
+		//locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Consultation informtion missing in Item '&1', which is marked as ServicePlus relavent", Error);
+		//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		//}
+		//}
+		if (item.ZNumberOfPicks < 0)
+		{
+			isOpportunityValid = false;
+			locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Number of Picks for Item '&1' is less than 0.", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		}
+
+		if (this.OpportunityLevel == "121" || this.OpportunityLevel == "131")
+		{
+			if (this.fromRFQtoMainOppiSave == false)
+			{ //
+				if (this.BUS_SEG_CDE != "AER")
+				{ 
+					if (getSalesCycle.IsSet())
+					{
+						if (getSalesCycle.SalesCyclePhaseCode.content == "Z05" || getSalesCycle.SalesCyclePhaseCode.content == "Z06" 
+						|| getSalesCycle.SalesCyclePhaseCode.content == "Z07")
+						{
+							var getForecast = item.Forecast;
+							if (getForecast.Count() == 0)
+							{
+								isOpportunityValid = false;
+								locMsg = LocalizedMessageUtils.getMessage(area, 41, LangCode, params, "Forecast values missing on Item '&1', is mandatory for the selected TSS Buying phase", Error);
+								raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+							}
+							else
+							{
+								var it = getForecast.OrderBy(n => n.Fcast_Yeart).GetFirst();
+								if (it.IsSet())
+								{
+									if (it.Fcast_Quantity.content.IsInitial())
+									{
+										isOpportunityValid = false;
+										locMsg = LocalizedMessageUtils.getMessage(area, 41, LangCode, params, "Forecast Quantity missing on Item '&1', is mandatory for the selected TSS Buying phase", Error);
+										raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+									}
+									if (it.Fcast_Cost.content.IsInitial())
+									{
+										isOpportunityValid = false;
+										locMsg = LocalizedMessageUtils.getMessage(area, 41, LangCode, params, "Forecast values missing on Item '&1', is mandatory for the selected TSS Buying phase", Error);
+										raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);							
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		else if (this.OpportunityLevel == "111" && this.OOD_Routing != "SME")
+		{
+			if (this.SalesForecast.IsSet())
+			{
+				if (this.BUS_SEG_CDE != "AER")
+				{ 
+					var ExpectedRevenueEUR;
+					if (!this.SalesForecast.ExpectedRevenueAmount.IsInitial())
+					{
+						if (this.SalesForecast.ExpectedRevenueAmount.currencyCode != "EUR")
+						{
+							if (this.SalesForecast.ExpectedRevenueAmount.currencyCode != "")
+							{
+								if (this.SalesForecast.ExpectedRevenueAmount.currencyCode == "USD")
+								{
+									ExpectedRevenueEUR = this.SalesForecast.ExpectedRevenueAmount;
+								}
+								else { ExpectedRevenueEUR = this.SalesForecast.ExpectedRevenueAmount.ConvertCurrency("EUR"); }
+							}
+							else
+							{
+								ExpectedRevenueEUR = this.SalesForecast.ExpectedRevenueAmount;
+							}
+						}
+						else
+						{
+							ExpectedRevenueEUR = this.SalesForecast.ExpectedRevenueAmount;
+						}
+						if (ExpectedRevenueEUR.content > 100000)
+						{
+							if (getSalesCycle.SalesCyclePhaseCode.content == "Z05" || getSalesCycle.SalesCyclePhaseCode.content == "Z06" 
+									|| getSalesCycle.SalesCyclePhaseCode.content == "Z07")
+							{
+								var getForecast = item.Forecast;
+								if (getForecast.Count() == 0)
+								{
+									isOpportunityValid = false;
+									locMsg = LocalizedMessageUtils.getMessage(area, 41, LangCode, params, "Forecast values missing on Item '&1', is mandatory for the selected TSS Buying phase  and Given Estimated Peak Turnover Values", Error);
+									raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+								}
+								else
+								{
+									var it = getForecast.OrderBy(n => n.Fcast_Yeart).GetFirst();
+									if (it.IsSet())
+									{
+										if (it.Fcast_Quantity.content.IsInitial())
+										{
+											isOpportunityValid = false;
+											locMsg = LocalizedMessageUtils.getMessage(area, 41, LangCode, params, "Forecast Quantity missing on Item '&1', is mandatory for the selected TSS Buying phase and Given Estimated Peak Turnover Values", Error);
+											raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+										}
+										if (it.Fcast_Cost.content.IsInitial())
+										{
+											isOpportunityValid = false;
+											locMsg = LocalizedMessageUtils.getMessage(area, 41, LangCode, params, "Forecast values missing on Item '&1', is mandatory for the selected TSS Buying phase and Given Estimated Peak Turnover Values", Error);
+											raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);							
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		if (!item.ProductCategoryInternalID.IsInitial())
+		{
+			if (prdcats.Where(pc => pc.InternalID == item.ProductCategoryInternalID).Count() == 0)
+			{
+				isOpportunityValid = false;
+				raise Msg.Create("E", "Item ID :" + item.ID.RemoveLeadingZeros() + " : Assigned Product Category is invalid");
+			}
+		}
+
+		if (!OIMRst.Count().IsInitial() && !item.ItemProduct.ProductKey.ProductID.IsInitial())
+		{
+			var oppCustomerExternalID = OIMRst.GetFirst().RemoteObjectID.content;
+			var protectedForCustomerName = "";
+			var protectedForCustomerFound = false;
+			var opportunityCustomerAllowed = false;
+
+			var lineInfo = item.ID.RemoveLeadingZeros();
+			var productInfo = item.ItemProduct.ProductKey.ProductID.content;
+
+			if (lineInfo.IsInitial())
+			{
+				lineInfo = "?";
+			}
+			if (productInfo.IsInitial())
+			{
+				productInfo = "?";
+			}
+
+			var itemProd = item.ItemProduct;
+			if (itemProd.IsSet())
+			{
+				var Mat = itemProd.MaterialV1;
+				if (Mat.IsSet())
+				{
+					var prodOOD : OriginOfData = OriginOfData.Retrieve(Mat.InternalID);
+					if (prodOOD.IsSet())
+					{
+						var oppOOD : OriginOfData.OriginOfData.OriginOfDataID;
+						oppOOD.content = item.OriginOfDataID;
+
+						if (oppOOD.IsInitial() && !this.OOD_Routing.IsInitial())
+						{
+							oppOOD.content = this.OOD_Routing;
+						}
+
+						if (oppOOD.content == "IN")
+						{
+							oppOOD.content = "SME";
+						}
+						if (oppOOD.content == "SME")
+						{
+							oppOOD.content = "SAP";
+						}
+
+						if (!oppOOD.IsInitial())
+						{
+							foreach (var ood in prodOOD.OriginOfData.Where(n => n.OriginOfDataID.content == oppOOD.content))
+							{
+								foreach (var custitmAll in ood.CustomerItem)
+								{
+									if (custitmAll.CustomerProtected == "true")
+									{
+										protectedForCustomerFound = true;
+
+										if (custitmAll.ExternalID.content == oppCustomerExternalID)
+										{
+											opportunityCustomerAllowed = true;
+										}
+										else
+										{
+											if (!custitmAll.ExternalID.content.IsInitial())
+											{
+												protectedForCustomerName = custitmAll.ExternalID.content;
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+
+			if (protectedForCustomerFound == true && opportunityCustomerAllowed == false)
+			{
+				if (protectedForCustomerName.IsInitial())
+				{
+					protectedForCustomerName = "another customer";
+				}
+
+				raise Msg.Create(
+					"E",
+					"Line " + lineInfo + ": Product " + productInfo + " is protected for customer " + protectedForCustomerName + " and cannot be used for the current customer."
+				);
+				isOpportunityValid = false;
+			}
+		}
+	}   
+
+	if (this.ProcessingTypeCode == "ZRFQ" && this.valid_rfq == true)
+	{	
+		locMsg = LocalizedMessageUtils.getMessage(area, 151, LangCode, params, "RFQs Can only be created from a Master/Main Opportunity", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);	
+		isOpportunityValid = false;	
+	}
+
+	if (this.valid_supp == true)
+	{
+		raise Msg.Create("E", "Please add Supplier before RFQ is confirmed");
+		isOpportunityValid = false;
+	}
+
+	if (this.ProcessingTypeCode != "ZRFQ" && this.BUS_SEG_CDE != "AER")
+	{ 
+		foreach (var Suppl in this.Party.Where(n => n.RoleCode == "29"))
+		{
+			if (Suppl.ItemID1onParty.IsInitial())
+			{
+				var aDB = Suppl.GetFromDB();
+				if (aDB.IsInitial())
+				{
+					area = "OpportunityParty";
+					params.Clear();
+					locMsg.Clear();
+					locMsg = LocalizedMessageUtils.getMessage(area, 601, LangCode, params, "Manual changes are restricted on Product level. To update the Supplier, go to the facet Products and add/change the Proposed Supplier of the product(s)", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+					isOpportunityValid = false;
+				}
+			}
+		}
+		if (this.SupplierDeletion == true)
+		{
+			params.Clear();
+			locMsg.Clear();
+			locMsg = LocalizedMessageUtils.getMessage(area, 601, LangCode, params, "Manual changes are restricted on Product level. To update the Supplier, go to the facet Products and add/change the Proposed Supplier of the product(s)", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			isOpportunityValid = false;
+		}
+	}
+
+	// Questionnaire / Lessons Learned block disabled temporarily because Questionnaire BO
+	// is not available in the current solution context and causes compile errors.
+	// Restore only after the missing reference is added.
+	/*
+	var ifLessonsLearnedSurveyIsComplete;
+	var queryQuestionnaire_ValColl_QueryByElements;
+	var selParamsQuestionnaire_ValColl_QueryByElements;
+	var queryResultQuestionnaireValColl;
+	var instanceQuestionnaireValColl;
+
+	var FromDB = this.GetFromDB();
+	var DBStatus;
+	if (!FromDB.IsInitial())
+	{
+		DBStatus = FromDB.Status.LifeCycleStatusCode;
+	}
+	var PreviousWonorLost;
+	if (DBStatus == "4" || DBStatus == "5") { PreviousWonorLost = true; }
+	if (this.OOD_Routing == "SME" && PreviousWonorLost == false)
+	{
+		if (this.BUS_SEG_CDE == "AUT" && (this.OpportunityLevel == "121" || this.OpportunityLevel == "131"))
+		{
+			if (this.Status.LifeCycleStatusCode == "4" || (this.Status.LifeCycleStatusCode == "5" && this.ProjectResourcesClassification == "121"))
+			{
+				foreach (var SurveyBO in this.BusinessTransactionDocumentReference.Where(n => n.BusinessTransactionDocumentReference.TypeCode == "1876"))
+				{
+					var ConfigQry = CONFIG.QueryByElements;
+					var ConfigPrm = ConfigQry.CreateSelectionParams();
+					ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "AUT_MANDT_SURVEYID");
+					var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+					var QuestionnaireVersionID : QuestionnaireVersionID;
+					QuestionnaireVersionID.IDCommon = ConfigRst.GetFirst().VALUE;
+					ConfigRst.Clear();
+					ConfigPrm.Clear();
+					ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "EQ", "AUT_MANDT_SURVEY_VERISON");
+					ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+					QuestionnaireVersionID.Version = ConfigRst.GetFirst().VALUE;
+
+					var Quetest = Questionnaire.Retrieve(QuestionnaireVersionID);
+					var allVal = Quetest.ValuationCollection.Where(n => n.BusinessTransactionDocumentUUID.content == this.UUID.content);
+
+					foreach (var CurVal in allVal)
+					{
+						var attachedSurveystatus = CurVal.ValuationCollectionLifeCycleStatusCode;
+						if (CurVal.ToParent.Name.GetFirst().Name.content == "Lessons Learned")
+						{
+							if (attachedSurveystatus == "2")
+							{
+								ifLessonsLearnedSurveyIsComplete = true;
+							}
+							else
+							{
+								ifLessonsLearnedSurveyIsComplete = false;
+								isOpportunityValid = false;
+							}
+						}
+					}
+
+					if (ifLessonsLearnedSurveyIsComplete == false)
+					{
+						isOpportunityValid = false;
+						params.Clear();
+						locMsg.Clear();
+						locMsg = LocalizedMessageUtils.getMessage(area, 601, LangCode, params, "Kindly complete Lessons Learned Survey in Tools facet!", Error);
+						raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+					}
+				}
+			}
+		}
+	}
+	*/
+
+	var FromDB = this.GetFromDB();
+	var DBStatus;
+	if (!FromDB.IsInitial())
+	{
+		DBStatus = FromDB.Status.LifeCycleStatusCode;
+	}
+
+	if (this.DeleteProductNotSuppoeted == true)
+	{
+		isOpportunityValid = false;
+		raise Msg.Create("E", "Product line can not be deleted, Subsequent transactions are attached.");
+	}
+
+}
+else
+{
+	isOpportunityValid = true;
+	if (this.DeleteProductNotSuppoeted == true)
+	{
+		isOpportunityValid = false;
+		raise Msg.Create("E", "Product line can not be deleted, Subsequent transactions are attached.");
+	}
+}
+if (this.ZLayoutOppt_KUT == "HM")
+{
+	foreach (var it in this.Item)
+	{
+		if (it.RequestedSupplierLevel.content == "004" || it.RequestedSupplierLevel.content == "005")
+		{
+			isOpportunityValid = false;
+			raise Msg.Create("E", "Item ID :" + it.ID.RemoveLeadingZeros() + " : Assigned Requested Supplier Level is invalid, choose from H&M X or Unknown");
+		} 
+	}
+}
+
+return isOpportunityValid;

@@ -1,0 +1,5 @@
+﻿import ABSL;
+
+// This line just update the content of the transient filed
+// Once the value is updated, it triggers the showing of confirmation modal dialog
+this.ProjectReschedulingTriggeredAt = Context.GetCurrentSystemDateTime().ConvertToGlobalDateTime();

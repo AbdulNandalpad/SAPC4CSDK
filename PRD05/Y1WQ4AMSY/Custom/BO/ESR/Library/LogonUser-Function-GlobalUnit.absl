@@ -1,0 +1,7 @@
+﻿import ABSL;
+import AP.Common.GDT;
+
+var result : DataType::LANGUAGEINDEPENDENT_MEDIUM_Name;
+//Assign R&D team 
+result  = "Global R&D";
+return result;

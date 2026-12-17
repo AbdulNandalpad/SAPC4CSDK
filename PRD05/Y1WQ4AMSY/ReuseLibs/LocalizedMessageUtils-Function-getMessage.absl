@@ -1,0 +1,44 @@
+﻿import ABSL;
+
+var result : elementsof BusinessObject::LocalizedMessage;
+
+// This language code is used for an additional attempt to find the message, 
+// In case the first attempt did not provide any match
+var defaultLangCode = LanguageCode.ParseFromString("EN");
+
+result = LocalizedMessageUtils.readMessageFromDatabase(appArea, msgNbr, langCode);
+
+// In case there is not any localized message for provided language code, try to find the English version
+if (result.IsInitial()) {
+	result = LocalizedMessageUtils.readMessageFromDatabase(appArea, msgNbr, defaultLangCode);
+	// In case the English version is not available, use provided default message and severity
+	if (result.IsInitial()) {
+		result.MsgSeverity	= defaultSeverity;
+		result.MsgText		= defaultMsg;
+	}
+}
+
+// If there is not any provided parameter, return the localized message instance
+if (parameters.Count() == 0) return result;
+
+var msgText			= result.MsgText;
+var placeholder;
+var paramCounter	= 1;
+var finalMsg;
+var position;
+
+// Fill the parameters' values to message placeholders
+foreach (var param in parameters) {
+	placeholder		= "&"+paramCounter.ToString();
+	position		= msgText.Find(placeholder);
+	finalMsg		= msgText.Substring(0, position);
+	finalMsg		= finalMsg + param;
+	position		= position + placeholder.Length();
+	finalMsg		= finalMsg + msgText.Substring(position);
+	paramCounter	= paramCounter + 1;
+	msgText			= finalMsg;
+}
+// Update the message text with filled placeholders
+result.MsgText = finalMsg;
+
+return result;

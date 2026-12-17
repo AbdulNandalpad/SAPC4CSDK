@@ -1,0 +1,122 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Item
+		Action: getSupplierInformation 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+
+foreach (var QutItm in this)
+{
+	QutItm.SupplierTextFormatted.Clear();
+	if (QutItm.Fcast_Supplier.IsInitial())
+	{
+		//Fetch Supplier
+		var supplierMainGroupCode;
+		var Stockclass;
+		var query_wh = OriginOfData.QueryByElements;
+		var resultData_wh;
+		var selectionParams_wh = query_wh.CreateSelectionParams();
+		selectionParams_wh.Add(query_wh.MaterialID.content, "I", "EQ", QutItm.ItemProduct.ProductKey.ProductID.content);
+		resultData_wh = query_wh.Execute(selectionParams_wh).GetFirst();
+		if (resultData_wh.IsSet())
+		{
+			var data_in = resultData_wh.OriginOfData.Where(n => n.OriginOfDataID.content == QutItm.OriginOfDataID.RemoveLeadingZeros()).GetFirst();
+			if (data_in.IsSet())
+			{  
+				var get_supp = data_in.Supplier.Where(n => n.OriginOfDataID.content == data_in.OriginOfDataID.content).GetFirst();
+				if (get_supp.IsSet())
+				{
+					supplierMainGroupCode = get_supp.GlobalSupplierCode.RemoveLeadingZeros();
+
+					if (!supplierMainGroupCode.IsInitial())
+					{
+						var TextFragQry = TextFragements.QueryByElements;
+						var TextSelPrm = TextFragQry.CreateSelectionParams();
+						TextSelPrm.Add(TextFragQry.TextPosition, "I", "EQ", "ST");
+						TextSelPrm.Add(TextFragQry.PartyID.content, "I", "EQ", supplierMainGroupCode);
+						var TextFragRst = TextFragQry.Execute(TextSelPrm);
+						if (TextFragRst.Count() > 0)
+						{
+							var TextFrag = TextFragRst.GetFirst();
+							if (TextFrag.TextCollection.IsSet())
+							{
+								if (TextFrag.TextCollection.Text.GetFirst().IsSet())
+								{
+									var Formattedtext = TextFrag.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+									var text = TextFrag.TextCollection.Text.GetFirst().TextContent.Text.content;
+									if (!text.IsInitial())
+									{
+										QutItm.SupplierTextFormatted = Formattedtext; // We ll use the Text Collections in Print Out! Lets use Root String Field which works better.
+									} 
+								}
+							}
+						}
+					}
+				}
+							
+			}
+		}
+			//var TextFragQry = TextFragements.QueryByElements;
+			//var TextSelPrm = TextFragQry.CreateSelectionParams();
+			//TextSelPrm.Add(TextFragQry.TextPosition, "I", "EQ", "ST");
+			//TextSelPrm.Add(TextFragQry.PartyID.content, "I", "EQ", "E_TWB");
+			//var TextFragRst = TextFragQry.Execute(TextSelPrm);
+			//if (TextFragRst.Count() > 0)
+			//{
+				//var TextFrag = TextFragRst.GetFirst();
+				//if (TextFrag.TextCollection.IsSet())
+				//{
+					//if (TextFrag.TextCollection.Text.GetFirst().IsSet())
+					//{
+						//var Formattedtext = TextFrag.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+						//var text = TextFrag.TextCollection.Text.GetFirst().TextContent.Text.content;
+						//if (!text.IsInitial())
+						//{
+							//QutItm.SupplierTextFormatted = Formattedtext; // We ll use the Text Collections in Print Out! Lets use Root String Field which works better.
+						//} 
+					//}
+				//}
+			//}
+	}
+	else
+	{
+		// this means we have the Supplier from opportunity
+		var supplierMainGroupCode = QutItm.Fcast_Supplier;
+		
+		if (!supplierMainGroupCode.IsInitial())
+		{
+			var TextFragQry = TextFragements.QueryByElements;
+			var TextSelPrm = TextFragQry.CreateSelectionParams();
+			TextSelPrm.Add(TextFragQry.TextPosition, "I", "EQ", "ST");
+			TextSelPrm.Add(TextFragQry.PartyID.content, "I", "EQ", supplierMainGroupCode.RemoveLeadingZeros().content);
+			var TextFragRst = TextFragQry.Execute(TextSelPrm);
+			if (TextFragRst.Count() > 0)
+			{
+				var TextFrag = TextFragRst.GetFirst();
+				if (TextFrag.TextCollection.IsSet())
+				{
+					if (TextFrag.TextCollection.Text.GetFirst().IsSet())
+					{
+						var Formattedtext = TextFrag.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+						var text = TextFrag.TextCollection.Text.GetFirst().TextContent.Text.content;
+						if (!text.IsInitial())
+						{
+							QutItm.SupplierTextFormatted = Formattedtext; // We ll use the Text Collections in Print Out! Lets use Root String Field which works better.
+						} 
+					}
+				}
+			}
+		}
+
+	}
+}

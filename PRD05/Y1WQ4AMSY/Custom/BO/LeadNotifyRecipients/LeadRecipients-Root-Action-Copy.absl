@@ -1,0 +1,59 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: LeadRecipients
+		Node: Root
+		Action: Copy 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.CRM.Global;
+
+if(!this.RefID.IsInitial())
+{
+	var RefEsr = LeadRecipients.Retrieve(this.RefID);
+
+	if(RefEsr.IsSet())
+	{
+		this.ContText	 = RefEsr.ContText;
+		this.BusSeg		 = RefEsr.BusSeg;
+		this.Country     = RefEsr.Country;
+		this.MarkCompany = RefEsr.MarkCompany;
+		//this.Channel	 = RefEsr.Channel;
+		this.LeadName    = RefEsr.LeadName;
+		//this.EmailURI    = RefEsr.EmailURI;
+		this.SMContinent   = RefEsr.SMContinent;
+		
+		//Channels
+		if(RefEsr.Channels.Count() > 0)
+		{
+			foreach(var ch in RefEsr.Channels)
+			{
+				var chnls : elementsof this.Channels;
+				chnls.Channel = ch.Channel;
+				this.Channels.Create(chnls);
+			}
+		}
+		//Business Segment
+		if(RefEsr.Segments.Count() > 0)
+		{
+			foreach(var seg in RefEsr.Segments)
+			{
+				var segs : elementsof this.Segments;
+				segs.BuSeg = seg.BuSeg;
+				this.Segments.Create(segs);
+			}
+		}
+
+	}
+	// Lead Recipient ID
+	if (this.ID.IsInitial())
+	{ 
+		this.ID.content = NumberRange.DrawNumber("LeadRecipient").ToString();
+	}
+}

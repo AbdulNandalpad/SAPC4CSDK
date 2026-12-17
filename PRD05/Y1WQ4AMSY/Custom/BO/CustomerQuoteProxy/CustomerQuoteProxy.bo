@@ -1,0 +1,20 @@
+﻿import AP.Common.GDT as apCommonGDT;
+import AP.CRM.Global;
+
+businessobject CustomerQuoteProxy {
+
+	[AlternativeKey]
+	element QuoteID		: BusinessTransactionDocumentID;
+
+	node Item [0,n]  {
+
+		element QuoteItemID			: BusinessTransactionDocumentItemID;
+				
+		node PriceBreaks [0,n]  {				
+			[Label("Quantity")]		element BaseQuantity	: Quantity;
+			[Label("Price")]		element Amount			: Amount;
+		}
+
+	}
+
+}

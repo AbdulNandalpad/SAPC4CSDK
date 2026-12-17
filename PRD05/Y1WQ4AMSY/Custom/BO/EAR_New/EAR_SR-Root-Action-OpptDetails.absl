@@ -1,0 +1,390 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: OpptDetails 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.PC.IdentityManagement.Global;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.Common.GDT;
+import DocumentServices.Global;
+import AP.FO.MOM.Global;
+import AP.FO.Product.Global;
+import AP.FO.ProductDataMaintenance.Global;
+var InsOppt;
+var QueryID;
+var ParamID;
+var ResultID;
+var RefEsr;
+var Continent;
+var RefOppt;
+var RefItem;
+var Cust;
+
+
+if (!this.ReferenceID.content.IsInitial())
+{
+
+	RefEsr = EAR_SR.Retrieve(this.ReferenceID);
+}
+
+
+//Query Opportunity
+QueryID = Opportunity.QueryByElements;
+ParamID = QueryID.CreateSelectionParams();
+ParamID.Add(QueryID.ID.content, "I", "EQ", this.OpportunityID.content);
+ResultID = QueryID.Execute(ParamID);
+if (ResultID.GetFirst().IsSet())
+{
+	foreach (InsOppt in ResultID)
+	{
+		this.ToOpportunitty = InsOppt;
+	}
+
+	if ((!this.ReferenceID.content.IsInitial()) && this.ZCopySave == false)
+	{
+
+		//RefEsr = EAR_SR.Retrieve(this.ReferenceID);
+		if (RefEsr.IsSet())
+		{
+			RefOppt = RefEsr.OpportunityID;
+
+			if (this.OpportunityID.content.RemoveLeadingZeros() != RefOppt.content.RemoveLeadingZeros())
+			{
+				this.OpptName = this.ToOpportunitty.Name.content;
+				//Account Details
+				if (InsOppt.ProspectParty.IsSet())
+				{
+					var Account = InsOppt.ProspectParty;
+					if (Account.Customer.IsSet())
+					{
+						var Act = Account.PartyKey.PartyID.RemoveLeadingZeros();
+						this.Account = Act.content;
+						Cust = Account.Customer;
+						if (Cust.CurrentCommon.IsSet())
+						{
+							var BusSeg = Cust.CurrentCommon.BUS_SEG_CDE;	
+							this.BusSeg.content = BusSeg;
+							this.MarketSeg.content = Cust.CurrentCommon.MKT_SEG_CODE;
+
+						} 
+						if (this.BusSeg.content == "AER")
+						{
+							this.MilFlag = true;
+							this.AeroFlag = true;
+						}
+						//External ID
+						if (Cust.ObjectIdentifierMapping.Count() > 0)
+						{
+							this.ExternalID = Cust.ObjectIdentifierMapping.GetFirst().RemoteObjectID.content;
+						}
+						else
+						{
+							this.ExternalID.Clear();
+						}
+						//Customer Classification Code
+						if (Cust.ABCClassifications.IsSet())
+						{
+							var code = Cust.ABCClassifications.CustomerABCClassificationCode;
+							this.CSLevel = code;
+						}
+						else
+						{
+							this.CSLevel.Clear();
+						}
+
+						if (!Cust.CurrentCommon.CURRENCY.IsInitial())
+						{
+							this.Currency = Cust.CurrentCommon.CURRENCY;
+							var Curr = Cust.CurrentCommon.CURRENCY;
+							this.ItemAmount.currencyCode = Curr;
+							this.TargetAmount.currencyCode = Curr;
+						}
+						if (Account.Customer.CurrentCommon.Name.Count() > 0)
+						{
+							var Namee = Account.Customer.CurrentCommon.Name.GetFirst().BusinessPartnerFormattedName;
+							this.AccountName = Namee;
+						} 
+
+						if (Account.AddressSnapshot.IsSet())
+						{
+							var addr = Account.AddressSnapshot;
+							if (addr.PostalAddress.GetFirst().IsSet())
+							{
+								var cntry = addr.PostalAddress.GetFirst().CountryCode;
+								this.CntryCode = cntry;
+								if (!cntry.IsInitial())
+								{
+									var Cont = CONTINENT.QueryByElements;
+									var ContParam = Cont.CreateSelectionParams();
+									ContParam.Add(Cont.COUNTRY, "I", "EQ", cntry);
+									var ContResult = Cont.Execute(ContParam);
+									if (ContResult.GetFirst().IsSet())
+									{
+										var lv_continent = ContResult.TEXT.GetFirst().CONTINENT.content;
+										Continent = lv_continent;
+									}
+								}
+							}
+						}
+	
+					}
+				}
+										
+				if (Continent.Contains("America"))
+				{
+					this.ZRegion.content = "03";//map with only america
+				}
+				else if (Continent.Contains("APAC"))
+				{
+					this.ZRegion.content = "02";
+				}
+				else if (Continent.Contains("Europe"))
+				{
+					this.ZRegion.content = "01";
+				}
+				//Account Details
+			}
+		}
+	}
+
+	var Items = ResultID.Item;
+	if (Items.GetFirst().IsSet())
+	{
+				 
+		foreach (var Itms in Items)
+		{
+			if (Itms.ID == this.ItemID)// && Itms.ItemProduct.ProductKey.ProductID.content  == this.PrdID.content) Commented as some times Copy would change the Item ID during copy
+			{
+				var CopyItem = this.ItemID.RemoveLeadingZeros();
+				if (RefEsr.IsSet())
+				{
+					RefItem = RefEsr.ItemID.RemoveLeadingZeros();
+				}
+				if ((!this.ReferenceID.content.IsInitial()) && this.ZCopySave == false)
+				{
+
+					//	var RefEsr = EAR_SR.Retrieve(this.ReferenceID);
+					//	if(RefEsr.IsSet())
+					//	{
+					//	var RefOppt		= RefEsr.OpportunityID;
+
+					//If reference Opportunity ID and Copying Oppt Not same OR Referencing Item ID and Copying ID are not same
+					if ((this.OpportunityID.content.RemoveLeadingZeros() != RefOppt.content.RemoveLeadingZeros())
+						|| (CopyItem != RefItem))
+
+					{
+						//this.OpptName = this.ToOpportunitty.Name.content;
+						this.PrdID.content = Itms.ItemProduct.ProductKey.ProductID.content;
+						var PrdID = this.PrdID.content;
+						if (this.ID.IsInitial())
+						{
+											
+						}
+						else
+						{
+							this.Name = this.ID.content + "-" + this.RDSer.GetDescription() + "-" + PrdID + "-" + this.OpptName;
+						}
+
+
+
+
+						if (Itms.Forecast.Count() > 0)
+						{
+							var Forecst = Itms.Forecast;
+							var Amt = Forecst.GetFirst().Fcast_Cost.content;
+							var Currency = Forecst.GetFirst().Fcast_Cost.currencyCode;
+							this.ItemAmount.currencyCode = Currency;
+
+							foreach (var For in Forecst)
+							{
+								if (For.Fcast_Cost.content > Amt)
+								{
+									Amt = For.Fcast_Cost.content;
+								}
+							}
+							this.ItemAmount.content = Amt;
+						}
+
+						if (!Itms.MaterialType.IsInitial())
+						{
+							this.MaterialType = Itms.MaterialType;
+						}
+						if (!Itms.Mat_Code.IsInitial())
+						{
+							this.Mat_Code = Itms.Mat_Code;
+						}
+						if (!Itms.ZProductBuyerID.IsInitial())
+						{
+							this.CstPartNum = Itms.ZProductBuyerID;
+						}
+						if (!Itms.QualCh.IsInitial())
+						{
+							this.Qualitychar.content = Itms.QualCh.content;
+						}
+						if (!Itms.ExpectedAnnualQuantity.IsInitial())
+						{
+							this.ExpectedQuantity = Itms.ExpectedAnnualQuantity;
+						}
+										
+						if (!InsOppt.PRJ_CLARITY_NO.IsInitial())
+						{
+							this.ProjNum = InsOppt.PRJ_CLARITY_NO;
+						}
+						this.MilFlag = Itms.Military;
+						if (!Itms.ProductLifetimeCode.IsInitial())
+						{
+							var life = Itms.ProductLifetimeCode;
+							this.ProductLifetimeCode = life;
+						}
+
+						if (!Itms.Thickness.IsInitial())
+						{
+							this.Thick = Itms.Thickness.ToString();
+						}
+						if (!Itms.Length.IsInitial())
+						{
+							this.Lenth = Itms.Length.ToString();
+						}
+						if (!Itms.Width.IsInitial())
+						{
+							this.Widthh = Itms.Width.ToString();
+						}
+						if (!Itms.In_Diam.IsInitial())
+						{
+							this.In_Diam = Itms.In_Diam;
+						}
+						if (!Itms.Out_Diam.IsInitial())
+						{
+							this.Out_Diam = Itms.Out_Diam;
+						}
+						if (!Itms.Cleanliness.IsInitial())
+						{
+							this.ReqClean.content = Itms.Cleanliness.content;
+						}
+						if (!Itms.InitialSampling.IsInitial())
+						{
+							this.InitialSampling.content = Itms.InitialSampling.content;
+						}
+						this.ZCopySave = true;
+
+						if (!Itms.ProductCategoryInternalID.IsInitial())
+						{
+							this.ProductCategoryInternalID = Itms.ProductCategoryInternalID;
+							this.ProductCategoryDescription = Itms.ProductCategoryDescription;
+							
+							var ProdCatNew = Itms.ProductCategoryInternalID;
+							if (!ProdCatNew.IsInitial())
+							{
+								var ProdCatQry = ProductCategoryHierarchy.QueryByIdentification;
+								var ProdCatPrm = ProdCatQry.CreateSelectionParams();
+								ProdCatPrm.Add(ProdCatQry.ProductCategoryInternalID, "I", "EQ", ProdCatNew);
+								var ProdCatRst = ProdCatQry.Execute(ProdCatPrm);
+								if (!ProdCatRst.Count().IsInitial())
+								{
+									var ProdCats = ProdCatRst.GetFirst().ProductCategory;
+									if (!ProdCats.Count().IsInitial())
+									{
+											
+										var ProdCat = ProdCats.Where(n => n.InternalID == ProdCatNew).GetFirst();
+										if (ProdCat.IsSet())
+										{
+											//if(this.ProductCategoryDescription.IsInitial())
+											//{
+											var CatDesc = ProdCat.ProductCategoryDescription.Where(n => n.Description.languageCode == Context.GetCurrentUserLanguage()).GetFirst();
+											if (CatDesc.IsSet()) this.ProductCategoryDescription = CatDesc.Description.content; 
+											//}
+
+											//if(this.MainCode.IsInitial())
+											//{
+
+											if (ProdCats.ParentProductCategory.Count() > 0)
+											{
+												if (ProdCat.ParentProductCategory.IsSet())
+												{
+													var parent = ProdCat.ParentProductCategory;
+													this.MainCode = parent.InternalID.RemoveLeadingZeros();
+													if (parent.ProductCategoryDescription.GetFirst().IsSet())
+													{
+														this.MainDesc = parent.ProductCategoryDescription.GetFirst().Description.content;
+														this.MainFlag = true;//Control the visibility of Prd Main Code And Desc
+													}
+												}
+											}
+											//}
+
+
+											
+										}
+									}
+								}
+							}
+
+							//}
+
+
+
+
+
+						}//Ref EAR
+					}//Reference ID
+
+				}//Item ID
+
+				//this.
+				var EARitms = Itms.EARItems;
+				if (EARitms.Count() > 0)
+				{
+					var EARitm = EARitms.Where(n => n.EARID.content == this.ID.content);
+					if (EARitm.Count() == 0)
+					{
+												
+						var EARItem : elementsof Itms.EARItems;
+
+						EARItem.EARID.content = this.ID.content;
+						EARItem.EAR_Name = this.Name;
+						EARItem.EARSer.content = this.RDSer.content;
+						EARItem.EARStatus = this.Status1;
+						if (!this.ReferenceID.content.IsInitial())
+						{
+							EARItem.EAR_Ver = this.ReferenceID;
+						}
+						Itms.EARItems.Create(EARItem);
+												
+												
+					}
+					else
+					{
+						EARitm.GetFirst().EARStatus = this.Status1; 
+						this.ToOpportunitty.EARExist = true;
+					}
+				}
+				else
+				{
+					var EARItem : elementsof Itms.EARItems;
+
+					EARItem.EARID.content = this.ID.content;
+					EARItem.EAR_Name = this.Name;
+					EARItem.EARSer.content = this.RDSer.content;
+					EARItem.EARStatus = this.Status1;
+					if (!this.ReferenceID.content.IsInitial())
+					{
+						EARItem.EAR_Ver = this.ReferenceID;
+					}
+					Itms.EARItems.Create(EARItem);
+				}
+								 
+			}
+								
+		}//foreach
+	}//getfirst
+}

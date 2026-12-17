@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QueryDefinition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://sap.com/xi/BASIS/Global">
+  <ProxyName xmlns="">Y1WQ4AMSY_LE6JF7EZDRAMUG</ProxyName>
+  <QueryDefintionXrepPath xmlns="">/Y1WQ4AMSY_MAIN/SRC/Custom/BO/EAR_New/OperatingConditionParameter.sadl</QueryDefintionXrepPath>
+  <Description xmlns="">EAR Operating Condition Parameters</Description>
+  <AnalyticalQueryIndicator xmlns="">true</AnalyticalQueryIndicator>
+  <SensitiveQueryIndicator xmlns="">false</SensitiveQueryIndicator>
+  <LanguageCode xmlns="">EN</LanguageCode>
+  <ParentNodeProxyName xmlns="">OPERATTIONS949CAA95916C288E</ParentNodeProxyName>
+  <BOProxyName xmlns="">Y1WQ4AMSY_EASRDABB2E6DF50669C6</BOProxyName>
+  <LogReferenceFields xmlns="">false</LogReferenceFields>
+  <MdavAnnotationElements xmlns="">
+    <ProxyName>Y1WQ4AMSY_N2UO1I8JZGD6S2</ProxyName>
+    <UiText>
+      <ProxyName>OPERATUITEXT60797ED803667892</ProxyName>
+      <ShortText>OperatingConditionParameter</ShortText>
+      <ColumnHeaderText>OperatingConditionParameter</ColumnHeaderText>
+      <ToolTipText>OperatingConditionParameter</ToolTipText>
+      <HelpText>EAR Operating Condition Parameters</HelpText>
+    </UiText>
+    <AccessControlListIndicator>true</AccessControlListIndicator>
+    <Reference>
+      <ReferenceAllowed>false</ReferenceAllowed>
+    </Reference>
+    <ViewElementElements>
+      <ProxyName>ZPARAMITIONSB22C2F404CAD6C0E</ProxyName>
+      <QueryDefinitionElementProxyName>ZPARAMITIONSB22C2F404CAD6C0E</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>ZPARAMITIONSB22C2F404CAD6C0E</ProxyName>
+        <ShortText>Operating Condition Parameters</ShortText>
+        <ColumnHeaderText>Operating Condition Parameters</ColumnHeaderText>
+        <ToolTipText>Operating Condition Parameters</ToolTipText>
+        <HelpText>Operating Condition Parameters</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>EARUUIITIONS3E4556B763C9AE7A</ProxyName>
+      <QueryDefinitionElementProxyName>EARUUIITIONS3E4556B763C9AE7A</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>EARUUIITIONS3E4556B763C9AE7A</ProxyName>
+        <ShortText>EARUUID</ShortText>
+        <ColumnHeaderText>EARUUID</ColumnHeaderText>
+        <ToolTipText>EARUUID</ToolTipText>
+        <HelpText>EARUUID</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>EARIDCITIONS927292F0234C187D</ProxyName>
+      <QueryDefinitionElementProxyName>EARIDCITIONS927292F0234C187D</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>EARIDCITIONS927292F0234C187D</ProxyName>
+        <ShortText>EARID</ShortText>
+        <ColumnHeaderText>EARID</ColumnHeaderText>
+        <ToolTipText>EARID</ToolTipText>
+        <HelpText>EARID</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>ZUNITSITIONS448711EF78F5B127</ProxyName>
+      <QueryDefinitionElementProxyName>ZUNITSITIONS448711EF78F5B127</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>ZUNITSITIONS448711EF78F5B127</ProxyName>
+        <ShortText>Units</ShortText>
+        <ColumnHeaderText>Units</ColumnHeaderText>
+        <ToolTipText>Units</ToolTipText>
+        <HelpText>Units</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>IDCONTITIONSADD20613F17BAAE0</ProxyName>
+      <QueryDefinitionElementProxyName>IDCONTITIONSADD20613F17BAAE0</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>IDCONTITIONSADD20613F17BAAE0</ProxyName>
+        <ShortText>ID</ShortText>
+        <ColumnHeaderText>ID</ColumnHeaderText>
+        <ToolTipText>ID</ToolTipText>
+        <HelpText>ID</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>true</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>NAMETOITIONS839FF3744309F82A</ProxyName>
+      <QueryDefinitionElementProxyName>NAMETOITIONS839FF3744309F82A</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>NAMETOITIONS839FF3744309F82A</ProxyName>
+        <ShortText>Name</ShortText>
+        <ColumnHeaderText>Name</ColumnHeaderText>
+        <ToolTipText>Name</ToolTipText>
+        <HelpText>Name</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>MINVALITIONSDC022243EFBC08BE</ProxyName>
+      <QueryDefinitionElementProxyName>MINVALITIONSDC022243EFBC08BE</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>MINVALITIONSDC022243EFBC08BE</ProxyName>
+        <ShortText>Min Value</ShortText>
+        <ColumnHeaderText>Min Value</ColumnHeaderText>
+        <ToolTipText>Min Value</ToolTipText>
+        <HelpText>Min Value</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>MAXVALITIONSA9E90F5B8424B4A6</ProxyName>
+      <QueryDefinitionElementProxyName>MAXVALITIONSA9E90F5B8424B4A6</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>MAXVALITIONSA9E90F5B8424B4A6</ProxyName>
+        <ShortText>Max Value</ShortText>
+        <ColumnHeaderText>Max Value</ColumnHeaderText>
+        <ToolTipText>Max Value</ToolTipText>
+        <HelpText>Max Value</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+    <ViewElementElements>
+      <ProxyName>REQVALITIONS68AC0046668DB56A</ProxyName>
+      <QueryDefinitionElementProxyName>REQVALITIONS68AC0046668DB56A</QueryDefinitionElementProxyName>
+      <ViewElementTypeCode>1</ViewElementTypeCode>
+      <UiText>
+        <ProxyName>REQVALITIONS68AC0046668DB56A</ProxyName>
+        <ShortText>Operating Value</ShortText>
+        <ColumnHeaderText>Operating Value</ColumnHeaderText>
+        <ToolTipText>Operating Value</ToolTipText>
+        <HelpText>Operating Value</HelpText>
+      </UiText>
+      <Characteristic>
+        <ValueSelectionTypeCode>1</ValueSelectionTypeCode>
+        <IsKeyIndicator>false</IsKeyIndicator>
+        <KeyType>1</KeyType>
+        <UserInterfaceDisplayTypeCode>1</UserInterfaceDisplayTypeCode>
+        <ValueHelpSequence>0</ValueHelpSequence>
+        <MasterDataBONEInd>false</MasterDataBONEInd>
+        <HasDateKeyFigure>false</HasDateKeyFigure>
+      </Characteristic>
+    </ViewElementElements>
+  </MdavAnnotationElements>
+</QueryDefinition>

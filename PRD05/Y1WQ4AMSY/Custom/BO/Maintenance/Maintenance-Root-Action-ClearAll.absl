@@ -1,0 +1,27 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Maintenance
+		Node: Root
+		Action: ClearAll 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+var MaintenanceQry = Maintenance.QueryByElements;
+var MaintenancePrm = MaintenanceQry.CreateSelectionParams();
+MaintenancePrm.Add(MaintenanceQry.UUID.content, "E", "EQ", this.UUID.content);
+var MaintenanceRst = MaintenanceQry.Execute(MaintenancePrm);
+
+foreach (var man in MaintenanceRst) { man.Delete(); }
+
+if (this.Type == "Material_OriginOfData") {
+	var	OoDQry = OriginOfData.QueryByElements;
+	var OoDRst = OoDQry.Execute();
+	foreach (var OoD in OoDRst) { OoD.Delete(); }
+}

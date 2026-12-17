@@ -1,0 +1,66 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: validay_update 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+
+
+//Get the Business Segment
+//if(this.GetFirst().BUS_SEG_CDE.Matches("AER") || this.GetFirst().BUS_SEG_CDE.Matches("AUT"))
+//{
+
+//Extend the validity to 90 Days for Aerospace/Automotive Business segments
+var dur;
+dur = "P" + this.GetFirst().QuoteValidity.RoundToString(0) + "D";
+/*
+if( this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSSEGCHETRAOPER" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSHMTUSTIN" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSHMUSDL" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSHMUSLS" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSHMNB" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSSEGCHETRAOPER" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSHMTUSTIN" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSHMUSDL" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSHMUSLS" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSHMNB" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSSEGFLUIDPOWER" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSUSLIFESCIENCES" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSWEST" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSSOUTHWEST" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSNEWBERLIN" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSMIDWEST" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSHANOVERPARK" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSEAST" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSUSSTRATEGICINIT" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSCANADA" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSCHARLOTTE" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSSEGCHETRAOPER" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSNORTHWEST" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSGREATLAKES" ||	
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSALBANY" || 
+	this.SalesAndServiceBusinessArea.GetFirst().SalesOrganisationID == "TSSHMUSNB")
+	{
+	 dur = "P180D";
+	}else{
+		dur = "P90D";
+	}*/
+
+	var durat =	Library::Duration.ParseFromString(dur);
+//Fetch the "Valid FROM"
+		if(this.GetFirst().ValidityPeriod.IsSet())
+		{
+//Add Duration abount 90 Days
+			var ValidTo = this.GetFirst().ValidityPeriod.TimePointPeriod.StartTimePoint.Date.AddDuration(durat);
+			this.GetFirst().ValidityPeriod.TimePointPeriod.EndTimePoint.Date = ValidTo ;
+	    }

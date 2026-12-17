@@ -1,0 +1,73 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: OppAttachMaint
+		Node: Root
+		Action: deleteattachments 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+import AP.Common.Global;
+import AP.CRM.Global;
+
+
+var query = OppAttachMaint.Overview01.QueryByElements;
+// 2. Selection
+var selectionParams = query.CreateSelectionParams();
+selectionParams.Add(query.productive, "I", "EQ", "YES");
+// Result
+var resultData = query.ExecuteDataOnly(selectionParams);
+
+//var currentOppi = this.GetFirst().OpportId.AddLeadingZeros();
+
+foreach (var opport in resultData)
+{
+	var OpportBO = Opportunity.Retrieve(opport.OpportId.AddLeadingZeros());
+	if	(OpportBO.IsSet())
+	{
+		//	if(OpportBO.SalesCycle.IsSet()){ // Removing Sales Cycle completly
+		//		OpportBO.SalesCycle.Delete();
+		//	}
+		//if(OpportBO.AttachmentFolder.IsSet()){ // Delete all attachments 
+		//	foreach (var docu in OpportBO.AttachmentFolder.Document) //Deleting each document
+		//	{
+		//		docu.Delete();
+		//	}
+		//	if(OpportBO.AttachmentFolder.DocumentList.Count() > 0 ) {OpportBO.AttachmentFolder.DocumentList.Delete();} // Deleting DocumentList
+		//	OpportBO.AttachmentFolder.Delete(); 
+		//	}// Deleting folder
+
+			var CorrectVal; // Maintain Expected close date
+			if(OpportBO.UnassignedHistory == false){
+				var myChanges = ChangeHistory.Read("AP.CRM.Global:Opportunity",OpportBO.UUID,"SalesForecast",OpportBO.SystemAdministrativeData.CreationDateTime,OpportBO.SystemAdministrativeData.LastChangeDateTime).Where(n=>n.ElementName == "ExpectedRevenueDatePeriod-EndDate");
+				if(myChanges.Count() > 1){	
+						myChanges.OrderByDescending(n=>n.ChangeDateTime);
+						var lastChanges = myChanges.GetByIndex(1);
+						if( !lastChanges.NewContent.IsInitial()){ CorrectVal = lastChanges.NewContent;}
+						else{ CorrectVal = lastChanges.OldContent;}
+				}else{
+					if(myChanges.Count() == 1){
+						var lastChanges = myChanges.GetFirst();
+						if( !lastChanges.OldContent.IsInitial()){ CorrectVal = lastChanges.OldContent;}
+						else{CorrectVal = lastChanges.NewContent;}
+						}
+					}
+				if(!CorrectVal.IsInitial())
+				{
+					OpportBO.StatusChangeDate1 = Date.ParseFromString(CorrectVal);
+				}
+			}
+	}
+	var Oppotcus = OppAttachMaint.Retrieve(opport.OpportId);
+	Oppotcus.productive = "DONE";
+	Oppotcus.deletedOn = Context.GetCurrentSystemDateTime();
+}
+
+

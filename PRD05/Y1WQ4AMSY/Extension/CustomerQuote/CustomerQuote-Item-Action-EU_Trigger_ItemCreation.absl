@@ -1,0 +1,338 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Item
+		Action: EU_Trigger_ItemCreation 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.Activity.Global;
+import AP.PC.ActivityManagement.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.BusinessPartner.Global;
+
+var prodCatgry = this.ProductCategoryInternalID;
+var opty;
+var precOptyItem;
+var itemRef;
+/*
+var allowedCatgry = false;
+var alwdCategories1 = ",ON,OS,OX,OV,OH,OT,OI,OE,OB,OM,OJ,OD,OG,OU,OZ,OA,OQ,OL,OK,OY,OF,OW,OP,OC,OR,DK,KN,KS,KV,KH,KT,KI,KE,KB,K,KR,KM,KJ,KD,KU,KZ,KA,KL,KK,KY,KF,KW,KC,KG,BA,BD,BH,BV,BB,BC,BG,BBP,BU,BX,QI,QN,QS,QT,QU,QD,QK,QW,QP,QY,QV,QE,QR,QJ,QZ,QA,QQ,QL,QB,QC,QM,QG,QX,";
+var alwdCategories2 = ",DU,GB,GC,GD,GH,GL,GM,GN,GP,GR,GS,GT,GW,GX,PA,PB,PC,PD,PE,PF,PG,PH,PJ,PK,PM,PP,PQ,PR,PS,PT,PU,PV,PW,PX,RA,RB,RC,RD,RE,RF,RG,RH,RJ,RL,RM,RN,RP,RQ,RR,RS,RT,RU,RV,RW,RX,TA,TB,TC,TD,TE,TG,TJ,TK,TL,TM,TP,TR,TS,TT,TV,TW,TX,TZ,WA,WD,WE,WK,WM,WN,WS,WX,";
+if (this.ItemID.IsInitial())
+{
+	raise itemCreation.Create("W", "Please maintain the TSS Custom Item ID to trigger the Item creation");
+	return;
+}
+
+if (this.ProductCategoryInternalID.IsInitial())
+{
+	raise itemCreation.Create("W", "Please maintain the Product Category to trigger the Item creation");
+	return;
+}
+else if (alwdCategories1.Find("," + prodCatgry + ",") != -1)
+{
+	allowedCatgry = true;
+}
+else if (alwdCategories2.Find("," + prodCatgry + ",") != -1)
+{
+	allowedCatgry = true;
+}
+if (!allowedCatgry)
+{
+	raise itemCreation.Create("W", "Item creation from C4C is not permitted for Product Category " + prodCatgry);
+	return;
+}
+*/
+if (this.ItemCreation)
+{
+	raise itemCreation.Create("E", "Item creation already triggered for Item " + this.ID.RemoveLeadingZeros());
+	return;
+}
+if (this.In_Diam.IsInitial() && this.Out_Diam.IsInitial() && this.Thickness.IsInitial() && this.Width.IsInitial() && this.Length.IsInitial())
+{
+	raise itemCreation.Create("E", "Missing at least one attribute of dimension for Item " + this.ID.RemoveLeadingZeros() + " (Inside/Outside Diameter/Thickness/Width/Length)");
+	return;
+}
+/*
+if (this.ItemBusinessTransactionDocumentReference.Count() == 0)
+{
+	//raise itemCreation.Create("W", "Selected Item is not having any reference to the Opportunity Item,Cannot trigger Item creation");
+	//return;
+}
+
+
+if (precedRef.Count() == 0)
+{
+	//raise itemCreation.Create("W", "Selected Item is not having any reference to the Opportunity Item,Cannot trigger Item creation");
+	//return;
+}
+else
+{
+*/
+if (this.ItemBusinessTransactionDocumentReference.Count() > 0)
+{
+	var precedRef = this.ItemBusinessTransactionDocumentReference.Where(r => r.BusinessTransactionDocumentRelationshipRoleCode == "1" &&
+																		   r.BusinessTransactionDocumentReference.TypeCode == "72");
+	if (precedRef.Count() > 0)
+	{
+		itemRef = precedRef.GetFirst();
+
+		opty = Opportunity.Retrieve(itemRef.BusinessTransactionDocumentReference.ID);
+		var items = opty.Item;
+
+		var optyitems = items.Where(t => t.ID == itemRef.BusinessTransactionDocumentReference.ItemID);
+
+		if (optyitems.Count() > 0)
+		{
+			precOptyItem = optyitems.GetFirst();
+		}
+		//else
+		//{
+		////raise itemCreation.Create("W", "Selected Item reference in the Opportunity is missing");
+		////return;
+		//}
+	}
+}
+
+//}
+// 1. Reference Item exist lets collect the Required data
+var TSSID = this.ItemID;
+var prodDesc = this.PROD_DESC;
+var matCtgry;
+
+if (!this.PrototypeQuantity.content.IsInitial())
+	matCtgry = "Prototypes";
+else if (this.InitialSampling.content != "01" && !this.InitialSampling.content.IsInitial())
+	matCtgry = "Samples";
+else
+	matCtgry = "Serial";
+
+var suplier = this.Fcast_Supplier.content;
+var RFQID = this.Custom_RFQ_ID;
+var articleGrp = this.ProductCategoryInternalID + "-" + this.ProductCategoryDescription;
+var QCC = this.QualCh.GetDescription();
+var initSamp = this.InitialSampling.GetDescription();
+var partSamp = this.SampleQuantity.content;
+var partSampUOM = this.SampleQuantity.unitCode;
+var compound = this.Mat_Code;
+var dimUOM = this.ItemDimensionUnit.GetDescription();
+var ID = this.In_Diam;
+var OD = this.Out_Diam;
+var Len = this.Length;
+var Taxial = this.Thickness;
+var Wradial = this.Width;
+var Requestor = Identity.Retrieve(Context.GetCurrentIdentityUUID()).FormattedName;
+var protQua = this.PrototypeQuantity.content;
+var protQuaUOM = this.PrototypeQuantity.unitCode;
+var usersalesorg = LogonUser.LoggedSalesOrg();
+if (usersalesorg.IsInitial())
+	usersalesorg = "TSS Germany (1000 - 10)";
+
+// 2. Build HTML Email Body (Mapping exactly as provided)
+
+var htmlBody = "";
+
+var opportunityLink;
+var quoteLink;
+
+if (itemRef.IsSet())
+{
+	// Opportunity Link
+	if (Context.IsProductionTenant())
+	{
+		opportunityLink =
+			"<a href=\"https://my332854-sso.crm.ondemand.com/sap/public/byd/runtime?bo_ns=http://sap.com/thingTypes&bo=COD_GENERIC&node=Root&operation=OnExtInspect&"
+			+ "param.InternalID=" + itemRef.BusinessTransactionDocumentReference.ID.content
+			+ "&param.Type=COD_OPPORTUNITY_THINGTYPE&sapbyd-agent=TAB\">"
+			+ itemRef.BusinessTransactionDocumentReference.ID.content.RemoveLeadingZeros() + "</a>";
+	}
+	else
+	{
+		opportunityLink =
+			"<a href=\"https://my352500-sso.crm.ondemand.com/sap/public/byd/runtime?bo_ns=http://sap.com/thingTypes&bo=COD_GENERIC&node=Root&operation=OnExtInspect&"
+			+ "param.InternalID=" + itemRef.BusinessTransactionDocumentReference.ID.content
+			+ "&param.Type=COD_OPPORTUNITY_THINGTYPE&sapbyd-agent=TAB\">"
+			+ itemRef.BusinessTransactionDocumentReference.ID.content.RemoveLeadingZeros() + "</a>";
+	}
+}
+
+// RFQ deep link remains your RFQIDlink variable
+var RFQIDlink;
+if (!RFQID.IsInitial())
+{
+	var RFQUUID = RFQ.Retrieve(RFQID).UUID.content.ToString();
+	if (Context.IsProductionTenant())
+	{
+		RFQIDlink = "<p>RFQ" + 
+					" : <a href=\"https://my332854-sso.crm.ondemand.com/sap/byd/nav?bo=Y1WQ4AMSY_ZRFQ_TT&nav_mode=TI&param.Key=" + 
+					RFQUUID + "\">" + RFQID.content.RemoveLeadingZeros() + "</a>";
+	}
+	else
+	{
+		RFQIDlink =  
+					" : <a href=\"https://my352500-sso.crm.ondemand.com/sap/byd/nav?bo=Y1WQ4AMSY_ZRFQ_TT&nav_mode=TI&param.Key=" + 
+					RFQUUID + "\">" + RFQID.content.RemoveLeadingZeros() + "</a>";
+	}
+}
+// Quote Deep Link
+if (Context.IsProductionTenant())
+{
+	quoteLink =
+		"<a href=\"https://my332854-sso.crm.ondemand.com/sap/public/byd/runtime?bo_ns=http://sap.com/thingTypes&bo=COD_GENERIC&node=Root&operation=OnExtInspect&"
+		+ "param.InternalID=" + this.ToRoot.ID.content
+		+ "&param.Type=COD_QUOTE_TT&sapbyd-agent=TAB\">"
+		+ this.ToRoot.ID.content.RemoveLeadingZeros() + "</a>";
+}
+else
+{
+	quoteLink =
+		"<a href=\"https://my352500-sso.crm.ondemand.com/sap/public/byd/runtime?bo_ns=http://sap.com/thingTypes&bo=COD_GENERIC&node=Root&operation=OnExtInspect&"
+		+ "param.InternalID=" + this.ToRoot.ID.content
+		+ "&param.Type=COD_QUOTE_TT&sapbyd-agent=TAB\">"
+		+ this.ToRoot.ID.content.RemoveLeadingZeros() + "</a>";
+}
+
+
+htmlBody = htmlBody + "<html><body>";
+
+
+//   SECTION: Product Creation Request
+htmlBody = htmlBody + "<h2><b>Product Creation Request:</b></h2>";
+htmlBody = htmlBody + "<hr/>";
+
+if (itemRef.IsSet())
+{
+	htmlBody = htmlBody + "<p><b>Opportunity:</b> " + opportunityLink + "</p>";
+	htmlBody = htmlBody + "<p><b>Opportunity Item:</b> " + itemRef.BusinessTransactionDocumentReference.ItemID.RemoveLeadingZeros() + "</p>";
+}
+htmlBody = htmlBody + "<p><b>RFQ:</b> " + RFQIDlink + "</p>";
+htmlBody = htmlBody + "<p><b>Quote:</b> " + quoteLink + "</p>";
+htmlBody = htmlBody + "<p><b>Quote Item:</b> " + this.ID.RemoveLeadingZeros() + "</p>";
+
+htmlBody = htmlBody + "<hr/>";
+
+
+
+//  SECTION: Organization
+htmlBody = htmlBody + "<h2>Organization:</h2>";
+
+htmlBody = htmlBody + "<p><b>Requester:</b> " + Requestor + "</p>";
+htmlBody = htmlBody + "<p><b>Sales Organization: </b>" + usersalesorg + "</p>";
+htmlBody = htmlBody + "<p><b>Distribution Chain:</b> 1020</p>";
+htmlBody = htmlBody + "<p><b>Plant:</b> 1020</p>";
+htmlBody = htmlBody + "<p><b>Global Supplier Code:</b> " + suplier + "</p>";
+
+htmlBody = htmlBody + "<hr/>";
+
+// SECTION: Request
+htmlBody = htmlBody + "<h2>Request:</h2>";
+
+htmlBody = htmlBody + "<p><b>Material Category:</b> " + matCtgry + "</p>";
+htmlBody = htmlBody + "<p><b>Sub-Material Type:</b> FERT</p>";
+htmlBody = htmlBody + "<p><b>Change Request Type:</b> ZMATLEAN</p>";
+
+htmlBody = htmlBody + "<p><b>Description:</b> " + TSSID + " / " + suplier + " / " + RFQID.content.RemoveLeadingZeros() + "/" + prodDesc + "</p>";
+
+htmlBody = htmlBody + "<hr/>";
+
+
+//  SECTION: Product
+
+htmlBody = htmlBody + "<h2>Product:</h2>";
+
+htmlBody = htmlBody + "<p><b>Signature Number:</b> " + TSSID + "</p>";
+htmlBody = htmlBody + "<p><b>Classification:</b> " + articleGrp + "</p>";
+htmlBody = htmlBody + "<p><b>QCC:</b> " + QCC + "</p>";
+htmlBody = htmlBody + "<p><b>Compound:</b> " + compound + "</p>";
+
+if (!partSamp.IsInitial())
+	htmlBody = htmlBody + "<p><b>Sampling Details:</b> " + partSamp.ToString() + " " + partSampUOM + "</p>";
+
+htmlBody = htmlBody + "<p><b>Dimensions (" + dimUOM + "):</b> Inside Diameter=" + ID 
+		  + " , Outside Diameter=" + OD 
+		  + " , Length=" + Len.ToString() 
+		  + ", T-Axial=" + Taxial.ToString() 
+		  + ", W-Radial=" + Wradial.ToString() + "</p>";
+
+htmlBody = htmlBody + "</body></html>";
+
+
+
+// 3. Create Email Activity (TypeCode 39 = E-Mail)
+var EmailRoot : elementsof Activity;
+EmailRoot.TypeCode = "39";                       // EMAIL
+EmailRoot.SubjectName = "Material Change Request - " + TSSID;
+
+var instEmail = Activity.Create(EmailRoot);
+
+
+// 4. Receiver Parties
+var EmailParty : elementsof Activity.Party;
+
+var ConfigQry = CONFIG.QueryByElements;
+var ConfigPrm = ConfigQry.CreateSelectionParams();
+ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "CP", "ITEM_CRT_EU*");
+var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+var Noatchmnt = false;
+
+foreach (var param in ConfigRst)
+{
+	EmailParty.PartyName = param.VALUE;  
+	instEmail.MessageToParty.Create(EmailParty);
+}
+var Emp;
+
+var ident = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+Emp = Employee.Retrieve(ident.BusinessPartnerUUID);
+
+if (Emp.IsSet())
+{
+	var CurDefAddInfo = Emp.CurrentDefaultEmployeeWorkplaceAddressInformation;
+	if (CurDefAddInfo.IsSet())
+	{
+		var Email = CurDefAddInfo.EmployeeWorkplaceAddressWorkplaceAddress.DefaultEMail;
+		if (Email.IsSet()) 
+		{
+			EmailParty.PartyName = Email.URI.content;
+			instEmail.CopyMessageToParty.Create(EmailParty);
+		}
+	}
+}
+
+//4.1 Create a document flow
+
+var ele : elementsof Activity.BusinessTransactionDocumentReference;
+
+ele.BusinessTransactionDocumentReference.ID = this.ToRoot.ID.content;
+ele.BusinessTransactionDocumentReference.TypeCode = "30";
+ele.BusinessTransactionDocumentRelationshipRoleCode = "1";
+instEmail.BusinessTransactionDocumentReference.Create(ele);
+ele.Clear();
+
+
+// 5. Insert HTML Body into TextCollection
+var emailTextColl = instEmail.TextCollection.Create();
+
+var emailTxt : elementsof Activity.TextCollection.Text;
+emailTxt.TypeCode.content = "10002";  // Body Text
+
+var instTxt = emailTextColl.Text.Create(emailTxt);
+
+var txtContent : elementsof Activity.TextCollection.Text.TextContent;
+txtContent.Text.content = htmlBody;   // HTML body
+
+instTxt.TextContent.Create(txtContent);
+instEmail.Send();
+
+//Avoid Duplicate Triggering of Item Creation
+this.ItemCreation = true;
+
+

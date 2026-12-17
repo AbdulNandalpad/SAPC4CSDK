@@ -1,0 +1,55 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: Preview 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+import AP.Common.GDT;
+import AP.CRM.Global;
+import DocumentServices.Global;
+import CommunicationServicesManagement.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.PC.ActivityManagement.Global; 
+import AP.PlatinumEngineering as Platinum;
+import AP.FO.Party.Global;
+import AP.IS.DateAndTime.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.MOM.Global;
+//Method to trigger on change of New Design location
+//Shweta New Changes 2205
+
+if(this.UStatus.content == "01")
+{
+	this.ClearOwner();
+	this.ZPlantID = this.ZDesignID.content;
+}
+else if((!this.ZDesignID.content.IsInitial()) )
+	{
+		//if((this.ZDesignID.content != this.ZPlantID) && (this.ZDesignID.content != this.ZLocOldPlnt.content))
+		if(this.ZDesignID.content != this.ZLocOldPlnt.content)
+		{
+			this.ClearOwner();
+			this.ZRoute = true;
+			raise Msg.Create("W","Please click on ReRoute action to take EAR forward");
+
+			this.ZLocOldPlnt.content = this.ZDesignID.content;
+		}
+		else if(this.ZDesignID.content == this.ZPlantID)
+		{
+			this.ZLocOldPlnt.content = this.ZDesignID.content;
+			this.ZRoute = false;
+		}
+		else
+		{
+			this.ZRoute = false;
+		}
+	}//Shweta New Changes 2205

@@ -1,0 +1,312 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: Root
+		Action: RDMSConsistency 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+
+// Mandatory validation
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var area = "OpportunityAndESRItems";
+var LangCode = Context.GetCurrentUserLanguage();
+var Error = SeverityCode.CO_E;
+var Warning = SeverityCode.CO_W;
+
+this.ESRConsistent = true;
+if (this.location.IsInitial())
+{
+	this.ESRConsistent = false;
+	params.Clear();
+	params.Add(" Location (5. Request details) ");
+	locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+	raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+}
+
+if (this.projtyp.IsInitial())
+{
+	this.ESRConsistent = false;
+	params.Clear();
+	params.Add(" Project Type (5. Request details)");
+	locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+	raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+}
+
+if (this.ExpectedProcessingDatePeriod.DueDate.IsInitial())
+{
+	this.ESRConsistent = false;
+	params.Clear();
+	params.Add(" Requested Due Date (5. Request details)");
+	locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+	raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+}
+else
+{
+	if (this.ExpectedProcessingDatePeriod.DueDate.LessThan(Context.GetCurrentUserDate()))
+	{
+		this.ESRConsistent = false;
+		params.Clear();
+		params.Add(" Requested Due Date (5. Request details)");
+		locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "(&1) cannot be in the Past.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	}
+}
+
+
+
+if (this.DimOut.IsInitial())
+{
+	this.ESRConsistent = false;
+	params.Clear();
+	params.Add(" Output Units (5. Request details)");
+	locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+	raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+}
+
+if (this.ProjBackNote.IsInitial())
+{
+	this.ESRConsistent = false;
+	params.Clear();
+	params.Add(" Request Description (5. Request details)");
+	locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+	raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+}
+
+if (this.TestInfo.Count() == 0)
+{
+	this.ESRConsistent = false;
+	var typ = this.ServiceType.content;
+	var result;
+	if (typ == "TCM")
+	{ result = "6. Measurement details"; }
+	else if (typ == "TCP")
+	{ result = "6 .Part Production details"; }
+	else if (typ == "TCF")
+	{result = "6. Failure Analysis details"; }
+	else if (typ == "TCT")
+	{result = "6. Product Tests Required"; }
+	else if (typ == "MLT")
+	{result = "6. Test Details"; }
+	else if (typ == "MLR")
+	{result = "6. Reference Details"; }
+
+	raise Msg.Create("E", "Please maintain atleast one entry in " + result);
+
+}
+var RDMSTyp = this.ServiceType.content;
+if (RDMSTyp == "MLT")
+{
+	if (this.TestInfo.Count() > 0)
+	{
+		foreach (var test in this.TestInfo)
+		{
+			if (test.MeasurementType.IsInitial())
+			{
+				this.ESRConsistent = false;
+				params.Clear();
+				params.Add("Test Classification in Line: " + test.line.ToString() + " (6. Test Details)");
+				locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			}
+			if (test.MsrmntTyp.IsInitial())
+			{
+				this.ESRConsistent = false;
+				params.Clear();
+				params.Add("Test Name in Line: " + test.line.ToString() + " (6. Test Details)");
+				locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			}
+			if (test.TstStnd.IsInitial())
+			{
+				this.ESRConsistent = false;
+				params.Clear();
+				params.Add("Test Standard in Line: " + test.line.ToString() + " (6. Test Details)");
+				locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			}
+			if (test.TstCde.IsInitial())
+			{
+				this.ESRConsistent = false;
+				params.Clear();
+				params.Add("Test Code in Line: " + test.line.ToString() + " (6. Test Details)");
+				locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			}
+			if (test.AdtnlDets.Count() == 0)
+			{
+				this.ESRConsistent = false;
+				params.Clear();
+				params.Add("7. Sample Details");
+				locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Please maintain atleast one entry in (&1) for all Tests", Error);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+			}
+			foreach (var det in test.AdtnlDets)
+			{
+				if (det.MatType.IsInitial())
+				{
+					this.ESRConsistent = false;
+					params.Clear();
+					params.Add("Material Type (7. Sample Details)");
+					locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				}
+
+			}
+
+			if (test.MeasurementType == "TCLN")
+			{
+				if (test.Surfpcm2.IsInitial())
+				{
+					this.ESRConsistent = false;
+					params.Clear();
+					params.Add("Surface per Part in cm²");
+					locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				}
+				if (test.Totanlyz.IsInitial())
+				{
+					this.ESRConsistent = false;
+					params.Clear();
+					params.Add("Total Surface to analyze");
+					locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				}
+				if (test.ClnCls.IsInitial())
+				{
+					this.ESRConsistent = false;
+					params.Clear();
+					params.Add("Cleanliness Class");
+					locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				}
+				if (test.CustLmtsRel.IsInitial())
+				{
+					this.ESRConsistent = false;
+					params.Clear();
+					params.Add("Customer Limits relevant?");
+					locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				}
+				if (test.CustLmtsRel == "01" && test.CustAlwdLmt.IsInitial())
+				{
+					this.ESRConsistent = false;
+					params.Clear();
+					params.Add("Customer allowed Limit (µm)");
+					locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				}
+				if (test.MsrmntTyp.content == "TBS1")
+				{
+					if (test.IsResdDirt.IsInitial())
+					{
+						this.ESRConsistent = false;
+						params.Clear();
+						params.Add("Customer allowed Residual Dirt (mg)?");
+						locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+						raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+					}
+					if (test.IsResdDirt == "01" && test.GravtTyp.IsInitial())
+					{
+						this.ESRConsistent = false;
+						params.Clear();
+						params.Add("Gravitmetry Type");
+						locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+						raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+					}	
+					var Grvty = test.GravtTyp;
+					if (Grvty == "100" || Grvty == "300")
+					{
+						this.ESRConsistent = false;
+						params.Clear();
+						params.Add("Allowed Amount of Residual Dirt");
+						locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+						raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);									
+					}			
+					if (Grvty == "200" || Grvty == "300")
+					{
+						this.ESRConsistent = false;
+						params.Clear();
+						params.Add("Second  Allowed Amount of Residual Dirt");
+						locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+						raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);									
+					}	
+				}
+			}
+		}
+	}
+}
+else if (RDMSTyp == "TCT")
+{
+	foreach (var prd in this.TestInfo)
+	{
+		if (prd.AddTestInfo.IsInitial())
+		{
+			this.ESRConsistent = false;
+			params.Clear();
+			params.Add("Additional Information");
+			locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+			raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);	
+
+		}
+		if (prd.MsrmntTyp.content.StartsWith("ST"))
+		{
+			if (prd.StndTyp.IsInitial())
+			{
+				this.ESRConsistent = false;
+				params.Clear();
+				params.Add("Standard Type");
+				locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);		  
+			} 
+
+		}
+
+	}
+
+}
+else if (RDMSTyp == "MLR")
+{
+	if (this.CstCntr.IsInitial())
+	{
+		this.ESRConsistent = false;
+		params.Clear();
+		params.Add("Cost Center");
+		locMsg = LocalizedMessageUtils.getMessage(area, 12, LangCode, params, "Missing mandatory field (&1) by key user.", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);	
+
+	}
+}
+
+var ReqDt = this.ExpectedProcessingDatePeriod.DueDate;
+foreach (var inf in this.TestInfo)
+{
+	if (inf.SmplArvlDateHdr.GreaterThan(ReqDt))
+	{
+
+		this.ESRConsistent = false;
+		raise Msg.Create("E", "For Item " + inf.line.ToString() + " : Sample arrival date is later than Requested Date");
+
+	}
+}
+
+//Only if"Check Consistency" action is clicked
+if ((this.ConsistentMes == true) && (this.ESRConsistent == true))
+{
+	raise Msg.Create("S", "Form is Consistent");
+}
+
+//Hide Submit button
+if (this.SubmitFlag)
+{
+	this.ESRConsistent = false;
+}

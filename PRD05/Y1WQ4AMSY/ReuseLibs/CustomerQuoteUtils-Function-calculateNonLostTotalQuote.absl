@@ -1,0 +1,163 @@
+﻿import ABSL;
+import AP.Common.GDT;
+import AP.CRM.Global;
+
+
+var result : DataType::Amount;
+var quote	= CustomerQuote.Retrieve(quoteUUID);
+
+// Check if quote exist
+if (!quote.IsSet()) return result;
+
+var itemValue			: DecimalValue;
+var maxItemValue		: DecimalValue;
+var maxItemValues		: collectionof DecimalValue;
+var priceBreaks			: collectionof CustomerQuote.Item.PriceBreak;
+var nonAlternativeItems	= quote.Item.Where(item => item.AlternativeToItemUUID.IsInitial());
+var fetchedFromPB : Indicator = false;
+//var nonAlternativeItems	= quote.Item.Where(item=>item.AlternativeToItemUUID.IsInitial() || (!item.AlternativeToItemUUID.IsInitial() && item.PriceBreakIndicator == true));
+// Process NON alternative items and calculate Approval Total value
+if(quote.Status.CustomerQuoteResultStatusCode == "3" || quote.Status.CustomerQuoteResultStatusCode == "4")
+{
+foreach (var item in nonAlternativeItems.Where(n=>n.ProcessingTypeCode != "ZCOM")) { 
+	var parentID = item.ID;
+	maxItemValue.Clear();
+	
+	if(item.ItemSalesTerms.IsSet()){
+	// item is lost
+		if(!item.ItemSalesTerms.CancellationReasonCode.IsInitial()) //check if the item had any PB which wasnt Lost
+		{
+		// item has Pricebreaks
+		var qqPBs = quote.Item.Where(itm=>(itm.AlternativeToItemID == parentID && itm.PriceBreakIndicator == true));
+			if( qqPBs.Count() > 0 ){
+				foreach(var qqPB in qqPBs){
+					if(qqPB.ItemSalesTerms.CancellationReasonCode.IsInitial()){
+						maxItemValues.Add(qqPB.ItemTotalValues.NetAmount.content);
+						continue;
+					}
+				}
+			}
+		// item has no pricebreaks
+			else{
+				// no need to add any values and item is lost so no need to add anything
+			}
+		}else{ // item is not lost
+			if(item.ItemTotalValues.IsSet()){
+				if(item.ItemTotalValues.IsSet()){
+					itemValue = item.ItemTotalValues.NetAmount.content;
+					maxItemValues.Add(itemValue);
+				}
+			}
+		}
+		maxItemValue	= maxItemValues.OrderByDescending(el => el).GetFirst();
+		result.content	= result.content + maxItemValue;
+		maxItemValues.Clear();
+	}
+}
+}else{
+	foreach (var item in nonAlternativeItems.Where(n=>n.ProcessingTypeCode != "ZCOM")) { 
+		if(item.ItemSalesTerms.IsSet()){
+			if(!item.ItemSalesTerms.CancellationReasonCode.IsInitial())
+			{
+				continue;
+			}
+		}
+		maxItemValues.Clear();
+		if(item.ItemTotalValues.IsSet()){
+			maxItemValues.Add(item.ItemTotalValues.NetAmount.content);
+		}
+		itemValue.Clear();
+		if(item.ItemTotalValues.IsSet()){
+			itemValue = item.ItemTotalValues.NetAmount.content;
+			maxItemValues.Add(itemValue);
+			maxItemValue	= maxItemValues.OrderByDescending(el => el).GetFirst();
+			result.content	= result.content + maxItemValue;
+		}
+	}
+}
+//import ABSL;
+//import AP.Common.GDT;
+//import AP.CRM.Global;
+//
+//
+//var result : DataType::Amount;
+//var quote	= CustomerQuote.Retrieve(quoteUUID);
+//
+//// Check if quote exist
+//if (!quote.IsSet()) return result;
+//
+//var itemValue			: DecimalValue;
+//var maxItemValue		: DecimalValue;
+//var maxItemValues		: collectionof DecimalValue;
+//var priceBreaks			: collectionof CustomerQuote.Item.PriceBreak;
+//var nonAlternativeItems	= quote.Item.Where(item => item.AlternativeToItemUUID.IsInitial());
+//var fetchedFromPB : Indicator = false;
+////var nonAlternativeItems	= quote.Item.Where(item=>item.AlternativeToItemUUID.IsInitial() || (!item.AlternativeToItemUUID.IsInitial() && item.PriceBreakIndicator == true));
+//// Process NON alternative items and calculate Approval Total value
+//foreach (var item in nonAlternativeItems) { 
+	//var parentID = item.ID;
+//
+	//
+	//if(item.ItemSalesTerms.IsSet()){
+		//if(!item.ItemSalesTerms.CancellationReasonCode.IsInitial()) // if the main product is lost
+		//{
+			//var qqPBs = quote.Item.Where(itm=>(itm.AlternativeToItemID == parentID && itm.PriceBreakIndicator == true));
+			//if( qqPBs.Count() > 0 ){
+				//foreach(var qqPB in qqPBs){
+						//if(qqPB.ItemSalesTerms.CancellationReasonCode.IsInitial()){
+						//maxItemValues.Add(qqPB.ItemTotalValues.NetAmount.content);
+						//fetchedFromPB = true;
+						//continue;
+						//}
+						//else{
+							//continue;
+						//}
+					//}
+				//}
+		//}
+	//}
+	//if(fetchedFromPB == false){
+		//maxItemValues.Clear();
+		//if(item.ItemTotalValues.IsSet()){
+			//maxItemValues.Add(item.ItemTotalValues.NetAmount.content);
+		//}
+	//}
+	//itemValue.Clear();
+	//if(item.ItemTotalValues.IsSet()){
+		//itemValue = item.ItemTotalValues.NetAmount.content;
+		//maxItemValues.Add(itemValue);
+		//maxItemValue	= maxItemValues.OrderByDescending(el => el).GetFirst();
+		//result.content	= result.content + maxItemValue;
+	//}
+//}
+// Fetching Country of Sales Unit 
+/*var country;
+var vat;
+if(quote.SalesUnitParty.IsSet()){
+	if(quote.SalesUnitParty.BusinessPartner.AddressSnapshot.PostalAddress.GetFirst().IsSet()){
+		var address = quote.SalesUnitParty.BusinessPartner.AddressSnapshot.PostalAddress.GetFirst();
+		 country = address.CountryCode;
+	}
+}*/
+
+
+// Reuse the currency code from Sales Quote's total
+if (!result.IsInitial()) {
+// Add VAT in Total
+/*	if(!country.IsInitial()){
+		var VATQuery = VATPERCENT.QueryByElements;
+		var VATPrm = VATQuery.CreateSelectionParams();
+		VATPrm.Add(VATQuery.COUNTRY,"I","EQ",country); 
+		var VATRst = VATQuery.ExecuteDataOnly(VATPrm);
+		if(!VATRst.Count().IsInitial()) { vat = VATRst.GetFirst().VAT; }
+		if(!vat.IsInitial()){
+			var vatamount = result.content * vat;
+			var varamount1 = vatamount / 100;
+			result.content = result.content + vatamount;
+		}		 
+	}
+*/
+
+result.currencyCode = quote.TotalValues.NetAmount.currencyCode;
+}
+return result;

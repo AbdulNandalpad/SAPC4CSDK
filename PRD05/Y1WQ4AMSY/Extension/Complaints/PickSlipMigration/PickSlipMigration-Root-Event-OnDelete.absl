@@ -1,0 +1,28 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: PickSlipMigration
+		Node: Root
+		Event: OnDelete 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when the instance of the business object gets deleted and SAVE is triggered.
+		- The fields on the current node are always read-only.
+		- The fields from other nodes follow regular read/write behavior.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.Common.Global;
+import AP.CRM.Global;
+var newPickslipData : elementsof ServiceRequest.PickSlipData;
+
+if(!this.complaintID.IsInitial()){
+	var ComplaintBO = ServiceRequest.Retrieve(this.complaintID);
+	var check_delete = ComplaintBO.PickSlipData.Where(n=>n.pos == this.pos);
+	if(check_delete.Count() > 0){
+		check_delete.Delete();
+	}
+}

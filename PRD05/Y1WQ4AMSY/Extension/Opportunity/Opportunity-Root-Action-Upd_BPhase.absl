@@ -1,0 +1,72 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Root
+		Action: Upd_BPhase 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+var Cycle = this.SalesCycle;
+var cycleDB = this.SalesCycle.GetFromDB();
+
+var Phase = Cycle.SalesCyclePhaseCode.content;
+var phaseDB = cycleDB.SalesCyclePhaseCode.content;
+if (phaseDB > Phase || this.ZBPhaseManualOverride)
+{
+	this.ZBPhaseManualOverride = true;
+	return;
+}
+//For Sales Cycle Oppotunity = Z05
+if (this.BusinessTransactionDocumentReference.Count() > 0 && Phase != "Z05")
+{
+	var ref = this.BusinessTransactionDocumentReference;
+	var QuoteDetail = ref.Where(n => n.BusinessTransactionDocumentReference.TypeCode == "30" && n.BusinessTransactionDocumentRelationshipRoleCode == "2");//Sales Quote
+	if (QuoteDetail.GetFirst().IsSet())
+	{
+		var Detail = QuoteDetail.CustomerQuote;
+		var QuoteSent = Detail.Where(n => n.Status.CustomerQuoteResultStatusCode == "2");
+		if (QuoteSent.Count() > 0)
+		{
+			var area = this.SalesAndServiceBusinessArea;
+			if (area.IsSet())
+			{
+				//Exclude Automotive HUB Business Segment
+				if (area.SalesTerritoryID.content != "186" && area.SalesTerritoryID.content != "185")
+				{
+
+					if (this.SalesCycle.IsSet())
+					{
+						//4 Negotiations
+						if (Phase == "Z01" || Phase == "Z02" || Phase == "Z03")
+						{
+							Cycle.SalesCyclePhaseCode.content = "Z05";
+							this.Z_BPhase_Counter = "1";
+						}
+					}
+
+				}
+			}
+		}
+	}
+
+}
+// If there is a Product, update the Phase to Assessment
+if (this.Item.Count() > 0 && Phase == "Z01")
+{
+	Cycle.SalesCyclePhaseCode.content = "Z02";
+}
+
+// If there is a RFQ , update the Phase to Prototyping
+if (this.Item.Count() > 0 && (Phase == "Z01" || Phase == "Z02")
+   && this.Item.Where(it => it.RFQ_ID.content != "").Count() > 0)
+{
+	Cycle.SalesCyclePhaseCode.content = "Z03";
+}
+
+

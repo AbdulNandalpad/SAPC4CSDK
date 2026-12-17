@@ -1,0 +1,110 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ServiceRequest
+		Node: Root
+		Validation: OnSave 
+
+		Script file signature
+		----------------------------
+		Returns: Boolean
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	  - The solution uses this script before an instance of the business object is saved to the data base.
+		It can have a return value of either true or false, which determines whether the instance of the business object is saved or not.
+		All fields in this business object are read-only and cannot be changed.
+*/
+
+import ABSL;
+import AP.Common.GDT as CGDT;
+import AP.FO.Activity.Global;
+import AP.PC.IdentityManagement.Global;
+
+var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var area = "Adding Supplier";
+var LangCode = Context.GetCurrentUserLanguage();
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var returnsucc : Indicator=true;
+var Error = SeverityCode.CO_E;
+foreach (var that in this)
+{
+
+	/*Commented for CRM-4924
+	 var thatinDBST = that.ServiceTerms.GetFromDB();
+	 if (Ident.IsSet())
+	 {
+		 if ((Ident.Person.IsSet() && Ident.ID.content.Trim() == "TSS.INTEGRATION") && (thatinDBST.ServiceRequestUserLifeCycleStatusCode == "Z8" || thatinDBST.ServiceRequestUserLifeCycleStatusCode == "5"))
+		 {
+			 raise Msg.Create("E", "Change no longer possible");
+			 return false;
+		 }	
+	 }
+	 */
+	if (that.TypeofComplaint == "3")
+	{
+	
+		if (that.ServiceReferenceObject.Material_V1.Count() > 0)
+		{
+			//var crdate = that.SystemAdministrativeData.CreationDateTime;
+			//var chgdate = that.SystemAdministrativeData.LastChangeDateTime;
+			//
+			//if (crdate != chgdate)
+			//{
+
+			var CurrSupplier = that.Party.Where(n => n.RoleCode == "29").GetFirst();
+			if (CurrSupplier.IsSet())
+			{
+				if (CurrSupplier.PartyKey.PartyID.content.StartsWith("P_") || 
+				  CurrSupplier.PartyKey.PartyID.content.StartsWith("A_") || 
+				  CurrSupplier.PartyKey.PartyID.content.StartsWith("E_") || 
+				  CurrSupplier.PartyKey.PartyID.content.StartsWith("H_") ||
+				 CurrSupplier.PartyKey.PartyID.content.StartsWith("M_") || 
+				 CurrSupplier.PartyKey.PartyID.content.StartsWith("O_") || 
+				 CurrSupplier.PartyKey.PartyID.content.StartsWith("D_") || 
+				 CurrSupplier.PartyKey.PartyID.content.StartsWith("R_"))
+				{
+				}
+				else
+				{
+					locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Supplier Found is not a Group supplier, No Email sent please check", Error);
+					raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+					returnsucc = false;
+		
+				}
+			}
+			else
+			{
+				locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Supplier is Either not a group supplier or Account OOD and Item OOD didnt match, No Email has been sent.", Error);
+				raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+				returnsucc = false;
+			}
+			//}
+		}
+	}
+	// Check if Customer Defect Description has an image
+	if (that.CustomerDefectDescription.Contains("<img"))
+	{
+		locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Customer Defect Desctiption contains an image, Kindly remove the same before Saving", Error);
+		raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+		returnsucc = false;
+	}
+
+	if (that.FinanceApprovalStatus == "Y1" && 
+	   (that.CreditDebitNoteType == "101" || that.CreditDebitNoteType == "131") &&
+	    that.ZApprovalTrigger == false)
+	{
+
+		//raise Msg.Create("E", "Kindly Submit the Complaint for Approval before Completion");
+		//returnsucc = false;
+	}
+
+}
+
+
+return returnsucc;

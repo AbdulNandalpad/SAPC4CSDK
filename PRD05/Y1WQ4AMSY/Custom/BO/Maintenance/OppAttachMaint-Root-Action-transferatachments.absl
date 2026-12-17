@@ -1,0 +1,215 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: OppAttachMaint
+		Node: Root
+		Action: transferatachments 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+import AP.Common.Global;
+import AP.CRM.Global;
+import AP.Common.GDT;
+import DocumentServices.Global;
+
+var QueryID;
+var ParamID;
+var ResultID;
+var InsOppt;
+var attachmentfolder;
+var msg;
+
+// Get the Details of RFQs to read from OppAttachMaint BO
+var OAMquery = OppAttachMaint.QueryByElements;
+var OAMParams = OAMquery.CreateSelectionParams();
+OAMParams.Add(OAMquery.trnsfrAtchs, "I", "EQ", true);
+var OAMresult = OAMquery.ExecuteDataOnly(OAMParams);
+var OAM = OAMresult.GetFirst();
+
+if (!OAM.IsInitial())
+{
+	// Get the Required RFQs
+	var query = RFQ.QueryByElements;
+
+	// Fetch where there are no newly added attachments and linked with Old RFQ ID
+	var selectionParams = query.CreateSelectionParams();
+	if (!OAM.IDTo.IsInitial())
+	{
+		selectionParams.Add(query.ID.content, "I", "BT", OAM.IDFrom.content.RemoveLeadingZeros(),
+														 OAM.IDTo.content.RemoveLeadingZeros());
+	}
+	else
+	{
+		selectionParams.Add(query.ID.content, "I", "EQ", OAM.IDFrom.content.RemoveLeadingZeros());
+	}
+	selectionParams.Add(query.NoOfAttachments, "E", "EQ", "0");
+	var RFQrslt = query.Execute(selectionParams);
+	var StndAtch : DocumentTypeCode;
+	StndAtch.content = "10001";
+
+	foreach (var rfq in RFQrslt)
+	{
+		if (rfq.Attachments.IsSet() && rfq.Attachments.Document.Count() > 0)
+		{
+			attachmentfolder = rfq.Attachments;
+			foreach (var atchmnt in attachmentfolder.Document)
+			{
+
+				if (atchmnt.TypeCode.content == "10051")   //WebPage Attachment Type
+				{
+
+					if (OAM.deleteAttachment == false)
+					{
+						attachmentfolder.CreateFile(StndAtch,
+									atchmnt.Name + "(2)",
+									atchmnt.AlternativeName,
+									atchmnt.Description,
+									atchmnt.FileContent.BinaryObject);
+					}
+					else
+					{
+						atchmnt.Delete();
+					}
+
+				}
+
+			}
+		}
+
+	}
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+// Get the Details of RFQs to read from OppAttachMaint BO
+var OAMquery = OppAttachMaint.QueryByElements;
+var OAMParams = OAMquery.CreateSelectionParams();
+OAMParams.Add(OAMquery.trnsfrAtchs, "I", "EQ", true);
+var OAMresult = OAMquery.ExecuteDataOnly(OAMParams);
+var OAM = OAMresult.GetFirst();
+
+if (!OAM.IsInitial())
+{
+	// Get the Required RFQs
+	var query = RFQ.QueryByElements;
+
+	// Fetch where there are no newly added attachments and linked with Old RFQ ID
+	var selectionParams = query.CreateSelectionParams();
+	if (!OAM.IDTo.IsInitial())
+	{
+		selectionParams.Add(query.ID.content, "I", "BT", OAM.IDFrom.content.RemoveLeadingZeros(),
+														 OAM.IDTo.content.RemoveLeadingZeros());
+	}
+	else
+	{
+		selectionParams.Add(query.ID.content, "I", "EQ", OAM.IDFrom.content.RemoveLeadingZeros());
+	}
+	selectionParams.Add(query.oldRFQID.content, "E", "EQ", " ");
+	selectionParams.Add(query.NoOfAttachments, "I", "EQ", "0");
+	var RFQrslt = query.Execute(selectionParams);
+	var StndAtch : DocumentTypeCode;
+	StndAtch.content = "10001";
+
+	foreach (var RFQ in RFQrslt)
+	{
+
+		if (!RFQ.oldRFQID.IsInitial())
+		{
+			QueryID = Opportunity.QueryByElements;
+			ParamID = QueryID.CreateSelectionParams();
+			ParamID.Add(QueryID.ID.content, "I", "EQ", RFQ.oldRFQID.content.RemoveLeadingZeros());
+			ResultID = QueryID.Execute(ParamID);
+			if (ResultID.GetFirst().IsSet())
+			{
+				msg = "Picked RFQ : " + RFQ.ID.content.RemoveLeadingZeros();
+				raise JOB_MSG.Create("I", msg);
+				msg.Clear();
+				foreach (InsOppt in ResultID)
+				{   // Ignore Open/In Process old RFQs
+					if (InsOppt.Status.LifeCycleStatusCode != "1" &&
+					   InsOppt.Status.LifeCycleStatusCode != "2")
+					{
+						if (InsOppt.AttachmentFolder.Document.Count() == 0)
+						{
+							msg = "Old RFQ : " + InsOppt.ID.content.RemoveLeadingZeros() 
+							   + " does not have any attachments";
+							raise JOB_MSG.Create("I", msg);
+							msg.Clear();
+							continue;
+
+						}
+						// Copy attachments
+						if (RFQ.Attachments.IsSet())
+						{
+							attachmentfolder = RFQ.Attachments;
+						}
+						else
+						{ 
+							attachmentfolder = RFQ.Attachments.Create();
+						}
+						foreach (var document in InsOppt.AttachmentFolder.Document)
+						{
+							if (document.FileContent.IsSet())
+							{
+								attachmentfolder.CreateFile(StndAtch,
+															document.Name,
+															document.AlternativeName,
+															document.Description,
+															document.FileContent.BinaryObject);
+
+							}
+							else if (!document.ExternalLinkWebURI.IsInitial())
+							{
+								attachmentfolder.CreateLink(document.TypeCode,
+															document.Name,
+															document.AlternativeName,
+															document.Description,
+															document.ExternalLinkWebURI);
+							}
+							msg = "Old RFQ : " + InsOppt.ID.content.RemoveLeadingZeros() 
+								+ "RFQ : " + RFQ.ID.content.RemoveLeadingZeros() 
+								+ "Attachment Name : " + document.Name;
+							raise JOB_MSG.Create("I", msg);
+							msg.Clear();
+						}
+					}
+					else
+					{
+						msg = "Old RFQ : " + InsOppt.ID.content.RemoveLeadingZeros() 
+						+ " is in Open/In Process status";
+						raise JOB_MSG.Create("I", msg);
+						msg.Clear();
+					}
+					
+				}
+			}
+		}
+	}
+}
+*/

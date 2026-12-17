@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MassDataRunObject xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://sap.com/ByD/PDI/MassDataRunObjectDefinition">
+  <MdroEsrNameSpace xmlns="">http://0001086552-one-off.sap.com/Y1WQ4AMSY_</MdroEsrNameSpace>
+  <MdroEsrName xmlns="">RFQMDR</MdroEsrName>
+  <MdroPrxName xmlns="">Y1WQ4AMSY_RFDR8C8E0DAC38A5BB94</MdroPrxName>
+  <ParallelProcessing xmlns="" />
+  <ApplicationLogDetailLevelCode xmlns="">9</ApplicationLogDetailLevelCode>
+  <ApplicationLogRetentionTimeCode xmlns="">P1D</ApplicationLogRetentionTimeCode>
+  <AccessControlledBoList xmlns="">
+    <AccessControlledBo>
+      <ActionEntity>
+        <BoEsrNameSpace>http://0001086552-one-off.sap.com/Y1WQ4AMSY_</BoEsrNameSpace>
+        <BoEsrName>RFQ</BoEsrName>
+        <BoPrxName>Y1WQ4AMSY_RFQ9DAF747611AED9D0</BoPrxName>
+        <BoEsrNodeName>Root</BoEsrNodeName>
+        <BoPrxNodeName>ROOT4F903855210031B0</BoPrxNodeName>
+        <BoEsrEntityName>rfqRunProcessMDR</BoEsrEntityName>
+        <BoPrxEntityName>RFQRUNSSMDR6C0582195DEC0592</BoPrxEntityName>
+      </ActionEntity>
+      <ActionPath>\TO_PARENT</ActionPath>
+      <QueryEntity>
+        <BoEsrNameSpace>http://0001086552-one-off.sap.com/Y1WQ4AMSY_</BoEsrNameSpace>
+        <BoEsrName>RFQ</BoEsrName>
+        <BoPrxName>Y1WQ4AMSY_RFQ9DAF747611AED9D0</BoPrxName>
+        <BoEsrNodeName>Overview01</BoEsrNodeName>
+        <BoPrxNodeName>OVERVIEW01FD6765E04180CBFE</BoPrxNodeName>
+        <BoEsrEntityName>QueryByElements</BoEsrEntityName>
+        <BoPrxEntityName>QUERY_BY_ELEMENTS</BoPrxEntityName>
+      </QueryEntity>
+      <QueryParameterList>
+        <QueryParameter>
+          <QueryEsrParameterName>SystemStatus</QueryEsrParameterName>
+          <QueryPrxParameterName>SYSTEMROOT8B955F078FCE575E</QueryPrxParameterName>
+          <QueryPrxParameterDataType>DTV_SYSTEM_STATUS_CODE</QueryPrxParameterDataType>
+          <MdroEsrNodeName>SelectBySystemStatus</MdroEsrNodeName>
+          <MdroPrxNodeName>SEL_BY_SYTS2ECF2909D72D3A13</MdroPrxNodeName>
+        </QueryParameter>
+        <QueryParameter>
+          <QueryEsrParameterName>RFQStatus_Desc</QueryEsrParameterName>
+          <QueryPrxParameterName>RFQSTAROOT2C4CAC9307883C65</QueryPrxParameterName>
+          <QueryPrxParameterDataType>APC_V_LANGUAGEIND_MEDIUM_DESC</QueryPrxParameterDataType>
+          <MdroEsrNodeName>SelectByRFQStatus_Desc</MdroEsrNodeName>
+          <MdroPrxNodeName>SEL_BY_RFTS4ED9DBC8756DA53C</MdroPrxNodeName>
+        </QueryParameter>
+        <QueryParameter>
+          <QueryEsrParameterName>ExternalUserStatusCode/listID</QueryEsrParameterName>
+          <QueryPrxParameterName>EXTERNROOTAB14DF9A825B878E-LIST_ID</QueryPrxParameterName>
+          <QueryPrxParameterDataType>DTS_EXT_USER_STATUS_CODE</QueryPrxParameterDataType>
+          <QueryPrxParentParameterDataType>DTS_EXT_USER_STATUS_CODE</QueryPrxParentParameterDataType>
+          <MdroEsrNodeName>SelectByExternalUserStatusCodeListID</MdroEsrNodeName>
+          <MdroPrxNodeName>SEL_BY_EXTS3777CFC2BD28EB0F</MdroPrxNodeName>
+        </QueryParameter>
+        <QueryParameter>
+          <QueryEsrParameterName>ExternalUserStatusCode/content</QueryEsrParameterName>
+          <QueryPrxParameterName>EXTERNROOTAB14DF9A825B878E-CONTENT</QueryPrxParameterName>
+          <QueryPrxParameterDataType>DTS_EXT_USER_STATUS_CODE</QueryPrxParameterDataType>
+          <QueryPrxParentParameterDataType>DTS_EXT_USER_STATUS_CODE</QueryPrxParentParameterDataType>
+          <MdroEsrNodeName>SelectByExternalUserStatusCodeContent</MdroEsrNodeName>
+          <MdroPrxNodeName>SEL_BY_EXTSBE3A1CD67CB3F897</MdroPrxNodeName>
+        </QueryParameter>
+        <QueryParameter>
+          <QueryEsrParameterName>ID/content</QueryEsrParameterName>
+          <QueryPrxParameterName>IDROOT5B57ADF3C76011D1-CONTENT</QueryPrxParameterName>
+          <QueryPrxParameterDataType>APC_S_BTD_ID</QueryPrxParameterDataType>
+          <QueryPrxParentParameterDataType>APC_S_BTD_ID</QueryPrxParentParameterDataType>
+          <MdroEsrNodeName>SelectByIDContent</MdroEsrNodeName>
+          <MdroPrxNodeName>SEL_BY_IDTSD8345B2A46214FB2</MdroPrxNodeName>
+        </QueryParameter>
+        <QueryParameter>
+          <QueryEsrParameterName>RFQStatus/content</QueryEsrParameterName>
+          <QueryPrxParameterName>RFQSTAROOTE49D42F5E5CA5177-CONTENT</QueryPrxParameterName>
+          <QueryPrxParameterDataType>Y1WQ4AMSY_RFDEF907B90E28EFD836</QueryPrxParameterDataType>
+          <QueryPrxParentParameterDataType>Y1WQ4AMSY_RFDEF907B90E28EFD836</QueryPrxParentParameterDataType>
+          <MdroEsrNodeName>SelectByRFQStatusContent</MdroEsrNodeName>
+          <MdroPrxNodeName>SEL_BY_RFTS78AD5FCD25234232</MdroPrxNodeName>
+        </QueryParameter>
+      </QueryParameterList>
+    </AccessControlledBo>
+  </AccessControlledBoList>
+</MassDataRunObject>

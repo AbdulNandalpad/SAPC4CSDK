@@ -1,0 +1,52 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: Events
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+//When the step action name is "Others" , the step Action/Output description should be made visible
+import ABSL;
+//Step Number 
+
+var count = this.ToRoot.Events.Count();
+var	countt = count.ToString();
+var exist = this.ToRoot.Events.Where(n=>n.StepNum == countt);
+
+	while(exist.Count() > 0)
+	{	
+		count = count + 1;
+		exist = this.ToRoot.Events.Where(n=>n.StepNum == count.ToString());
+	}
+	//Step Number 
+	if(this.StepNum.IsInitial())
+	{
+		this.StepNum = count.ToString();
+	}
+/*
+//Make the fields Mandatory "Step Action Name" and "Step Output Name"
+	if(!this.StepAct.content.IsInitial())
+	{
+
+		if(this.StepAct.content.Matches("99") || this.StepOut.content.Matches("99"))
+		{
+			this.StepOutFlag = true;
+		}
+		else if((!this.StepAct.content.Matches("99")) && (!this.StepOut.content.Matches("99")))
+		{
+			this.StepOutFlag = false;
+		}
+		if(this.StepAct.content.Matches("99"))
+		{
+			this.StepActFlag = true;
+		}else{ this.StepActFlag = false;}
+	}*/
+
+	

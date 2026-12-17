@@ -1,0 +1,334 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action: PostAtchmntsSharepoint 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.PDI.Utilities;
+import AP.PDI.bo;
+
+var HttpMethod = "POST";
+var HttpResource;
+//var HttpResource = "http/uploadfiletosharepoint";
+var ContentType = "multipart/form-data; boundary=----C4CBoundary12345";
+var URLParameter : collectionof NameAndValue;
+var HeaderParams : collectionof NameAndValue;
+var headerParam : NameAndValue;
+var URLParameterEntry : NameAndValue;
+var FinalPayload : String;
+var cmnt : String;
+var http;
+var HeaderParameter : collectionof NameAndValue;  
+var headpar : NameAndValue;
+var Body = "";
+
+
+var ScenarioName = "FetchDeliveries_S4_CSD";
+var ServiceName = "PostAtchmntsToSharePoint";
+var postSubmission = false;
+
+// Transfer the Attachments After Submission, if anything gets added
+if (this.EARAtlassianAPI.IsSet() && !this.EARAtlassianAPI.JIRAKEY.IsInitial() && !this.OnSubmitFlag)
+{
+	postSubmission = true;
+}
+var System;
+var clientID;
+var clientSecret;
+var tenantID;
+var baseURL;
+var siteName;
+var userID;
+var userPassword;
+var Auth;
+var ws_result;
+var sharefPath;
+var inpfolderNam;
+
+var ConfigQry = CONFIG.QueryByElements;
+var ConfigPrm = ConfigQry.CreateSelectionParams();
+if (Context.IsProductionTenant())
+	ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "CP", "RDMS_SP_*");
+else
+	ConfigPrm.Add(ConfigQry.CONFIGCode.content, "I", "CP", "RDMS_Q_SP_*");
+var ConfigRst = ConfigQry.ExecuteDataOnly(ConfigPrm);
+var Noatchmnt = false;
+
+foreach (var param in ConfigRst)
+{
+	var paramid;
+	if (Context.IsProductionTenant())
+	{
+		paramid = param.PARAM.content;
+	}
+	else
+	{
+		paramid = param.PARAM.content.Replace("RDMS_Q_SP_", "RDMS_SP_");
+	}
+	switch (paramid)
+	{
+		case ("RDMS_SP_CLNT_ID")
+		{clientID = param.VALUE; }
+		case ("RDMS_SP_CLNT_SCRT")
+		{clientSecret = param.VALUE; }
+		case ("RDMS_SP_TENANT_ID")
+		{tenantID = param.VALUE; }
+		case ("RDMS_SP_BASE_URL")
+		{baseURL = param.VALUE; }
+		case ("RDMS_SP_SITE_NAME")
+		{siteName = param.VALUE; }
+		case ("RDMS_SP_USER_ID")
+		{userID = param.VALUE; }
+		case ("RDMS_SP_USER_PWD")
+		{userPassword = param.VALUE; }
+		case ("RDMS_SP_PATH")
+		{sharefPath = param.VALUE; }
+	}
+}
+var folderNam;
+
+if (this.RDSer.content == "CMP")
+{
+	folderNam = this.SAP_SystemAdministrativeData.CreationDateTime.GetYear() + "/" +
+			"Custom%20Product%20Engineering/" +
+			"CMTP/" +
+			this.EARAtlassianAPI.JIRAKEY;
+}
+else
+{
+	folderNam = this.SAP_SystemAdministrativeData.CreationDateTime.GetYear() + "/" +
+			"Custom%20Product%20Engineering/" +
+			"EAR/" +
+			this.EARAtlassianAPI.JIRAKEY;
+
+}
+
+if (this.Attachments.IsSet() && this.Attachments.DocumentList.Count() > 0)
+{
+	HttpResource = "/multipartuploadfiletosharepoint/";           //"/uploadfiletosharepoint/";
+	inpfolderNam = folderNam + "/Input/";
+
+	foreach (var Atch in this.Attachments.DocumentList)
+	{
+		if (postSubmission)
+		{
+			var AtchDB = Atch.GetFromDB();
+			if (!AtchDB.IsInitial())
+			{
+				continue;
+			}
+		}
+		// Validate the File Size
+		if (Atch.FilesizeMeasure.content > 20000000)
+		{
+			var atchMsg = "File: " + Atch.Name + "is too large. Please add to SharePoint, create a link, and put it in comments.";
+			raise Msg.Create("I", atchMsg);
+			continue;
+		}
+		var mimTyp = Atch.MIMECode;
+		var filNam = Atch.Name.Replace(" ", "");
+		if (Atch.FileContent.IsSet())
+		{
+			var binAtch = Atch.FileContent.BinaryObject.content;
+			var base64Atch = Binary.ToBase64String(binAtch);
+
+			/*
+			Body = "{\"mimeTypeName\"" + ":\"" + mimTyp + "\"," +
+							   "\"fileName\"" + ":\"" + filNam + "\"," +
+							   "\"folderName\"" + ":\"" + inpfolderNam + "\"," +
+							   "\"binaryAttachment\"" + ":\"" + base64Atch + "\"," +
+							   "\"clientId\"" + ":\"" + clientID + "\"," +
+							   "\"clientSecret\"" + ":\"" + clientSecret + "\"," +
+							   "\"tenantId\"" + ":\"" + tenantID + "\"," +
+							   "\"sharePointBaseUrl\"" + ":\"" + baseURL + "\"," +
+							   "\"siteName\"" + ":\"" + siteName + 
+							   "\"}";
+			*/
+
+
+			var boundary = "----C4CBoundary" + Context.GetCurrentGlobalDateTime().ToString();
+			var crlf = "\r\n";
+
+
+			// mimeTypeName
+			Body = Body + "--" + boundary + crlf;
+			Body = Body + "Content-Disposition: form-data; name=\"mimeTypeName\"" + crlf + crlf;
+			Body = Body + mimTyp + crlf;
+
+			// fileName
+			Body = Body + "--" + boundary + crlf;
+			Body = Body + "Content-Disposition: form-data; name=\"fileName\"" + crlf + crlf;
+			Body = Body + filNam + crlf;
+
+			// folderName
+			Body = Body + "--" + boundary + crlf;
+			Body = Body + "Content-Disposition: form-data; name=\"folderName\"" + crlf + crlf;
+			Body = Body + inpfolderNam + crlf;
+
+			// binaryAttachment
+			//Body = Body + "--" + boundary + crlf;
+			//Body = Body + "Content-Disposition: form-data; name=\"binaryAttachment\"" + crlf + crlf;
+			//Body = Body + base64Atch + crlf;
+
+			// clientId
+			Body = Body + "--" + boundary + crlf;
+			Body = Body + "Content-Disposition: form-data; name=\"clientId\"" + crlf + crlf;
+			Body = Body + clientID + crlf;
+
+			// clientSecret
+			Body = Body + "--" + boundary + crlf;
+			Body = Body + "Content-Disposition: form-data; name=\"clientSecret\"" + crlf + crlf;
+			Body = Body + clientSecret + crlf;
+
+			// tenantId
+			Body = Body + "--" + boundary + crlf;
+			Body = Body + "Content-Disposition: form-data; name=\"tenantId\"" + crlf + crlf;
+			Body = Body + tenantID + crlf;
+
+			// sharePointBaseUrl
+			Body = Body + "--" + boundary + crlf;
+			Body = Body + "Content-Disposition: form-data; name=\"sharePointBaseUrl\"" + crlf + crlf;
+			Body = Body + baseURL + crlf;
+
+			// siteName
+			Body = Body + "--" + boundary + crlf;
+			Body = Body + "Content-Disposition: form-data; name=\"siteName\"" + crlf + crlf;
+			Body = Body + siteName + crlf;
+
+			// fileContent
+			Body = Body + "--" + boundary + crlf;
+			Body = Body + "Content-Disposition: form-data; name=\"fileContent\"; filename=\"" + filNam + "\"" + crlf;
+			Body = Body + "Content-Type: " + mimTyp + crlf;
+			Body = Body + "Content-Transfer-Encoding: base64" + crlf;
+			Body = Body + crlf;
+			Body = Body + base64Atch;
+			Body = Body + crlf;
+
+			// closing boundary
+			Body = Body + "--" + boundary + "--" + crlf;
+
+			ContentType = "multipart/form-data; boundary=" + boundary;
+
+			ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, HttpResource, 
+															   URLParameter, HeaderParameter, ContentType, Body);
+			base64Atch.Clear();
+		}
+	}
+}
+else
+{
+	HttpResource = "/createfolderinsp/";
+	ContentType = "application/json";
+	Noatchmnt = false;
+	Body = "{\"folderName\"" + ":\"" + folderNam + "\"," +
+			  "\"childFolderName\":\"Input\"," +   // "childFolderName": "inbox",
+			  "\"clientId\"" + ":\"" + clientID + "\"," +
+			  "\"clientSecret\"" + ":\"" + clientSecret + "\"," +
+			  "\"tenantId\"" + ":\"" + tenantID + "\"," +
+			  "\"sharePointBaseUrl\"" + ":\"" + baseURL + "\"," +
+			  "\"siteName\"" + ":\"" + siteName + 
+			  "\"}";
+
+	ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, HttpResource, 
+													   URLParameter, HeaderParameter, ContentType, Body);
+
+}
+
+if (ws_result.Code.StartsWith("2") && this.SPLink.IsInitial())
+{
+	var Result : JsonArrayLength;
+	var keys : collectionof LANGUAGEINDEPENDENT_Text;
+	var key;
+	key = "documentLink";
+	keys.Add(key);
+	var JSONResult = Json.ParseKeyValues(keys, ws_result.Content);
+	if (!JSONResult.IsInitial())
+	{
+		foreach (var result in JSONResult.KeyValue)
+		{
+			if (result.Key == "documentLink")
+			{
+				var SPFileLink = sharefPath + folderNam;
+				if (SPFileLink != "null")
+				{
+					this.SPLink.content = SPFileLink;
+
+					if (!this.SPLink.IsInitial())
+					{
+						this.updateSPLinkToJIRA();
+					}
+				}
+			}
+		}
+	}
+	//Create Sharepoint link as Web link Attchement
+	var atchFolder;
+	var StndAtch : DocumentTypeCode;
+	var Desc : Description;
+	var extURI : WebURI;
+
+	if (!this.SPLink.content.IsInitial())
+	{
+		StndAtch.content = "10001";
+		Desc.content = "Share Point Link";
+		extURI = this.SPLink.content + "/Output/";
+
+		if (!this.Attachments.IsSet())
+			atchFolder = this.Attachments.Create();
+		else
+			atchFolder = this.Attachments;
+
+		if (atchFolder.IsSet())
+		{
+
+			atchFolder.CreateLink(StndAtch,
+								  "Share Point Link",
+								  "Share Point Link",
+								  Desc,
+								  extURI);
+		}
+	}
+
+	if (!postSubmission || this.ZDesignID.content != this.ZPlantID)
+	{
+		// create other two Subfolders
+		HttpResource = "/createfolderinsp/";
+		ContentType = "application/json";
+
+		Body = "{\"folderName\"" + ":\"" + folderNam + "\"," +
+				  "\"childFolderName\":\"Support\"," +   
+				  "\"clientId\"" + ":\"" + clientID + "\"," +
+				  "\"clientSecret\"" + ":\"" + clientSecret + "\"," +
+				  "\"tenantId\"" + ":\"" + tenantID + "\"," +
+				  "\"sharePointBaseUrl\"" + ":\"" + baseURL + "\"," +
+				  "\"siteName\"" + ":\"" + siteName + 
+				  "\"}";
+
+		ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, HttpResource, 
+														   URLParameter, HeaderParameter, ContentType, Body);
+
+		Body = "{\"folderName\"" + ":\"" + folderNam + "\"," +
+				  "\"childFolderName\":\"Output\"," +   
+				  "\"clientId\"" + ":\"" + clientID + "\"," +
+				  "\"clientSecret\"" + ":\"" + clientSecret + "\"," +
+				  "\"tenantId\"" + ":\"" + tenantID + "\"," +
+				  "\"sharePointBaseUrl\"" + ":\"" + baseURL + "\"," +
+				  "\"siteName\"" + ":\"" + siteName + 
+				  "\"}";
+
+		ws_result = WebServiceUtilities.ExecuteRESTService(ScenarioName, ServiceName, HttpMethod, HttpResource, 
+														   URLParameter, HeaderParameter, ContentType, Body);
+	}
+}
+
+
+

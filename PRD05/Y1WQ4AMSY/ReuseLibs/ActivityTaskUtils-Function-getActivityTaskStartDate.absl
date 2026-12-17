@@ -1,0 +1,24 @@
+﻿import ABSL;
+import BASIS.Global;
+
+// var oneDayBuffer = Library::Duration.ParseFromString("P1D");
+var descSortedActivities	= sortedActivities.OrderByDescending(el => el.OppActivitySequence);
+var effTaskStartDate		: DataType::Date;
+
+foreach (var task in descSortedActivities) {
+	// Ignore all tasks with greater sequence
+	if (currentActivity.OppActivitySequence <= task.OppActivitySequence)	continue;
+	// Ignore all completed and cancled tasks
+	if (task.ActivityStatusCode == "3" || task.ActivityStatusCode == "4")	continue;
+	// Get the previous Open/InProcess task's end_date + 1 day
+	effTaskStartDate = task.ScheduledEndDateTime.ConvertToGlobalDateTime().GetDate(); // .AddDuration(oneDayBuffer);
+	// If previous Open/InProcess task's end_date + 1 day is less (in past) than effective Opportunity Start Date, 
+	// Then reset and use default effective Opportunity Start Date
+	if (effTaskStartDate.LessThan(effectiveOppStartDate)) effTaskStartDate.Clear();
+	break;
+}
+
+// in case none previous Open/InProcess task exists, takes the effective Opportunity Start Date
+if (effTaskStartDate.IsInitial()) effTaskStartDate = effectiveOppStartDate;
+
+return effTaskStartDate;

@@ -1,0 +1,37 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: CustomerQuote
+		Node: Root
+		Action: UpdateCloseDate 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+
+var  myLeadRootNodeId :  UUID;
+var  currentUser  = Context.GetCurrentIdentityUUID();
+var myChanges = ChangeHistory.Read("AP.CRM.Global:CustomerQuote",this.UUID,"Root",this.SystemAdministrativeData.CreationDateTime,this.SystemAdministrativeData.LastChangeDateTime);
+var changesonStatus = myChanges.Where(n=>n.ElementName == "Status-OrderingProcessingStatusCode");
+if(changesonStatus.Count() == 0)
+{
+	changesonStatus = myChanges.Where(n=>n.ElementName == "Status-CustomerQuoteResultStatusCode");
+}
+var lastchangeonstatus = changesonStatus.OrderByDescending(n=>n.ChangeDateTime).GetFirst();
+this.statuschangedate = lastchangeonstatus.ChangeDateTime.ConvertToDate();
+/*
+foreach ( var change in myChanges.Where(n=>n.ElementName == "Status-OrderingProcessingStatusCode"))
+{
+	var abc = change.NodeName;
+	var  xyz = change.NodeUUID;
+	var pqr = change.NewContent;
+	var lmn = change.OldContent;
+}
+*/

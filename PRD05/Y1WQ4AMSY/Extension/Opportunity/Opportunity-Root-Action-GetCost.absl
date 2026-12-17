@@ -1,0 +1,1741 @@
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import AP.PDI.Utilities;
+import AP.PC.IdentityManagement.Global;
+
+//foreach (var itm in this.Item)
+//{
+//	if (itm.ZProcesseddata == true)
+//	{
+//		itm.ZProcesseddata = false;
+//	}
+//}
+
+var Req : MaterialAPI.getListItemCosts.Request;
+var Req2 : MaterialAPI.getListItemCosts.Request;
+var ReqQuantity : MaterialAPI.getItemAvailability.Request;
+var ReqQuantity2 : MaterialAPI.getItemAvailability.Request;
+var Req_IND : MaterialAPI.getListItemCosts.Request;
+
+var ProspectPartyUUID : UUID=this.ProspectParty.PartyUUID;
+var Cust : Customer=Customer.Retrieve(ProspectPartyUUID);
+
+var OoDID : OriginOfData.OriginOfData.OriginOfDataID;
+var Res;
+var Res_IND;
+var Res_2;
+
+//-------------------- OOD RESOLUTION --------------------
+if (this.OOD_Routing.IsInitial())
+{	// Run below logic only if OOD is not found
+	if (Cust.IsSet())
+	{
+		foreach (var extSysID in Cust.ObjectIdentifierMapping.Where(n => n.RemoteIdentifierDefiningSchemeCode == "918"))
+		{
+			var CommRst = CommunicationSystem.ParticipatingBusinessSystem.QueryByElements.Execute();
+			foreach (var cs in CommRst.Where(n => n.UUID.content == extSysID.RemoteBusinessSystemUUID.content))
+			{
+				OoDID = cs.ID;
+				break;
+			}
+			if (!OoDID.IsInitial())
+			{
+				break;
+			}
+		}
+	}
+	if (OoDID.IsInitial() || OoDID.content == "CRMX") // We need to fecth OOD from sales unit party in case of Account-Prospect doesnt have OoD
+	{
+		var UnitPtyOOD = this.SalesUnitParty;
+		if (UnitPtyOOD.IsSet())
+		{
+			if (UnitPtyOOD.BusinessPartner.IsSet())
+			{
+				if (!UnitPtyOOD.BusinessPartner.CurrentCommon.OOD_Routing.IsInitial())
+				{
+					OoDID.content = UnitPtyOOD.BusinessPartner.CurrentCommon.OOD_Routing;
+					if (OoDID.content == "SME")
+					{
+						OoDID.content = "SAP";
+					}
+				}
+			}
+		}
+	}
+}
+else
+{
+	OoDID.content = this.OOD_Routing;
+	if (OoDID.content == "SME")
+	{
+		OoDID.content = "SAP";
+	}
+}
+
+//-------------------- COMMON PREP --------------------
+var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+var forecast = this.SalesForecast;
+var ExpRevAmt : Amount;
+
+if (forecast.IsSet())
+{
+	ExpRevAmt = forecast.ExpectedRevenueAmount;
+}
+
+Req.parameters.request.originOfData = OoDID.content;
+Req_IND.parameters.request.originOfData = OoDID.content;
+
+//Req.parameters.request.requestorId = Ident.ID.content;
+//Req_IND.parameters.request.requestorId = Ident.ID.content;
+Req.parameters.request.requestorId = "X_WSO2_READ";
+Req_IND.parameters.request.requestorId = "X_WSO2_READ";
+
+var itmwh : MaterialAPI.getListItemCosts.Request.parameters.request.itemWarehouseList.itemWarehouse;
+
+var DefaultWarehouseSAP = "1020";
+var DefaultWarehouseSMA = "LG01";
+var DefaultWarehouseCN = "CNSHF1";
+var DefaultWarehouseIN = "LCI";
+var EffectiveDefaultWarehouse = "";
+
+if (OoDID.content == "SAP")
+{
+	EffectiveDefaultWarehouse = DefaultWarehouseSAP;
+}
+else if (OoDID.content == "SMA")
+{
+	EffectiveDefaultWarehouse = DefaultWarehouseSMA;
+}
+else if (OoDID.content == "CN")
+{
+	EffectiveDefaultWarehouse = DefaultWarehouseCN;
+}
+else if (OoDID.content == "IN")
+{
+	EffectiveDefaultWarehouse = DefaultWarehouseIN;
+}
+
+//=====================================================
+//  CASE 1: INDIA (IN)
+//=====================================================
+if (OoDID.content == "IN")
+{
+	// First check Fourthshift (India ERP). If missing: 
+	// MTS -> SAP fallback; Non-MTS -> PricePoints REST
+
+	// 1) Build Fourthshift requests for all items
+	foreach (var itm in this.Item)
+	{
+		if (itm.ZProcesseddata == true)
+		{
+			itm.ZProcesseddata = false;
+		}
+		itmwh.Clear();
+
+		var Prod = itm.ItemProduct;
+		if (Prod.IsSet())
+		{
+			itmwh.tssArticleNumber = Prod.ProductKey.ProductID.content;
+			if (Prod.ProductKey.ProductID.content == "CUSTOM_PROD" && !itm.ItemID.IsInitial())
+			{
+				itmwh.tssArticleNumber = itm.ItemID;
+			}
+			// India ERP warehouse
+			itmwh.warehouseCode = "LCI";
+		}
+
+		itmwh.quantity = itm.Quantity.content.RoundToString(0).Trim();
+		Req_IND.parameters.request.itemWarehouseList.itemWarehouse.Add(itmwh);
+	}
+
+	// 2) Fourthshift call
+	Res_IND = MaterialAPI.getListItemCosts(Req_IND, "", "MaterialWarehouse");
+
+	// 3) Post-process per item
+	if (Res_IND.CommunicationFault.MaximumLogItemSeverityCode != "3")
+	{
+		// Prepare SAP fallback holder for any MTS items that still need SAP
+		var needSAP = false;
+		Req.parameters.request.itemWarehouseList.itemWarehouse.Clear();
+
+		foreach (var itm in this.Item)
+		{
+			var Prod = itm.ItemProduct;
+			if (!Prod.IsSet())
+			{
+				continue;
+			}
+
+			// ---- Resolve keyId for lookups
+			var keyId = Prod.ProductKey.ProductID.content;
+			if (keyId == "CUSTOM_PROD" && !itm.ItemID.IsInitial())
+			{
+				keyId = itm.ItemID.Trim();
+			}
+
+			// ---- Fourthshift (IND) result for this item
+			var itmcost_IND = Res_IND.parameters.response.itemCostList.itemCost
+				.Where(n => n.tssArticleNumber.Trim() == keyId.Trim())
+				.GetFirst();
+
+			if (!itmcost_IND.IsInitial() && !itmcost_IND.cost.cost.IsInitial())
+			{
+				// Found cost in IND ? write & mark
+				itm.ItemCost.content = itmcost_IND.cost.cost * itm.Quantity.content;
+				itm.ItemCost.currencyCode = itmcost_IND.cost.currency.code;
+				itm.CostAmount.content = itmcost_IND.cost.cost;
+				itm.CostAmount.currencyCode = itmcost_IND.cost.currency.code;
+				itm.Costdesc = " Cost retrived from ForthShift";
+				itm.OriginOfDataID = "IN";
+				itm.WarehouseID = "LCI";
+
+				// India UI helper
+				itm.ZIndiaUnitCost_KUT.content = itmcost_IND.cost.cost;
+				itm.ZIndiaUnitCost_KUT.currencyCode = itmcost_IND.cost.currency.code;
+
+				// ePOCL flag
+				itm.ZExistinIndiaERP_KUT = true;
+				itm.ZProcesseddata = true;
+				continue;
+			}
+
+			// ---- No IND cost ? determine Stockclass from SAP node
+			var Stockclass;
+			var Mat = Prod.MaterialV1;
+			if (Mat.IsSet())
+			{
+				var OoD_Scan : OriginOfData=OriginOfData.Retrieve(Mat.InternalID);
+				if (OoD_Scan.IsSet())
+				{
+					var nodeSAP = OoD_Scan.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+					if (nodeSAP.IsSet() && nodeSAP.Warehouse.Count() > 0)
+					{
+						var temp = nodeSAP.Warehouse.Where(n => n.PreferredWarehouse).GetFirst();
+						if (!temp.IsSet() && nodeSAP.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == DefaultWarehouseSAP).Count() > 0)
+						{
+							temp = nodeSAP.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == DefaultWarehouseSAP).GetFirst();
+						}
+						if (temp.IsSet())
+						{
+							Stockclass = temp.StockClass;
+						}
+					}
+				}
+			}
+
+			// ---- Branch by material class
+			if (Stockclass == "MTS")
+			{
+				// (A) MTS ? SAP fallback (same behavior as today)
+				itmwh.Clear();
+				itmwh.tssArticleNumber = keyId;
+
+				// choose SAP warehouse, default 1020
+				var sapWh = "1020";
+				var Mat2 = Prod.MaterialV1;
+				if (Mat2.IsSet())
+				{
+					var OoD2 : OriginOfData=OriginOfData.Retrieve(Mat2.InternalID);
+					if (OoD2.IsSet())
+					{
+						var nodeSAP2 = OoD2.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+						if (nodeSAP2.IsSet() && nodeSAP2.Warehouse.Count() > 0)
+						{
+							var whPref = nodeSAP2.Warehouse.Where(n => n.PreferredWarehouse).GetFirst();
+							if (whPref.IsSet())
+							{
+								sapWh = whPref.WarehouseID.RemoveLeadingZeros();
+							}
+						}
+					}
+				}
+
+				itmwh.warehouseCode = sapWh;
+				itmwh.quantity = itm.Quantity.content.RoundToString(0).Trim();
+
+				Req.parameters.request.originOfData = "SAP";
+				Req.parameters.request.itemWarehouseList.itemWarehouse.Add(itmwh);
+				needSAP = true;
+			}
+			else
+			{
+				// (B) Non-MTS ? PricePoints REST with dynamic supplierMainCde
+
+				// Determine supplierMainCde from SAP node Supplier (prefer GlobalSupplierCode, fallback ExternalID)
+				var supplierMainCde = "";
+				var Mat3 = Prod.MaterialV1;
+				if (Mat3.IsSet())
+				{
+					var OoD3 : OriginOfData=OriginOfData.Retrieve(Mat3.InternalID);
+					if (OoD3.IsSet())
+					{
+						var nodeSAP3 = OoD3.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+						if (nodeSAP3.IsSet() && nodeSAP3.Supplier.Count() > 0)
+						{
+							var suppNode = nodeSAP3.Supplier.GetFirst();
+							if (suppNode.IsSet())
+							{
+								if (!suppNode.GlobalSupplierCode.IsInitial())
+								{
+									supplierMainCde = suppNode.GlobalSupplierCode;
+								}
+								else if (!suppNode.ExternalID.IsInitial())
+								{
+									supplierMainCde = suppNode.ExternalID.content;
+								}
+							}
+						}
+					}
+				}
+				if (supplierMainCde == "")
+				{
+					supplierMainCde = "L_LCE"; // fallback only if no supplier found
+				}
+
+				// Build payload:
+				// - currency from ExpectedRevenueAmount on header (prepared earlier), fallback "EUR"
+				// - unitCode from itm.Quantity.unitCode
+				var pricecur = ExpRevAmt.currencyCode;
+				if (pricecur.IsInitial())
+				{
+					pricecur = "EUR";
+				}
+				var QUoM = itm.Quantity.unitCode;
+				var prodID = keyId;
+
+
+				var TruncSMG;
+				TruncSMG = supplierMainCde;
+				if (!TruncSMG.IsInitial() && !TruncSMG.Contains("?"))
+				{
+					supplierMainCde = TruncSMG.Substring(0, 5);
+				}
+
+				var payload =
+					"{" +
+						"\"priceTypeCode\":\"COST\"," +
+						"\"supplierMainCde\":\"" + supplierMainCde + "\"," +
+						"\"requestorId\":\"C4Cuser\"," +
+						"\"itemLongNumber\":\"" + prodID + "\"," +
+						"\"unitCode\":\"" + QUoM + "\"," +
+						"\"currencyCode\":\"" + pricecur + "\"" +
+					"}";
+
+				// Choose endpoint by tenant
+				var http;
+				if (Context.GetSystemURL().Contains("my352500"))
+				{
+					http = "http/QUA/priceRest/V1/getPricePoints";
+				}
+				if (Context.GetSystemURL().Contains("my332854"))
+				{
+					http = "http/PROD/priceRest/V1/getPricePoints";
+				}
+
+				var ScenarioName = "ZBI_Price_EWI_CS";
+				var ServiceName = "ZBI_Price_EWI";
+				var HttpMethod = "POST";
+				var HttpResource = http;
+				var ContentType = "";
+				var HeaderParameter : collectionof NameAndValue;
+				var URLParameter : collectionof NameAndValue;
+
+				var ws_result = WebServiceUtilities.ExecuteRESTService(
+					ScenarioName, ServiceName, HttpMethod, HttpResource, URLParameter, HeaderParameter, ContentType, payload);
+
+				if (ws_result.Code.Contains("200") && ws_result.Content.Contains("SUCCESS"))
+				{
+					// Parse pricePoints[]
+					var arrInfo : JsonArrayLength;
+					var keys : collectionof LANGUAGEINDEPENDENT_Text;
+					var key;
+
+					key = "pricePoints";
+					keys.Add(key);
+					arrInfo = Json.GetArrayLength(keys, ws_result.Content);
+					keys.Clear();
+					key.Clear();
+
+					var total = arrInfo.Arraylength.GetFirst().Length;
+					if (total > 0)
+					{
+						// pick highest break with quantity <= requested; else first element
+						var reqQty = Numeric.ParseFromString(itm.Quantity.content.RoundToString(0));
+						var chosenQty = Numeric.ParseFromString("0");
+						var chosenPrice : Amount;
+						var haveChoice = false;
+
+						var idx = 1;
+						while (idx <= total)
+						{
+							var pkeys : collectionof LANGUAGEINDEPENDENT_Text;
+							var k;
+
+							k = "pricePoints[" + idx.ToString() + "].quantity"; pkeys.Add(k);
+							k = "pricePoints[" + idx.ToString() + "].price"; pkeys.Add(k);
+							k = "pricePoints[" + idx.ToString() + "].currencyCode"; pkeys.Add(k);
+
+							var parsed : JsonResult=Json.ParseKeyValues(pkeys, ws_result.Content);
+
+							var qStr;
+							var priceStr;
+							var curStr;
+
+							foreach (var kv in parsed.KeyValue)
+							{
+								if (kv.Key.EndsWith(".quantity")) { qStr = kv.Value; }
+								else if (kv.Key.EndsWith(".price")) { priceStr = kv.Value; }
+								else if (kv.Key.EndsWith(".currencyCode")) { curStr = kv.Value; }
+							}
+
+							var q = Numeric.ParseFromString(qStr);
+							var p = Numeric.ParseFromString(priceStr);
+
+							// choose the largest break not exceeding requested qty
+							if (q <= reqQty)
+							{
+								if (!haveChoice || q > chosenQty)
+								{
+									chosenQty = q;
+									chosenPrice.content = p;
+									chosenPrice.currencyCode = curStr;
+									haveChoice = true;
+								}
+							}
+
+							idx = idx + 1;
+						}
+
+						if (!haveChoice)
+						{
+							// fallback to first break
+							var fkeys : collectionof LANGUAGEINDEPENDENT_Text;
+							var fk;
+
+							fk = "pricePoints[1].price"; fkeys.Add(fk);
+							fk = "pricePoints[1].currencyCode"; fkeys.Add(fk);
+
+							var firstRes : JsonResult=Json.ParseKeyValues(fkeys, ws_result.Content);
+
+							var fPriceStr;
+							var fCur;
+							foreach (var kv2 in firstRes.KeyValue)
+							{
+								if (kv2.Key.EndsWith(".price")) { fPriceStr = kv2.Value; }
+								else if (kv2.Key.EndsWith(".currencyCode")) { fCur = kv2.Value; }
+							}
+							chosenPrice.content = Numeric.ParseFromString(fPriceStr);
+							chosenPrice.currencyCode = fCur;
+						}
+
+						// write costs
+						if (!chosenPrice.content.IsInitial())
+						{
+							itm.CostAmount.content = chosenPrice.content;
+							itm.CostAmount.currencyCode = chosenPrice.currencyCode;
+							itm.Costdesc = "Cost retrived from SAP supplier catalog in BI";
+							itm.OriginOfDataID = "SAP";
+							itm.WarehouseID = DefaultWarehouseSAP;
+
+							itm.ItemCost.content = chosenPrice.content * itm.Quantity.content;
+							itm.ItemCost.currencyCode = chosenPrice.currencyCode;
+
+							itm.ZIndiaUnitCost_KUT.content = chosenPrice.content;
+							itm.ZIndiaUnitCost_KUT.currencyCode = chosenPrice.currencyCode;
+
+							itm.ZProcesseddata = true;
+						}
+					}
+					// else: no price points; leave for BI later
+				}
+				// else: REST failed; leave for BI later
+			}
+		} // end foreach item
+
+		// 4) Execute SAP fallback once if any MTS items requested it
+		if (needSAP && Req.parameters.request.itemWarehouseList.itemWarehouse.Count() > 0)
+		{
+			if (Req.parameters.request.itemWarehouseList.itemWarehouse.Count() > 0)
+			{
+				Res = MaterialAPI.getListItemCosts(Req, "", "MaterialWarehouse"); //Fetching Data from ERP for Helsingor Products Warehouse from SAP helsingor supplier product 1110 and rest 1030 
+			}
+			if (Res.CommunicationFault.MaximumLogItemSeverityCode != "3")
+			{
+				foreach (var itm in this.Item.Where(n => n.CostAmount.content.IsInitial()))
+				{
+					var Prod2 = itm.ItemProduct;
+					if (!Prod2.IsSet())
+					{
+						continue;
+					}
+
+					var itmcostSAP = Res.parameters.response.itemCostList.itemCost
+						.Where(n => n.tssArticleNumber.Trim() == Prod2.ProductKey.ProductID.content.Trim())
+						.GetFirst();
+
+					if (!itmcostSAP.IsInitial() && !itmcostSAP.cost.cost.IsInitial())
+					{
+						itm.ItemCost.content = itmcostSAP.cost.cost * itm.Quantity.content;
+						itm.ItemCost.currencyCode = itmcostSAP.cost.currency.code;
+						itm.CostAmount.content = itmcostSAP.cost.cost;
+						itm.CostAmount.currencyCode = itmcostSAP.cost.currency.code;
+						itm.Costdesc = "Cost retrived from SAP Moving average cost";
+						itm.OriginOfDataID = "SAP";
+						itm.WarehouseID = "1020";
+
+						itm.ZIndiaUnitCost_KUT.content = itmcostSAP.cost.cost;
+						itm.ZIndiaUnitCost_KUT.currencyCode = itmcostSAP.cost.currency.code;
+
+						itm.ZProcesseddata = true;
+					}
+				}
+			}
+		}
+	}
+}
+
+//=====================================================
+//  CASE 2: SAP / SME  (MTS -> SAP MAC, Non-MTS -> BI)
+//=====================================================
+else if (OoDID.content == "SAP")
+{
+	// mirror India logic, but without Fourthshift:
+	// - determine Stockclass from SAP node
+	// - MTS: SAP MAC via MaterialAPI
+	// - Non-MTS: PricePoints REST (BI)
+
+	var needSAP_SAP = false;
+	Req.parameters.request.itemWarehouseList.itemWarehouse.Clear();
+
+	foreach (var itm in this.Item)
+	{
+		if (itm.ZProcesseddata == true)
+		{
+			itm.ZProcesseddata = false;
+		}
+		var Prod = itm.ItemProduct;
+		if (!Prod.IsSet())
+		{
+			continue;
+		}
+
+		// Resolve keyId (handle CUSTOM_PROD)
+		var keyIdSAP = Prod.ProductKey.ProductID.content;
+		if (keyIdSAP == "CUSTOM_PROD" && !itm.ItemID.IsInitial())
+		{
+			keyIdSAP = itm.ItemID.Trim();
+		}
+
+		// Determine Stockclass from SAP node
+		var StockclassSAP;
+		var MatSAP = Prod.MaterialV1;
+		if (MatSAP.IsSet())
+		{
+			var OoD_SAPScan : OriginOfData=OriginOfData.Retrieve(MatSAP.InternalID);
+			if (OoD_SAPScan.IsSet())
+			{
+				var nodeSAPMain = OoD_SAPScan.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+				if (nodeSAPMain.IsSet() && nodeSAPMain.Warehouse.Count() > 0)
+				{
+					var wht = nodeSAPMain.Warehouse.Where(n => n.PreferredWarehouse).GetFirst();
+					if (!wht.IsSet() && nodeSAPMain.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == DefaultWarehouseSAP).Count() > 0)
+					{
+						wht = nodeSAPMain.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == DefaultWarehouseSAP).GetFirst();
+					}
+					if (wht.IsSet())
+					{
+						StockclassSAP = wht.StockClass;
+					}
+				}
+			}
+		}
+
+		// ------------ MTS: SAP MAC -------------
+		if (StockclassSAP == "MTS")
+		{
+			itmwh.Clear();
+			itmwh.tssArticleNumber = keyIdSAP;
+
+			// choose SAP warehouse, default 1020
+			var sapWh2 = "1020";
+			var Mat2SAP = Prod.MaterialV1;
+			if (Mat2SAP.IsSet())
+			{
+				var OoD2SAP : OriginOfData=OriginOfData.Retrieve(Mat2SAP.InternalID);
+				if (OoD2SAP.IsSet())
+				{
+					var nodeSAP2 = OoD2SAP.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+					if (nodeSAP2.IsSet() && nodeSAP2.Warehouse.Count() > 0)
+					{
+						var whPref2 = nodeSAP2.Warehouse.Where(n => n.PreferredWarehouse).GetFirst();
+						if (whPref2.IsSet())
+						{
+							sapWh2 = whPref2.WarehouseID.RemoveLeadingZeros();
+						}
+					}
+				}
+			}
+
+			itmwh.warehouseCode = sapWh2;
+			itmwh.quantity = itm.Quantity.content.RoundToString(0).Trim();
+
+			Req.parameters.request.originOfData = "SAP";
+			Req.parameters.request.itemWarehouseList.itemWarehouse.Add(itmwh);
+			needSAP_SAP = true;
+		}
+		// ------------ Non-MTS: BI PricePoints -------------
+		else
+		{
+			// Determine supplierMainCde from SAP node Supplier (prefer GlobalSupplierCode, fallback ExternalID)
+			var supplierMainCdeSAP = "";
+			var Mat3SAP = Prod.MaterialV1;
+			if (Mat3SAP.IsSet())
+			{
+				var OoD3SAP : OriginOfData=OriginOfData.Retrieve(Mat3SAP.InternalID);
+				if (OoD3SAP.IsSet())
+				{
+					var nodeSAP3 = OoD3SAP.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+					if (nodeSAP3.IsSet() && nodeSAP3.Supplier.Count() > 0)
+					{
+						var suppNodeSAP = nodeSAP3.Supplier.GetFirst();
+						if (suppNodeSAP.IsSet())
+						{
+							if (!suppNodeSAP.GlobalSupplierCode.IsInitial())
+							{
+								supplierMainCdeSAP = suppNodeSAP.GlobalSupplierCode;
+							}
+							else if (!suppNodeSAP.ExternalID.IsInitial())
+							{
+								supplierMainCdeSAP = suppNodeSAP.ExternalID.content;
+							}
+						}
+					}
+				}
+			}
+			if (supplierMainCdeSAP == "")
+			{
+				supplierMainCdeSAP = "L_LCE"; // fallback only if no supplier found
+			}
+
+			// Build payload:
+			var pricecurSAP = ExpRevAmt.currencyCode;
+			if (pricecurSAP.IsInitial())
+			{
+				pricecurSAP = "EUR";
+			}
+			var QUoMSAP = itm.Quantity.unitCode;
+			var prodIDSAP = keyIdSAP;
+
+			var payloadSAP =
+				"{" +
+					"\"priceTypeCode\":\"COST\"," +
+					"\"supplierMainCde\":\"" + supplierMainCdeSAP + "\"," +
+					"\"requestorId\":\"C4Cuser\"," +
+					"\"itemLongNumber\":\"" + prodIDSAP + "\"," +
+					"\"unitCode\":\"" + QUoMSAP + "\"," +
+					"\"currencyCode\":\"" + pricecurSAP + "\"" +
+				"}";
+
+			// Choose endpoint by tenant
+			var httpSAP;
+			if (Context.GetSystemURL().Contains("my352500"))
+			{
+				httpSAP = "http/QUA/priceRest/V1/getPricePoints";
+			}
+			if (Context.GetSystemURL().Contains("my332854"))
+			{
+				httpSAP = "http/PROD/priceRest/V1/getPricePoints";
+			}
+
+			var ScenarioNameSAP = "ZBI_Price_EWI_CS";
+			var ServiceNameSAP = "ZBI_Price_EWI";
+			var HttpMethodSAP = "POST";
+			var HttpResourceSAP = httpSAP;
+			var ContentTypeSAP = "";
+			var HeaderParameterSAP : collectionof NameAndValue;
+			var URLParameterSAP : collectionof NameAndValue;
+
+			var ws_resultSAP = WebServiceUtilities.ExecuteRESTService(
+				ScenarioNameSAP, ServiceNameSAP, HttpMethodSAP, HttpResourceSAP, URLParameterSAP, HeaderParameterSAP, ContentTypeSAP, payloadSAP);
+
+			if (ws_resultSAP.Code.Contains("200") && ws_resultSAP.Content.Contains("SUCCESS"))
+			{
+				// Parse pricePoints[]
+				var arrInfoSAP : JsonArrayLength;
+				var keysSAP : collectionof LANGUAGEINDEPENDENT_Text;
+				var keySAP;
+
+				keySAP = "pricePoints";
+				keysSAP.Add(keySAP);
+				arrInfoSAP = Json.GetArrayLength(keysSAP, ws_resultSAP.Content);
+				keysSAP.Clear();
+				keySAP.Clear();
+
+				var totalSAP = arrInfoSAP.Arraylength.GetFirst().Length;
+				if (totalSAP > 0)
+				{
+					// pick highest break with quantity <= requested; else first element
+					var reqQtySAP = Numeric.ParseFromString(itm.Quantity.content.RoundToString(0));
+					var chosenQtySAP = Numeric.ParseFromString("0");
+					var chosenPriceSAP : Amount;
+					var haveChoiceSAP = false;
+
+					var idxSAP = 1;
+					while (idxSAP <= totalSAP)
+					{
+						var pkeysSAP : collectionof LANGUAGEINDEPENDENT_Text;
+						var kSAP;
+
+						kSAP = "pricePoints[" + idxSAP.ToString() + "].quantity"; pkeysSAP.Add(kSAP);
+						kSAP = "pricePoints[" + idxSAP.ToString() + "].price"; pkeysSAP.Add(kSAP);
+						kSAP = "pricePoints[" + idxSAP.ToString() + "].currencyCode"; pkeysSAP.Add(kSAP);
+
+						var parsedSAP : JsonResult=Json.ParseKeyValues(pkeysSAP, ws_resultSAP.Content);
+
+						var qStrSAP;
+						var priceStrSAP;
+						var curStrSAP;
+
+						foreach (var kvSAP in parsedSAP.KeyValue)
+						{
+							if (kvSAP.Key.EndsWith(".quantity")) { qStrSAP = kvSAP.Value; }
+							else if (kvSAP.Key.EndsWith(".price")) { priceStrSAP = kvSAP.Value; }
+							else if (kvSAP.Key.EndsWith(".currencyCode")) { curStrSAP = kvSAP.Value; }
+						}
+
+						var qSAP = Numeric.ParseFromString(qStrSAP);
+						var pSAP = Numeric.ParseFromString(priceStrSAP);
+
+						// choose the largest break not exceeding requested qty
+						if (qSAP <= reqQtySAP)
+						{
+							if (!haveChoiceSAP || qSAP > chosenQtySAP)
+							{
+								chosenQtySAP = qSAP;
+								chosenPriceSAP.content = pSAP;
+								chosenPriceSAP.currencyCode = curStrSAP;
+								haveChoiceSAP = true;
+							}
+						}
+
+						idxSAP = idxSAP + 1;
+					}
+
+					if (!haveChoiceSAP)
+					{
+						// fallback to first break
+						var fkeysSAP : collectionof LANGUAGEINDEPENDENT_Text;
+						var fkSAP;
+
+						fkSAP = "pricePoints[1].price"; fkeysSAP.Add(fkSAP);
+						fkSAP = "pricePoints[1].currencyCode"; fkeysSAP.Add(fkSAP);
+
+						var firstResSAP : JsonResult=Json.ParseKeyValues(fkeysSAP, ws_resultSAP.Content);
+
+						var fPriceStrSAP;
+						var fCurSAP;
+						foreach (var kv2SAP in firstResSAP.KeyValue)
+						{
+							if (kv2SAP.Key.EndsWith(".price")) { fPriceStrSAP = kv2SAP.Value; }
+							else if (kv2SAP.Key.EndsWith(".currencyCode")) { fCurSAP = kv2SAP.Value; }
+						}
+						chosenPriceSAP.content = Numeric.ParseFromString(fPriceStrSAP);
+						chosenPriceSAP.currencyCode = fCurSAP;
+					}
+
+					// write costs
+					if (!chosenPriceSAP.content.IsInitial())
+					{
+						itm.CostAmount.content = chosenPriceSAP.content;
+						itm.CostAmount.currencyCode = chosenPriceSAP.currencyCode;
+						itm.Costdesc = "Cost retrived from SAP supplier catalog in BI";
+						itm.OriginOfDataID = "SAP";
+						itm.WarehouseID = "1020";
+
+						itm.ItemCost.content = chosenPriceSAP.content * itm.Quantity.content;
+						itm.ItemCost.currencyCode = chosenPriceSAP.currencyCode;
+
+						itm.ZIndiaUnitCost_KUT.content = chosenPriceSAP.content;
+						itm.ZIndiaUnitCost_KUT.currencyCode = chosenPriceSAP.currencyCode;
+
+						itm.ZProcesseddata = true;
+					}
+				}
+				// else: no price points; leave for BI later
+			}
+			// else: REST failed; leave for BI later
+		}
+	}
+
+	// Execute SAP MAC call for MTS items (if any)
+	if (needSAP_SAP && Req.parameters.request.itemWarehouseList.itemWarehouse.Count() > 0)
+	{
+		if (Req.parameters.request.itemWarehouseList.itemWarehouse.Count() > 0)
+		{
+			Res = MaterialAPI.getListItemCosts(Req, "", "MaterialWarehouse"); //Fetching Data from ERP for Helsingor Products Warehouse from SAP helsingor supplier product 1110 and rest 1030 
+		}
+		if (Res.CommunicationFault.MaximumLogItemSeverityCode != "3")
+		{
+			foreach (var itm in this.Item.Where(n => n.CostAmount.content.IsInitial()))
+			{
+				var Prod2SAP = itm.ItemProduct;
+				if (!Prod2SAP.IsSet())
+				{
+					continue;
+				}
+
+				var itmcostSAP2 = Res.parameters.response.itemCostList.itemCost
+					.Where(n => n.tssArticleNumber.Trim() == Prod2SAP.ProductKey.ProductID.content.Trim())
+					.GetFirst();
+
+				if (!itmcostSAP2.IsInitial() && !itmcostSAP2.cost.cost.IsInitial())
+				{
+					itm.ItemCost.content = itmcostSAP2.cost.cost * itm.Quantity.content;
+					itm.ItemCost.currencyCode = itmcostSAP2.cost.currency.code;
+					itm.CostAmount.content = itmcostSAP2.cost.cost;
+					itm.CostAmount.currencyCode = itmcostSAP2.cost.currency.code;
+					itm.Costdesc = "Cost retrived from SAP Moving average cost";
+					itm.OriginOfDataID = "SAP";
+					itm.WarehouseID = "1020";
+
+					itm.ZIndiaUnitCost_KUT.content = itmcostSAP2.cost.cost;
+					itm.ZIndiaUnitCost_KUT.currencyCode = itmcostSAP2.cost.currency.code;
+
+					itm.ZProcesseddata = true;
+				}
+			}
+		}
+	}
+}
+
+//=====================================================
+//  CASE 3: OTHER OODs (SMA, local, etc.)
+//  => existing generic logic
+//=====================================================
+else
+{
+	// SME,SMA, etc. (not IN, not SAP)
+
+
+	// --- SMA Non-MTS cost via BI getCustomerPriceList (reuse quote logic) ---
+	var smaItemProcessing = "";
+	var smaHasItems = false;
+
+	if (OoDID.content != "SAP")
+	{
+		foreach (var itm in this.Item)
+		{
+			itmwh.Clear();
+			if (itm.ZProcesseddata == true)
+			{
+				itm.ZProcesseddata = false;
+			}
+			var Prod = itm.ItemProduct;
+			if (Prod.IsSet())
+			{
+				itmwh.tssArticleNumber = Prod.ProductKey.ProductID.content;
+
+				var Mat = Prod.MaterialV1;
+				if (Mat.IsSet() && itmwh.tssArticleNumber != "CUSTOM_PROD")
+				{
+					var OoD : OriginOfData=OriginOfData.Retrieve(Mat.InternalID);
+					if (OoD.IsSet())
+					{
+						var OoDnode = OoD.OriginOfData.Where(n => n.OriginOfDataID.content == OoDID.content).GetFirst();
+						if (OoDnode.IsSet())
+						{
+							//Check for Helsingor Parts
+							var Supplier;
+							if (OoDnode.Supplier.Count() > 0)
+							{
+								Supplier = OoDnode.Supplier.GetFirst().ExternalID.content;
+							}
+							if (OoDnode.Warehouse.Count() > 0)
+							{
+								var whnode = OoDnode.Warehouse.Where(n => n.PreferredWarehouse).GetFirst();
+								if (whnode.IsSet())
+								{
+									itmwh.warehouseCode = whnode.WarehouseID.RemoveLeadingZeros();
+								}
+								else
+								{
+									itmwh.warehouseCode = EffectiveDefaultWarehouse;
+								}
+								if (OoDID.content == "SAP")
+								{
+									var whForDecision = OoDnode.Warehouse.Where(n => n.PreferredWarehouse).GetFirst();
+									if (!whForDecision.IsSet() && OoDnode.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == EffectiveDefaultWarehouse).Count() > 0)
+									{
+										whForDecision = OoDnode.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == EffectiveDefaultWarehouse).GetFirst();
+									}
+									if (whForDecision.IsSet())
+									{
+										var Stockclass = whForDecision.StockClass;
+
+										if (Stockclass == "MTS")
+										{
+											var allwhnode = OoDnode.Warehouse;
+											if (allwhnode.Count() == 1)
+											{
+												itmwh.warehouseCode = EffectiveDefaultWarehouse;
+											}
+											else if (allwhnode.Count() > 1)
+											{
+												if (allwhnode.Where(n => n.WarehouseID.RemoveLeadingZeros() == "1020").Count() > 0)
+												{
+													itmwh.warehouseCode = "1020";
+												}
+												else if (allwhnode.Where(n => n.WarehouseID.RemoveLeadingZeros() == "1020").Count() > 0)
+												{
+													itmwh.warehouseCode = "1020";
+												}
+												else if (allwhnode.Where(n => n.WarehouseID.RemoveLeadingZeros() == "1210").Count() > 0)
+												{
+													itmwh.warehouseCode = "1210"; // Terlier
+												}
+												else
+												{
+													if (Supplier == "P_HLG")
+													{
+														itmwh.warehouseCode = "1110";
+														itm.WarehouseID = "1110";
+													}
+												}
+											}
+											else
+											{
+												itmwh.warehouseCode = "1020";
+											}
+										}
+										else
+										{ // Non MTS Products
+											var allwhnode2 = OoDnode.Warehouse;
+											if (allwhnode2.Count() == 1)
+											{
+												itmwh.warehouseCode = EffectiveDefaultWarehouse;
+											}
+											else if (allwhnode2.Count() > 1)
+											{
+												if (Supplier == "P_HLG")
+												{
+													itmwh.warehouseCode = "1110";
+												}
+												else if (allwhnode2.Where(n => n.WarehouseID.RemoveLeadingZeros() != "1020").Count() > 0)
+												{
+													var allWhnot1030 = allwhnode2.Where(n => n.WarehouseID.RemoveLeadingZeros() != "1020");
+													if (allWhnot1030.Count() == 1)
+													{
+														itmwh.warehouseCode = EffectiveDefaultWarehouse;
+													}
+													else if (allWhnot1030.Count() > 1)
+													{
+														itmwh.warehouseCode = EffectiveDefaultWarehouse; // Use effective OOD default warehouse
+													}
+												}
+												else if (allwhnode2.Where(n => n.WarehouseID.RemoveLeadingZeros() == "1020").Count() > 0)
+												{
+													itmwh.warehouseCode = "1020";
+												}
+											}
+										}
+									}
+								}
+							}
+							else
+							{
+								itmwh.warehouseCode = EffectiveDefaultWarehouse;
+							}
+						}
+					}
+				}
+			}
+			if (itmwh.warehouseCode.IsInitial() && OoDID.content == "SAP")
+			{
+				itmwh.warehouseCode = DefaultWarehouseSAP;// 
+				itm.WarehouseID = "1020";
+			}
+			if (itmwh.warehouseCode.IsInitial() && OoDID.content == "SMA")
+			{
+				itmwh.warehouseCode = DefaultWarehouseSMA;
+				itm.WarehouseID = DefaultWarehouseSMA;
+			}
+			if (itmwh.warehouseCode.IsInitial() && OoDID.content == "CN")
+			{
+				itmwh.warehouseCode = DefaultWarehouseCN;
+				itm.WarehouseID = DefaultWarehouseCN;
+			}
+
+			// ---- NEW: SMA OOD - Check if item exists only in SAP and fetch from SAP ----
+			if (OoDID.content == "SMA" && !itm.ZProcesseddata)
+			{
+				var existsInSAP_Check = false;
+				var existsInSMA_Check = false;
+				
+				var MatSMACheck = Prod.MaterialV1;
+				if (MatSMACheck.IsSet() && itmwh.tssArticleNumber != "CUSTOM_PROD")
+				{
+					var OoD_SMACheck : OriginOfData = OriginOfData.Retrieve(MatSMACheck.InternalID);
+					if (OoD_SMACheck.IsSet())
+					{
+						// Check SAP node
+						var nodeSAPCheck = OoD_SMACheck.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+						if (nodeSAPCheck.IsSet() && nodeSAPCheck.Warehouse.Count() > 0)
+						{
+							existsInSAP_Check = true;
+						}
+						
+						// Check SMA node
+						var nodeSMACheck = OoD_SMACheck.OriginOfData.Where(n => n.OriginOfDataID.content == "SMA").GetFirst();
+						if (nodeSMACheck.IsSet() && nodeSMACheck.Warehouse.Count() > 0)
+						{
+							existsInSMA_Check = true;
+						}
+					}
+				}
+				
+				// If exists only in SAP, fetch cost from SAP
+				if (existsInSAP_Check && !existsInSMA_Check)
+				{
+					var Req_SAPFallback : MaterialAPI.getListItemCosts.Request;
+					Req_SAPFallback.parameters.request.originOfData = "SAP";
+					Req_SAPFallback.parameters.request.requestorId = "X_WSO2_READ";
+					
+					var itmwhSAPFB : MaterialAPI.getListItemCosts.Request.parameters.request.itemWarehouseList.itemWarehouse;
+					itmwhSAPFB.tssArticleNumber = itmwh.tssArticleNumber;
+					itmwhSAPFB.warehouseCode = "1020";
+					itmwhSAPFB.quantity = itm.Quantity.content.RoundToString(0).Trim();
+					
+					Req_SAPFallback.parameters.request.itemWarehouseList.itemWarehouse.Add(itmwhSAPFB);
+					
+					// Execute SAP cost retrieval
+					var Res_SAPFallback = MaterialAPI.getListItemCosts(Req_SAPFallback, "", "MaterialWarehouse");
+					
+					if (Res_SAPFallback.CommunicationFault.MaximumLogItemSeverityCode != "3")
+					{
+						var itmcostSAPFB = Res_SAPFallback.parameters.response.itemCostList.itemCost
+							.Where(n => n.tssArticleNumber.Trim() == itmwh.tssArticleNumber.Trim())
+							.GetFirst();
+						
+						if (!itmcostSAPFB.IsInitial() && !itmcostSAPFB.cost.cost.IsInitial())
+						{
+							itm.ItemCost.content = itmcostSAPFB.cost.cost * itm.Quantity.content;
+							itm.ItemCost.currencyCode = itmcostSAPFB.cost.currency.code;
+							itm.CostAmount.content = itmcostSAPFB.cost.cost;
+							itm.CostAmount.currencyCode = itmcostSAPFB.cost.currency.code;
+							itm.Costdesc = "Cost retrieved from SAP (item only exists in SAP, not SMA)";
+							itm.OriginOfDataID = "SAP";
+							itm.WarehouseID = "1020";
+							itm.ZProcesseddata = true;
+							
+							// Skip adding to SMA request - continue to next item
+							continue;
+						}
+					}
+				}
+			}
+
+			// ---- SMA Non-MTS (MTO/MTC): fetch cost via BI getCustomerPriceList and skip ERP cost call ----
+			if (OoDID.content == "SMA")
+			{
+				// Determine stock class for SMA from OriginOfData (PreferredWarehouse if available)
+				var stockClassSMA = "";
+				var supplierMainGroupCodeSMA = "";
+				var MatSMA = Prod.MaterialV1;
+				if (MatSMA.IsSet() && itmwh.tssArticleNumber != "CUSTOM_PROD")
+				{
+					//var OoD_SMA : OriginOfData = OriginOfData.Retrieve(MatSMA.InternalID);
+					var OoD_SMA : OriginOfData=OriginOfData.Retrieve(MatSMA.InternalID);
+					if (OoD_SMA.IsSet())
+					{
+						var nodeSMA = OoD_SMA.OriginOfData.Where(n => n.OriginOfDataID.content == "SMA").GetFirst();
+						if (nodeSMA.IsSet())
+						{
+							if (nodeSMA.Warehouse.Count() > 0)
+							{
+								var whPrefSMA = nodeSMA.Warehouse.Where(n => n.PreferredWarehouse).GetFirst();
+								if (whPrefSMA.IsSet())
+								{
+									stockClassSMA = whPrefSMA.StockClass;
+								}
+								else if (nodeSMA.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == DefaultWarehouseSMA).Count() > 0)
+								{
+									var whDefaultSMA = nodeSMA.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == DefaultWarehouseSMA).GetFirst();
+									if (whDefaultSMA.IsSet())
+									{
+										stockClassSMA = whDefaultSMA.StockClass;
+									}
+								}
+							}
+							// Supplier main group code (from Material Master / OriginOfData supplier node)
+							// Derive supplier main group code from SMA OriginOfData supplier (prefer PreferredSupplier)
+							if (nodeSMA.Supplier.Count() > 0)
+							{
+								var suppNodeSMA = nodeSMA.Supplier.GetFirst();
+								if (suppNodeSMA.IsSet())
+								{
+									if (!suppNodeSMA.GlobalSupplierCode.IsInitial())
+									{
+										supplierMainGroupCodeSMA = suppNodeSMA.GlobalSupplierCode.RemoveLeadingZeros();
+									}
+									else if (!suppNodeSMA.ExternalID.IsInitial())
+									{
+										supplierMainGroupCodeSMA = suppNodeSMA.ExternalID.content;
+									}
+								}
+							}
+						}
+					}
+				}
+
+				// *** CHANGE: SMA + Supplier L_LCE => classification-based handling only for L_LCE ***
+				if (supplierMainGroupCodeSMA == "L_LCE")
+				{
+					// If SMA itself is MTS, keep current SMA logic as is and let normal SMA weighted avg flow continue
+					if (stockClassSMA == "MTS")
+					{
+						// no special handling needed
+					}
+					// If SMA is MTO/MTC, then check SAP stock class
+					else if (stockClassSMA == "MTO" || stockClassSMA == "MTC")
+					{
+						var stockClassSAPForSMA = "";
+						var warehouseSAPForSMA = "1020";
+						var OoD_SMA_LCE : OriginOfData = OriginOfData.Retrieve(MatSMA.InternalID);
+						if (OoD_SMA_LCE.IsSet())
+						{
+							var nodeSAPForSMA = OoD_SMA_LCE.OriginOfData.Where(n => n.OriginOfDataID.content == "SAP").GetFirst();
+							if (nodeSAPForSMA.IsSet())
+							{
+								if (nodeSAPForSMA.Warehouse.Count() > 0)
+								{
+									var whPrefSAPForSMA = nodeSAPForSMA.Warehouse.Where(n => n.PreferredWarehouse).GetFirst();
+									if (whPrefSAPForSMA.IsSet())
+									{
+										stockClassSAPForSMA = whPrefSAPForSMA.StockClass;
+										warehouseSAPForSMA = whPrefSAPForSMA.WarehouseID.RemoveLeadingZeros();
+									}
+									else if (nodeSAPForSMA.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == DefaultWarehouseSAP).Count() > 0)
+									{
+										var whDefaultSAPForSMA = nodeSAPForSMA.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == DefaultWarehouseSAP).GetFirst();
+										if (whDefaultSAPForSMA.IsSet())
+										{
+											stockClassSAPForSMA = whDefaultSAPForSMA.StockClass;
+											warehouseSAPForSMA = whDefaultSAPForSMA.WarehouseID.RemoveLeadingZeros();
+										}
+									}
+								}
+							}
+						}
+						if (stockClassSAPForSMA == "MTS")
+						{
+							var ReqLCE : MaterialAPI.getListItemCosts.Request;
+							ReqLCE.parameters.request.originOfData = "SAP";
+							ReqLCE.parameters.request.requestorId = "X_WSO2_READ";
+							
+							var itmwhSMASAP : MaterialAPI.getListItemCosts.Request.parameters.request.itemWarehouseList.itemWarehouse;
+							itmwhSMASAP.Clear();
+							itmwhSMASAP.tssArticleNumber = itmwh.tssArticleNumber;
+							itmwhSMASAP.quantity = itm.Quantity.content.RoundToString(0).Trim();
+							itmwhSMASAP.warehouseCode = warehouseSAPForSMA;
+
+							ReqLCE.parameters.request.itemWarehouseList.itemWarehouse.Add(itmwhSMASAP);
+
+							var ResLCE = MaterialAPI.getListItemCosts(ReqLCE, "", "MaterialWarehouse");
+							if (ResLCE.CommunicationFault.MaximumLogItemSeverityCode != "3")
+							{
+								var itmcostLCE = ResLCE.parameters.response.itemCostList.itemCost
+									.Where(n => n.tssArticleNumber.Trim() == itmwhSMASAP.tssArticleNumber.Trim())
+									.GetFirst();
+
+								if (!itmcostLCE.IsInitial() && !itmcostLCE.cost.cost.IsInitial())
+								{
+									itm.ItemCost.content = itmcostLCE.cost.cost * itm.Quantity.content;
+									itm.ItemCost.currencyCode = itmcostLCE.cost.currency.code;
+									itm.CostAmount.content = itmcostLCE.cost.cost;
+									itm.CostAmount.currencyCode = itmcostLCE.cost.currency.code;
+									itm.Costdesc = "Cost retrived from SAP Moving average cost";
+									itm.OriginOfDataID = "SAP";
+									itm.WarehouseID = warehouseSAPForSMA;
+
+									itm.ZIndiaUnitCost_KUT.content = itmcostLCE.cost.cost;
+									itm.ZIndiaUnitCost_KUT.currencyCode = itmcostLCE.cost.currency.code;
+
+									itm.ZProcesseddata = true;
+								}
+								else
+								{
+									itm.ItemCost.Clear();
+									itm.CostAmount.Clear();
+									itm.ZIndiaUnitCost_KUT.Clear();
+									itm.Costdesc = "SMA L_LCE MTO/MTC: No cost found";
+									itm.ZProcesseddata = true;
+								}
+							}
+							else
+							{
+								itm.ItemCost.Clear();
+								itm.CostAmount.Clear();
+								itm.ZIndiaUnitCost_KUT.Clear();
+								itm.Costdesc = "SMA L_LCE MTO/MTC: No cost found";
+								itm.ZProcesseddata = true;
+							}
+
+							// skip remaining SMA BI logic and skip adding to main ERP request list
+							continue;
+						}
+						else
+						{
+							itm.ItemCost.Clear();
+							itm.CostAmount.Clear();
+							itm.ZIndiaUnitCost_KUT.Clear();
+							itm.Costdesc = "SMA L_LCE MTO/MTC: No cost found";
+							itm.ZProcesseddata = true;
+
+							// no BI / no ERP fallback for this special case
+							continue;
+						}
+					}
+				}
+
+				// For Non-MTS (MTO/MTC) only
+				if (stockClassSMA == "MTO" || stockClassSMA == "MTC")
+				{
+					// Resolve product long number (handle CUSTOM_PROD)
+					var prodLongSMA = Prod.ProductKey.ProductID.content;
+					if (prodLongSMA == "CUSTOM_PROD" && !itm.ItemID.IsInitial())
+					{
+						prodLongSMA = itm.ItemID.Trim();
+					}
+					var qtySMA = itm.Quantity.content.RoundToString(0).Trim();
+					// Build item JSON (keep key names aligned with retrivepricebiQuote)
+					// --- Align payload fields with working Pricing BI payload (quote logic) ---
+					var curSMA = ExpRevAmt.currencyCode;
+					if (curSMA.IsInitial() && Cust.IsSet() && Cust.CurrentCommon.IsSet() && !Cust.CurrentCommon.CURRENCY.IsInitial())
+					{
+						curSMA = Cust.CurrentCommon.CURRENCY;
+					}
+					if (curSMA.IsInitial())
+					{
+						curSMA = "USD"; // safe fallback
+					}
+
+					var supplierCountrySMA = "";
+					if (Cust.IsSet())
+					{
+						var addrTmp = Cust.CurrentDefaultAddressInformation;
+						if (addrTmp.IsSet() && addrTmp.Address.DefaultPostalAddressRepresentation.IsSet())
+						{
+							supplierCountrySMA = addrTmp.Address.DefaultPostalAddressRepresentation.CountryCode;
+						}
+					}
+					if (supplierCountrySMA.IsInitial())
+					{
+						supplierCountrySMA = "US"; // safe fallback
+					}
+
+					// If you have a real multiply factor, set it here; keep formatting like payload 2
+					var multiplyAmtSMA = "100.00000000000000";
+
+					// Optional dynamic fields (leave empty if not available)
+					var itemTypeDescSMA = "";
+					var itemCategoryCodeSMA = "";
+
+					// Build item JSON (keep key names aligned with retrivepricebiQuote / working BI payload)
+					itm.WarehouseID = itmwh.warehouseCode;
+					smaItemProcessing = smaItemProcessing + "{" +
+						"\"warehouseCode\":\"" + itmwh.warehouseCode + "\"," +
+						"\"buNumber\":\"" + itmwh.warehouseCode + "\"," +
+						"\"lineId\":\"" + itm.ID.RemoveLeadingZeros() + "\"," +
+						"\"itemLongNumber\":\"" + prodLongSMA + "\"," +
+						"\"salesQuantity\":\"" + qtySMA + "\"," +
+						"\"unitCode\":\"" + itm.Quantity.unitCode + "\"," +
+						"\"itemTypeDesc\":\"" + itemTypeDescSMA + "\"," +
+						"\"itemShortNumber\":\"\"," +
+						"\"c4cUnitPriceAmt\":\"\"," +
+						"\"priceCurrencyCode\":\"" + curSMA + "\"," +
+						"\"c4cUnitCostAmt\":\"0.000000\"," +
+						"\"costCurrencyCode\":\"" + curSMA + "\"," +
+						"\"c4cGPAmt\":\"0.00\"," +
+						"\"c4cPickCount\":1," +
+						"\"useCostPlusFlag\":\"1\"," +
+						"\"c4cMultiplyAmnt\":\"" + multiplyAmtSMA + "\"," +
+						"\"custItemNbr\":\"" + itm.ItemID + "\"," +
+						"\"itemCategoryCode\":\"" + itemCategoryCodeSMA + "\"," +
+						"\"stockClassGroupCode\":\"MTO\"," +
+						"\"supplierCurrencyCode\":\"\"," +
+						"\"supplierCountryCode\":\"" + supplierCountrySMA + "\"," +
+						"\"supplierMainGroupCode\":\"" + supplierMainGroupCodeSMA + "\"" +
+					"},";
+
+					smaHasItems = true;
+					// Skip adding this item to ERP cost request list
+					continue;
+				}
+			}
+			itmwh.quantity = itm.Quantity.content.RoundToString(0).Trim();
+			Req.parameters.request.itemWarehouseList.itemWarehouse.Add(itmwh);
+		}
+
+		// Execute BI getCustomerPriceList for SMA Non-MTS items collected above
+		if (smaHasItems == true && smaItemProcessing.Length() > 0)
+		{
+			var CustomerIDJson = "";
+			var TerrJson = "";
+			var originOfDataJson = "";
+			var countrycdeJson = "";
+			var custcurrencyJson = "";
+			var originOD = "";
+
+			// CustomerID from DOIM remote object id (fallback to InternalID)
+			if (Cust.IsSet())
+			{
+				var doimSMA = Cust.DefaultObjectIdentifierMapping;
+				if (doimSMA.IsSet())
+				{
+					CustomerIDJson = "\"customerId\":\"" + doimSMA.RemoteObjectID.content + "\",";
+					originOD = doimSMA.CommunicationSystemParticipatingBusinessSystem.ID.content;
+					if (!originOD.IsInitial())
+					{
+						originOfDataJson = "\"originOfData\":\"" + originOD + "\",";
+					}
+				}
+				else
+				{
+					CustomerIDJson = "\"customerId\":\"" + Cust.InternalID.RemoveLeadingZeros() + "\",";
+				}
+
+				// Sales Territory + customer currency
+				if (Cust.CurrentCommon.IsSet())
+				{
+					var cc = Cust.CurrentCommon;
+					if (!cc.SALESTERRITORYDETCODE.IsInitial())
+					{
+						TerrJson = "\"salesTerritory\":\"" + cc.SALESTERRITORYDETCODE + "\",";
+					}
+					if (!cc.CURRENCY.IsInitial())
+					{
+						custcurrencyJson = "\"custcurrency\":\"" + cc.CURRENCY + "\",";
+					}
+				}
+
+				// Fallback originOD from SalesUnitParty routing (same as in getcostopportunity OOD resolution)
+				if (originOD.IsInitial())
+				{
+					var UnitPtyOOD2 = this.SalesUnitParty;
+					if (UnitPtyOOD2.IsSet() && UnitPtyOOD2.BusinessPartner.IsSet() && !UnitPtyOOD2.BusinessPartner.CurrentCommon.OOD_Routing.IsInitial())
+					{
+						originOD = UnitPtyOOD2.BusinessPartner.CurrentCommon.OOD_Routing;
+						if (originOD == "SME") { originOD = "SAP"; }
+					}
+					if (!originOD.IsInitial())
+					{
+						originOfDataJson = "\"originOfData\":\"" + originOD + "\",";
+					}
+				}
+
+				// Country code (mandatory)
+				var addrSMA = Cust.CurrentDefaultAddressInformation;
+				if (addrSMA.IsSet() && addrSMA.Address.DefaultPostalAddressRepresentation.IsSet())
+				{
+					countrycdeJson = "\"countryCode\":\"" + addrSMA.Address.DefaultPostalAddressRepresentation.CountryCode + "\",";
+				}
+
+				// Currency fallback from opportunity expected revenue amount if missing
+				if (custcurrencyJson.IsInitial())
+				{
+					var curfb = ExpRevAmt.currencyCode;
+					if (!curfb.IsInitial())
+					{
+						custcurrencyJson = "\"custcurrency\":\"" + curfb + "\",";
+					}
+				}
+			}
+
+			// Build payload
+			var itemDataSMA = smaItemProcessing.Substring(0, smaItemProcessing.Length() - 1);
+			itemDataSMA = "\"item\":[" + itemDataSMA + "]";
+
+			// Ensure originOfData is populated for SMA (align with working BI payload)
+			if (originOfDataJson.IsInitial() && !OoDID.content.IsInitial())
+			{
+				originOfDataJson = "\"originOfData\":\"" + OoDID.content + "\",";
+			}
+
+			// Build customer JSON without trailing comma to avoid HTTP 400 (invalid JSON)
+			var custFieldsSMA = CustomerIDJson + TerrJson + originOfDataJson + countrycdeJson + custcurrencyJson;
+			if (custFieldsSMA.Length() > 0 && custFieldsSMA.Substring(custFieldsSMA.Length() - 1, 1) == ",")
+			{
+				custFieldsSMA = custFieldsSMA.Substring(0, custFieldsSMA.Length() - 1);
+			}
+
+			var custDataSMA = "\"customer\": {" + custFieldsSMA + "},";
+			var BodySMA = "{" + "\"requestorId\":\"X_WSO2_READ\"," + custDataSMA + itemDataSMA + "}";
+
+			// Endpoint selection (same as retrivepricebiQuote)
+			var httpSMA;
+			var urlSMA = Context.GetSystemURL();
+			if (urlSMA.Contains("my332854"))
+			{
+				httpSMA = "http/PROD/priceRest/V1/getCustomerPriceList";
+			}
+			else if (urlSMA.Contains("my324496") || urlSMA.Contains("my331182") || urlSMA.Contains("my352500"))
+			{
+				httpSMA = "http/QUA/priceRest/V1/getCustomerPriceList";
+			}
+
+			var ScenarioNameSMA = "ZBI_Price_EWI_CS";
+			var ServiceNameSMA = "ZBI_Price_EWI";
+			var HttpMethodSMA = "POST";
+			var HttpResourceSMA = httpSMA;
+			var ContentTypeSMA = "";
+			var HeaderParameterSMA : collectionof NameAndValue;
+			var URLParameterSMA : collectionof NameAndValue;
+
+			var ws_resultSMA = WebServiceUtilities.ExecuteRESTService(
+				ScenarioNameSMA, ServiceNameSMA, HttpMethodSMA, HttpResourceSMA, URLParameterSMA, HeaderParameterSMA, ContentTypeSMA, BodySMA);
+
+			if (ws_resultSMA.Code.Contains("200") && ws_resultSMA.Content.Contains("SUCCESS"))
+			{
+				var ResultSMA : JsonArrayLength;
+				var keysSMA : collectionof LANGUAGEINDEPENDENT_Text;
+				var keySMA;
+				keySMA = "calculatedPriceList";
+				keysSMA.Add(keySMA);
+				ResultSMA = Json.GetArrayLength(keysSMA, ws_resultSMA.Content);
+				keysSMA.Clear();
+				keySMA.Clear();
+
+				var totalSMA = ResultSMA.Arraylength.GetFirst().Length;
+				var arr_lenSMA = 1;
+
+				while (arr_lenSMA <= totalSMA)
+				{
+					keySMA = "calculatedPriceList[" + arr_lenSMA.ToString() + "].lineId"; keysSMA.Add(keySMA);
+					keySMA = "calculatedPriceList[" + arr_lenSMA.ToString() + "].costPlusUnitAmt"; keysSMA.Add(keySMA);
+					keySMA = "calculatedPriceList[" + arr_lenSMA.ToString() + "].explainCostDesc"; keysSMA.Add(keySMA);
+					keySMA = "calculatedPriceList[" + arr_lenSMA.ToString() + "].costCurrencyCode"; keysSMA.Add(keySMA);
+
+					var parsedSMA : JsonResult=Json.ParseKeyValues(keysSMA, ws_resultSMA.Content);
+					keysSMA.Clear();
+
+					var c4cItemLineIdSMA;
+					var tempcostplusSMA = "0.0";
+					var costdescSMA = "";
+					var costcurrSMA = "";
+
+					var prefixSMA = "calculatedPriceList[" + arr_lenSMA.ToString() + "].";
+
+					foreach (var kvSMA in parsedSMA.KeyValue)
+					{
+						var k2 = kvSMA.Key;
+						var v2 = kvSMA.Value;
+
+						if (k2 == prefixSMA + "lineId") { c4cItemLineIdSMA = v2; }
+						else if (k2 == prefixSMA + "costPlusUnitAmt")
+						{
+							if (v2 != "null") { tempcostplusSMA = Numeric.ParseFromString(v2).RoundToString(5); }
+							else { tempcostplusSMA = "0.0"; }
+						}
+						else if (k2 == prefixSMA + "explainCostDesc")
+						{
+							if (v2 != "null") { costdescSMA = v2; }
+						}
+						else if (k2 == prefixSMA + "costCurrencyCode")
+						{
+							if (v2 != "null") { costcurrSMA = v2; }
+						}
+					}
+
+					// Update matching opportunity item
+					var itemSMA = this.Item.Where(n => n.ID.RemoveLeadingZeros() == c4cItemLineIdSMA).GetFirst();
+					if (itemSMA.IsSet())
+					{
+						var unitCostSMA = Numeric.ParseFromString(tempcostplusSMA);
+						if (unitCostSMA != 0)
+						{
+							itemSMA.CostAmount.content = unitCostSMA;
+							if (!costcurrSMA.IsInitial())
+							{
+								itemSMA.CostAmount.currencyCode = costcurrSMA;
+								itemSMA.ItemCost.currencyCode = costcurrSMA;
+							}
+							else if (!ExpRevAmt.currencyCode.IsInitial())
+							{
+								itemSMA.CostAmount.currencyCode = ExpRevAmt.currencyCode;
+								itemSMA.ItemCost.currencyCode = ExpRevAmt.currencyCode;
+							}
+							itemSMA.ItemCost.content = unitCostSMA * itemSMA.Quantity.content;
+							//itemSMA.Costdesc = costdescSMA;
+							itemSMA.Costdesc = "Cost retrived from supplier catalog costs in BI";
+							itemSMA.OriginOfDataID = OoDID.content;
+							if (itemSMA.WarehouseID.IsInitial())
+							{
+								itemSMA.WarehouseID = "LG01";
+							}
+							itemSMA.ZProcesseddata = true;
+						}
+					}
+
+					arr_lenSMA = arr_lenSMA + 1;
+				}
+			}
+		}
+
+		if (Req.parameters.request.itemWarehouseList.itemWarehouse.Count() > 0)
+		{
+			Res = MaterialAPI.getListItemCosts(Req, "", "MaterialWarehouse"); //Fetching Data from ERP for Helsingor Products Warehouse from SAP helsingor supplier product 1110 and rest 1030 
+		} //Fetching Data from ERP for Helsingor Products Warehouse from SAP helsingor supplier product 1110 and rest 1030 
+	}
+}
+
+//=====================================================
+//  GENERIC POST-PROCESSING FOR NON-SAP OODs
+//  (kept identical   still runs for IN and other OODs)
+//=====================================================
+if (OoDID.content != "SAP")
+{
+	if (Res.CommunicationFault.MaximumLogItemSeverityCode != "3")
+	{
+		// If that fails, we have some communication error so stop
+		foreach (var itm in this.Item)
+		{
+			// Updating Cost for Each Item one by one
+			var Prod = itm.ItemProduct;
+			var Mat = Prod.MaterialV1;
+			if (Mat.IsSet())
+			{
+				var Supplier;
+				var OoD : OriginOfData=OriginOfData.Retrieve(Mat.InternalID);
+				var OoDnode = OoD.OriginOfData.Where(n => n.OriginOfDataID.content == OoDID.content).GetFirst();
+				if (OoDnode.Supplier.Count() > 0)
+				{
+					Supplier = OoDnode.Supplier.GetFirst().ExternalID.content;
+				}
+				if (Prod.IsSet())
+				{
+					if (itm.CostAmount.content.IsInitial())
+					{
+						// SAFETY: SMA Non-MTS is BI-only. If BI did not return a cost, do NOT try ERP (item may not be in Res)
+						if (OoDID.content == "SMA")
+						{
+							var stockClassSMA;
+							if (OoDnode.IsSet() && OoDnode.Warehouse.Count() > 0)
+							{
+								var whSMA = OoDnode.Warehouse.Where(n => n.PreferredWarehouse).GetFirst();
+								if (!whSMA.IsSet() && OoDnode.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == DefaultWarehouseSMA).Count() > 0)
+								{
+									whSMA = OoDnode.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == DefaultWarehouseSMA).GetFirst();
+								}
+								if (whSMA.IsSet())
+								{
+									stockClassSMA = whSMA.StockClass;
+								}
+							}
+							if (stockClassSMA != "MTS")
+							{
+								itm.Costdesc = "SMA Non-MTS: No cost found";
+								itm.ZProcesseddata = true;
+								continue;
+							}
+						}
+
+						var itmcost = Res.parameters.response.itemCostList.itemCost
+							.Where(n => n.tssArticleNumber.Trim() == Prod.ProductKey.ProductID.content.Trim())
+							.GetFirst();
+
+
+						if (!itmcost.IsInitial() && !itmcost.cost.cost.IsInitial())
+
+						{
+
+							itm.ItemCost.content = itmcost.cost.cost * itm.Quantity.content;
+
+							itm.ItemCost.currencyCode = itmcost.cost.currency.code;
+
+							itm.CostAmount.content = itmcost.cost.cost;
+
+							itm.CostAmount.currencyCode = itmcost.cost.currency.code;
+							if (OoDID.content == "SMA")
+							{
+								itm.Costdesc = "Cost retrived from E1 Weighted average cost";
+							}
+							itm.OriginOfDataID = OoDID.content;
+							var reqMatch1 = Req.parameters.request.itemWarehouseList.itemWarehouse
+								.Where(n => n.tssArticleNumber.Trim() == Prod.ProductKey.ProductID.content.Trim())
+								.GetFirst();
+							if (!reqMatch1.IsInitial())
+							{
+								itm.WarehouseID = reqMatch1.warehouseCode;
+							}
+
+							itm.ZIndiaUnitCost_KUT.content = itmcost.cost.cost; //Field visible to display unit cost only for India
+
+							itm.ZIndiaUnitCost_KUT.currencyCode = itmcost.cost.currency.code; //Field visible to display unit cost only for India
+
+						}
+
+
+						if (itmcost.IsInitial() || itmcost.cost.cost.IsInitial())
+
+						{
+							// We have to check for someother warehouses
+							var itemProdReqs = Req.parameters.request.itemWarehouseList.itemWarehouse
+								.Where(n => n.tssArticleNumber.Trim() == Prod.ProductKey.ProductID.content.Trim());
+							if (itemProdReqs.Count() > 0)
+							{
+								var allwhnode = OoDnode.Warehouse;
+								foreach (var itemProdReq in itemProdReqs)
+								{
+									if (itemProdReq.warehouseCode == "1020")
+									{
+										//Send Local WH or to Helsingor
+										if (OoDnode.IsSet())
+										{
+											//Check for Helsingor Parts
+											if (Supplier == "P_HLG")
+											{
+												itemProdReq.warehouseCode = "1110";
+												itm.WarehouseID = "1110";
+											}
+											else if (allwhnode.Count() == 1)
+											{
+												itemProdReq.warehouseCode = EffectiveDefaultWarehouse;
+											}
+											else if (allwhnode.Count() > 1)
+											{
+												var allWhnot1030 = allwhnode.Where(n => n.WarehouseID.RemoveLeadingZeros() != "1020");
+												if (allWhnot1030.Count() == 1)
+												{
+													itemProdReq.warehouseCode = EffectiveDefaultWarehouse;
+												}
+												else if (allWhnot1030.Count() > 1)
+												{
+													itemProdReq.warehouseCode = EffectiveDefaultWarehouse; // Use effective OOD default warehouse
+												}
+											}
+										}
+									}
+									else
+									{
+										itemProdReq.warehouseCode = "1020";
+										itm.WarehouseID = "1020";
+									}
+								}
+							}
+							//itm.ZProcesseddata = true;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	Res.Clear();
+	Res = MaterialAPI.getListItemCosts(Req, "", "MaterialWarehouse"); // Second attempt with adjusted warehouses
+
+	if (Res.CommunicationFault.MaximumLogItemSeverityCode != "3")
+	{
+		foreach (var itm in this.Item)
+		{
+			var Prod = itm.ItemProduct;
+			var Mat = Prod.MaterialV1;
+			if (itm.CostAmount.content.IsInitial())
+			{
+				// SAFETY: SMA Non-MTS is BI-only. If BI did not return a cost, do NOT try ERP (item may not be in Res)
+				if (OoDID.content == "SMA" && Mat.IsSet())
+				{
+					var stockClassSMA2;
+					var OoD2 : OriginOfData=OriginOfData.Retrieve(Mat.InternalID);
+					var OoDnode2 = OoD2.OriginOfData.Where(n => n.OriginOfDataID.content == OoDID.content).GetFirst();
+					if (OoDnode2.IsSet() && OoDnode2.Warehouse.Count() > 0)
+					{
+						var whSMA2 = OoDnode2.Warehouse.Where(n => n.PreferredWarehouse).GetFirst();
+						if (!whSMA2.IsSet() && OoDnode2.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == DefaultWarehouseSMA).Count() > 0)
+						{
+							whSMA2 = OoDnode2.Warehouse.Where(n => n.WarehouseID.RemoveLeadingZeros() == DefaultWarehouseSMA).GetFirst();
+						}
+						if (whSMA2.IsSet())
+						{
+							stockClassSMA2 = whSMA2.StockClass;
+						}
+					}
+					if (stockClassSMA2 != "MTS")
+					{
+						itm.Costdesc = "SMA Non-MTS: No cost found";
+						itm.ZProcesseddata = true;
+						continue;
+					}
+				}
+
+				var itmcost2 = Res.parameters.response.itemCostList.itemCost
+					.Where(n => n.tssArticleNumber.Trim() == Prod.ProductKey.ProductID.content.Trim())
+					.GetFirst();
+
+				if (!itmcost2.IsInitial() && !itmcost2.cost.cost.IsInitial())
+				{
+					itm.ItemCost.content = itmcost2.cost.cost * itm.Quantity.content;
+					itm.ItemCost.currencyCode = itmcost2.cost.currency.code;
+					itm.CostAmount.content = itmcost2.cost.cost;
+					itm.CostAmount.currencyCode = itmcost2.cost.currency.code;
+					itm.OriginOfDataID = OoDID.content;
+					var reqMatch2 = Req.parameters.request.itemWarehouseList.itemWarehouse
+						.Where(n => n.tssArticleNumber.Trim() == Prod.ProductKey.ProductID.content.Trim())
+						.GetFirst();
+					if (!reqMatch2.IsInitial())
+					{
+						itm.WarehouseID = reqMatch2.warehouseCode;
+					}
+					itm.ZIndiaUnitCost_KUT.content = itmcost2.cost.cost; //Field visible to display unit cost only for India
+					itm.ZIndiaUnitCost_KUT.currencyCode = itmcost2.cost.currency.code; //Field visible to display unit cost only for India
+					itm.ZProcesseddata = true;
+				}
+
+				itm.ZProcesseddata = true;
+			}
+		}
+	}
+}
+
+
+//=====================================================
+//  BI FALLBACK / RFQ FLAGGING
+//=====================================================
+var flagPriceBIRequired;
+
+if (this.Item.Where(n => n.CostAmount.content.IsInitial()).Count() > 0)
+{
+	if (this.OOD_Routing == "SAP" || this.OOD_Routing == "IN" || this.OOD_Routing == "SME")
+	{
+		flagPriceBIRequired = true;
+	}
+	if (flagPriceBIRequired == true)
+	{
+		//this.retrivePriceBI(); // Call this outside of Loop only if Above service did not fetch us back anything!
+	}
+	foreach (var itm in this.Item.Where(n => n.CostAmount.content.IsInitial()))
+	{
+		if (itm.CostAmount.content.IsInitial())
+		{
+			raise Msg.Create("W", "Cost not avalaible for line item " + itm.ID.RemoveLeadingZeros());
+			itm.RFQ = true;
+		}
+		else
+		{
+			//if cost was available and items were less then 10 check get cost point
+			if (this.Item.Count() < 10)
+			{
+				itm.getCostPoints();
+				if (itm.Costpoints.Count() > 0)
+				{
+					raise Msg.Create("S", "Cost Break derived for line item Please check before creating RfQ " + itm.ID.RemoveLeadingZeros());
+				}
+			}
+			else
+			{
+				raise Msg.Create("W", "Opportunity contains 10 or more than 10 products kindly use Get Cost points to get All Cost breaks" + itm.ID.RemoveLeadingZeros());
+			}
+		}
+	}
+}

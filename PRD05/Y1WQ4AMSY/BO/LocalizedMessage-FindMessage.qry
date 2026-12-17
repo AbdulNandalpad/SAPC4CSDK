@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QueryDefinition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://sap.com/xi/BASIS/Global">
+  <ProxyName xmlns="">Y1WQ4AMSY_GNF89CVQBYDHBV</ProxyName>
+  <QueryDefintionXrepPath xmlns="">/Y1WQ4AMSY_MAIN/SRC/BO/LocalizedMessage-FindMessage.sadl</QueryDefintionXrepPath>
+  <Description xmlns="">Query to find the localized messages</Description>
+  <AnalyticalQueryIndicator xmlns="">false</AnalyticalQueryIndicator>
+  <LanguageCode xmlns="">EN</LanguageCode>
+  <ParentNodeProxyName xmlns="">ROOT4F903855210031B0</ParentNodeProxyName>
+  <BOProxyName xmlns="">Y1WQ4AMSY_LOGED254536FEC84AD52</BOProxyName>
+  <QueryAnnotationElements xmlns="">
+    <QueryInputParameters>
+      <ProxyName>MSGNBRROOT8723E6A2D91632FC</ProxyName>
+      <Name>MsgNbr</Name>
+      <Type>APC_V_INTEGER_VALUE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_EAA7F097993701C5</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_LOGED254536FEC84AD52</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MSGNBRA02D7C3944C53B99</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>APPAREROOT5386A85CA7EAF17B</ProxyName>
+      <Name>AppArea</Name>
+      <Type>APC_V_LANGUAGEIND_MEDIUM_NAME</Type>
+      <uiTextProxyName>Y1WQ4AMSY_F8C49A161FEC96D6</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_LOGED254536FEC84AD52</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">APPAREA16B35443469E736B</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>LANGCOROOT4594EF97A0681D3A</ProxyName>
+      <Name>LangCode</Name>
+      <Type>CDT_LANGUAGE_CODE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_DA54FB75168F4384</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_LOGED254536FEC84AD52</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">LANGCODE4EB8A47093529F23</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>MSGSEVROOT0944720CE5005737</ProxyName>
+      <Name>MsgSeverity</Name>
+      <Type>Y1WQ4AMSY_E82B5FA30B53EE6F</Type>
+      <uiTextProxyName>Y1WQ4AMSY_C260FBD3DBB92D21</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_LOGED254536FEC84AD52</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MSGSEVERITY9E0358E34B43411E</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>MSGTEXROOT261554302975362D</ProxyName>
+      <Name>MsgText</Name>
+      <Type>APC_V_LANGUAGEIND_LONG_DESC</Type>
+      <uiTextProxyName>Y1WQ4AMSY_FC37B5C0924F12DA</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_LOGED254536FEC84AD52</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MSGTEXT21CE0794682BEAAF</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>SEARCH_TEXT</ProxyName>
+      <Name>SearchText</Name>
+      <Type>APC_V_SEARCH_TEXT</Type>
+    </QueryInputParameters>
+    <QueryQRTNElements>
+      <ProxyName>IDROOT5B57ADF3C76011D1</ProxyName>
+      <Name>ID</Name>
+      <Type>PDI_ABSL_IDENTIFIER</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_LOGED254536FEC84AD52</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">ID5B6AA03D69E6EFEB</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>MSGNBRROOT8723E6A2D91632FC</ProxyName>
+      <Name>MsgNbr</Name>
+      <Type>APC_V_INTEGER_VALUE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_EAA7F097993701C5</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_LOGED254536FEC84AD52</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MSGNBRA02D7C3944C53B99</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>APPAREROOT5386A85CA7EAF17B</ProxyName>
+      <Name>AppArea</Name>
+      <Type>APC_V_LANGUAGEIND_MEDIUM_NAME</Type>
+      <uiTextProxyName>Y1WQ4AMSY_F8C49A161FEC96D6</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_LOGED254536FEC84AD52</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">APPAREA16B35443469E736B</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>LANGCOROOT4594EF97A0681D3A</ProxyName>
+      <Name>LangCode</Name>
+      <Type>CDT_LANGUAGE_CODE</Type>
+      <uiTextProxyName>Y1WQ4AMSY_DA54FB75168F4384</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_LOGED254536FEC84AD52</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">LANGCODE4EB8A47093529F23</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>MSGSEVROOT0944720CE5005737</ProxyName>
+      <Name>MsgSeverity</Name>
+      <Type>Y1WQ4AMSY_E82B5FA30B53EE6F</Type>
+      <uiTextProxyName>Y1WQ4AMSY_C260FBD3DBB92D21</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_LOGED254536FEC84AD52</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MSGSEVERITY9E0358E34B43411E</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>MSGTEXROOT261554302975362D</ProxyName>
+      <Name>MsgText</Name>
+      <Type>APC_V_LANGUAGEIND_LONG_DESC</Type>
+      <uiTextProxyName>Y1WQ4AMSY_FC37B5C0924F12DA</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_LOGED254536FEC84AD52</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT4F903855210031B0</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">MSGTEXT21CE0794682BEAAF</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <ParentNodeProxyName>ROOT4F903855210031B0</ParentNodeProxyName>
+    <UseForFeedsIndicator>false</UseForFeedsIndicator>
+    <UseForEnterpriseSearchIndicator>false</UseForEnterpriseSearchIndicator>
+  </QueryAnnotationElements>
+</QueryDefinition>

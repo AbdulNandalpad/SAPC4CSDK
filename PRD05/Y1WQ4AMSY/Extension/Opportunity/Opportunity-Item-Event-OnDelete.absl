@@ -1,0 +1,40 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Item
+		Event: OnDelete 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when the instance of the business object gets deleted and SAVE is triggered.
+		- The fields on the current node are always read-only.
+		- The fields from other nodes follow regular read/write behavior.
+*/
+
+import ABSL;
+var Root	= this.ToRoot;
+// Validate the deletion
+if(Root.ProcessingTypeCode != "ZRFQ"){
+	if(!this.RFQ_ID.IsInitial() || !this.RFQ_ID_SP.IsInitial()){
+	// Can not allow delete the product if RFQ is created
+		Root.DeleteProductNotSuppoeted = true;
+		raise Msg_itm.Create("E", "Product line can not be deleted, Subsequent transactions are attached.");
+
+	}
+	var InvolvedPartySuppforItem = Root.Party.Where(n=>n.ItemID1onParty == this.ID.RemoveLeadingZeros()).GetFirst();
+	if(InvolvedPartySuppforItem.IsSet()){
+		// Before we Delete this from involved parties we need to check if we can avoid deletion if Other Items has same Supplier 
+		//if yes than just update item id on involved parties 
+		//var SameInvolvedPartySuppforItem= Root.Item.Where(n=>n.Fcast_Supplier.content.RemoveLeadingZeros() == InvolvedPartySuppforItem.PartyKey.PartyID.content.RemoveLeadingZeros() && InvolvedPartySuppforItem.RoleCode == "ZSUPP").GetFirst();
+		var SameInvolvedPartySuppforItem= Root.Item.Where(n=>n.Fcast_Supplier.content.RemoveLeadingZeros() == InvolvedPartySuppforItem.PartyKey.PartyID.content.RemoveLeadingZeros() && InvolvedPartySuppforItem.RoleCode == "29").GetFirst();
+		if(SameInvolvedPartySuppforItem.IsSet()){
+			InvolvedPartySuppforItem.ItemID1onParty = SameInvolvedPartySuppforItem.ID.RemoveLeadingZeros();
+		}else{
+			InvolvedPartySuppforItem.ItemID1onParty = "TBD";
+			InvolvedPartySuppforItem.Delete();
+		}
+	}
+
+}

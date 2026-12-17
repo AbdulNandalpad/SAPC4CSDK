@@ -1,0 +1,52 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Item
+		Action: createDrawingRequest 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+//Reusing this Action to Create the (New Version) ESRItems if it doesn't exist 
+
+import ABSL;
+import AP.CRM.Global;
+/*
+foreach(var ESRItm in this.ESRItems)
+{
+if(!ESRItm.ESR_version.IsInitial())
+{
+	var version = ESRItm.ESR_version;
+	var itm = this.ToRoot.Item.ESRItems.Where(n=>n.ESR_ID.content == version.content);
+	if(itm.Count() == 0)
+	{
+
+		var itmm : elementsof this.ESRItems;
+		var ESR = BusinessObject::ESR.Retrieve(version);
+
+		itmm.ESR_ID       = version;
+		itmm.ESR_Name     = ESR.Name;
+		itmm.Service_TYPE = ESR.ServiceType;
+		itmm.ESRStatus    = ESR.Status1;
+
+		this.ESRItems.Create(itmm);
+		
+			}
+}
+
+
+	
+}*/
+/*
+if(!this.ESR_version.IsInitial())
+{	
+	var version = this.ESR_version;
+	var esritm = this.ToRoot.Item.ESRItems.Where(n=>n.ESR_ID.content == version.content);
+	if(!esritm.GetFirst().IsSet())
+	{
+		
+		var esritem : elementsof Opportunity.Item.ESRItems;*/

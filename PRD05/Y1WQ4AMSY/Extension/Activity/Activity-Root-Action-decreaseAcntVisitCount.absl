@@ -1,0 +1,26 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Activity
+		Node: Root
+		Action: decreaseAcntVisitCount 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+var acnt = this.MainActivityParty;
+
+if (acnt.IsSet())
+{
+	var bp = acnt.BusinessPartner;
+	if (bp.IsSet() && bp.CurrentCommon.VisitsinLast12Months > 0)
+	{	 
+		bp.CurrentCommon.VisitsinLast12Months = bp.CurrentCommon.VisitsinLast12Months - 1;
+	}
+}
+

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20240814" time="140523" uuid="A1CE82CC439C4993A454705597039231" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="\/DOC\/OM_DOCUMENT_OUT_REQ/ass:ROOT" type="BusinessObjectNode" d2p1:mdrsBinding="DocumentOutputRequest.Root" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="DOC_OM_DOCUMENT_OUT_REQ" dataSource="DS" d3p1:mdrsName="DocumentOutputRequest.Root" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="UUIDCOIDROOT7B468967C758B384" binding="UUID-CONTENT" d3p1:mdrsName="UUID/content" />
+      <sadl:attribute name="REFEREIDROOT1E800F13D54A953D" binding="REF_OBJECT_NODE_ID-CONTENT" d3p1:mdrsName="ReferenceObjectNodeID/content" />
+      <sadl:attribute name="REFEREDEROOTDE5D5C4CBB61C8EE" binding="REF_OBJECT_TYPE_CODE-CONTENT" d3p1:mdrsName="ReferenceObjectTypeCode/content" />
+      <sadl:attribute name="REFEREDEROOT7789DA038A0BB488" binding="REF_OBJECT_NODE_TYPE_CODE-CONTENT" d3p1:mdrsName="ReferenceObjectNodeTypeCode/content" />
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

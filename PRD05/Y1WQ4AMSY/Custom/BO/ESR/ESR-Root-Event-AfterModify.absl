@@ -1,0 +1,923 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: Root
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import AP.CRM.Global;
+import AP.FO.Party.Global;
+import AP.IS.DateAndTime.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.FO.MOM.Global;
+import AP.FO.Product.Global;
+import AP.FO.ProductDataMaintenance.Global;
+
+var AccountParty = this.ProspectParty;
+var OwnerParty = this.MainEmployeeResponsibleParty;
+var RequestorParty = this.RequestorParty;
+var RDTeamParty = this.RDTeamParty;
+var NewParty : elementsof ESR.Party;
+var BusPar : BusinessPartner;
+var Sale : elementsof this.SalesAndServiceBusinessArea;
+var PtyRole = "ZESRR";
+var dateTime;
+var AddDayDuration;
+var OrgID;
+var SalesOrg;
+var Due;
+var StartDate;
+var EndDate;
+
+var Query = OrganisationalUnit.QueryByIDAndName;
+var Params = Query.CreateSelectionParams();
+
+// Start Date
+if (!this.ExpectedProcessingDatePeriod.IsSet())
+{ 
+	this.ExpectedProcessingDatePeriod.Create(); 
+	if (!this.Operatingconditions.GetFirst().IsSet())
+	{
+		var OpCond : elementsof this.Operatingconditions;
+		//Default with Pressure
+		OpCond.ApplParam.content = "01";
+		this.Operatingconditions.Create(OpCond);
+	}
+}
+if (this.ExpectedProcessingDatePeriod.IsSet() && this.ExpectedProcessingDatePeriod.StartDate.IsInitial())
+{ 
+	this.ExpectedProcessingDatePeriod.StartDate = Context.GetCurrentSystemDate(); 
+}
+
+//System & User Status
+if (this.Status1.content.IsInitial()) 
+{ 
+	this.Status1.content = "01"; this.UStatus.content = "01"; 
+}
+
+//Set the visibility of Seal type
+/*		if(!this.ServiceType.content.IsInitial())
+		{
+			if(this.ServiceType.content.Matches("001"))
+			{
+				this.SealFlag = true;
+			}
+		}*/
+
+//Due Date Based On The Seal Type - Drawing Creation Form
+if (!this.ServiceType.content.IsInitial())
+{
+	if (this.ServiceType.content.Matches("002"))
+	{
+		//Default the priority as Standard and Requested Due Date as 10 Days for FEA Service Type
+		this.SealType.content = "001";
+		AddDayDuration = Library::Duration.ParseFromString("P10D");
+	}
+
+	else
+	{
+		if (this.SealType.IsInitial())
+		{
+			this.SealType.content = "001";
+		}
+
+		if (!this.FuncNote.IsInitial())
+		{
+			raise Msg.Create("W", "Please add a sketch in attachments. Surface Specifications according to TBS00051 / 52 / 63");
+		}
+
+		if (!this.SealType.content.IsInitial())
+		{
+			if (this.SealType.content == "001")
+			{
+				AddDayDuration = Library::Duration.ParseFromString("P5D");
+			}
+			else if (this.SealType.content == "002")
+			{
+				AddDayDuration = Library::Duration.ParseFromString("P1D");
+			}
+		}
+	}
+}
+if (!AddDayDuration.IsInitial())
+{
+	if (this.ExpectedProcessingDatePeriod.IsSet())
+	{
+		StartDate = this.ExpectedProcessingDatePeriod.StartDate;
+		EndDate = StartDate.AddDuration(AddDayDuration);
+					
+		if ((this.OldSeal.content.IsInitial()) || (this.SAP_SystemAdministrativeData.CreationDateTime == this.SAP_SystemAdministrativeData.LastChangeDateTime))
+		{
+			Due = LogonUser.DueDate(StartDate, EndDate);
+			this.ExpectedProcessingDatePeriod.DueDate = Due;
+		}
+		else
+		{ 
+			if (!this.OldSeal.content.IsInitial())
+			{
+				if (!this.SealType.content.Matches(this.OldSeal.content))
+				{
+					Due = LogonUser.DueDate(StartDate, EndDate);
+					this.ExpectedProcessingDatePeriod.DueDate = Due;
+				}
+			}
+		}
+		if (this.ServiceType.content.Matches("002") && this.ExpectedProcessingDatePeriod.PromDueDate.IsInitial())
+		{
+			this.ExpectedProcessingDatePeriod.PromDueDate = Due;
+		}
+	}
+}
+// Reference Document
+var RefDoc = this.ReferenceDocument;
+var NewRefDoc : elementsof ESR.BusinessTransactionDocumentReference;
+
+if (!RefDoc.IsSet())
+{
+	NewRefDoc.Clear();
+	NewRefDoc.BusinessTransactionDocumentReference.TypeCode = "72";
+	NewRefDoc.BusinessTransactionDocumentRelationshipRoleCode = "1";
+	NewRefDoc.ProcessingTypeCode = "OPPT";
+	RefDoc = this.ReferenceDocument.Create(NewRefDoc);
+}
+
+if (RefDoc.IsSet())
+{
+	if (!this.OpportunityID.IsInitial())
+	{
+		RefDoc.BusinessTransactionDocumentReference.ID = this.OpportunityID;
+		RefDoc.Opportunity = Opportunity.Retrieve(RefDoc.BusinessTransactionDocumentReference.ID);
+		var Doc = RefDoc.Opportunity;
+		if (Doc.IsSet())
+		{ 
+			if (this.GetFromDB().IsInitial())
+			{
+				this.Confidential = Doc.ZConfidential;
+			}
+			RefDoc.BusinessTransactionDocumentReference.UUID = RefDoc.Opportunity.UUID; 
+
+			//Expected Amount
+			if (Doc.SalesForecast.IsSet())
+			{
+				var Forecast = Doc.SalesForecast;
+				this.EstimAmount = Forecast.ExpectedRevenueAmount;
+			}
+
+			//Application Code
+			if (!Doc.ApplicationCode.IsInitial())
+			{
+				var AppCode = Doc.ApplicationCode;
+				this.AppCode.content = AppCode;
+			}
+
+			// Opportunity Level ==> Added for RDMS Project
+			this.OpptyLvl = Doc.OpportLevel;
+
+			if (Doc.Item.GetFirst().IsSet())
+			{
+				//Opportunity Items
+				var item = Doc.Item;
+				if (item.Count() > 0)
+				{
+					//ESRItems
+					var ESRitms = item.ESRItems;
+					if (ESRitms.Count() > 0)
+					{
+						var ESRitm = ESRitms.Where(n => n.ESR_ID.content == this.ID.content);
+						if (ESRitm.Count() == 0)
+						{		
+										
+							//Check if the ESR New Version's , Parent exists
+							var ESRParent = ESRitms.Where(n => n.ESR_ID.content == this.ReferenceID.content);
+							if (ESRParent.GetFirst().IsSet())
+							{
+								//Get the Item Parent of Old ESR
+								var ParentItem = ESRParent.GetFirst().ToParent;
+
+								var ESRVersion : elementsof ParentItem.ESRItems;
+								ESRVersion.ESR_ID = this.ID;
+								ESRVersion.Service_TYPE = this.ServiceType;
+								ESRVersion.ESRStatus = this.Status1; 
+								ESRVersion.ESR_version = this.ReferenceID;
+								ParentItem.ESRItems.Create(ESRVersion);
+								Doc.ESRExist = true;
+							}	
+						}
+						else
+						{
+							ESRitm.GetFirst().ESRStatus = this.Status1; 
+							Doc.ESRExist = true;
+						}
+					}
+				}
+			}
+
+			//If there are no versions, then map the current ESR form deatils with Opportunity Item details
+			/*if(this.ReferenceID.IsInitial())
+			{
+				var LineID = this.ItemID;
+
+				if(!LineID.IsInitial())
+				{
+					var OppItem = Doc.Item.Where(n=>n.ID.Matches(LineID));
+					if(!this.UStatus.content.IsInitial())
+					{
+						OppItem.GetFirst().ESRStatus = this.Status1;
+					}
+						OppItem.GetFirst().ESR_ID    = this.ID;
+						Doc.ESRExist = true;
+				}
+			}
+//If there is any version exist , then check for the ESR item status
+			if((!this.ReferenceID.IsInitial()) && ((!this.UStatus.content.Matches("06")) || (!this.UStatus.content.Matches("07"))))
+			{
+				var LineID = this.ItemID;
+				if(!LineID.IsInitial())
+				{
+					if(Doc.Item.GetFirst().IsSet())
+					{
+						var OppItem = Doc.Item.Where(n=>n.ID.Matches(LineID));
+						if(OppItem.GetFirst().IsSet())
+						{
+						OppItem.GetFirst().ESRStatus = this.Status1;
+						OppItem.GetFirst().ESR_ID    = this.ID;
+						}
+					}
+				}
+				Doc.ESRExist = true;
+			}*/
+
+		}
+	}
+}
+
+//Sales Organization
+//Get the Current Logged in User
+if (this.SAP_SystemAdministrativeData.CreationDateTime == this.SAP_SystemAdministrativeData.LastChangeDateTime)
+{
+
+	if (this.Requestor.IsInitial())
+	{
+		var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+		if (Ident.IsSet())
+		{
+			var bpuuid = Ident.BusinessPartnerUUID;
+			BusPar = BusinessPartner.Retrieve(bpuuid);
+			if (BusPar.IsSet())
+			{ 
+				this.Requestor = BusPar.InternalID;
+
+
+				if (!RequestorParty.IsSet())
+				{
+					NewParty.Clear();
+					NewParty.MainIndicator = true;
+					NewParty.PartyKey.PartyID.content = this.Requestor.AddLeadingZeros();
+					NewParty.PartyKey.PartyTypeCode = "167";
+					NewParty.RoleCategoryCode = "40";
+					NewParty.RoleCode = PtyRole;
+					BusPar = BusinessPartner.Retrieve(this.Requestor);
+
+					if (BusPar.IsSet())
+					{
+						NewParty.PartyUUID = BusPar.UUID;
+						this.ReqtUUID = BusPar.UUID;
+
+						RequestorParty = this.RequestorParty.Create(NewParty); 
+					}
+					if (RequestorParty.IsSet())
+					{
+						RequestorParty.AddressSnapshot = BusPar.AddressSnapshot;
+						if (RequestorParty.AddressSnapshot.IsSet())
+						{
+							if (RequestorParty.AddressSnapshot.DisplayNameSuitableForLogonLanguage.IsSet())
+							{
+								var Display = RequestorParty.AddressSnapshot.DisplayNameSuitableForLogonLanguage;
+								this.RequestorName = Display.FormattedName.content;
+							}
+						}
+					}
+				}
+
+				var org = LogonUser.SalesOrg(bpuuid);
+				this.RequestSalesOrg = org;
+				if (!org.IsInitial())
+				{	
+					Params.Add(Query.ID, "I", "EQ", org);
+					var result = Query.Execute(Params);
+					if (result.GetFirst().IsSet())
+					{
+						if (result.NameAndAddress.GetFirst().IsSet())
+						{
+							var name = result.NameAndAddress.GetFirst();
+							this.SalesOrg = name.Name;
+						}
+					}
+				}
+
+
+				/*	
+				//Retrieve the employee details of logged in user
+					var CurrentEmployee = Employee.Retrieve(bpuuid);
+					if(CurrentEmployee.IsSet())
+					{ 
+				//Fetch the Org Unit Details Of Logged In User
+						var OrgUnitt = CurrentEmployee.CurrentOrganisationalUnitAssignment.Where(n=>n.RoleCode.Matches("219"));
+						var OrgUnit = OrgUnitt.GetFirst();
+						//Fetch the or unit details of logged in user
+						if (OrgUnit.IsSet())
+						{
+										var OrgUnitNode   = OrgUnit.ToParent;
+										if(OrgUnitNode.IsSet())
+										{			
+											if(OrgUnitNode.CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+											{
+												OrgID = OrgUnitNode.ID;
+												var org = OrgUnitNode.NameAndAddress.GetFirst().Name;
+												this.SalesOrg = org;
+												this.RequestSalesOrg = OrgID;
+											}
+											else
+											{
+												var parent1 = OrgUnitNode.ParentOrganisationalUnit;
+												if(parent1.GetFirst().IsSet())
+												{
+												if(parent1.GetFirst().CurrentFunctions.SalesOrganisationIndicator.ToString().Contains("X"))
+												{
+													OrgID    = parent1.GetFirst().ID;
+													var org = OrgUnitNode.NameAndAddress.GetFirst().Name;
+													this.SalesOrg = org;
+													this.RequestSalesOrg = OrgID;
+												}
+				
+												}
+											}
+										}//Org Unit Node
+									}//Org Unit
+								}//Current Employee*/
+			}//Business Partner 
+		}//Current Logon ID	
+	}//Requestor Initial
+}//Creation Time
+	
+		
+// Account
+if (!this.Account.IsInitial())
+{
+	if (!AccountParty.IsSet())
+	{
+		NewParty.Clear();
+		NewParty.MainIndicator = true;
+		NewParty.PartyKey.PartyID.content = this.Account.AddLeadingZeros();
+		NewParty.PartyKey.PartyTypeCode = "159";
+		NewParty.RoleCategoryCode = "31";
+		NewParty.RoleCode = "31";
+		BusPar = BusinessPartner.Retrieve(this.Account);
+		if (BusPar.IsSet())
+		{
+			NewParty.PartyUUID = BusPar.UUID;
+			AccountParty = this.ProspectParty.Create(NewParty); 
+		}
+	}
+	
+	if (AccountParty.IsSet())
+	{
+		if (this.Account.AddLeadingZeros() != AccountParty.PartyKey.PartyID.content)
+		{
+			AccountParty.PartyKey.PartyID.content = this.Account.AddLeadingZeros();
+			BusPar = BusinessPartner.Retrieve(this.Account);
+			if (BusPar.IsSet()) { AccountParty.PartyUUID = BusPar.UUID; }
+		}
+
+		AccountParty.Party = Party.Retrieve(AccountParty.PartyUUID);
+		if (AccountParty.Party.IsSet())
+		{
+			if (AccountParty.Party.Customer.IsSet())
+			{
+				var Cust = AccountParty.Party.Customer;
+				//Customer Address Data
+				AccountParty.AddressSnapshot = Cust.AddressSnapshot;
+				//Country Code 
+				if (AccountParty.AddressSnapshot.IsSet())
+				{
+					var addr = AccountParty.AddressSnapshot;
+
+					if (addr.PostalAddress.GetFirst().IsSet())
+					{
+						var cntry = addr.PostalAddress.GetFirst().CountryCode;
+						if (this.CntryCode.IsInitial())
+						{
+							this.CntryCode = cntry; 
+						}
+					}
+				}
+
+				//External ID
+				if (Cust.ObjectIdentifierMapping.Count() > 0)
+				{
+					this.ExternalID = Cust.ObjectIdentifierMapping.GetFirst().RemoteObjectID.content;
+				}
+				//Customer Classification Code
+				if (Cust.ABCClassifications.IsSet())
+				{
+					var code = Cust.ABCClassifications.CustomerABCClassificationCode;
+					this.CSLevel = code;
+				}
+				//Platform
+				if (Cust.CurrentCommon.IsSet())
+				{
+					
+					var CurrCom = Cust.CurrentCommon;
+					
+					//Business Segment
+					if (!CurrCom.BUS_SEG_CDE.IsInitial())
+					{
+						var BusSeg = CurrCom.BUS_SEG_CDE;
+						this.BusSeg.content = BusSeg;
+						this.BusSegt.content = BusSeg;
+						//Make it Confidential for AERO CRM-4318
+						if (this.BusSeg.content == "AER" && this.GetFromDB().IsInitial())
+							this.Confidential = true;
+					}
+
+					if ((!CurrCom.Platform.IsInitial()) && (this.Platform.IsInitial()))
+					{
+						var Plat = CurrCom.Platform.GetDescription();
+						var plats = CurrCom.Platform.GetAllValuesAndDescriptions();
+						this.Platform = Plat;
+					}
+					//Market Segment 
+					if (this.MarketSeg.IsInitial())
+					{		
+						var Mkt = CurrCom.MKT_SEG_CODE;
+						this.MarketSeg.content = Mkt;
+					}
+					//Currency
+					if (!CurrCom.CURRENCY.IsInitial())
+					{
+						this.Currency = CurrCom.CURRENCY;
+					}
+					//Account Name 
+					if (this.ZTActName.IsInitial())
+					{
+						if (CurrCom.Name.GetFirst().IsSet())
+						{
+							var CurrCm = CurrCom.Name.GetFirst();
+							this.ZTActName = CurrCm.BusinessPartnerFormattedName;
+						}
+		
+					}
+					
+				}
+
+			}
+		}
+	}	
+}
+//If tolerance is "Not Listed", make the Tolerance Note as mandatory
+if (!this.Tolerance.content.IsInitial())
+{
+	if (this.Tolerance.content.Matches("100"))
+	{
+		this.ToleranceFlag = true;
+	}
+	else
+	{
+		this.ToleranceFlag = false;
+	}
+}
+//Create a New Version for the fresh ESR Form
+if (this.ConsistencyFlag == true)
+{
+	var version : elementsof ESR.Version;
+	if (!this.Version.GetFirst().IsSet() && (this.GroupID.IsInitial()))
+	{
+		version.ESRDate = this.ExpectedProcessingDatePeriod.StartDate;
+		version.ESRDesc = this.Name;
+		version.ESRID = this.ID.RemoveLeadingZeros();
+		version.ESRStatus.content = this.Status1.content;
+		version.GroupID = this.ID.content;
+		this.GroupID = this.ID.content;
+		if (!this.GroupID.IsInitial())
+		{
+			var ver = Numeric.ParseFromString(this.ESRVersion);
+			ver = ver + 1;
+			version.ESRVersion = ver.ToString();
+			this.ESRVersion = ver.ToString();
+		}
+		this.Version.Create(version);
+	}
+}
+
+if (this.Version.GetFirst().IsSet())
+{
+	var curr = this.Version.Where(n => n.ESRID.content == this.ID.content);
+	curr.GetFirst().ESRStatus.content = this.Status1.content;
+}
+
+
+//Owner
+if (!this.Owner.IsInitial())
+{
+	//this.SubmitFlag = false;
+	//If previous status is "Un ASSIGNED" and the owner is not initial
+	if (this.UStatus.content.Matches("10"))
+	{
+		//Set the status to "ASSIGNED"
+		this.UStatus.content = "03";
+		this.Status1.content = "02";
+	}
+	var MOwnerParty = this.Party.Where(p => p.RoleCode == "39" && p.MainIndicator == true);
+	var MOwnerID;
+
+	if (MOwnerParty.Count() > 0)
+	{
+		MOwnerID = MOwnerParty.GetFirst().PartyKey.PartyID.content.RemoveLeadingZeros();
+	}
+	if (this.Owner.RemoveLeadingZeros() != MOwnerID)
+	{
+		if (!OwnerParty.IsSet())
+		{
+			NewParty.Clear();
+			NewParty.MainIndicator = true;
+			NewParty.PartyKey.PartyID.content = this.Owner.AddLeadingZeros();
+			NewParty.PartyKey.PartyTypeCode = "167";
+			NewParty.RoleCategoryCode = "39";
+			NewParty.RoleCode = "39";
+			BusPar = BusinessPartner.Retrieve(this.Owner);
+
+			if (BusPar.IsSet())
+			{
+				NewParty.PartyUUID = BusPar.UUID;
+				this.OwnerUUID = BusPar.UUID;
+				OwnerParty = this.MainEmployeeResponsibleParty.Create(NewParty);
+				//this.Party.Create(NewParty);
+			}
+			//Assign the status as "Assiged" on add of a OWNER
+			this.UStatus.content = "03";
+			this.Status1.content = "02";
+		}
+	}
+
+	if (OwnerParty.IsSet())
+	{
+		if (this.Owner.RemoveLeadingZeros() != OwnerParty.PartyKey.PartyID.content.RemoveLeadingZeros())
+		{
+			OwnerParty.PartyKey.PartyID.content = this.Owner.AddLeadingZeros();
+			BusPar = BusinessPartner.Retrieve(this.Owner);
+			if (BusPar.IsSet())
+			{
+				OwnerParty.PartyUUID = BusPar.UUID; 
+				this.OwnerUUID = BusPar.UUID; 
+			}
+								  
+
+			OwnerParty.Party = Party.Retrieve(OwnerParty.PartyUUID);
+			if (OwnerParty.Party.IsSet())
+			{
+				OwnerParty.AddressSnapshot = OwnerParty.Party.BusinessPartner.AddressSnapshot;
+				if (OwnerParty.AddressSnapshot.IsSet())
+				{
+					if (OwnerParty.AddressSnapshot.DisplayNameSuitableForLogonLanguage.IsSet())
+					{
+						var Display = OwnerParty.AddressSnapshot.DisplayNameSuitableForLogonLanguage;
+						this.OwnerName = Display.FormattedName.content;
+					}
+				}
+			}
+		}
+	}
+
+	//Retrieve the employee details of logged in user
+	if (!this.SalesAndServiceBusinessArea.IsSet())
+	{
+		this.SalesAndServiceBusinessArea.Create(Sale);
+	}
+	if (this.SalesAndServiceBusinessArea.IsSet())
+	{
+		if (BusPar.IsSet())
+		{
+			var bpuuid = BusPar.UUID;
+			var org = LogonUser.SalesOrg(bpuuid);
+			this.SalesAndServiceBusinessArea.SalesOrganisationID = org;
+
+			if (!org.IsInitial())
+			{	
+				Params.Clear();
+				Params.Add(Query.ID, "I", "EQ", org);
+				var result = Query.Execute(Params);
+				if (result.GetFirst().IsSet())
+				{
+					if (result.NameAndAddress.GetFirst().IsSet())
+					{
+						var name = result.NameAndAddress.GetFirst();
+						this.SalesAndServiceBusinessArea.OwnerSalesOrg = name.Name;
+					}
+				}
+			}
+		}
+	}
+}
+else
+{
+	if (OwnerParty.IsSet())
+	{
+		OwnerParty.Delete();
+	}
+}
+//Enable Complete Button for R&D Team
+if (this.UStatus.content.Matches("05"))
+{
+	this.WaitFlag = true;
+	this.IsRequestor = false;
+	this.OwnerFlag = false;//disable the complete/reject for Requester
+}
+if (this.UStatus.content.Matches("03"))
+{
+
+	if (!this.Owner.IsInitial())
+	{
+		this.OwnerFlag = true;
+		if (this.Spring.IsInitial())
+		{
+			this.IsRequestor = false;
+		}
+		else
+		{
+			this.IsRequestor = true;
+		}
+	}
+	else
+	{
+		this.OwnerFlag = false;
+		this.IsRequestor = false;
+	}
+
+	if (this.ServiceType.content.Matches("002"))
+	{
+		this.FEAConsistency();
+		if (this.ESRConsistent == false)
+		{
+			this.OwnerFlag = false; 
+		}
+	}
+}
+else
+{
+	this.OwnerFlag = false;
+	this.IsRequestor = false;
+}
+// Disable "Complete" button, if Reason for Rejection is filled
+if (!this.Spring.IsInitial() && this.OwnerFlag == true)
+{
+	this.OwnerFlag = false;
+}
+//Map the opportunity Parties to ESR Parties 
+if (this.SAP_SystemAdministrativeData.CreationDateTime == this.SAP_SystemAdministrativeData.LastChangeDateTime)
+{
+	if (RefDoc.Opportunity.IsSet())
+	{
+		var Oppt = RefDoc.Opportunity;
+		if (Oppt.SalesTeamParty.GetFirst().IsSet())
+		{
+			var Team = Oppt.SalesTeamParty;
+			foreach (var party in Team)
+			{
+				var exist = this.Party.Where(n => n.PartyKey.PartyID.content == party.PartyKey.PartyID.content);
+				if (!exist.GetFirst().IsSet())
+				{
+
+					NewParty.Clear();
+					NewParty.PartyKey.PartyID.content = party.PartyKey.PartyID.content; ;
+					NewParty.PartyKey.PartyTypeCode = party.PartyKey.PartyTypeCode;
+
+					if ((party.RoleCategoryCode == "39") || (party.RoleCode == "39"))
+					{
+						NewParty.RoleCategoryCode = "46";
+						NewParty.RoleCode = "46";
+					}
+					else
+					{
+						NewParty.RoleCategoryCode = party.RoleCategoryCode;
+						NewParty.RoleCode = party.RoleCode;
+					}
+					NewParty.PartyUUID = party.PartyUUID;
+		
+					var NewPart = this.Party.Create(NewParty);
+					if (NewPart.IsSet())
+					{
+						NewPart.AddressSnapshot = party.AddressSnapshot;
+					}
+									
+									
+				}
+			}
+		}
+	}
+}
+
+
+
+
+//If the article group code is not initial
+
+var ProdCatNew = this.ProductCategoryInternalID;
+if (!ProdCatNew.IsInitial())
+{
+	var ProdCatQry = ProductCategoryHierarchy.QueryByIdentification;
+	var ProdCatPrm = ProdCatQry.CreateSelectionParams();
+	ProdCatPrm.Add(ProdCatQry.ProductCategoryInternalID, "I", "EQ", ProdCatNew);
+	var ProdCatRst = ProdCatQry.Execute(ProdCatPrm);
+	if (!ProdCatRst.Count().IsInitial())
+	{
+		var ProdCats = ProdCatRst.GetFirst().ProductCategory;
+		if (!ProdCats.Count().IsInitial())
+		{
+			var ProdCat = ProdCats.Where(n => n.InternalID == ProdCatNew).GetFirst();
+			if (ProdCat.IsSet())
+			{
+				var CatDesc = ProdCat.ProductCategoryDescription.Where(n => n.Description.languageCode == Context.GetCurrentUserLanguage()).GetFirst();
+				if (CatDesc.IsSet()) this.ProductCategoryDescription = CatDesc.Description.content;
+			}
+		}
+	}
+}
+			
+//Determine the Product Dimensions Mandatory based on the Product Category Internal Id
+/*if(!this.ProductCategoryInternalID.IsInitial())
+{
+	this.ProdCat.content = this.ProductCategoryInternalID;
+	var DimCode = this.ProdCat.content;
+	var Dim = DIMENSION.QueryByElements;
+	var DimParam = Dim.CreateSelectionParams();
+	DimParam.Add(Dim.CATEGORY.content, "I", "EQ", DimCode);
+
+	var dimm = DimParam;
+	var DimResult = Dim.ExecuteDataOnly(DimParam);
+	if(!DimResult.GetFirst().IsInitial())
+	{
+		var DimDesc = DimResult.GetFirst().CODE.GetDescription();
+		var Dimension = PriceFxLib.ZSTRING_QU(DimDesc, ",");
+		foreach(var value in Dimension)
+		{
+
+			switch (value) {
+			
+			case "ID"{
+				this.Indim = true;
+			}
+			case "OD"{
+				
+				this.Outdim = true;
+			}
+			case "TH"{
+				
+				this.Thick = true;
+			}
+			case "WD"{
+				
+				this.Wid = true;
+			}
+			case "LT"{
+				
+				this.Lenth = true;
+			}
+								}
+		}
+	}
+	else
+	{
+		this.Lenth  = false;
+		this.Wid    = false;
+		this.Thick  = false;
+		this.Outdim = false;
+		this.Indim  = false;
+	}
+}*/
+
+//Confidential Level
+
+if (this.Confidential == false)
+{
+	//Non-Confidential
+	this.ConfLevel.content = "001";
+	if (this.ServiceType.content == "MLT")
+	{
+		this.ConfUse = "NCOF";
+	}
+}
+
+else if ((this.Confidential == true) && (!this.Confidential.ToString().Matches(this.Conf1.ToString())))
+{
+	if (this.ConfLevel.content == "001")
+	{
+		this.ConfLevel.Clear(); 
+	}
+	if (this.ConfUse == "NCOF")
+	{
+		this.ConfUse.Clear();
+	}
+}
+
+
+
+
+
+var NewText;
+var textid;
+if (!this.Notes1.IsInitial())
+{
+    
+	var Notes = this.Notes1;
+	var ID = NumberRange.DrawNumber("ESRText").ToString();
+	var text : elementsof this.txt2;
+	text.noteid1 = ID;
+	text.Notes2 = Notes;
+	text.ESRID = this.ID;
+	this.txt2.Create(text);
+	var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+	if (this.AtlassianAPI.IsSet() && !this.AtlassianAPI.JIRAKEY.IsInitial() && Ident.ID.content != "TSS.INTEGRATION")
+	{
+		this.updateJIRACmnt();
+	}
+	this.Notes1.Clear();
+
+		
+	var test1 = this.txt2;
+	NewText = this.txt2.OrderByDescending(n => n.noteid1).GetFirst();
+	
+	if (NewText.IsSet())
+	{
+		if (NewText.ChangedBy.IsInitial())
+		{
+			var ldate = Context.GetCurrentSystemDate();
+			var ltime = Context.GetCurrentSystemTime();
+			var lusertime = Context.GetCurrentUserTime();
+			var ldatetime = ldate.ToString() + "   " + lusertime.ToString();
+			NewText.ChangeOn = ldatetime;
+
+			//var Ident : Identity=Identity.Retrieve(Context.GetCurrentIdentityUUID());
+			if (Ident.IsSet())
+			{
+				var bpuuid = Ident.BusinessPartnerUUID;
+				NewText.ChangedBy = bpuuid;
+				/*var BusPar1 = BusinessPartner.Retrieve(bpuuid);
+					if (BusPar1.IsSet())
+					{
+						if(BusPar.AddressSnapshot.IsSet())
+						{
+							var Addr  =  BusPar.AddressSnapshot;
+							if(Addr.IsSet())
+							{
+								var name = Addr.DisplayNameSuitableForLogonLanguage.FormattedName.content;
+								NewText.ChangeName = name;
+							}
+						}
+					}*/
+			}
+		}
+	}
+}
+//If Spring is Available
+/*
+if(!this.Spring.IsInitial())
+{
+	if(this.Spring.content.Matches("01"))
+	{
+		this.SpringFlag = true;
+	}
+	else
+	{
+		this.SpringFlag = false;
+	}
+}*/
+
+
+//Copy of Region into Shadow field and enabled for Advanced seach filter on OWL.
+var region = this.Continent;
+if (!region.IsInitial())
+{
+	if (region.Contains("Europe"))
+	{
+		this.NewContinent.content = "01";
+	}
+	else if (region.Contains("APAC"))
+	{
+		this.NewContinent.content = "02";
+	}
+	else if (region.Contains("America"))
+	{
+		this.NewContinent.content = "03";
+	}
+}

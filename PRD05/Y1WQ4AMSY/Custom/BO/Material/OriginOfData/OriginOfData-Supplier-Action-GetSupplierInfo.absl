@@ -1,0 +1,48 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: OriginOfData
+		Node: Supplier
+		Action: GetSupplierInfo 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.FO.ProductDataMaintenance.Global;
+import AP.PC.IdentityManagement.Global;
+this.GetSupplier = true;
+
+var Req			: Library::SupplierAPI.getSupplierMovMoq.Request;
+var ReqParam	= Req.parameters.request;
+var Mat			: Material = Material.Retrieve(this.ToRoot.MaterialID);
+
+if (Mat.IsSet()) {
+	var Com = Mat.Common;
+	if (Com.IsSet()) {
+		ReqParam.compound = Com.MAT_NAME;
+
+		var ProdCat = Mat.CrossProcessCategory;
+		if (ProdCat.IsSet()) ReqParam.itemGroup = ProdCat.ProductCategoryIDKey.ProductCategoryInternalID;
+		ReqParam.tssArticleNumber = Mat.InternalID.content.RemoveLeadingZeros();
+		ReqParam.supplierNumber	= this.ExternalID.content;
+		ReqParam.originOfData	= this.OriginOfDataID.content;
+		Req.parameters.request	= ReqParam;
+		var Ident : Identity	=  Identity.Retrieve(Context.GetCurrentIdentityUUID());
+		Req.parameters.request.requestorId = Ident.ID.content;
+		var Res = Library::SupplierAPI.getSupplierMovMoq(Req, "", "SupplierAPI");
+		var Ret = Res.parameters.response.status;
+
+		if (Ret.statusCode == "Success") {
+			var quan = Res.parameters.response.supplierQuantities;
+			this.MOQ			= quan.minOrderQuantity.RoundToString(1);
+			this.MOV_Per_Line	= quan.minOrderValue.RoundToString(1);
+			this.MOV_Blanket	= quan.minOrderValueBlanket.RoundToString(1);
+			this.MOV_Call_Off	= quan.movPerCallOffIn.RoundToString(1);
+			raise MsgException.Create("S", "Latest supplier info for " + this.SupplierName + " retrieved");
+		}
+	}
+}

@@ -1,0 +1,60 @@
+﻿/*
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|GENERAL INFORMATION
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|------------------------------|---------------------------------------
+*|Customer:						| Trelleborg
+*|Solution Name:				| TREL_SOLUTION
+*|SAP Business Object:			| Opportunity
+*|Node:							| BusinessTransactionDocumentReference
+*|Event:						| BeforeSave
+*|----------------------------------------------------------------------
+*|Short description:
+*|	Perform custom logic before saving BusinessTransactionDocumentReference instance
+*|----------------------------------------------------------------------
+*|Where used:
+*|	At assigning the task(s) to Opportunity
+*|	
+*|----------------------------------------------------------------------
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*| CHANGE HISTORY
+*&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+*|----------------------------------------------------------------------
+*| Version | Date (y-m-d)  | User       | Name  - Company
+*|           Short description
+*|----------------------------------------------------------------------
+*| 1.00    | 2017-01-02    | dev_berezov	| A. Berezovski - IQuest
+*|           Initial version
+*|----------------------------------------------------------------------
+*/
+import ABSL;
+
+// Check if saving is performed for the Activity Task
+if (this.BusinessTransactionDocumentReference.TypeCode == "542") {
+	var task = this.ActivityTask_V1;
+	// check if Activity Task instance was set properly
+	if (task.IsSet()) {
+		// bind the Activity to Opportunity
+		task.OppUUID = this.ToRoot.UUID;
+		task.opportunityID = this.ToRoot.ID.content.RemoveLeadingZeros();
+		// Set sequence for new assigned activity task
+		var newTaskSeq = ActivityTaskUtils.getNextSequence(this.ToRoot.CurrentTaskSequence);
+		if (task.OppActivitySequence.IsInitial())	task.OppActivitySequence = newTaskSeq;
+		// Increment the Opportunity.CurrentTaskSequence counter in case the sequence threshold was reached
+		var issue;
+		issue = task.OppActivitySequence == newTaskSeq;
+		if (task.OppActivitySequence == newTaskSeq)	this.ToRoot.CurrentTaskSequence = newTaskSeq; 
+		if(task.OppActivitySequence > newTaskSeq) this.ToRoot.CurrentTaskSequence = task.OppActivitySequence; 
+	}
+}
+
+
+//Quote Exist, On the opportunity OWL we have a new field Quote exist. 
+//If there is any quote created out of that opportunity we will have the flag set.
+
+if (this.BusinessTransactionDocumentReference.TypeCode == "30")
+{
+
+	this.ToRoot.ZQuoteExist_KUT = true;
+
+}

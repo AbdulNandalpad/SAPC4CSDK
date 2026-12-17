@@ -1,0 +1,202 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: rfqConfirmed 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, Root.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - Root script file is mass-enabled, i.e. the keyword "Root" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT as CGDT;
+import AP.FO.Party.Global;
+import AP.PlatinumEngineering;
+import AP.PDI.bo;
+import AP.PDI.Utilities;
+// Some one clicked on RFQ Confirm
+// First Validate if the RFQ has a Supplier
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+var Error = SeverityCode.CO_E;
+var Warning = SeverityCode.CO_W;
+var Success = SeverityCode.CO_S;
+var LangCode = Context.GetCurrentUserLanguage();
+var area = "RFQ";
+var Root = this.GetFirst();
+if (Root.RFQType.content == "PRFQ")
+{
+	// Raise an Error RFQs can not be confirmed without Providing a Supplier
+	var Supp = Root.Party.Where(n => n.RoleCode == "29");
+
+	var checkValidations : Indicator;
+	if (Supp.Count() == 0)
+	{ 
+		locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Please add Supplier before RFQ is confirmed", Error);
+		checkValidations = true;
+		raise Msg.Create("E", "Please add Supplier before RFQ is confirmed");
+	}
+	// Raise the Error if Item Category and Evaluation is empty
+	if (Root.ItemCategory.IsInitial())
+	{
+		locMsg = LocalizedMessageUtils.getMessage(area, 2, LangCode, params, "Please add Item Category before RFQ is confirmed", Error);
+		checkValidations = true;
+		raise Msg.Create("E", "Please add Item Category before RFQ is confirmed");
+	}
+	if (Root.Evaluation.IsInitial())
+	{
+		locMsg = LocalizedMessageUtils.getMessage(area, 3, LangCode, params, "Please add Evaluation before RFQ is confirmed", Error);
+		checkValidations = true;
+		raise Msg.Create("E", "Please add Evaluation before RFQ is confirmed");
+	}
+
+	// Add the category purchaser if there is no category purchaser on the RFQ
+	if (checkValidations == false)
+	{
+		if (Root.SalesTeam.Where(n => n.RoleCode == "ZCATPURCH" && n.MainIndicator == true).Count() == 0)
+		{
+			var Sups = Root.Party.Where(n => n.RoleCode == "29");
+			var Sup = Sups.GetFirst();
+			var Cust = Sup.Party.Customer;
+			if (Cust.IsSet())
+			{
+				//  Add the application engineer on Supplier as category purchaser level as If not found raise an error and ask user to add the category purcharer
+				var SuppCatPurchasers = Cust.CurrentEmployeeResponsible.Where(n => n.PartyRoleCode == "ZAPPI" && n.OriginOfData == this.GetFirst().OOD_Routing.content);
+				if (SuppCatPurchasers.Count() > 0)
+				{
+					var SuppCatPurchaser = SuppCatPurchasers.GetFirst();
+					var PtyTmpl : elementsof RFQ.SalesTeam;
+					var PtyRole = "ZCATPURCH";
+					if (SuppCatPurchaser.IsSet())
+					{
+						var Employee = SuppCatPurchaser.Employee;
+						if (Employee.IsSet())
+						{
+							var BusPar1 = Employee.BusinessPartnerSolutionExtensions;
+							if (BusPar1.IsSet())
+							{
+								PtyTmpl.PartyKey.PartyID.content = BusPar1.BusinessPartner.InternalID.RemoveLeadingZeros();
+								PtyTmpl.PartyUUID = BusPar1.BusinessPartner.UUID;
+								PtyTmpl.DeleteAllowed = true;
+								PtyTmpl.MainIndicator = true;
+								PtyTmpl.RoleCode = PtyRole;
+								var PtyCreated = Root.SalesTeam.Create(PtyTmpl);
+								PtyCreated.Party = Party.Retrieve(BusPar1.BusinessPartner.UUID);
+								PtyCreated.AddressSnapshot = PtyCreated.Party.BusinessPartner.AddressSnapshot;
+							}
+						}
+					}
+				}else{
+					SuppCatPurchasers = Cust.CurrentEmployeeResponsible.Where(n => n.PartyRoleCode == "ZAPPI" && n.DefaultIndicator == true); //&& n.OriginOfData == this.GetFirst().OOD_Routing.content);
+					if (SuppCatPurchasers.Count() > 0)
+					{
+						var SuppCatPurchaser = SuppCatPurchasers.GetFirst();
+						var PtyTmpl : elementsof RFQ.SalesTeam;
+						var PtyRole = "ZCATPURCH";
+						if (SuppCatPurchaser.IsSet())
+						{
+							var Employee = SuppCatPurchaser.Employee;
+							if (Employee.IsSet())
+							{
+								var BusPar1 = Employee.BusinessPartnerSolutionExtensions;
+								if (BusPar1.IsSet())
+								{
+									PtyTmpl.PartyKey.PartyID.content = BusPar1.BusinessPartner.InternalID.RemoveLeadingZeros();
+									PtyTmpl.PartyUUID = BusPar1.BusinessPartner.UUID;
+									PtyTmpl.DeleteAllowed = true;
+									PtyTmpl.MainIndicator = true;
+									PtyTmpl.RoleCode = PtyRole;
+									var PtyCreated = Root.SalesTeam.Create(PtyTmpl);
+									PtyCreated.Party = Party.Retrieve(BusPar1.BusinessPartner.UUID);
+									PtyCreated.AddressSnapshot = PtyCreated.Party.BusinessPartner.AddressSnapshot;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	if (Root.SalesTeam.Where(n => n.RoleCode == "ZCATPURCH" && n.MainIndicator == true).Count() == 0)
+	{
+		locMsg = LocalizedMessageUtils.getMessage(area, 3, LangCode, params, "Category Purchaser was not found, Please add Category Purchaser before RFQ is confirmed", Error);
+		//checkValidations = true;
+		//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+	}
+	// Set status to confirm
+	Root.ExternalUserStatusCode.content = "Z5";
+	Root.RFQStatus.content = "Z5";
+	Root.SystemStatus = "I1041";
+	if (checkValidations == false)
+	{
+		//Root().SystemStatus = "I1027";
+		// Add Supplier Text
+		var TxtTmpl : elementsof Root.SupplierTextCollection.Text;
+		foreach (var Sup in Root.Party.Where(n => n.RoleCode == "29"))
+		{
+			var TextFragQry = TextFragements.QueryByElements;
+			var TextSelPrm = TextFragQry.CreateSelectionParams();
+			TextSelPrm.Add(TextFragQry.TextPosition, "I", "EQ", "ST");
+			TextSelPrm.Add(TextFragQry.PartyID.content, "I", "EQ", Sup.PartyKey.PartyID.content);
+			var TextFragRst = TextFragQry.Execute(TextSelPrm);
+			if (TextFragRst.Count() > 0)
+			{
+				var TextFrag = TextFragRst.GetFirst();
+				if (TextFrag.TextCollection.IsSet())
+				{
+					if (TextFrag.TextCollection.Text.GetFirst().IsSet())
+					{
+						var Formattedtext = TextFrag.TextCollection.Text.GetFirst().TextContent.FormattedText.content;
+						var text = TextFrag.TextCollection.Text.GetFirst().TextContent.Text.content;
+						if (!text.IsInitial())
+						{
+							Root.SupplierTextFormatted = Formattedtext; // We ll use the Text Collections in Print Out! Lets use Root String Field which works better.
+						} 
+					}
+				}
+			}
+		}
+
+	}
+	// Now lets derive Cost points as well!
+	this.GetFirst().ConfirmedRFQPIRnotEqual = false;
+	var MainItem = Root.Item.Where(n => n.MainItemRouting == true).GetFirst();
+	if(MainItem.ProductID.content != "CUSTOM_PROD"){
+		MainItem.getCostPoint();
+		//now traverse through the Cost points
+		if (MainItem.Costpoints.Count() > 0)
+		{
+			// fetch the Smallest to biggest cost point based on scaling
+			var SamallQuan = MainItem.Costpoints.OrderBy(n => n.Qunatityp.content).GetFirst();
+			var LargeQuan = MainItem.Costpoints.OrderByDescending(n => n.Qunatityp.content).GetFirst();
+			if (MainItem.Quantity.content < SamallQuan.Qunatityp.content || MainItem.Quantity.content > LargeQuan.Qunatityp.content)
+			{
+				//Send mail to CP
+				var sendmail = true;
+				this.GetFirst().ConfirmedRFQPIRnotEqual = true;
+			}
+			if (MainItem.ExpectedAnnualQuantity.content < SamallQuan.Qunatityp.content || MainItem.ExpectedAnnualQuantity.content > LargeQuan.Qunatityp.content)
+			{
+				// Send Mail to CP
+				var sendmail = true;
+				this.GetFirst().ConfirmedRFQPIRnotEqual = true;
+			}
+		}
+		else
+		{
+			this.GetFirst().ConfirmedRFQPIRnotEqual = true;
+		}
+	}
+
+}
+if (Root.RFQType.content == "SRFQ")
+{
+	Root.ExternalUserStatusCode.content = "Z5";
+	Root.RFQStatus.content = "Z5";
+	Root.SystemStatus = "I1041";
+}

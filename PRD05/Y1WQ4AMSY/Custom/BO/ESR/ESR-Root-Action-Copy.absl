@@ -1,0 +1,182 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ESR
+		Node: Root
+		Action: Copy 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.CRM.Global;
+if (!this.ReferenceID.IsInitial())
+{
+	var RefEsr = ESR.Retrieve(this.ReferenceID);
+
+	if (RefEsr.IsSet())
+	{
+	
+		var OpportBO = Opportunity.Retrieve(RefEsr.OpportunityID.AddLeadingZeros());
+		if (OpportBO.IsSet())
+		{
+			this.OpportunityID = OpportBO.ID;
+			this.OpptName = OpportBO.Name.content;
+			//Account
+			if (OpportBO.ProspectParty.IsSet())
+			{
+				var Act = OpportBO.ProspectParty.PartyKey.PartyID.RemoveLeadingZeros();
+				this.Account = Act.content;
+			}
+			if (OpportBO.SalesForecast.IsSet())
+			{
+				var amount = OpportBO.SalesForecast.ExpectedRevenueAmount;
+				this.EstimAmount = amount;
+			}
+
+			if (!RefEsr.PrdID.IsInitial())
+			{
+				var Item = RefEsr.PrdID;
+				var ItemCont = Item.content;			
+		
+				if (OpportBO.Item.ItemProduct.GetFirst().IsSet())
+				{
+					var Data = OpportBO.Item.ItemProduct;
+					if (Data.GetFirst().IsSet())
+					{
+						if (!Data.GetFirst().ProductKey.IsInitial())
+						{
+							var OpptItem = Data.Where(n => n.ProductKey.ProductID.content == Item.content);
+							if (OpptItem.GetFirst().IsSet())
+							{
+								var prd = OpptItem.GetFirst();
+								var LineItm = OpptItem.GetFirst().ToParent;
+								if (LineItm.IsSet())
+								{
+									var prdd = OpportBO.Item.ItemProduct;
+									//var FirstItem	   = OpptItem.GetFirst().i;
+									this.In_Diam = LineItm.In_Diam;
+									this.ItemDescr = LineItm.Description;
+									this.ItemID = LineItm.ID;
+									this.Length = LineItm.Length;
+									this.MaterialType = LineItm.MaterialType;
+									this.Mat_Code = LineItm.Mat_Code;
+									this.Width = LineItm.Width;
+									this.Out_Diam = LineItm.Out_Diam;
+									this.PrdID.content = Item.content;
+									this.ProductCategoryDescription = LineItm.ProductCategoryDescription;
+									this.ProductCategoryInternalID = LineItm.ProductCategoryInternalID;
+									this.ProductLifetimeCode = LineItm.ProductLifetimeCode;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		this.Currency = RefEsr.Currency;
+		this.MarketSeg = RefEsr.MarketSeg;
+		this.Platform = RefEsr.Platform;
+		
+		this.SealType = RefEsr.SealType;
+		this.ServiceType = RefEsr.ServiceType;
+		
+		this.Clarity = RefEsr.Clarity;
+		this.ConfLevel = RefEsr.ConfLevel;
+		this.CurMaterial = RefEsr.CurMaterial;
+		
+		this.DrawNote = RefEsr.DrawNote;
+		this.EndUse = RefEsr.EndUse;
+		
+		this.ExternalID = RefEsr.ExternalID;
+		this.FrameType = RefEsr.FrameType;
+		this.FuncNote = RefEsr.FuncNote;
+		
+		//this.Name          = RefEsr.Name;
+
+		this.OpptName = RefEsr.OpptName;
+		
+		this.ProjBackNote = RefEsr.ProjBackNote;
+		this.ProjPurpose = RefEsr.ProjPurpose;
+		this.ProjScope = RefEsr.ProjScope;
+		this.ReleaseType = RefEsr.ReleaseType;
+		this.SealFlag = RefEsr.SealFlag;
+		this.SealType = RefEsr.SealType;
+		this.ServiceType = RefEsr.ServiceType;
+		this.Thickness = RefEsr.Thickness;
+		this.Tolerance = RefEsr.Tolerance;
+		this.ToleranceFlag = RefEsr.ToleranceFlag;
+		this.TolerNotes = RefEsr.TolerNotes;
+		this.UseType = RefEsr.UseType;
+		this.Clsfctn.content = RefEsr.Clsfctn.content;
+	}
+	// ESR ID
+	if (this.ID.IsInitial())
+	{
+		if (this.ServiceType.content == "001" || this.ServiceType.content == "002")
+		{ 
+			var ESRID = NumberRange.DrawNumber("ESR"); 
+			if (this.ServiceType.content == "001")
+			{
+				this.ID.content = "TDMD" + "-" + Context.GetCurrentUserDate().GetYear() + "-" + ESRID.ToString();
+			}
+			else if (this.ServiceType.content == "002")
+			{
+				this.ID.content = "ETSM" + "-" + Context.GetCurrentUserDate().GetYear() + "-" + ESRID.ToString();
+			}
+			//ESRTmpl.ID.content = ESRID.ToString();
+			//var ID = this.ID.content;
+			//ESRTmpl.Name = ID + "-" + SerType + "-" + PrdID + "-" + OppName;
+			//ESRTmpl.Clsfctn.content = "FEA";   // Remove when RDMS Go-Live
+		}
+		else
+		{
+			var RDMSID = NumberRange.DrawNumber("RDMS"); 
+			this.ID.content = RefEsr.ID.content.Substring(0, 4) + "-" + Context.GetCurrentUserDate().GetYear() + "-" + RDMSID.ToString();
+			//this.Name = ESRTmpl.ID.content + "-" + SerTyp2 + "-" + OppName;
+		}
+		/*
+		var ESRID = NumberRange.DrawNumber("ESR"); 
+		if (this.ServiceType.content == "001")
+		{
+			this.ID.content = "TDMD" + "-" + Context.GetCurrentUserDate().GetYear() + "-" + ESRID.ToString();
+		}
+		else if (this.ServiceType.content == "002")
+		{
+			this.ID.content = "ETSM" + "-" + Context.GetCurrentUserDate().GetYear() + "-" + ESRID.ToString();
+		}
+		// this.ID.content = NumberRange.DrawNumber("ESR");
+	    */
+
+		var ID = this.ID.content;
+		var SerType = this.ServiceType.GetDescription();
+		var PrdID = this.PrdID.content;
+		var OppName = this.OpptName;
+		// ESR Description 
+		this.Name = ID + "-" + SerType + "-" + PrdID + "-" + OppName;
+	}
+	//Create a New Version for the fresh ESR Form
+	var version : elementsof ESR.Version;
+	if (this.GroupID.IsInitial())
+	{
+		version.ESRDate = this.ExpectedProcessingDatePeriod.StartDate;
+		version.ESRDesc = this.Name;
+		version.ESRID = this.ID.RemoveLeadingZeros();
+		version.ESRStatus.content = this.Status1.content;
+		version.GroupID = this.ID.content;
+		this.GroupID = this.ID.content;
+		if (!this.GroupID.IsInitial())
+		{
+			var ver = Numeric.ParseFromString(this.ESRVersion);
+			ver = ver + 1;
+			version.ESRVersion = ver.ToString();
+			this.ESRVersion = ver.ToString();
+		}
+		this.Version.Create(version);
+	}
+		 
+}

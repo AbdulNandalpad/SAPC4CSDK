@@ -1,0 +1,41 @@
+﻿import ABSL;
+import AP.CRM.Global;
+import AP.Common.GDT as apCommonGDT;
+
+var orbisSearchCriteria	: elementsof BusinessObject::Orbis.SearchCriteria;
+//var leanLead			= LeanLead.Retrieve(leadID);
+//
+//if (!leanLead.IsSet()) return orbisSearchCriteria;
+//
+//var prospectParty = leanLead.ProspectParty;
+//
+//// In case Lead has an associated Account, then read the information from that Account
+//if (prospectParty.IsSet()) {
+	//var partyID		= prospectParty.PartyKey.PartyID;
+	//var accountID	: BusinessPartnerInternalID = partyID.RemoveLeadingZeros().content;	
+	//return OrbisWebServiceUtils.getOrbisSearchCriteriaByAccount(accountID);
+//}
+//
+//// Read the Lead's Account Information
+//var organisation = leanLead.Organisation;
+//if ( ! organisation.IsInitial()) orbisSearchCriteria.AccountName = organisation.FirstLineName;
+//
+//var address = leanLead.Address;
+//if (address.IsInitial()) return orbisSearchCriteria;
+//
+//var postalElements = address.PostalAddressElements;
+//if (postalElements.IsInitial()) return orbisSearchCriteria;
+//
+//orbisSearchCriteria.City		= postalElements.CityName;
+//orbisSearchCriteria.Country		= postalElements.CountryCode;
+//orbisSearchCriteria.PostCode	= postalElements.StreetPostalCode;
+//var streetName					= postalElements.StreetName;
+//var houseId						= postalElements.HouseID;
+//
+//if (!streetName.IsInitial()) orbisSearchCriteria.Address = streetName;
+//if (!houseId.IsInitial()) {
+	//if (!orbisSearchCriteria.Address.IsInitial()) orbisSearchCriteria.Address = orbisSearchCriteria.Address.Concatenate(", ");
+	//orbisSearchCriteria.Address = orbisSearchCriteria.Address.Concatenate(houseId);
+//}
+//
+return orbisSearchCriteria;

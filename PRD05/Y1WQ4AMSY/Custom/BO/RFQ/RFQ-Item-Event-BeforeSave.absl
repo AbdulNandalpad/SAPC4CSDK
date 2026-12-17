@@ -1,0 +1,78 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Item
+		Event: BeforeSave 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when:
+		- the instance of the business object is being saved.
+		- the instance of the business object is created from other sources like web services, preview screen, and so on.
+*/
+
+import ABSL;
+import AP.CRM.Global;
+this.ItemCost.currencyCode	= this.CostAmount.currencyCode;
+this.ItemCost.content = this.Quantity.content * this.CostAmount.content;
+if( this.CostUnit.content > 0 ){
+	this.ItemCost.content = this.ItemCost.content / this.CostUnit.content;
+ }
+var subnode : collectionof RFQ.Item;                                                          
+var rootdata  = this.ToParent;                                                                                       
+subnode = rootdata.Item;                                                                                 
+if(this.ItemID.IsInitial())                                                                             
+{                                                                                                                   
+  if( subnode.Count() == 0 )                                                                                         
+  {                                                                                                                 
+    var NewGen = 10;                                                                                                  
+    this.ItemID = NewGen.ToString();                                                                    
+   }                                                                                                                
+  else                                                                                                               
+  {                                                                                                                 
+    var coll = subnode.OrderByDescending(n => n.ItemID);                                                
+    var num = coll.GetFirst().ItemID;                                                                   
+    var temp = Numeric.ParseFromString(num);                                                                         
+    var num1 = temp + 10;                                                                                             
+  this.ItemID = num1.ToString(); //assign the current number into ID                               
+  }                                                                                                              
+}          
+// Check if my Price unit is different than associated Quantity breaki
+
+// Add item Forecast from Oppi
+	var InsOppt;
+var QueryID;
+var ParamID;
+var ResultID;
+var ForecastCollection : elementsof this.Forecast;
+	if(this.Forecast.Count() > 0){
+		this.Forecast.Delete();
+	}
+	QueryID = Opportunity.QueryByElements;
+	ParamID = QueryID.CreateSelectionParams();
+	ParamID.Add(QueryID.ID.content, "I","EQ", rootdata.ParentOpportunityID.content);
+	ResultID = QueryID.Execute(ParamID);
+	if(ResultID.GetFirst().IsSet())
+	{
+		foreach(InsOppt in ResultID)
+			{
+				//this.ToOpportunitty = InsOppt;
+				foreach(var OppITem in InsOppt.Item.Where(n=>n.ID.RemoveLeadingZeros() == this.ParentOpportunityItemID.RemoveLeadingZeros())){
+					foreach(var OppFCItem in OppITem.Forecast){
+						ForecastCollection.Fcast_Cost = OppFCItem.Fcast_Cost;
+						ForecastCollection.Fcast_Date = OppFCItem.Fcast_Date;
+						ForecastCollection.Fcast_Quantity = OppFCItem.Fcast_Quantity;
+						ForecastCollection.Fcast_Yeart = OppFCItem.Fcast_Yeart;
+						this.Forecast.Create(ForecastCollection);
+					}
+				}
+			}
+	}
+
+if(!this.SupplierLeadTime.IsInitial()){
+ this.Lead_Time =  CalculationLib.calcToWeekText(this.SupplierLeadTime.RoundToString(0));
+}
+
+this.SuppExtID =  this.SupplierERPID;

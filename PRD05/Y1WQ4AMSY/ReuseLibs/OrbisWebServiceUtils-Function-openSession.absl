@@ -1,0 +1,16 @@
+﻿import ABSL;
+import AP.Common.GDT;
+
+var orbisSessionID			: DataType::LANGUAGEINDEPENDENT_Text;
+//var orbisOpenRequest		: OrbisWebServiceIntegration.Open.Request;
+//orbisOpenRequest.username	= "Trelleborg-WS";
+//orbisOpenRequest.password	= "Webservice1";
+//var orbisOpenResponse		= Library::OrbisWebServiceIntegration.Open(orbisOpenRequest, "", "OrbisWSIntegration");
+//var commFault				= orbisOpenResponse.CommunicationFault;
+//
+//// Check if the communication fault occurred
+//var commFaultItem = commFault.Item;
+//foreach (var item in commFaultItem ) return orbisSessionID;
+//orbisSessionID = orbisOpenResponse.OpenResult;
+//
+return orbisSessionID;

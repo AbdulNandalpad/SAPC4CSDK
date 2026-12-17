@@ -1,0 +1,41 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Root
+		Action: onRFQRefrained 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	   
+*/
+
+import ABSL;
+
+//if(this.GetFirst().ExternalUserStatusCode.content == "Z10"){
+	//var Sups	= this.GetFirst().Party.Where(n=>n.RoleCode == "ZSUPP");
+	var Sups	= this.GetFirst().Party.Where(n=>n.RoleCode == "29");
+	if(Sups.Count() > 0 ){
+		foreach ( var sup in Sups ){
+			if(sup.IsSet()){sup.Delete();}
+		}
+	}
+	var PRSs = this.GetFirst().Party.Where(n=>n.RoleCode == "ZPRFQ");
+	if(PRSs.Count() > 0){
+		foreach ( var PRS in PRSs ){
+			if(PRS.IsSet()){PRS.Delete();}
+		}
+	}
+	var SupCons = this.GetFirst().Party.Where(n=>n.RoleCode == "213");
+	if(SupCons.Count() > 0){
+		foreach ( var SupCon in SupCons ){
+			if(SupCon.IsSet()){SupCon.Delete();}
+		}
+	}
+//---> Now no longer RFQ needs to determine Supplier automatically.
+this.GetFirst().RouteSupplier = false;
+//}
+// Add text on RFQ-TextCollection if it is maintained on Text Fragment

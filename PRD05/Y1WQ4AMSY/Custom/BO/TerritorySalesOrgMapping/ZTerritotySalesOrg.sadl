@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20251201" time="191339" uuid="E398D18F13C44028A49467412E8ABB9F" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_ZTRG401984166D8BA16A/ass:ROOT4F903855210031B0" type="BusinessObjectNode" d2p1:mdrsBinding="ZTerritotySalesOrg.Root" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_ZTRG401984166D8BA16A" dataSource="DS" d3p1:mdrsName="ZTerritotySalesOrg.Root" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="ZIDROOT5E2E53B60268049D" binding="ZIDC6F72ACB29FC1FE4" d3p1:mdrsName="ZID" />
+      <sadl:attribute name="ZTERRIDROOT75B0C4BD2CDDF07A" binding="ZTERRID2ED5A5636522F41E" d3p1:mdrsName="ZTerrID" />
+      <sadl:attribute name="ZTERRNMEROOT42DCFB551FDBC626" binding="ZTERRNAMEF6AC48F276D734A8" d3p1:mdrsName="ZTerrName" />
+      <sadl:attribute name="ZSALESIDROOT9C690ADE9663F7A2" binding="ZSALESORGIDE25978C579EE697E" d3p1:mdrsName="ZSalesOrgID" />
+      <sadl:attribute name="ZSALESMEROOT0278ED125924FE25" binding="ZSALESGNAME87E1373C4DF89732" d3p1:mdrsName="ZSalesOrgName" />
+      <sadl:attribute name="SALESOIDROOTAB1B3D4D9A605A69" binding="SALESOGUUID477C98D9A83C3ECB-CONTENT" d3p1:mdrsName="SalesOrgUUID/content" />
+      <sadl:attribute name="ZTERRMDEROOT3FE3FC439279EBBE" binding="ZTERRMNCODE270AA1CA94E080D5-CONTENT" d3p1:mdrsName="ZTerrMainCode/content" />
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>

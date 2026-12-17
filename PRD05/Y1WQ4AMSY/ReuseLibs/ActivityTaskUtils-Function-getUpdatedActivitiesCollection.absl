@@ -1,0 +1,17 @@
+﻿import ABSL;
+import AP.PC.ActivityManagement.Global;
+
+var result								: collectionof elementsof BusinessObject::Activity;
+var activityTaskEl						: elementsof BusinessObject::Activity;
+var activityTaskElToReplace				: elementsof BusinessObject::Activity;
+// Remove the element by sequence
+result = sourceCollection.Remove(el => el.OppActivitySequence == elementToUpdate.OppActivitySequence);
+// Build the new updated activity elements
+activityTaskEl.ScheduledStartDateTime	= elementToUpdate.ScheduledStartDateTime;
+activityTaskEl.ScheduledEndDateTime		= elementToUpdate.ScheduledEndDateTime;
+activityTaskEl.ActivityStatusCode		= elementToUpdate.LifeCycleStatusCode;
+activityTaskEl.OppActivitySequence		= elementToUpdate.OppActivitySequence;
+// Add new updated activity elements instance to collection
+result.Add(activityTaskEl);
+
+return result;

@@ -1,0 +1,446 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Item
+		Action: calculateForecast 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.Product.Global;
+import AP.FO.ProductDataMaintenance.Global;
+
+var SOPYear = this.ProductionStartDate.GetYear();
+var SOPyearint = Numeric.ParseFromString(SOPYear);
+var year1 : DataType::IntegerValue;
+year1 = SOPyearint;
+var year2 : DataType::IntegerValue;
+year2 = SOPyearint + 1;
+var year3 : DataType::IntegerValue;
+year3 = SOPyearint + 2;
+var year4 : DataType::IntegerValue;
+year4 = SOPyearint + 3;
+var year5 : DataType::IntegerValue;
+year5 = SOPyearint + 4;	
+var count = 0;
+var Root = this.ToRoot;
+
+var CurCode;
+//Map the Currency Code of Expectd Value 
+if (this.ToParent.SalesForecast.IsSet())
+{
+	CurCode = this.ToParent.SalesForecast.ExpectedRevenueAmount.currencyCode;
+}
+if (this.Forecast.Count() == 0)
+{
+	this.Forecast.Create();
+	this.Forecast.Create();
+	this.Forecast.Create();
+	this.Forecast.Create();
+	this.Forecast.Create();
+
+	foreach (var forcast in this.Forecast)
+	{
+		count = count + 1;
+		if (count == 1)
+		{
+			forcast.Fcast_Date = year1;
+			forcast.Fcast_Yeart = forcast.Fcast_Date.RoundToString(0);
+			if (this.ExpectedAnnualQuantity.unitCode.IsInitial())
+			{
+				forcast.Fcast_Quantity.unitCode = this.Quantity.unitCode;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.unitCode = this.ExpectedAnnualQuantity.unitCode;
+			}
+			if (this.ForecastYear1Val.currencyCode.IsInitial())
+			{
+				forcast.Fcast_Cost.currencyCode = CurCode;
+				this.ForecastYear1Val.currencyCode = CurCode;
+			}
+			else
+			{
+				forcast.Fcast_Cost.currencyCode = this.ForecastYear1Val.currencyCode;
+			}
+			if (!this.ForecastYear1Val.content.IsInitial())
+			{
+				forcast.Fcast_Cost.content = this.ForecastYear1Val.content;
+			}
+			else
+			{
+				forcast.Fcast_Cost.content.Clear();
+			}
+			if (!this.ExpectedAnnualQuantity.content.IsInitial())
+			{
+				if (Root.ZLayoutOppt_KUT != "HM")
+				{
+					forcast.Fcast_Quantity.content = this.ExpectedAnnualQuantity.content;
+				}
+			}
+		}
+		if (count == 2)
+		{
+			forcast.Fcast_Date = year2;
+			forcast.Fcast_Yeart = forcast.Fcast_Date.RoundToString(0);
+			if (this.ForecastYear2Quan.unitCode.IsInitial())
+			{
+				forcast.Fcast_Quantity.unitCode = this.Quantity.unitCode;
+				this.ForecastYear2Quan.unitCode = this.Quantity.unitCode;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.unitCode = this.ForecastYear2Quan.unitCode;
+			}
+			if (this.ForecastYear2Val.currencyCode.IsInitial())
+			{
+				this.ForecastYear2Val.currencyCode = CurCode;
+				forcast.Fcast_Cost.currencyCode = CurCode;
+			}
+			else
+			{
+				forcast.Fcast_Cost.currencyCode = this.ForecastYear2Val.currencyCode;
+			}
+			if (!this.ForecastYear2Val.content.IsInitial())
+			{
+				forcast.Fcast_Cost.content = this.ForecastYear2Val.content;
+			}
+			else
+			{
+				forcast.Fcast_Cost.content.Clear();
+			}
+			if (!this.ForecastYear2Quan.content.IsInitial())
+			{
+				forcast.Fcast_Quantity.content = this.ForecastYear2Quan.content;
+			}
+		}
+		if (count == 3)
+		{
+			forcast.Fcast_Date = year3;
+			forcast.Fcast_Yeart = forcast.Fcast_Date.RoundToString(0);
+			if (this.ForecastYear3Quan.unitCode.IsInitial())
+			{
+				forcast.Fcast_Quantity.unitCode = this.Quantity.unitCode;
+				this.ForecastYear3Quan.unitCode = this.Quantity.unitCode;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.unitCode = this.ForecastYear3Quan.unitCode;
+			}
+			if (this.ForecastYear3Val.currencyCode.IsInitial())
+			{
+				forcast.Fcast_Cost.currencyCode = CurCode;
+				this.ForecastYear3Val.currencyCode = CurCode;
+			}
+			else
+			{
+				forcast.Fcast_Cost.currencyCode = this.ForecastYear3Val.currencyCode;
+			}
+			if (!this.ForecastYear3Val.content.IsInitial())
+			{
+				forcast.Fcast_Cost.content = this.ForecastYear3Val.content;
+			}
+			else
+			{
+				forcast.Fcast_Cost.content.Clear();
+			}
+			if (!this.ForecastYear3Quan.content.IsInitial())
+			{
+				forcast.Fcast_Quantity.content = this.ForecastYear3Quan.content;
+			}
+
+		}
+		if (count == 4)
+		{
+			forcast.Fcast_Date = year4;
+			forcast.Fcast_Yeart = forcast.Fcast_Date.RoundToString(0);
+			if (this.ForecastYear4Quan.unitCode.IsInitial())
+			{
+				forcast.Fcast_Quantity.unitCode = this.Quantity.unitCode;
+				this.ForecastYear4Quan.unitCode = this.Quantity.unitCode;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.unitCode = this.ForecastYear4Quan.unitCode;
+			}
+			if (this.ForecastYear4Val.currencyCode.IsInitial())
+			{
+				forcast.Fcast_Cost.currencyCode = CurCode;
+				this.ForecastYear4Val.currencyCode = CurCode;
+			}
+			else
+			{
+				forcast.Fcast_Cost.currencyCode = this.ForecastYear4Val.currencyCode;
+			}
+			if (!this.ForecastYear4Val.content.IsInitial())
+			{
+				forcast.Fcast_Cost.content = this.ForecastYear4Val.content;
+			}
+			else
+			{
+				forcast.Fcast_Cost.content.Clear();
+			}
+			if (!this.ForecastYear4Quan.content.IsInitial())
+			{
+				forcast.Fcast_Quantity.content = this.ForecastYear4Quan.content;
+			}
+		}
+		if (count == 5)
+		{
+			forcast.Fcast_Date = year5;
+			forcast.Fcast_Yeart = forcast.Fcast_Date.RoundToString(0);
+			if (this.ForecastYear5Quan.unitCode.IsInitial())
+			{
+				forcast.Fcast_Quantity.unitCode = this.Quantity.unitCode;
+				this.ForecastYear5Quan.unitCode = this.Quantity.unitCode;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.unitCode = this.ForecastYear5Quan.unitCode;
+			}
+			if (this.ForecastYear5Val.currencyCode.IsInitial())
+			{
+				forcast.Fcast_Cost.currencyCode = CurCode;
+				this.ForecastYear5Val.currencyCode = CurCode;
+			}
+			else
+			{
+				forcast.Fcast_Cost.currencyCode = this.ForecastYear5Val.currencyCode;
+			}
+			if (!this.ForecastYear5Val.content.IsInitial())
+			{
+				forcast.Fcast_Cost.content = this.ForecastYear5Val.content;
+			}
+			else
+			{
+				forcast.Fcast_Cost.content.Clear();
+			}
+			if (!this.ForecastYear5Quan.content.IsInitial())
+			{
+				forcast.Fcast_Quantity.content = this.ForecastYear5Quan.content;
+			}
+		}
+	}
+}
+else
+{
+	foreach (var forcast in this.Forecast)
+	{
+		count = count + 1;
+		if (count == 1)
+		{
+			forcast.Fcast_Date = year1;
+			forcast.Fcast_Yeart = forcast.Fcast_Date.RoundToString(0);
+
+			if (this.ExpectedAnnualQuantity.unitCode.IsInitial())
+			{
+				forcast.Fcast_Quantity.unitCode = this.Quantity.unitCode;
+				this.ExpectedAnnualQuantity.unitCode = this.Quantity.unitCode;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.unitCode = this.ExpectedAnnualQuantity.unitCode;
+			}
+			if (this.ForecastYear1Val.currencyCode.IsInitial())
+			{
+				forcast.Fcast_Cost.currencyCode = CurCode;
+				this.ForecastYear1Val.currencyCode = CurCode;
+			}
+			else
+			{
+				forcast.Fcast_Cost.currencyCode = this.ForecastYear1Val.currencyCode;
+			}
+			if (!this.ExpectedAnnualQuantity.content.IsInitial())
+			{
+				forcast.Fcast_Quantity.content = this.ExpectedAnnualQuantity.content;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.content.Clear();
+			}
+			if (!this.ForecastYear1Val.content.IsInitial())
+			{
+				forcast.Fcast_Cost.content = this.ForecastYear1Val.content;
+			}
+			else
+			{
+				forcast.Fcast_Cost.content.Clear();
+			}
+		}
+		if (count == 2)
+		{
+			forcast.Fcast_Date = year2;
+			forcast.Fcast_Yeart = forcast.Fcast_Date.RoundToString(0);
+
+			if (this.ForecastYear2Quan.unitCode.IsInitial())
+			{
+				forcast.Fcast_Quantity.unitCode = this.Quantity.unitCode;
+				this.ForecastYear2Quan.unitCode = this.Quantity.unitCode;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.unitCode = this.ForecastYear2Quan.unitCode;
+			}
+			if (this.ForecastYear2Val.currencyCode.IsInitial())
+			{
+				forcast.Fcast_Cost.currencyCode = CurCode;
+				this.ForecastYear2Val.currencyCode = CurCode;
+			}
+			else
+			{
+				forcast.Fcast_Cost.currencyCode = this.ForecastYear2Val.currencyCode;
+			}
+			if (!this.ForecastYear2Quan.content.IsInitial())
+			{
+				forcast.Fcast_Quantity.content = this.ForecastYear2Quan.content;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.content.Clear();
+			}
+			if (!this.ForecastYear2Val.content.IsInitial())
+			{
+				forcast.Fcast_Cost.content = this.ForecastYear2Val.content;
+			}
+			else
+			{
+				forcast.Fcast_Cost.content.Clear();
+			}
+		}
+		if (count == 3)
+		{
+			forcast.Fcast_Date = year3;
+			forcast.Fcast_Yeart = forcast.Fcast_Date.RoundToString(0);
+
+			if (this.ForecastYear3Quan.unitCode.IsInitial())
+			{
+				forcast.Fcast_Quantity.unitCode = this.Quantity.unitCode;
+				this.ForecastYear3Quan.unitCode = this.Quantity.unitCode;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.unitCode = this.ForecastYear3Quan.unitCode;
+			}
+			if (this.ForecastYear3Val.currencyCode.IsInitial())
+			{
+				forcast.Fcast_Cost.currencyCode = CurCode;
+				this.ForecastYear3Val.currencyCode = CurCode;
+			}
+			else
+			{
+				forcast.Fcast_Cost.currencyCode = this.ForecastYear3Val.currencyCode;
+			}
+			if (!this.ForecastYear3Quan.content.IsInitial())
+			{
+				forcast.Fcast_Quantity.content = this.ForecastYear3Quan.content;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.content.Clear();
+			}
+			if (!this.ForecastYear3Val.content.IsInitial())
+			{
+				forcast.Fcast_Cost.content = this.ForecastYear3Val.content;
+			}
+			else
+			{
+				forcast.Fcast_Cost.content.Clear();
+			}
+		}
+		if (count == 4)
+		{
+			forcast.Fcast_Date = year4;
+			forcast.Fcast_Yeart = forcast.Fcast_Date.RoundToString(0);
+
+			if (this.ForecastYear4Quan.unitCode.IsInitial())
+			{
+				forcast.Fcast_Quantity.unitCode = this.Quantity.unitCode;
+				this.ForecastYear4Quan.unitCode = this.Quantity.unitCode;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.unitCode = this.ForecastYear4Quan.unitCode;
+			}
+			if (this.ForecastYear4Val.currencyCode.IsInitial())
+			{
+				forcast.Fcast_Cost.currencyCode = CurCode;
+				forcast.Fcast_Cost.currencyCode = CurCode;
+			}
+			else
+			{
+				forcast.Fcast_Cost.currencyCode = this.ForecastYear4Val.currencyCode;
+			}
+			if (!this.ForecastYear4Quan.content.IsInitial())
+			{
+				forcast.Fcast_Quantity.content = this.ForecastYear4Quan.content;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.content.Clear();
+			}
+			if (!this.ForecastYear4Val.content.IsInitial())
+			{
+				forcast.Fcast_Cost.content = this.ForecastYear4Val.content;
+			}
+			else
+			{
+				forcast.Fcast_Cost.content.Clear();
+			}
+		}
+		if (count == 5)
+		{
+			forcast.Fcast_Date = year5;
+			forcast.Fcast_Yeart = forcast.Fcast_Date.RoundToString(0);
+
+			if (this.ForecastYear5Quan.unitCode.IsInitial())
+			{
+				forcast.Fcast_Quantity.unitCode = this.Quantity.unitCode;
+				this.ForecastYear5Quan.unitCode = this.Quantity.unitCode;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.unitCode = this.ForecastYear5Quan.unitCode;
+			}
+			if (this.ForecastYear5Val.currencyCode.IsInitial())
+			{
+				forcast.Fcast_Cost.currencyCode = CurCode;
+				this.ForecastYear5Val.currencyCode = CurCode;
+			}
+			else
+			{
+				forcast.Fcast_Cost.currencyCode = this.ForecastYear5Val.currencyCode;
+			}
+			if (!this.ForecastYear5Quan.content.IsInitial())
+			{
+				forcast.Fcast_Quantity.content = this.ForecastYear5Quan.content;
+			}
+			else
+			{
+				forcast.Fcast_Quantity.content.Clear();
+			}
+			if (!this.ForecastYear5Val.content.IsInitial())
+			{
+				forcast.Fcast_Cost.content = this.ForecastYear5Val.content;
+			}
+			else
+			{
+				forcast.Fcast_Cost.content.Clear();
+			}
+		}
+	}
+}
+
+//We need to check highest forecast
+if (this.ExpectedMaxAnnualQuantity.content < this.Forecast.OrderByDescending(n => n.Fcast_Quantity.content).GetFirst().Fcast_Quantity.content)
+{
+	this.ExpectedMaxAnnualQuantity.content = this.Forecast.OrderByDescending(n => n.Fcast_Quantity.content).GetFirst().Fcast_Quantity.content;
+	this.ExpectedMaxAnnualQuantity.unitCode = this.Forecast.OrderByDescending(n => n.Fcast_Quantity.content).GetFirst().Fcast_Quantity.unitCode;
+}
+if (this.ExpectedMaxAnnualQuantity.unitCode != this.Quantity.unitCode)
+	this.ExpectedMaxAnnualQuantity.unitCode = this.Quantity.unitCode;

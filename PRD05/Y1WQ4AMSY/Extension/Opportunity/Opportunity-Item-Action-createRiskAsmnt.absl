@@ -1,0 +1,72 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: Opportunity
+		Node: Item
+		Action: createRiskAsmnt 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.PDI.bo;
+	
+var RisSvy = ProdRiskAsses.Retrieve(this.UUID);
+if (!RisSvy.IsSet())
+{
+	var RisSvyele : elementsof ProdRiskAsses;
+	  
+	RisSvyele.ZUUID.content = this.UUID.content;
+	RisSvyele.ZID  = NumberRange.DrawNumber("RFQ"); 
+	RisSvyele.ProdID = this.ItemProduct.ProductKey.ProductID.content;
+	RisSvyele.OppID  = this.ToRoot.ID.content;
+	RisSvyele.OppItemID = this.ID;
+
+	var Q : elementsof ProdRiskAsses.Questions;
+	var Qs : collectionof elementsof ProdRiskAsses.Questions;
+
+	var QuesQry = RISKASES_QUESTNS.QueryByElements;
+	var QrySelParams = QuesQry.CreateSelectionParams();
+	QrySelParams.Add(QuesQry.ACTIVE, "I", "EQ", true);
+	var Qustns = QuesQry.ExecuteDataOnly(QrySelParams);
+
+
+	foreach (var Qu in Qustns)
+	{
+		Q.QuestID = Qu.QSTN_ID;
+		Q.QuestText = Qu.QSTN_ID.GetDescription();
+		Q.SectionID = Qu.SECTN_ID;
+		Qs.Add(Q);
+	}
+
+	var PRA = ProdRiskAsses.Create(RisSvyele);
+	if (PRA.IsSet())
+	{
+	    if(!this.ProdRiskAsesmnt.IsSet())
+		{
+		    this.ProdRiskAsesmnt.Create();
+		}
+		this.ProdRiskAsesmnt.ToRiskAssessment = PRA;
+		PRA.ToOpportunittyItem = this;
+
+		if (Qs.Count() > 0)
+		{
+			PRA.Questions.CreateMass(Qs);
+		}
+		if(!this.RFQ_ID.IsInitial())
+		{
+			var refRFQ = RFQ.Retrieve(this.RFQ_ID);
+			   foreach(var refItm in refRFQ.Item)
+			   {
+			       refItm.OptyItmUUID.content = this.UUID.content;
+				   if(!PRA.ToRFQ.IsSet())
+				   {
+				      PRA.ToRFQ = refRFQ;
+				   }
+			   }
+		}
+	}
+}

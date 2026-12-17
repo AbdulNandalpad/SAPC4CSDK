@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QueryDefinition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://sap.com/xi/BASIS/Global">
+  <ProxyName xmlns="">Y1WQ4AMSY_BZWSGDJD6WX5NB</ProxyName>
+  <QueryDefintionXrepPath xmlns="">/Y1WQ4AMSY_MAIN/SRC/Custom/BO/TextFragements/TextFragements-test.sadl</QueryDefintionXrepPath>
+  <Description xmlns="" />
+  <AnalyticalQueryIndicator xmlns="">false</AnalyticalQueryIndicator>
+  <SensitiveQueryIndicator xmlns="">false</SensitiveQueryIndicator>
+  <LanguageCode xmlns="">EN</LanguageCode>
+  <ParentNodeProxyName xmlns="">ROOT4F903855210031B0</ParentNodeProxyName>
+  <BOProxyName xmlns="">Y1WQ4AMSY_TETSF357CD9D486BCFF8</BOProxyName>
+  <LogReferenceFields xmlns="">false</LogReferenceFields>
+  <QueryAnnotationElements xmlns="">
+    <QueryInputParameters>
+      <ProxyName>UUIDTROOT32C68E834C95FF2C</ProxyName>
+      <Name>TextCollection_UUID</Name>
+      <Type>APC_V_UUID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_TETSF357CD9D486BCFF8</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">UUID</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>TEXTEXROOT7B659B5AE6A3E47F</ProxyName>
+      <Name>TextCollection_TextExistsIndicator</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>/DOC/NOTES_EXISTS</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_TETSF357CD9D486BCFF8</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">TEXT_EXISTS_INDICATOR</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>TYPECOROOT84568B1E762A4421</ProxyName>
+      <Name>TextCollection_Text_TypeCode</Name>
+      <Type>APC_S_TEXT_COLLECTION_TEXT_T_C</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_TETSF357CD9D486BCFF8</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">TEXT</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">TYPE_CODE</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>LANGUAROOT39394E770BB5080A</ProxyName>
+      <Name>TextCollection_Text_LanguageCode</Name>
+      <Type>CDT_LANGUAGE_CODE</Type>
+      <uiTextProxyName>GEN_BYD_008848</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_TETSF357CD9D486BCFF8</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">TEXT</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">LANGUAGE_CODE</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>SYSTEMROOT2115D5711F3F44B1</ProxyName>
+      <Name>TextCollection_Text_SystemAdministrativeDataCreationDateTime</Name>
+      <Type>GDT_GLOBAL_DATE_TIME</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_TETSF357CD9D486BCFF8</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">TEXT</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SYSTEM_ADMINISTRATIVE_DATA-CREATION_DATE_TIME</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>SYSTEMROOT997A1BE9E16F5D7F</ProxyName>
+      <Name>TextCollection_Text_SystemAdministrativeDataCreationIdentityUUID</Name>
+      <Type>APC_V_UUID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_TETSF357CD9D486BCFF8</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">TEXT</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SYSTEM_ADMINISTRATIVE_DATA-CREATION_IDENTITY_UUID</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>SYSTEMROOT05B8DD696670F63E</ProxyName>
+      <Name>TextCollection_Text_SystemAdministrativeDataLastChangeDateTime</Name>
+      <Type>GDT_GLOBAL_DATE_TIME</Type>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_TETSF357CD9D486BCFF8</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">TEXT</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SYSTEM_ADMINISTRATIVE_DATA-LAST_CHANGE_DATE_TIME</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>SYSTEMROOT1045D3E06F3F4D17</ProxyName>
+      <Name>TextCollection_Text_SystemAdministrativeDataLastChangeIdentityUUID</Name>
+      <Type>APC_V_UUID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_TETSF357CD9D486BCFF8</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">TEXT</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">SYSTEM_ADMINISTRATIVE_DATA-LAST_CHANGE_IDENTITY_UUID</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>TEXTTROOTBA47635233349593</ProxyName>
+      <Name>TextCollection_Text_TextContent_Text</Name>
+      <Type>APC_S_TEXT</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_TETSF357CD9D486BCFF8</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">TEXT_CONTENT</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">TEXT</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryInputParameters>
+      <ProxyName>FORMATROOTCE4BCBBF42C26631</ProxyName>
+      <Name>TextCollection_Text_TextContent_FormattedText</Name>
+      <Type>/DOC/S_FORMATTED_TEXT</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_TETSF357CD9D486BCFF8</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">TEXT_CONTENT</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">FORMATTED_TEXT</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryInputParameters>
+    <QueryQRTNElements>
+      <ProxyName>UUIDTROOT32C68E834C95FF2C</ProxyName>
+      <Name>TextCollection_UUID</Name>
+      <Type>APC_V_UUID</Type>
+      <MetaObjectProxyName>CONTENT</MetaObjectProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_TETSF357CD9D486BCFF8</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">UUID</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <QueryQRTNElements>
+      <ProxyName>TEXTEXROOT7B659B5AE6A3E47F</ProxyName>
+      <Name>TextCollection_TextExistsIndicator</Name>
+      <Type>APC_V_INDICATOR</Type>
+      <uiTextProxyName>/DOC/NOTES_EXISTS</uiTextProxyName>
+      <BindingInformation>
+        <BOProxyName xmlns="http://sap.com/xi/BASIS/Global">Y1WQ4AMSY_TETSF357CD9D486BCFF8</BOProxyName>
+        <BONodeProxyName xmlns="http://sap.com/xi/BASIS/Global">ROOT</BONodeProxyName>
+        <BONodeElementProxyName xmlns="http://sap.com/xi/BASIS/Global">TEXT_EXISTS_INDICATOR</BONodeElementProxyName>
+      </BindingInformation>
+    </QueryQRTNElements>
+    <ParentNodeProxyName>ROOT4F903855210031B0</ParentNodeProxyName>
+    <UseForFeedsIndicator>false</UseForFeedsIndicator>
+    <UseForEnterpriseSearchIndicator>false</UseForEnterpriseSearchIndicator>
+  </QueryAnnotationElements>
+</QueryDefinition>

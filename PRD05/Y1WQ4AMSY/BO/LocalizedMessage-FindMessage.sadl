@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20170116" time="184524" uuid="38274385AD6F4DF48C474AE8D803A259" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="QUERY" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="Y1WQ4AMSY_LOGED254536FEC84AD52/ass:ROOT4F903855210031B0" type="BusinessObjectNode" d2p1:mdrsBinding="LocalizedMessage.Root" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="Y1WQ4AMSY_LOGED254536FEC84AD52" dataSource="DS" d3p1:mdrsName="LocalizedMessage.Root" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="Y1WQ4AMSY_IDOT469924C86F9445F3" binding="ID5B6AA03D69E6EFEB" d3p1:mdrsName="ID" />
+      <sadl:attribute name="Y1WQ4AMSY_MSOT2581845E28E0C4D7" binding="MSGNBRA02D7C3944C53B99" d3p1:mdrsName="MsgNbr" />
+      <sadl:attribute name="Y1WQ4AMSY_APOTD53C0DA81A87B449" binding="APPAREA16B35443469E736B" d3p1:mdrsName="AppArea" />
+      <sadl:attribute name="Y1WQ4AMSY_LAOTC331D355CB1053AE" binding="LANGCODE4EB8A47093529F23" d3p1:mdrsName="LangCode" />
+      <sadl:attribute name="Y1WQ4AMSY_MSOT733D58C1FE6B53B3" binding="MSGSEVERITY9E0358E34B43411E" d3p1:mdrsName="MsgSeverity" />
+      <sadl:attribute name="Y1WQ4AMSY_MSOTD285572A65385AC0" binding="MSGTEXT21CE0794682BEAAF" d3p1:mdrsName="MsgText" />
+    </sadl:structure>
+  </sadl:resultSet>
+  <sadl:query bo="Y1WQ4AMSY_LOGED254536FEC84AD52" name="QUERY_BY_ELEMENTS" node="FINDMESSAGEA3172844DE693136" type="ESI_QUERY">
+    <sadl:inputStructure>
+      <sadl:inputParameter name="MSGNBRROOT8723E6A2D91632FC">
+        <sadl:attribute binding="Y1WQ4AMSY_MSOT2581845E28E0C4D7" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="APPAREROOT5386A85CA7EAF17B">
+        <sadl:attribute binding="Y1WQ4AMSY_APOTD53C0DA81A87B449" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="LANGCOROOT4594EF97A0681D3A">
+        <sadl:attribute binding="Y1WQ4AMSY_LAOTC331D355CB1053AE" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="MSGSEVROOT0944720CE5005737">
+        <sadl:attribute binding="Y1WQ4AMSY_MSOT733D58C1FE6B53B3" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="MSGTEXROOT261554302975362D">
+        <sadl:attribute binding="Y1WQ4AMSY_MSOTD285572A65385AC0" />
+      </sadl:inputParameter>
+      <sadl:inputParameter name="SEARCH_TEXT" type="SEARCH_TEXT">
+        <sadl:inputParameter name="APPAREROOT5386A85CA7EAF17B" />
+        <sadl:inputParameter name="LANGCOROOT4594EF97A0681D3A" />
+        <sadl:inputParameter name="MSGSEVROOT0944720CE5005737" />
+        <sadl:inputParameter name="MSGTEXROOT261554302975362D" />
+      </sadl:inputParameter>
+    </sadl:inputStructure>
+    <sadl:outputStructure>
+      <sadl:attribute name="IDROOT5B57ADF3C76011D1" binding="Y1WQ4AMSY_IDOT469924C86F9445F3" />
+      <sadl:attribute name="MSGNBRROOT8723E6A2D91632FC" binding="Y1WQ4AMSY_MSOT2581845E28E0C4D7" />
+      <sadl:attribute name="APPAREROOT5386A85CA7EAF17B" binding="Y1WQ4AMSY_APOTD53C0DA81A87B449" />
+      <sadl:attribute name="LANGCOROOT4594EF97A0681D3A" binding="Y1WQ4AMSY_LAOTC331D355CB1053AE" />
+      <sadl:attribute name="MSGSEVROOT0944720CE5005737" binding="Y1WQ4AMSY_MSOT733D58C1FE6B53B3" />
+      <sadl:attribute name="MSGTEXROOT261554302975362D" binding="Y1WQ4AMSY_MSOTD285572A65385AC0" />
+    </sadl:outputStructure>
+  </sadl:query>
+</sadl:definition>

@@ -1,0 +1,174 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR
+		Node: Root
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import AP.CRM.Global;
+import AP.FO.Party.Global;
+import AP.PC.IdentityManagement.Global;
+
+var BusPar				: BusinessPartner;
+var NewParty			: elementsof EAR.Party;
+var ResetMainContact	: Indicator = false;
+var NewContactParty		: elementsof EAR.Party.PartyContactParty;
+var AccountParty		= this.ProspectParty;
+var OwnerParty			= this.MainEmployeeResponsibleParty;
+
+// Account
+if (!this.Account.IsInitial()) {
+	if (!AccountParty.IsSet()) {
+		NewParty.Clear();
+		NewParty.MainIndicator				= true;
+		NewParty.PartyKey.PartyID.content	= this.Account.AddLeadingZeros();
+		NewParty.PartyKey.PartyTypeCode		= "147";
+		NewParty.RoleCategoryCode			= "31";
+		NewParty.RoleCode					= "31";
+		BusPar								= BusinessPartner.Retrieve(this.Account);
+		if (BusPar.IsSet()) {
+			NewParty.PartyUUID = BusPar.UUID;
+			AccountParty = this.ProspectParty.Create(NewParty);
+		}
+	}
+	
+	if (AccountParty.IsSet()) {
+		if (this.Account.AddLeadingZeros() != AccountParty.PartyKey.PartyID.content) {
+			AccountParty.PartyKey.PartyID.content	= this.Account.AddLeadingZeros();
+			BusPar									= BusinessPartner.Retrieve(this.Account);
+			if (BusPar.IsSet()) {
+				AccountParty.PartyUUID = BusPar.UUID;
+				ResetMainContact = true;
+			}
+		}
+
+		AccountParty.Party = Party.Retrieve(AccountParty.PartyUUID);
+
+		if (AccountParty.Party.IsSet()) {
+			AccountParty.AddressSnapshot = AccountParty.Party.Customer.AddressSnapshot;
+
+			var DefaultContact = AccountParty.Party.Customer.CurrentDefaultHasContactPerson;
+			if (DefaultContact.IsSet()) {
+				var MainContactParty = AccountParty.MainPartyContactParty;
+				if (!MainContactParty.IsSet()) {
+					NewContactParty.Clear();
+					NewContactParty.MainIndicator				= true;
+					NewContactParty.PartyKey.PartyID.content	= DefaultContact.RelationshipBusinessPartnerInternalID.AddLeadingZeros();
+					NewContactParty.PartyKey.PartyTypeCode		= "147";
+					BusPar										= BusinessPartner.Retrieve(this.Account);
+					if (BusPar.IsSet()) {
+						NewContactParty.PartyUUID = BusPar.UUID;
+						MainContactParty = AccountParty.MainPartyContactParty.Create(NewContactParty);
+					}
+				}
+				
+				if (MainContactParty.IsSet()) { if (ResetMainContact) { this.PrimaryContact = DefaultContact.RelationshipBusinessPartnerInternalID; } }
+			}
+		}
+	}
+}
+
+// Primary Account
+if (!this.PrimaryContact.IsInitial()) {
+	var MainContactParty = AccountParty.MainPartyContactParty;
+	if (MainContactParty.IsSet()) {
+		if (ResetMainContact == false && this.PrimaryContact.AddLeadingZeros() != MainContactParty.PartyKey.PartyID.content) {
+			MainContactParty.PartyKey.PartyID.content	= this.PrimaryContact.AddLeadingZeros();
+			BusPar										= BusinessPartner.Retrieve(this.Account);
+			if (BusPar.IsSet()) { MainContactParty.PartyUUID = BusPar.UUID; }
+		}
+
+		MainContactParty.Party = Party.Retrieve(MainContactParty.PartyUUID);
+		if (MainContactParty.Party.IsSet()) { MainContactParty.AddressSnapshot = MainContactParty.Party.BusinessPartner.AddressSnapshot; }
+	}
+}
+
+// Reference Document
+var RefDoc = this.ReferenceDocument;
+var NewRefDoc : elementsof EAR.BusinessTransactionDocumentReference;
+
+if (!RefDoc.IsSet()) {
+	NewRefDoc.Clear();
+	NewRefDoc.BusinessTransactionDocumentReference.TypeCode		= "72";
+	NewRefDoc.BusinessTransactionDocumentRelationshipRoleCode	= "1";
+	NewRefDoc.ProcessingTypeCode								= "OPPT";
+	RefDoc														= this.ReferenceDocument.Create(NewRefDoc);
+}
+
+if (RefDoc.IsSet()) {
+	if (!RefDoc.BusinessTransactionDocumentReference.ID.IsInitial()) {
+		this.OpportunityID	= RefDoc.BusinessTransactionDocumentReference.ID;
+		RefDoc.Opportunity	= Opportunity.Retrieve(RefDoc.BusinessTransactionDocumentReference.ID);
+		if (RefDoc.Opportunity.IsSet()) { RefDoc.BusinessTransactionDocumentReference.UUID = RefDoc.Opportunity.UUID; }
+	}
+}
+
+// Start Date
+if (!this.ExpectedProcessingDatePeriod.IsSet()) { this.ExpectedProcessingDatePeriod.Create(); }
+if (this.ExpectedProcessingDatePeriod.IsSet() && this.ExpectedProcessingDatePeriod.StartDate.IsInitial()) { this.ExpectedProcessingDatePeriod.StartDate = Context.GetCurrentSystemDate(); }
+
+// Status
+if (this.Status.IsInitial())						{ this.Status = EARStatusCode.CO_1; }
+
+// Activity Place Holder
+if (this.ActivityPlaceHolder.Count().IsInitial())	{ this.ActivityPlaceHolder.Create(); }
+
+// Owner
+if (this.Owner.IsInitial()) {
+	var Ident : Identity = Identity.Retrieve(Context.GetCurrentIdentityUUID());
+	if (Ident.IsSet()) {
+		BusPar = BusinessPartner.Retrieve(Ident.BusinessPartnerUUID);
+		if (BusPar.IsSet()) { this.Owner = BusPar.InternalID; }
+	}
+}
+
+if (!this.Owner.IsInitial()) {
+	if (!OwnerParty.IsSet()) {
+		NewParty.Clear();
+		NewParty.MainIndicator				= true;
+		NewParty.PartyKey.PartyID.content	= this.Owner.AddLeadingZeros();
+		NewParty.PartyKey.PartyTypeCode		= "147";
+		NewParty.RoleCategoryCode			= "39";
+		NewParty.RoleCode					= "39";
+		BusPar								= BusinessPartner.Retrieve(this.Owner);
+
+		if (BusPar.IsSet()) {
+			NewParty.PartyUUID	= BusPar.UUID;
+			OwnerParty			= this.MainEmployeeResponsibleParty.Create(NewParty);
+		}
+	}
+
+	if (OwnerParty.IsSet()) {
+		if (this.Owner.AddLeadingZeros() != OwnerParty.PartyKey.PartyID.content) {
+			OwnerParty.PartyKey.PartyID.content	= this.Owner.AddLeadingZeros();
+			BusPar								= BusinessPartner.Retrieve(this.Owner);
+			if (BusPar.IsSet()) { OwnerParty.PartyUUID = BusPar.UUID; }
+		}
+
+		OwnerParty.Party = Party.Retrieve(OwnerParty.PartyUUID);
+		if (OwnerParty.Party.IsSet()) { OwnerParty.AddressSnapshot = OwnerParty.Party.BusinessPartner.AddressSnapshot; }
+	}
+}
+
+// Sales Unit
+var SalesUnit = this.SalesUnitParty;
+
+if (!SalesUnit.IsSet()) {
+	NewParty.Clear();
+	NewParty.MainIndicator			= true;
+	NewParty.PartyKey.PartyTypeCode	= "200";
+	NewParty.RoleCategoryCode		= "44";
+	NewParty.RoleCode				= "44";
+	SalesUnit						= this.SalesUnitParty.Create(NewParty);
+}

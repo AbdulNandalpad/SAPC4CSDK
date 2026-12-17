@@ -1,0 +1,60 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: rfqofferRecieved 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+
+if(this.RFQType.content == "PRFQ"){
+var Supplier;
+if (this.ZLayoutOppt_SDK != "HM" && this.Item.Where(n => n.MainItemRouting == true).GetFirst().ProductID.content != "CUSTOM_PROD")
+{
+	if (this.MainRFQSupplier.IsSet())
+	{
+		if (this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("E_") ||
+		   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("P_") ||
+		   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("A_") ||
+		   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("H_") ||
+		   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("R_") ||
+		   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("O_") ||
+		   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("U_") ||
+		   this.MainRFQSupplier.PartyKey.PartyID.content.StartsWith("S_") ||
+		   this.MainRFQSupplier.PartyKey.PartyID.content.RemoveLeadingZeros() == "1021659")
+		{
+			this.ExternalUserStatusCode.content = "Z103";
+			this.RFQStatus.content = "Z103";
+			this.SystemStatus = "I1003";
+		}
+	}
+}
+// If GS is not found
+if (this.ExternalUserStatusCode.content != "Z103")
+{
+	this.ExternalUserStatusCode.content = "Z102";
+	this.RFQStatus.content = "Z102";
+	this.SystemStatus = "I1003";
+}
+}else{
+this.ExternalUserStatusCode.content = "Z102";
+	this.RFQStatus.content = "Z102";
+	this.SystemStatus = "I1003";
+}
+// making sure UTC Date is correct
+var test1 = this.RFQRecievedManual_Local.content.ToString();
+var test2  =  this.RFQRecievedManual_Local.daylightSavingTimeIndicator;
+var test3 = this.RFQRecievedManual_Local.timeZoneCode;
+var test4   = LocalDateTime.ParseFromString(test1+ " " + test3);
+//test4.daylightSavingTimeIndicator = test2;
+var test6 = test4.ConvertToGlobalDateTime();
+var test5 = test4.ConvertTimeZone("UTC");
+this.RFQRecievedManual_UTC = test5;
+//this.RFQRecievedManual_UTC = this.RFQRecievedManual_Local.ConvertTimeZone("UTC");

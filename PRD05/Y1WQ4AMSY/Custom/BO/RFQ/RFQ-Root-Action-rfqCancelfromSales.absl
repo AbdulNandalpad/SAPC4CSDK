@@ -1,0 +1,24 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: Root
+		Action: rfqCancelfromSales 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+import AP.CRM.Global;
+import AP.FO.BusinessPartner.Global;
+import AP.FO.Party.Global;
+
+
+// Category Purchaser Rejected that means whole RFQ is Rejected, Send the information to Sales
+this.ExternalUserStatusCode.content = "Z6";
+this.RFQStatus.content			   = "Z6";
+this.SystemStatus = "I1041";
+this.Evaluation = "SDR";

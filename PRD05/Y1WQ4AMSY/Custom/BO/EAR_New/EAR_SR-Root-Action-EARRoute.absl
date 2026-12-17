@@ -1,0 +1,789 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: EAR_SR
+		Node: Root
+		Action:		 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	   
+*/
+
+import ABSL;
+
+var AppCode;
+var MarkSeg;
+var MarkSegRes;
+var MainCode;
+var PrdCat;
+var AppFlag;
+var MatMismatch;
+var EARqry;
+var PrdCatRes;
+var ZmatMatch;
+var EARQryRst;
+var EAR_Tbl : collectionof EAR_Routing;
+var MaterFam = this.ZMaterFam.content; 
+
+var query = EAR_Routing.QueryByElements;
+// 2. Selection
+var selectionParams = query.CreateSelectionParams();
+selectionParams.Add(query.ZMaterFam.content, "I", "EQ", MaterFam);
+//selectionParams.Add(query.ZMatType,"I","CP",mat);//GAVE A DUMP as string cannot be used in the querybyelements
+var EARFamQryRst = query.Execute(selectionParams);
+
+
+if (MaterFam == "1")//Elastomer
+{
+	this.ZMatType.Clear();
+	this.ZMatType.Clear();
+	this.ZMarkSegmntQuery.Clear();
+	this.ZPrdCatgry.Clear();
+	this.ZPrdMainCodeQuery.Clear();
+	this.AppCodeQuery.Clear();
+	this.EnquiryQuery.Clear();
+
+	if (!this.AppCode.IsInitial())
+	{
+		if (!this.ZRegion.content.IsInitial())
+		{
+			if (!this.ZRegion.content.Matches("01"))
+			{
+				//Based on the Application Code
+				if (this.AppCode.content.Matches("05") || this.AppCode.content.Matches("06") || this.AppCode.content.Matches("07") ||
+				   this.AppCode.content.Matches("08") || this.AppCode.content.Matches("09") || this.AppCode.content.Matches("72"))
+				{
+
+					MarkSeg = "U&" + "*";
+					this.ZMarkSegmntQuery = MarkSeg;
+
+					this.ZPrdCatgry = "*";
+					this.ZPrdMainCodeQuery = "U&" + "*";
+
+					AppCode = this.AppCode.content;
+					this.AppCodeQuery = AppCode + "*";
+
+					AppFlag = true;
+
+					var mat;
+				
+					if (!this.MaterialType.content.IsInitial())
+					{
+						mat = this.MaterialType.content;
+					}
+					else
+					{ 
+						this.MaterialType.content = "U&";//500
+						mat = this.MaterialType.content;
+					}
+
+					if (EARFamQryRst.Count() > 0)
+					{
+						//EARQryRst = EARFamQryRst.Where(n=>n.ZMatType.Contains(mat));
+						EARQryRst = EARFamQryRst.Where(n => n.ZMat_SDK.Contains(mat));
+						if (EARQryRst.Count() == 0)
+						{
+							mat = "U&";
+							//Material Type not mentioned in the rule list
+		
+							//EARQryRst = EARFamQryRst.Where(n=>n.ZMatType.Contains(mat));
+							EARQryRst = EARFamQryRst.Where(n => n.ZMat_SDK.Contains(mat));
+							EAR_Tbl = EARQryRst;
+							this.ZMatType = "*" + "," + "U&" + "," + "*";
+							//this.ZMatType = "*" + "U&"  + "," + "*";
+						}
+						else
+						{
+				
+							foreach (var matt in EARQryRst)
+							{
+								//var MatResult = matt.ZMatType;
+								var MatResult = matt.ZMat_SDK;
+								var skeyy = ",";
+								var values = StringFunctions.ZSTRING_URL(MatResult, skeyy);
+								if (!mat.IsInitial())
+								{
+									ZmatMatch = values.Where(n => n.Matches(mat)); 
+								}
+								if (ZmatMatch.Count() == 0)
+								{
+
+								}
+								else
+								{
+					
+									MatMismatch = matt;
+									EAR_Tbl.Add(MatMismatch); 
+								}
+							}
+			
+						}
+					}
+					if (EAR_Tbl.Count() > 0)
+					{
+						EARQryRst = EAR_Tbl;
+						this.ZMatType = "*" + "," + mat + "," + "*";
+						//this.ZMatType = "*" +  mat + "," + "*";
+					}
+					else if (EAR_Tbl.Count() == 0)
+					{
+						mat = "U&";
+						//EARQryRst = EARFamQryRst.Where(n=>n.ZMatType.Contains(mat));
+						EARQryRst = EARFamQryRst.Where(n => n.ZMat_SDK.Contains(mat));
+						this.ZMatType = "*" + "," + "U&" + "," + "*";
+						//this.ZMatType = "*" +  "U&"  +  "," +"*";
+					}
+
+				}
+				else
+				{
+					this.AppCodeQuery = "U&" + "*";
+				}
+			}
+		}
+		else
+		{
+			this.AppCodeQuery = "U&" + "*";
+		}
+	}
+
+	if (AppFlag == false)
+	{
+		var mat;
+		var PrdCatgry;
+		if (!this.MaterialType.content.IsInitial())
+		{
+			//mat  = "*" + this.MaterialType.content + "*";
+			mat = this.MaterialType.content; 
+		}
+		else
+		{
+			this.MaterialType.content = "U&";//500
+			// mat  = "*" + this.MaterialType.content + "*";
+			mat = this.MaterialType.content;
+		}//Material Type Initial
+
+		if (this.MarketSeg.content.IsInitial())
+		{
+			this.MarketSeg.content = "U&";//UD
+			MarkSeg = "U&";
+			//MarkSeg = this.MarketSeg.content + "*";
+		}
+		else
+		{
+			//MarkSeg = this.MarketSeg.content + "*";
+			MarkSeg = this.MarketSeg.content;
+		}
+		if (this.MainCode.IsInitial())
+		{
+			this.MainCode = "U&";//UD
+			this.MainDesc = "Undefined";
+			//MainCode = this.MainCode + "*";
+			MainCode = "U&";
+		}
+		else
+		{
+			//MainCode = this.MainCode + "*";
+			MainCode = this.MainCode;
+		}
+		if (!this.ProductCategoryInternalID.IsInitial())
+		{
+			//PrdCatgry = "*" + this.ProductCategoryInternalID + "*";
+			PrdCatgry = this.ProductCategoryInternalID;
+		}
+		else
+		{ //PrdCatgry = "*" + "UD" + "*";
+			this.ProductCategoryInternalID = ""; PrdCatgry = "U&"; 
+		}
+
+	
+	
+		if (EARFamQryRst.Count() > 0)
+		{
+
+			//Shweta 
+			//Filter Based on the Region and Business Segment
+			//Shweta
+			if ((!this.ZRegion.content.IsInitial()) && (!this.BusSeg.content.IsInitial()))
+			{
+				var EARSeg = EARFamQryRst.Where(n => n.ZRegion.content.Matches(this.ZRegion.content) && n.ZBusSeg.content.Matches(this.BusSeg.content));
+				if (EARSeg.Count() > 0)
+				{
+					EARFamQryRst = EARSeg;
+				}
+			}
+			//Shweta
+			//EARQryRst = EARFamQryRst.Where(n=>n.ZMatType.Contains(mat));
+			EARQryRst = EARFamQryRst.Where(n => n.ZMat_SDK.Contains(mat));
+			if (EARQryRst.Count() == 0)
+			{
+				mat = "U&";
+				//Material Type not mentioned in the rule list
+		
+				//EARQryRst = EARFamQryRst.Where(n=>n.ZMatType.Contains(mat));
+				EARQryRst = EARFamQryRst.Where(n => n.ZMat_SDK.Contains(mat));
+				EAR_Tbl = EARQryRst;
+				this.ZMatType = "*" + "," + "U&" + "," + "*";
+				//this.ZMatType = "*" + "U&"  + "," + "*";
+				/*var MatType = this.ZMatType;     //GAVE A DUMP as string cannot be used in the querybyelements
+	
+				selectionParams.Clear();
+				selectionParams.Add(query.ZMatType, "I", "EQ",MatType);
+				EARQryRst.Clear();
+				EARQryRst = query.ExecuteDataOnly(selectionParams);*/
+			}
+			else
+			{
+				
+				foreach (var matt in EARQryRst)
+				{
+					//var MatResult = matt.ZMatType;
+					var MatResult = matt.ZMat_SDK;
+					var skeyy = ",";
+					var values = StringFunctions.ZSTRING_URL(MatResult, skeyy);
+					if (!mat.IsInitial())
+					{
+						ZmatMatch = values.Where(n => n.Matches(mat)); 
+					}
+					if (ZmatMatch.Count() == 0)
+					{
+						//this.ZMatType = "*" + "500"  + "*";
+						//	var EAR :elementsof EAR_Routing;	
+						//	EAR.ZID.content = matt.ZID.content;
+						//	var t = EARQryRst.Remove(n=>n.ZID.content.Matches(EAR.ZID.content));
+					
+						//MatMismatch = t;
+
+						//	t.Clear();
+						//	matchflag = true;
+					}
+					else
+					{
+					
+						MatMismatch = matt;
+						EAR_Tbl.Add(MatMismatch); 
+					}
+					//this.ZMatType = "*" + mat + "*";
+
+				}
+
+			
+			}
+		}
+		if (EAR_Tbl.Count() > 0)
+		{
+			EARQryRst = EAR_Tbl;
+			this.ZMatType = "*" + "," + mat + "," + "*";
+			//this.ZMatType = "*" + mat + "," + "*";
+		}
+		else if (EAR_Tbl.Count() == 0)
+		{
+			mat = "U&";
+			//EARQryRst = EARFamQryRst.Where(n=>n.ZMatType.Contains(mat));
+			EARQryRst = EARFamQryRst.Where(n => n.ZMat_SDK.Contains(mat));
+			this.ZMatType = "*" + "," + "U&" + "," + "*";
+			//this.ZMatType = "*" + "U&"  +  "," + "*";
+		}
+
+		if (EARQryRst.Count() > 0)
+		{
+			//Shweta
+			var RBusSeg = EARQryRst;
+			//Shwetaif((!this.ZRegion.content.IsInitial()) && (!this.BusSeg.content.IsInitial()))
+			//Shweta{
+			//Filter Based on the Region and Business Segment
+			//Shweta	var RBusSeg = EARQryRst.Where(n=>n.ZRegion.content.Matches(this.ZRegion.content) && n.ZBusSeg.content.Matches(this.BusSeg.content));
+			if (RBusSeg.Count() > 0)
+			{
+				MarkSegRes = RBusSeg.Where(n => n.ZMarkSegmnt.Matches(MarkSeg));
+				if (MarkSegRes.Count() > 0)
+				{
+					this.ZMarkSegmntQuery = MarkSeg + "*"; ;
+				}
+				else
+				{
+					var Mkt = "U&";
+					this.ZMarkSegmntQuery = "U&" + "*";
+					MarkSegRes = RBusSeg.Where(n => n.ZMarkSegmnt.Matches(Mkt));
+				}
+			}
+			else
+			{
+				//Set ALL the variables with UDEFINED
+			}
+			//Shweta}
+		}
+		if (MarkSegRes.Count() > 0)
+		{
+			PrdCatRes = MarkSegRes.Where(n => n.ZPrdCatgry.Contains(PrdCatgry));
+			if (PrdCatRes.Count() == 0)
+			{
+				this.ZPrdMainCodeQuery = "U&" + "*";	
+				this.ZPrdCatgry = "*" + "U&" + "*";
+			}
+			else
+			{
+				//this.ZPrdMainCodeQuery = MainCode + "*";
+				foreach (var PrdCatt in PrdCatRes)
+				{
+					var CatRes = PrdCatt.ZPrdCatgry;
+					var skeyy = ",";
+					var values = StringFunctions.ZSTRING_URL(CatRes, skeyy);
+					if (!PrdCatgry.IsInitial())
+					{
+						ZmatMatch = values.Where(n => n.Matches(PrdCatgry)); 
+					}
+					if (ZmatMatch.Count() == 0)
+					{}
+					else
+					{
+						this.ZPrdCatgry = "*" + PrdCatgry + "*";
+						this.ZPrdMainCodeQuery = MainCode + "*"; 
+					}
+				}
+
+			}
+			if (this.ZPrdMainCodeQuery.IsInitial())
+			{	
+				this.ZPrdCatgry = "*" + "U&" + "*";
+				this.ZPrdMainCodeQuery = "U&" + "*"; 
+			}
+		}
+
+
+
+
+
+		/*
+		
+			if(this.MainCode.Matches("P") || this.MainCode.Matches("D") || this.MainCode.Matches("R") || this.MainCode.Matches("T") || this.MainCode.Matches("J") || this.MainCode.Matches("Y")){}
+			else{MainCode = "UD";}
+		
+			this.EnquiryQuery.Clear();
+			this.EnquiryQuery  = "*";
+		
+			if(!this.MaterialType.content.IsInitial())
+			{
+				this.ZMatType.Clear();
+				this.ZMatType = "*" + this.MaterialType.content + "*";
+			}
+			if(!this.AppCode.IsInitial())
+			{
+				//Based on the Application Code
+				if(this.AppCode.content.Matches("05") || this.AppCode.content.Matches("06") || this.AppCode.content.Matches("07") ||
+				   this.AppCode.content.Matches("08") || this.AppCode.content.Matches("09") ||  this.AppCode.content.Matches("72"))
+				{
+		
+					this.ZMarkSegmntQuery.Clear();
+					this.ZPrdCatgry.Clear();
+					this.ZPrdMainCodeQuery.Clear();
+					this.AppCodeQuery.Clear();
+		
+					this.ZMarkSegmntQuery =  MarkSeg + "*";
+					this.ZPrdCatgry =  "*";
+					this.ZPrdMainCodeQuery   =   "*";
+					this.AppCodeQuery = AppCode + "*";
+				}
+				//Based on the Market Segment
+				else if(this.MarketSeg.content.Matches("D1") || this.MarketSeg.content.Matches("E2") || this.MarketSeg.content.Matches("K0") || this.MarketSeg.content.Matches("K1") || this.MarketSeg.content.Matches("K2") || this.MarketSeg.content.Matches("K3") || 
+				this.MarketSeg.content.Matches("M3") || this.MarketSeg.content.Matches("N2") || this.MarketSeg.content.Matches("N4") || this.MarketSeg.content.Matches("N8") || this.MarketSeg.content.Matches("S0"))
+				{
+					this.ZMarkSegmntQuery.Clear();
+					this.ZPrdCatgry.Clear();
+					this.ZPrdMainCodeQuery.Clear();
+					this.AppCodeQuery.Clear();
+		
+					this.ZPrdCatgry        =  "*" + this.ProductCategoryInternalID + "*";
+					this.ZPrdMainCodeQuery =  MainCode + "*" ;//as it is
+					this.ZMarkSegmntQuery  =  MarkSeg + "*" ;
+					this.AppCodeQuery      =  AppCode + "*";
+		
+				}
+				//Based on the Main Code
+				else if(this.MainCode.Matches("P") || this.MainCode.Matches("R") || this.MainCode.Matches("T") || this.MainCode.Matches("J") || this.MainCode.Matches("Y"))
+				{
+					this.ZMarkSegmntQuery.Clear();
+					this.ZPrdCatgry.Clear();
+					this.ZPrdMainCodeQuery.Clear();
+					this.AppCodeQuery.Clear();
+		
+					this.ZMarkSegmntQuery  =  MarkSeg +"*";
+					this.ZPrdCatgry        =  "*" + this.ProductCategoryInternalID + "*";
+					this.ZPrdMainCodeQuery =  MainCode + "*" ;//as it is
+					this.AppCodeQuery      =  AppCode + "*";
+				}
+				else if((this.MaterialType.content.Matches("500")
+						|| this.MaterialType.content.Matches("06") 
+						|| this.MaterialType.content.Matches("28") 
+						|| this.MaterialType.content.Matches("39") 
+						|| this.MaterialType.content.Matches("145")
+						|| this.MaterialType.content.Matches("200")
+						|| this.MaterialType.content.Matches("163") 
+						|| this.MaterialType.content.Matches("169") 
+						|| this.MaterialType.content.Matches("80") 
+						|| this.MaterialType.content.Matches("48") 
+						|| this.MaterialType.content.Matches("25") 
+						|| this.MaterialType.content.Matches("184") 
+						|| this.MaterialType.content.Matches("149") 
+						|| this.MaterialType.content.Matches("60")) && (this.ZRegion.content.Matches("03") || this.ZRegion.content.Matches("01")))
+				{
+					this.ZMarkSegmntQuery.Clear();
+					this.ZPrdCatgry.Clear();
+					this.ZPrdMainCodeQuery.Clear();
+					this.AppCodeQuery.Clear();
+		
+					this.ZMarkSegmntQuery    =  MarkSeg + "*";
+					this.ZPrdMainCodeQuery   =  MainCode + "*";
+					this.AppCodeQuery        =  AppCode + "*";
+					this.ZPrdCatgry          =  "*";
+				}
+				else
+				{
+					this.ZMarkSegmntQuery.Clear();
+					this.ZPrdCatgry.Clear();
+					this.ZPrdMainCodeQuery.Clear();
+					this.AppCodeQuery.Clear();
+		
+					this.ZMarkSegmntQuery    =  MarkSeg + "*";
+					this.ZPrdMainCodeQuery   =  MainCode + "*";
+					this.AppCodeQuery        =  AppCode + "*";
+					this.ZPrdCatgry          =  "*";
+				}
+			}*/
+	}
+}
+else if (MaterFam == "2" || MaterFam == "3")//Thermoplastic , Metal
+{
+	var mcat;
+	var mat;
+	var enq;
+
+	this.EnquiryQuery.Clear();
+	enq = this.Enquiry.content;
+	this.EnquiryQuery = this.Enquiry.content + "*";
+
+	this.ZMatType.Clear();
+	this.ZPrdCatgry.Clear();
+	this.ZMarkSegmntQuery.Clear();
+	this.ZPrdMainCodeQuery.Clear();
+	this.AppCodeQuery.Clear();
+	
+	if (!this.ProductCategoryInternalID.IsInitial())
+	{
+		//mcat = "*" + this.ProductCategoryInternalID + "*";
+		mcat = this.ProductCategoryInternalID; 
+	}
+	else
+	{
+		this.ProductCategoryInternalID = "";//UD
+		mcat = "U&";
+		// mcat = "*" +"UD" + "*"; 
+	}
+
+	if (!this.MaterialType.content.IsInitial())
+	{
+		//mat  = "*" + this.MaterialType.content + "*";
+		mat = this.MaterialType.content; 
+	}
+	else
+	{  this.MaterialType.content = "U&"; mat = "U&"; }// 	mat  = "*" + this.MaterialType.content + "*";500
+
+	var EARqryy;
+	if (EARFamQryRst.Count() > 0)
+	{
+		//shweta
+		if (!enq.IsInitial())
+		{
+			EARqryy = EARFamQryRst.Where(n => n.EnquiryQuery.Matches(enq));
+		}
+
+		//Filter Based on the Region and Business Segment
+		if ((!this.ZRegion.content.IsInitial()) && (!this.BusSeg.content.IsInitial()))
+		{
+			var EARBusSeg = EARqryy.Where(n => n.ZRegion.content.Matches(this.ZRegion.content) && n.ZBusSeg.content.Matches(this.BusSeg.content));
+			if (EARBusSeg.Count() > 0)
+			{
+				EARFamQryRst = EARBusSeg;
+			}
+		}
+		//shweta
+
+		//EARqry = EARFamQryRst.Where(n=>n.ZMatType.Contains(mat));
+		EARqry = EARFamQryRst.Where(n => n.ZMat_SDK.Contains(mat));
+		if (EARqry.Count() == 0)
+		{
+			this.ZMatType = "*" + "," + "U&" + "," + "*";
+			//this.ZMatType = "*" + "U&"  + "," + "*";
+			var Matt = this.ZMatType;
+			//EARqry = EARFamQryRst.Where(n=>n.ZMatType.Contains("U&"));
+			EARqry = EARFamQryRst.Where(n => n.ZMat_SDK.Contains("U&"));
+		}
+		else
+		{
+			foreach (var matt in EARqry)
+			{
+				//var MatResult = matt.ZMatType;
+				var MatResult = matt.ZMat_SDK;
+				var skeyy = ",";
+				var values = StringFunctions.ZSTRING_URL(MatResult, skeyy);
+				if (!mat.IsInitial())
+				{
+					ZmatMatch = values.Where(n => n.Matches(mat)); 
+				}
+				if (ZmatMatch.Count() == 0)
+				{}
+				else
+				{
+					
+					MatMismatch = matt;
+					EAR_Tbl.Add(MatMismatch); 
+				}
+			}
+			//	this.ZMatType = "*" + mat + "*";
+		}
+	}
+	if (EAR_Tbl.Count() > 0)
+	{
+		EARqry = EAR_Tbl;
+		this.ZMatType = "*" + "," + mat + "," + "*";
+		//this.ZMatType = "*" + mat + "," + "*";
+	}
+	else if (EAR_Tbl.Count() == 0)
+	{
+		mat = "U&";
+		//EARqry = EARFamQryRst.Where(n=>n.ZMatType.Contains(mat));
+		EARqry = EARFamQryRst.Where(n => n.ZMat_SDK.Contains(mat));
+		this.ZMatType = "*" + "," + "U&" + "," + "*";
+		//this.ZMatType = "*" + "U&"  + "," + "*";
+	}
+
+	if (EARqry.Count() > 0)
+	{
+		var RBusSeg = EARqry;
+		//sHWETA
+		//if(!enq.IsInitial())
+		//{
+		//var EARqryy = EARqry.Where(n=>n.EnquiryQuery.Matches(enq));
+		//Filter Based on the Region and Business Segment
+		//	if((!this.ZRegion.content.IsInitial()) && (!this.BusSeg.content.IsInitial()))
+		//	{
+		//var RBusSeg = EARqryy.Where(n=>n.ZRegion.content.Matches(this.ZRegion.content) && n.ZBusSeg.content.Matches(this.BusSeg.content));
+		//sWETA
+
+		if (RBusSeg.Count() > 0)
+		{
+			
+			PrdCatRes = RBusSeg.Where(n => n.ZPrdCatgry.Contains(mcat));
+			if (PrdCatRes.Count() == 0)
+			{
+				PrdCat = "*" + "U&" + "*";
+				this.ZPrdCatgry = PrdCat;
+			}
+			else
+			{
+
+				foreach (var PrdCatt in PrdCatRes)
+				{
+					var CatRes = PrdCatt.ZPrdCatgry;
+					var skeyy = ",";
+					var values = StringFunctions.ZSTRING_URL(CatRes, skeyy);
+					ZmatMatch = values.Where(n => n.Matches(mcat));
+					if (ZmatMatch.Count() == 0)
+					{}
+					else
+					{
+						this.ZPrdCatgry = "*" + mcat + "*"; 
+					}
+				}
+
+						
+			}
+			if (this.ZPrdCatgry.IsInitial())
+			{	
+				this.ZPrdCatgry = "*" + "U&" + "*"; 
+			}
+			//Shweta}}
+		}
+	}
+}
+
+else if (MaterFam == "U&")
+{
+	this.ZMatType.Clear();
+	this.ZMarkSegmntQuery.Clear();
+	this.ZPrdCatgry.Clear();
+	this.ZPrdMainCodeQuery.Clear();
+	this.AppCodeQuery.Clear();
+	this.EnquiryQuery.Clear();
+	//this.ZMatType = "U&";
+	//this.ZMarkSegmntQuery =  "U&";
+	//this.ZPrdCatgry = "U&";
+
+	
+}
+
+//	this.ZMarkSegmntQuery =   "*";
+//	this.ZPrdMainCodeQuery   =   "*";
+//	this.AppCodeQuery = "*";
+
+/*
+if((this.MaterialType.content.Matches("500")
+			|| this.MaterialType.content.Matches("01") 
+			|| this.MaterialType.content.Matches("26") 
+			|| this.MaterialType.content.Matches("28") 
+			|| this.MaterialType.content.Matches("93")
+			|| this.MaterialType.content.Matches("204")
+			|| this.MaterialType.content.Matches("110") 
+			|| this.MaterialType.content.Matches("95") 
+			|| this.MaterialType.content.Matches("109") 
+			|| this.MaterialType.content.Matches("112") 
+			|| this.MaterialType.content.Matches("117") 
+			|| this.MaterialType.content.Matches("119") 
+			|| this.MaterialType.content.Matches("205") 
+			|| this.MaterialType.content.Matches("154")
+			|| this.MaterialType.content.Matches("155") 
+			|| this.MaterialType.content.Matches("161") 
+			|| this.MaterialType.content.Matches("162") 
+			|| this.MaterialType.content.Matches("137") 
+			|| this.MaterialType.content.Matches("132") 
+			|| this.MaterialType.content.Matches("128") 
+			|| this.MaterialType.content.Matches("140") 
+			|| this.MaterialType.content.Matches("143") 
+			|| this.MaterialType.content.Matches("87") 
+			|| this.MaterialType.content.Matches("92") 
+			|| this.MaterialType.content.Matches("99") 
+			|| this.MaterialType.content.Matches("108") 
+			|| this.MaterialType.content.Matches("111") 
+			|| this.MaterialType.content.Matches("116") 
+			|| this.MaterialType.content.Matches("118") 
+			|| this.MaterialType.content.Matches("121") 
+			|| this.MaterialType.content.Matches("122") 
+			|| this.MaterialType.content.Matches("123") 
+			|| this.MaterialType.content.Matches("124") 
+			|| this.MaterialType.content.Matches("163") 
+			|| this.MaterialType.content.Matches("164") 
+			|| this.MaterialType.content.Matches("206") 
+			|| this.MaterialType.content.Matches("170") 
+			|| this.MaterialType.content.Matches("201") 
+			|| this.MaterialType.content.Matches("66")))
+			{
+			}
+			else
+			{
+			this.MaterialType.content = "500";
+			}
+
+
+			//eithe you quwry ear routing rules to check if the rules exist fr the values else, create a new drop down to check the same
+
+			////below ones are not there part of rule
+			if((this.ZPrdCatgry.Matches("AD")
+			|| this.ZPrdCatgry.Matches("AK")
+
+			|| this.ZPrdCatgry.Matches("BS")
+
+			|| this.ZPrdCatgry.Matches("DC")
+			|| this.ZPrdCatgry.Matches("DS")
+
+			|| this.ZPrdCatgry.Matches("HD")
+			|| this.ZPrdCatgry.Matches("HF")
+			|| this.ZPrdCatgry.Matches("HL")
+			|| this.ZPrdCatgry.Matches("HM")
+			|| this.ZPrdCatgry.Matches("HP")
+			|| this.ZPrdCatgry.Matches("HR")
+			|| this.ZPrdCatgry.Matches("HS")
+			|| this.ZPrdCatgry.Matches("HT")
+			|| this.ZPrdCatgry.Matches("HX")
+
+
+			|| this.ZPrdCatgry.Matches("IC")
+			|| this.ZPrdCatgry.Matches("IF")
+			|| this.ZPrdCatgry.Matches("IX")
+
+
+			|| this.ZPrdCatgry.Matches("KC")
+			|| this.ZPrdCatgry.Matches("KJ")
+			|| this.ZPrdCatgry.Matches("KS")
+			|| this.ZPrdCatgry.Matches("KW")
+			|| this.ZPrdCatgry.Matches("KV")
+			|| this.ZPrdCatgry.Matches("KA")
+			|| this.ZPrdCatgry.Matches("KB")
+			|| this.ZPrdCatgry.Matches("KD")
+			|| this.ZPrdCatgry.Matches("KG")
+			|| this.ZPrdCatgry.Matches("KH")
+			|| this.ZPrdCatgry.Matches("KI")
+			|| this.ZPrdCatgry.Matches("KK")
+			|| this.ZPrdCatgry.Matches("KL")
+			|| this.ZPrdCatgry.Matches("KM")
+			|| this.ZPrdCatgry.Matches("KN")
+			|| this.ZPrdCatgry.Matches("KT")
+			|| this.ZPrdCatgry.Matches("KU")
+			|| this.ZPrdCatgry.Matches("KY")
+			|| this.ZPrdCatgry.Matches("KZ")
+
+
+			|| this.ZPrdCatgry.Matches("MA")
+			|| this.ZPrdCatgry.Matches("MR")
+			|| this.ZPrdCatgry.Matches("MX")
+			|| this.ZPrdCatgry.Matches("MF")
+			|| this.ZPrdCatgry.Matches("MH")
+			|| this.ZPrdCatgry.Matches("MV")
+			|| this.ZPrdCatgry.Matches("MK")
+
+			|| this.ZPrdCatgry.Matches("PC")
+
+			|| this.ZPrdCatgry.Matches("RN")
+
+
+			|| this.ZPrdCatgry.Matches("WW")
+
+			|| this.ZPrdCatgry.Matches("TA")
+			|| this.ZPrdCatgry.Matches("TD")
+			|| this.ZPrdCatgry.Matches("TM")
+			|| this.ZPrdCatgry.Matches("TZ")))
+			{
+			this.ZPrdCatgry          =  "UD";
+			}
+			else
+			{
+			
+			}
+
+
+			//below ones are there part of rule
+			if((this.ZPrdCatgry.Matches("OR")
+			|| this.ZPrdCatgry.Matches("QR")
+			|| this.ZPrdCatgry.Matches("SL")
+			|| this.ZPrdCatgry.Matches("SN")
+			|| this.ZPrdCatgry.Matches("SV")
+			|| this.ZPrdCatgry.Matches("SW")
+			|| this.ZPrdCatgry.Matches("SX")
+			|| this.ZPrdCatgry.Matches("YA")
+			|| this.ZPrdCatgry.Matches("YC")
+			|| this.ZPrdCatgry.Matches("YD")
+			|| this.ZPrdCatgry.Matches("YE")
+			|| this.ZPrdCatgry.Matches("YG")
+			|| this.ZPrdCatgry.Matches("YH")
+			|| this.ZPrdCatgry.Matches("YI")
+			|| this.ZPrdCatgry.Matches("YJ")))
+			{
+			}
+			else
+			{
+			this.ZPrdCatgry          =  "UD";
+			}
+			
+			*/
+				
+//if(!this.MaterialType.content.IsInitial()){
+//this.ZMatType   =  "*" + this.MaterialType.content + "*";}
+
+//if(!this.ZPrdCatgry.IsInitial()){
+//this.ZPrdCatgry =  "*" + this.ZPrdCatgry + "*";//}
+
+
+
+//}
+//}

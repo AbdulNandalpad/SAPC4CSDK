@@ -1,0 +1,215 @@
+﻿/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: ServiceRequest
+		Node: ServiceReferenceObject
+		Event: AfterModify 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - This script file is mass-enabled, i.e. the keyword "this" 
+	    refers to a collection of node instances.
+	  - The solution uses this script if:
+		- the value of any field in the node in which this script is contained is modified.
+		- the node itself is modified by another business object within the same solution.
+*/
+
+import ABSL;
+import AP.Common.GDT;
+import AP.FO.BusinessPartner.Global;
+import DocumentServices.Global;
+import AP.PC.IdentityManagement.Global;
+import AP.CRM.Global;
+import CommunicationServicesManagement.Global;
+
+
+var locMsg : elementsof BusinessObject::LocalizedMessage;
+var area = "Adding Supplier";
+var LangCode = Context.GetCurrentUserLanguage();
+var Error = SeverityCode.CO_E;
+var params : collectionof LANGUAGEINDEPENDENT_LONG_Description;
+
+foreach (var res in this)
+{
+	//Add supplier to involved parties
+	var mat = res.Material_V1;
+	var dataorigin;
+	var matid;
+	var Root = this.ToRoot.GetFirst();
+	var sp;
+	var CustNumExist = false;
+	if (mat.IsSet())
+	{
+		var toRoot = res.ToRoot;
+		if (toRoot.IsSet())
+		{
+			// Fetch SAP ID
+			if (res.MainIndicator == true)
+			{
+				if (res.Material_V1.IsSet())
+				{
+					if (res.Material_V1.ObjectIdentifierMapping.Count() > 0)
+					{
+						toRoot.prodExtID_Form = res.Material_V1.ObjectIdentifierMapping.GetFirst().RemoteObjectID.content;
+					}
+				}
+			}
+			//if (toRoot.TypeofComplaint == "3")
+			//{
+			var bp = toRoot.BuyerParty;
+			if (bp.IsSet())
+			{
+				var cust = bp.Customer;
+				if (cust.IsSet())
+				{
+					var doim = cust.DefaultObjectIdentifierMapping;
+					if (doim.IsSet())
+					{
+						var cs = doim.CommunicationSystemParticipatingBusinessSystem;
+						if (cs.IsSet())
+						{
+							dataorigin = cs.ID.content;
+							matid = mat.InternalID.content.RemoveLeadingZeros();
+							var query_sup = OriginOfData.QueryByElements;
+							var resultData_sup;
+							var selectionParams_sup = query_sup.CreateSelectionParams();
+							selectionParams_sup.Add(query_sup.MaterialID.content, "I", "EQ", matid);
+							resultData_sup = query_sup.Execute(selectionParams_sup).GetFirst();
+							if (resultData_sup.IsSet())
+							{
+								var ood = resultData_sup.OriginOfData.Where(n => n.OriginOfDataID.content == dataorigin).GetFirst();
+								if (!ood.IsSet())
+								{
+									var party = toRoot.Party.Where(n => n.RoleCode == "29").GetFirst();
+									if (party.IsSet())
+									{
+										toRoot.Party.Where(n => n.RoleCode == "29").Delete();
+										//locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Supplier not found, No Email has been sent. You can add supplier manually", Error);
+										//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+									}
+
+								}
+								if (ood.IsSet())
+								{
+									var check_pary = toRoot.Party.Where(n => n.RoleCode == "29").GetFirst();
+									var wh = ood.Supplier.GetFirst();
+									if (wh.IsSet())
+									{
+										sp = wh.GlobalSupplierCode.RemoveLeadingZeros();
+										res.ToRoot.zSupplierExtID.content = wh.ExternalID.content;
+										res.ToRoot.ZSupplierName = sp + "-" + wh.SupplierName;
+										if (check_pary.IsSet())
+										{
+											if (sp.StartsWith("P_") || sp.StartsWith("A_") || sp.StartsWith("E_") || sp.StartsWith("H_") ||
+											sp.StartsWith("M_") || sp.StartsWith("O_") || sp.StartsWith("D_") || sp.StartsWith("R_") || sp.StartsWith("S_") || sp.StartsWith("U_"))
+											{
+												check_pary.PartyKey.PartyID.content = sp;
+											}
+											else
+											{
+												toRoot.Party.Where(n => n.RoleCode == "29").Delete();
+												//locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Supplier Found is not a Group supplier, please check", Error);
+												//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+											}
+										}
+										else
+										{	
+											if (!check_pary.IsSet() && !sp.IsInitial())
+											{
+												if (sp.StartsWith("P_") || sp.StartsWith("A_") || sp.StartsWith("E_") || sp.StartsWith("H_") ||
+											sp.StartsWith("M_") || sp.StartsWith("O_") || sp.StartsWith("D_") || sp.StartsWith("R_") || sp.StartsWith("S_") || sp.StartsWith("U_"))
+												{
+													//Creating the instance of involve party
+													var ele_sp : elementsof ServiceRequest.Party;
+													ele_sp.RoleCode = "29";
+													ele_sp.PartyKey.PartyID.content = sp;
+													toRoot.Party.Create(ele_sp);
+													ele_sp.Clear();
+												}
+												else
+												{
+												
+													//locMsg = LocalizedMessageUtils.getMessage(area, 1, LangCode, params, "Supplier not found, No Email has been sent. You can add supplier manually", Error);
+													//raise Msg.Create(locMsg.MsgSeverity.ToUpperCase(), locMsg.MsgText);
+												}
+											}
+										
+										}
+									}								
+								}
+							}
+							
+						}
+					}
+				}
+			}
+			//}
+			//if (Root.CustomerItemNo.IsInitial())
+			//{
+			var OoDID : OriginOfData.OriginOfData.OriginOfDataID;
+			var OoDUUID : UUID;
+			var ProposedSupplier : Customer;
+			var OIMQry = ObjectIdentifierMapping.QueryByElements;
+			var OIMPrm = OIMQry.CreateSelectionParams();
+			var OIMRst;
+			var Mats = this.Material_V1;
+			bp = toRoot.BuyerParty;
+			var custitemno = toRoot.ZlistFromOutlook;
+			if (bp.IsSet() && dataorigin.IsInitial())
+			{
+				var cust = bp.Customer;
+				if (cust.IsSet())
+				{
+					var doim = cust.DefaultObjectIdentifierMapping;
+					if (doim.IsSet())
+					{
+						var cs = doim.CommunicationSystemParticipatingBusinessSystem;
+						if (cs.IsSet())
+						{
+							dataorigin = cs.ID.content;
+						}
+					}
+				}
+			}
+			if (Mats.Count() > 0)
+			{
+				var Mat = Mats.GetFirst();
+				if (!Mat.InternalID.IsInitial())
+				{
+					var OoD : OriginOfData=OriginOfData.Retrieve(Mat.InternalID);
+					if (OoD.IsSet())
+					{
+						OIMPrm.Clear(); 
+						OIMPrm.Add(OIMQry.LocalObjectNodeReference.ObjectTypeCode.content, "I", "EQ", "147");
+						if (Root.BuyerParty.IsSet())
+						{
+							if (Root.BuyerParty.Customer.IsSet())
+							{
+								OIMPrm.Add(OIMQry.LocalObjectNodeReference.UUID.content, "I", "EQ", Root.BuyerParty.Customer.UUID.content);
+								OIMPrm.Add(OIMQry.RemoteIdentifierDefiningSchemeCode, "I", "EQ", "918");
+								OIMRst = OIMQry.ExecuteDataOnly(OIMPrm);
+								if (!OIMRst.Count().IsInitial())
+								{ 
+									var custitms = OoD.OriginOfData.Where(n => n.OriginOfDataID.content == dataorigin).CustomerItem;
+									foreach (var custitm in custitms.Where(n => n.ExternalID.content == OIMRst.GetFirst().RemoteObjectID.content)) 
+									{
+										Root.CustomerItemNo = custitm.CustomerItemID;  // To fill Customer Producy Number
+										CustNumExist = true;
+									}
+								}
+							}
+						}
+					}
+				}
+				/*var outlook = Root.ZlistFromOutlook;
+				if (!CustNumExist && outlook == "No")
+				{
+					Root.CustomerItemNo.Clear();
+				}*/
+			}
+			//}
+		}
+	}
+}
+

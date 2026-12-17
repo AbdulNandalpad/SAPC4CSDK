@@ -1,0 +1,28 @@
+/*
+	Add your SAP Business ByDesign scripting language implementation for:
+		Business Object: RFQ
+		Node: GloabalEquoteData
+		Event: OnDelete 
+		
+	Note: 
+	  - To access the elements of the business object node, 
+	    use path expressions, for example, this.<element name>. 
+	  - To use code completion, press CTRL+J. 
+	  - The solution uses this script when the instance of the business object gets deleted and SAVE is triggered.
+		- The fields on the current node are always read-only.
+		- The fields from other nodes follow regular read/write behavior.
+*/
+
+import ABSL;
+
+if(!this.SrID.IsInitial()){
+	var SAPEquoteTBD = this.ToParent.SAPEquoteData.Where(n=>n.SrID == this.SrID);
+	if(SAPEquoteTBD.Count() > 0){
+		SAPEquoteTBD.GetFirst().Delete();
+	}
+
+	var OldEquoteTBD = this.ToParent.EquoteData.Where(n=>n.SrID == this.SrID);
+	if(OldEquoteTBD.Count() > 0){
+		OldEquoteTBD.GetFirst().Delete();
+	}
+}

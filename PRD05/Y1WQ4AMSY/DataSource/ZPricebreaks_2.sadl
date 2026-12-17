@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sadl:definition xmlns:ass="http://sap.com/sap.nw.f.sadl/association" date="20210205" time="152733" uuid="971781B10C004178845D448CC89274CE" xmlns:sadl="http://sap.com/sap.nw.f.sadl">
+  <sadl:conversions>
+    <sadl:conversion type="ALPHA" />
+  </sadl:conversions>
+  <sadl:modes>
+    <sadl:mode type="FSI" />
+  </sadl:modes>
+  <sadl:dataSource name="DS" binding="CUSTOMER_QUOTE/ass:Y1WQ4AMSY_PEF9366367FE5A6AA" type="BusinessObjectNode" d2p1:mdrsBinding="CustomerQuote.PriceBreaks" xmlns:d2p1="http://sap.com/xi/AP/PDI" />
+  <sadl:resultSet>
+    <sadl:structure name="CUSTOMER_QUOTE" dataSource="DS" d3p1:mdrsName="CustomerQuote.PriceBreaks" xmlns:d3p1="http://sap.com/xi/AP/PDI">
+      <sadl:attribute name="YEARSPBREAKS559A885EFD6A94C1" binding="YEARS42CF0366D712CCDD" d3p1:mdrsName="Years" />
+      <sadl:attribute name="BASEQUBREAKS6E3D351F33C84018" binding="BASEQUNTITY22D33D55332DC7A7-UNIT_CODE" d3p1:mdrsName="BaseQuantity/unitCode" />
+      <sadl:attribute name="BASEQUBREAKS282004DD176F0FC1" binding="BASEQUNTITY22D33D55332DC7A7-CONTENT" d3p1:mdrsName="BaseQuantity/content" />
+      <sadl:attribute name="AMOUNTBREAKS192A45545B6BE23D" binding="AMOUNT63FA642D71A9874A-CURRENCY_CODE" d3p1:mdrsName="Amount/currencyCode" />
+      <sadl:attribute name="AMOUNTBREAKSEBAD8439913A5415" binding="AMOUNT63FA642D71A9874A-CONTENT" d3p1:mdrsName="Amount/content" />
+      <sadl:attribute name="NUMBERBREAKSC84ABDAD1D3AC771" binding="NUMBERPICKSBACFE9D49AF5A244" d3p1:mdrsName="NumberOfPicks" />
+      <sadl:attribute name="COSTCUBREAKS58259084FB042DE1" binding="COST842A3F9B5F30B9C5-CURRENCY_CODE" d3p1:mdrsName="Cost/currencyCode" />
+      <sadl:attribute name="COSTCOBREAKSC368F731B40D643F" binding="COST842A3F9B5F30B9C5-CONTENT" d3p1:mdrsName="Cost/content" />
+      <sadl:attribute name="PRICEUBREAKSC2176B78C725B468" binding="PRICEUNIT75D0666087A0D827-UNIT_CODE" d3p1:mdrsName="PriceUnit/unitCode" />
+      <sadl:attribute name="PRICEUBREAKS48DF8BCBC1C51FE9" binding="PRICEUNIT75D0666087A0D827-CONTENT" d3p1:mdrsName="PriceUnit/content" />
+      <sadl:attribute name="DISCOUBREAKSB0FA3E4E855FFB2D" binding="DISCOURCENT52C507D78554045E" d3p1:mdrsName="DiscountPercent" />
+      <sadl:attribute name="LINEVABREAKS26D69D304C7F5EFE" binding="LINEVALUE5B05073CA01ACDDB-CURRENCY_CODE" d3p1:mdrsName="LineValue/currencyCode" />
+      <sadl:attribute name="LINEVABREAKSB5CACA65EE398409" binding="LINEVALUE5B05073CA01ACDDB-CONTENT" d3p1:mdrsName="LineValue/content" />
+      <sadl:attribute name="MARGINBREAKS6AB0169408F0EA79" binding="MARGIN04425F1F229AE1E9-CURRENCY_CODE" d3p1:mdrsName="Margin/currencyCode" />
+      <sadl:attribute name="MARGINBREAKS4B8E99821441878E" binding="MARGIN04425F1F229AE1E9-CONTENT" d3p1:mdrsName="Margin/content" />
+      <sadl:attribute name="MARGINBREAKS9AF3AC0D56BB1CDA" binding="MARGINRCENT4465204C32290FC7" d3p1:mdrsName="MarginPercent" />
+      <sadl:structure name="TOPAREBREAKSF1901F6185CFC9D8" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+        <sadl:attribute name="IDTOPABREAKS741447A17CC89BC0" binding="ID" d3p1:mdrsName="ID" />
+        <sadl:structure name="TOPAREBREAKS245F149321D5A793" binding="ass:TO_PARENT" d3p1:mdrsName="ToParent">
+          <sadl:attribute name="IDCONTBREAKSD9FE53D7DD0F697E" binding="ID-CONTENT" d3p1:mdrsName="ID/content" />
+          <sadl:structure name="ACCESS_CONTROL_LIST" binding="ass:ACCESS_CONTROL_LIST" aclRelevant="TRUE">
+            <sadl:attribute name="ACL_NODE_ID" binding="NODE_ID" />
+          </sadl:structure>
+        </sadl:structure>
+      </sadl:structure>
+    </sadl:structure>
+  </sadl:resultSet>
+</sadl:definition>
